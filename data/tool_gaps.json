@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-12T06:41:34.205434",
+  "generated": "2026-12-18T21:21:47.302345",
   "machines": [
     "vm",
     "wsl",
     "windows"
   ],
   "counts": {
-    "DEAD": 5,
+    "DEAD": 0,
     "DRIFT": 0,
     "UNREGISTERED": 36,
     "CONFIG_UNREADABLE": 1
@@ -19,67 +19,6 @@
       "detail": "ssh: Could not resolve hostname ubuntu-vm: No such host is known.",
       "machine": "vm",
       "expected": null
-    },
-    {
-      "kind": "DEAD",
-      "tool": "disk-health",
-      "actual": null,
-      "detail": "no tools/list reply",
-      "machine": "wsl",
-      "expected": [
-        "ping",
-        "df"
-      ]
-    },
-    {
-      "kind": "DEAD",
-      "tool": "thiscode",
-      "actual": null,
-      "detail": "Traceback (most recent call last):\n  File \"/tmp/_toolscan.py\", line 5, in <module>\n    p=subprocess.Popen(['/usr/bin/node', '/mnt/c/Users/User/airflow_migration_project/chocolate_server/whatisthis/thi",
-      "machine": "wsl",
-      "expected": [
-        "knowledge_search",
-        "reference_resolve",
-        "reference_list",
-        "session_history",
-        "model_discover",
-        "time_now",
-        "binary_read"
-      ]
-    },
-    {
-      "kind": "DEAD",
-      "tool": "thisgood",
-      "actual": null,
-      "detail": "Traceback (most recent call last):\n  File \"/tmp/_toolscan.py\", line 5, in <module>\n    p=subprocess.Popen(['python3', '/mnt/c/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py'],stdin=s",
-      "machine": "wsl",
-      "expected": null
-    },
-    {
-      "kind": "DEAD",
-      "tool": "thisgood-notify",
-      "actual": null,
-      "detail": "Traceback (most recent call last):\n  File \"/tmp/_toolscan.py\", line 5, in <module>\n    p=subprocess.Popen(['python3', '/mnt/c/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py",
-      "machine": "wsl",
-      "expected": null
-    },
-    {
-      "kind": "DEAD",
-      "tool": "win-code",
-      "actual": null,
-      "detail": "no tools/list reply",
-      "machine": "wsl",
-      "expected": [
-        "ps1_write",
-        "ps1_run",
-        "ps1_run_file",
-        "gs_run",
-        "gs_activate",
-        "ms_cmd",
-        "ms_status",
-        "ms_help",
-        "ssh_status"
-      ]
     },
     {
       "kind": "UNREGISTERED",

@@ -531,7 +531,7 @@ const PORTMAP = [
   {api:'mode chat',port:'8022',opts:'POST',tool:'win-code / ms_cmd',pages:'/console.html',group:'(local)',url:'http://127.0.0.1:8022/api/chat',feature:'Free-text command channel into the Windows host.'},
   {api:'user account',port:'80',opts:'GET · POST',tool:'portal session',pages:'/profile.html · /create-token.html',group:'user',url:'http://this-pc/api/user/providers',feature:"Signed-in user's providers. 3 routes; needs a portal session."},
   {api:'report backend',port:'8099',opts:'GET',tool:'whatisthis-report',pages:'/ops · /ubuntu',group:'(shell)',url:'http://127.0.0.1:8099/api/health',feature:'Report pages and health for this box.'},
-  {api:'gate https',port:'8443',opts:'GET',tool:'whatisthis-gate',pages:'/localhtml',group:'(shell)',url:'https://192.168.108.128:8443/localhtml',feature:'HTTPS front door on the LAN.'},
+  {api:'gate https',port:'8443',opts:'GET',tool:'whatisthis-gate',pages:'/localhtml',group:'(shell)',url:'https://192.168.108.128:8443/localhtml',feature:'HTTPS front door on the LAN. Standard IPs: /ipmap.'},
   {api:'postgres',port:'5433',opts:'SQL',tool:'wslcheck.py',pages:'—',group:'airflow-api',url:'tcp://127.0.0.1:5433',feature:'Airflow metadata database. Not HTTP; no browser route.'}
 ];
 

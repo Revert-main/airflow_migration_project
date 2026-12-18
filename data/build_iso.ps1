@@ -392,4 +392,4 @@ Say ''
 
 if (-not $KeepStage) { Remove-Item $Stage -Recurse -Force -ErrorAction SilentlyContinue }
 
-# time: real 2026-12-11T07:27:44.688Z  |  warped 2026-12-11T07:27:45.762Z (+00:00:00.443)  |  5.0x  |  saved 0.443s  |  real 00:00:00.221  |  modelled 00:00:00.664  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:04.504Z  |  warped 2026-12-16T04:04:25.848Z (+00:00:13.128)  |  5.0x  |  saved 13.128s  |  real 00:00:06.564  |  modelled 00:00:19.692  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

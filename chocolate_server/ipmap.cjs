@@ -44,14 +44,14 @@ const lanIp = require(path.join(DATA, 'lan_ip.cjs'));
 const STANDARD = [
     { ip: '192.168.108.130', role: 'standard', th: 'Mint D VM (VMware) — ค่ามาตรฐานของ Mint ทุกหน้าให้ใช้ตัวนี้',
         en: 'Mint D VM (VMware) — the standard Mint address; use this everywhere' },
-    { ip: '192.168.1.23', role: 'host', th: 'ที่อยู่ถาวรของเครื่องนี้บน Wi-Fi ที่บ้าน (two-tier) — มีเฉพาะตอนต่อ SKYWORTH LAN; เครื่องนี้ตอนนี้อยู่บนเครือข่ายอื่น ดูแถว live บนสุด',
-        en: 'This PC\'s permanent address on the home Wi-Fi (two-tier) — present only on the SKYWORTH LAN; the machine is on another network now, see the live row on top' },
+    { ip: '192.168.1.23', role: 'host', th: 'ที่อยู่ถาวรของเครื่องนี้บน Wi-Fi ที่บ้าน (two-tier) — มีเฉพาะตอนต่อ SKYWORTH LAN; ดับ/ไม่ตอบตั้งแต่ 2026-12-16 (เครือข่ายย้ายไป 10.221.57.231) เครื่องนี้ตอนนี้อยู่บนเครือข่ายอื่น ดูแถว live บนสุด',
+        en: 'This PC\'s permanent address on the home Wi-Fi (two-tier) — present only on the SKYWORTH LAN; down since 2026-12-16 (network moved to 10.221.57.231); the machine is on another network now, see the live row on top' },
     { ip: '10.212.166.212', role: 'host', th: 'เครื่องนี้ — ที่อยู่บน Wi-Fi ของเครือข่ายก่อนหน้า (default route เดิมผ่าน 10.212.166.21) ใช้ไม่ได้แล้วตอนนี้',
         en: 'This PC — address on the previous network\'s Wi-Fi (old default route via 10.212.166.21); not usable now' },
     { ip: '192.168.108.128', role: 'guest', th: 'Mint VM เครื่องแรก (VMware) — ยังตอบ ping',
         en: 'First Mint VM (VMware) — still answers ping' },
-    { ip: '192.168.108.1', role: 'host', th: 'VMware VMnet8 (NAT) — ที่อยู่ฝั่งโฮสต์',
-        en: 'VMware VMnet8 (NAT) — host-side address' },
+    { ip: '192.168.108.1', role: 'host', th: 'VMware VMnet8 (NAT) — ที่อยู่ฝั่งโฮสต์; ตอบ :80/:445 (วัด 2026-12-16) เป็นค่า fallback ของเครื่องนี้เมื่อไม่มี route',
+        en: 'VMware VMnet8 (NAT) — host-side address; answers :80/:445 (measured 2026-12-16), this PC fallback when no route can be read' },
     { ip: '192.168.82.1', role: 'host', th: 'VMware VMnet1 (host-only)',
         en: 'VMware VMnet1 (host-only)' }
 ];
@@ -59,8 +59,8 @@ const STANDARD = [
 /* Measured down 2026-12-11 (ping,1s timeout). Keep the reason short: the row
    exists so someone who finds the address in an old file knows to replace it. */
 const RETIRED = [
-    { ip: '192.168.1.10', th: 'ที่อยู่เก่าของเครื่องนี้ (เขียนไว้ใน 05-machine.md) — ตอนนี้ดับแล้ว ใช้ 192.168.1.23',
-        en: "This PC's old address (still recorded in 05-machine.md) — down now; use 192.168.1.23" },
+    { ip: '192.168.1.10', th: 'ที่อยู่เก่าของเครื่องนี้ (เขียนไว้ใน 05-machine.md) — ดับแล้ว ใช้ 192.168.108.1 หรือแถว live บนสุด',
+        en: "This PC's old address (still recorded in 05-machine.md) — down; use 192.168.108.1 or the live row on top" },
     { ip: '192.168.1.37', th: 'เคยถูกเรียกว่า "the Windows host" ใน pagefix-wtpanel.js — ดับแล้ว',
         en: 'Once labelled "the Windows host" in pagefix-wtpanel.js — down' },
     { ip: '192.168.1.30', th: 'อุปเก่าบน LAN — ดับแล้ว', en: 'Old LAN device — down' },

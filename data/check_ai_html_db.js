@@ -10,4 +10,4 @@ for (const t of ['issues', 'fix_history', 'scan_runs']) {
   } catch (e) { console.log(t + ' ERR', e.message); }
 }
 
-// time: real 2026-12-11T07:27:44.695Z  |  warped 2026-12-11T07:27:45.784Z (+00:00:00.458)  |  5.0x  |  saved 0.458s  |  real 00:00:00.228  |  modelled 00:00:00.686  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.511Z  |  warped 2026-12-16T04:04:25.869Z (+00:00:13.142)  |  5.0x  |  saved 13.142s  |  real 00:00:06.571  |  modelled 00:00:19.713  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

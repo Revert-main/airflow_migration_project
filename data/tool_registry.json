@@ -4,7 +4,7 @@
  "updated": "2026-10-27",
  "machines": {
   "windows": {
-   "label": "Windows 11 host (192.168.1.10)",
+   "label": "Windows 11 host (THIS-DEKE)",
    "opencode_json": "F:/Users/User/.config/opencode/opencode.json",
    "mcp_path": "mcp.servers",
    "python": "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
@@ -41,7 +41,7 @@
     "wsl": {
      "command": [
       "/usr/bin/node",
-      "/mnt/c/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/mcp.cjs"
+      "/mnt/f/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/mcp.cjs"
      ]
     },
     "vm": {
@@ -78,7 +78,7 @@
     "wsl": {
      "command": [
       "/usr/bin/python3",
-      "/mnt/c/Users/User/win_code_mcp.py"
+      "/mnt/f/Users/User/win_code_mcp.py"
      ],
      "env": {
       "WIN_PORTAL": "http://127.0.0.1",
@@ -248,7 +248,7 @@
     "wsl": {
      "command": [
       "python3",
-      "/mnt/c/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py"
+      "/mnt/f/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py"
      ]
     },
     "vm": {
@@ -273,7 +273,7 @@
     "wsl": {
      "command": [
       "python3",
-      "/mnt/c/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py"
+      "/mnt/f/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py"
      ]
     }
    },
@@ -394,7 +394,7 @@
     "wsl": {
      "command": [
       "/usr/bin/python3",
-      "/mnt/c/Users/User/airflow_migration_project/data/disk_health_mcp.py"
+      "/mnt/f/Users/User/airflow_migration_project/data/disk_health_mcp.py"
      ]
     },
     "vm": {

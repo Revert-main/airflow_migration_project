@@ -74,4 +74,4 @@ text = text[:a] + new_gs + text[b:]
 path.write_text(text, encoding="utf-8", newline="\n")
 print("patched")
 
-# time: real 2026-12-11T07:27:44.763Z  |  warped 2026-12-11T07:27:45.986Z (+00:00:00.592)  |  5.0x  |  saved 0.592s  |  real 00:00:00.296  |  modelled 00:00:00.888  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.784Z  |  warped 2026-12-16T04:04:29.688Z (+00:00:15.688)  |  5.0x  |  saved 15.688s  |  real 00:00:07.844  |  modelled 00:00:23.532  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

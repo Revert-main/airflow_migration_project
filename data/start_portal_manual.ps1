@@ -9,4 +9,4 @@ $p = Start-Process -FilePath $node -ArgumentList ('"' + (Join-Path $here 'server
                     -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
 "pid=" + $p.Id
 
-# time: real 2026-12-11T07:27:44.916Z  |  warped 2026-12-11T07:27:46.446Z (+00:00:00.899)  |  5.0x  |  saved 0.899s  |  real 00:00:00.449  |  modelled 00:00:01.348  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.148Z  |  warped 2026-12-16T04:04:30.779Z (+00:00:16.415)  |  5.0x  |  saved 16.415s  |  real 00:00:08.208  |  modelled 00:00:24.623  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

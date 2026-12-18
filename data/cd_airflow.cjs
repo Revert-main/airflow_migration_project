@@ -219,4 +219,4 @@ child.on('exit', (code, signal) => {
     process.exit(keepGoing ? 0 : (code === null ? 1 : code));
 });
 
-// time: real 2026-12-11T07:27:44.693Z  |  warped 2026-12-11T07:27:45.778Z (+00:00:00.454)  |  5.0x  |  saved 0.454s  |  real 00:00:00.226  |  modelled 00:00:00.680  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.508Z  |  warped 2026-12-16T04:04:25.859Z (+00:00:13.135)  |  5.0x  |  saved 13.135s  |  real 00:00:06.568  |  modelled 00:00:19.703  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

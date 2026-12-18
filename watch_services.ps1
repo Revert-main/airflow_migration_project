@@ -37,6 +37,26 @@ $LogDir  = Join-Path $Project 'logs'
 New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
 $Log = Join-Path $LogDir 'watch_services.log'
 $Reaper = Join-Path $Project 'reap_orphans.ps1'
+
+# Single-instance guard (added 2026-12-13). The task fires on a logon trigger
+# with Repetition=PT1M, so a stopped or killed watchdog is replaced within a
+# minute, and nothing stopped a second one from starting WHILE the first was
+# alive. Two watchdogs then fight over the same services: one launches a
+# service, the other judges it not-answering yet and restarts it, and five
+# services churned up/down for hours (measured 2026-12-13: three
+# watch_services processes alive at once, logs showing the same service
+# restarted every pass). The FileStream is held for the life of this process,
+# which is exactly the guarantee wanted: a second instance exits at once.
+$WatchLockFile = Join-Path $LogDir 'watch_services.lock'
+$WatchLock = $null
+try {
+    $WatchLock = [System.IO.File]::Open($WatchLockFile, [System.IO.FileMode]::OpenOrCreate,
+        [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
+} catch {
+    $stamp = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [Globalization.CultureInfo]::InvariantCulture)
+    try { Add-Content -LiteralPath $Log -Value "$stamp  another watchdog holds the lock -- exiting" -Encoding UTF8 } catch { }
+    exit 0
+}
 # Circuit breaker state (added 2026-12-12). The watchdog records every restart
 # attempt per service and stops trying when a service dies too often inside a
 # short window, so a sick service cannot be hammered forever. The state also
@@ -47,6 +67,11 @@ $CircuitWindowSec = 600        # deaths inside this window count together
 $CircuitMaxFailures = 6        # then the breaker opens
 $CircuitOpenSec = 900          # how long an open breaker waits before a retry
 $DeadManFile = Join-Path $Project 'infinity_memory\watchdog_deadman'
+# One tiny write per step (2026-12-15): when the watchdog stops ticking, the
+# stage file says which step the last pass reached while the deadman says
+# when -- the difference between "wedge in the reaper" and "wedge in a probe"
+# is otherwise invisible from outside the process.
+$StageFile = Join-Path $Project 'logs\watch_stage'
 $circuit = @{}
 if (Test-Path $CircuitStateFile) {
     try { $circuit = (Get-Content $CircuitStateFile -Raw | ConvertFrom-Json -AsHashtable) } catch { $circuit = @{} }
@@ -57,6 +82,64 @@ function Save-Circuit {
         $tmp = "$CircuitStateFile.tmp"
         $circuit | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $tmp -Encoding UTF8
         Move-Item -LiteralPath $tmp -Destination $CircuitStateFile -Force
+    } catch { }
+}
+
+# The reaper runs on a threadpool thread with a 30s bound (2026-12-15). Its
+# Get-CimInstance Win32_Process is an RPC call into WMI, and under RAM-pressure
+# WMI stopped answering entirely: the reaper froze THIS watchdog from 12:28:45
+# (deadman stuck at 12:27:25, zero CPU, no children, no connections -- a
+# hung-RPC signature; WMI measured healthy again 12 minutes later, but the
+# in-flight call never returned). An in-process `& $Reaper` cannot be timed
+# out, so it moved to Start-ThreadJob: a wedged WMI call then leaks one
+# background thread instead of stopping the recorder, and Wait-Job -Timeout
+# keeps every pass inside 30 extra seconds. No process is spawned -- the
+# spawn path wedged this watchdog twice, 2026-12-14 and 2026-12-15.
+function Invoke-Reaper {
+    $job = $null
+    try {
+        $job = Start-ThreadJob -ScriptBlock { param($r) & $r -Quiet *>&1 | Out-String } -ArgumentList $Reaper -ErrorAction Stop
+        if (Wait-Job -Job $job -Timeout 30) {
+            $out = Receive-Job -Job $job -ErrorAction SilentlyContinue | Out-String
+            if ($out -match 'reaped (\d+)') { Say ("REAP  " + $Matches[1] + " orphaned model runner(s) freed") }
+        } else {
+            Say 'reaper timed out after 30s (WMI not answering) -- pass continues, hung thread left in background'
+        }
+    } catch {
+        Say ('reaper start failed: ' + $_.Exception.Message)
+    }
+    if ($job) { Remove-Job -Job $job -Force -ErrorAction SilentlyContinue }
+}
+
+# The listener-pid lookup behind the circuit breaker is an in-process call into
+# the TCP table (NetTCPIP module), and under the 2026-12-15 RAM storm every
+# Get-NetTCPConnection took minutes: pass 4 spent 19 minutes between two
+# failure lines (13:50:38 -> 14:09:45) with five threads stuck in PageIn. The
+# same bound as the reaper: run the lookup on a threadpool thread, wait at most
+# 10s, and record pid 0 on timeout -- pid 0 already means "count every death"
+# in Note-Failure, and the supervisor walks services independently of the
+# circuit, so a slow lookup can silence a recording but never a repair.
+function Get-ListenerPid($url) {
+    $job = $null
+    try {
+        $port = [int]($url -replace '^https?://[^:/]+(?::(\d+))?.*', '$1')
+        $job = Start-ThreadJob -ScriptBlock { param($p) (Get-NetTCPConnection -State Listen -LocalPort $p -ErrorAction SilentlyContinue | Select-Object -First 1).OwningProcess } -ArgumentList $port -ErrorAction Stop
+        if (Wait-Job -Job $job -Timeout 10) {
+            $o = Receive-Job -Job $job -ErrorAction SilentlyContinue
+            if ($o) { return [int]$o }
+        }
+        return 0
+    } catch {
+        return 0
+    } finally {
+        if ($job) { Remove-Job -Job $job -Force -ErrorAction SilentlyContinue }
+    }
+}
+
+function Set-Stage($s) {
+    try {
+        (Get-Date).ToString('HH:mm:ss', [Globalization.CultureInfo]::InvariantCulture) + ' ' + $s |
+            Set-Content -LiteralPath $StageFile -Encoding UTF8
     } catch { }
 }
 
@@ -71,14 +154,18 @@ function Say($msg) {
     if (-not $Quiet) { Write-Host $msg }
 }
 
+# Probe timeout 30s (raised from 10s on 2026-12-14): under RAM pressure the
+# python services answer in 4-20s while fully alive (measured infinity-api
+# 16.9s), so a 10s probe declared healthy services DOWN and the restart storm
+# made the pressure worse. Slowness is not death; only silence is.
 function Test-Url($url) {
     try {
         # https entries here are the local :443 front with a self-signed cert
         # (added 2026-12-12); without the skip every pass reports it DOWN.
         if ($url -like 'https://*') {
-            $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 10 -SkipCertificateCheck -ErrorAction Stop
+            $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 30 -SkipCertificateCheck -ErrorAction Stop
         } else {
-            $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
+            $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 30 -ErrorAction Stop
         }
         return ($r.StatusCode -eq 200)
     } catch { return $false }
@@ -146,7 +233,7 @@ $Watch = @(
     # models and files all proxy here. Watch the answer, not the port.
     @{ Name = 'wtagent'; Url = 'http://127.0.0.1:8192/health' }
     # UP-0008: the stdio-only duo MCP child died with its opencode session.
-    # :8193 answers only while the long-lived HTTP front over the same 20
+    # :8193 answers only while the long-lived HTTP front over the same 26
     # handlers is alive, so it belongs in the same watch table as the others.
     @{ Name = 'duo-http'; Url = 'http://127.0.0.1:8193/health' }
     # :8194 answers only while the firefox-http front over the 3
@@ -154,7 +241,7 @@ $Watch = @(
     # proxies here). Same single-launcher rule as duo-http above.
     @{ Name = 'firefox-http'; Url = 'http://127.0.0.1:8194/health' }
     # UP-0008 follow-up: the gateway is a child of the desktop app, so it can
-    # disappear without the desktop app being restarted. Its 20 duo tools and
+    # disappear without the desktop app being restarted. Its 26 duo tools and
     # the bridge config are useless while it is down. start_all now owns the
     # fixed start block, so this entry only adds the health signal.
     @{ Name = 'opencode-gateway'; Url = 'http://127.0.0.1:4096/' }
@@ -162,6 +249,12 @@ $Watch = @(
     # path answers without touching the portal, so a dead proxy is visible
     # even while :80 is up. Self-signed cert -> Test-Url skips validation.
     @{ Name = 'https-443'; Url = 'https://127.0.0.1:443/__https_health' }
+    # Added 2026-12-12 after a port audit: control-panel (:8000) was in
+    # start_all but never watched, and screensys (:8097, duo eyes/hands)
+    # was in neither table, so both died silently when their processes
+    # ended. Names match start_all's service table exactly.
+    @{ Name = 'control-panel'; Url = 'http://127.0.0.1:8000/' }
+    @{ Name = 'screensys'; Url = 'http://127.0.0.1:8097/status' }
 )
 
 # Parenthesised. `Say 'a' + $x` passes the '+' as Say's second positional argument and
@@ -181,8 +274,9 @@ if ($Once) {
     }
     $down = @($Watch | Where-Object { -not (Test-Url $_.Url) } | ForEach-Object { $_.Name })
     if ($down.Count) {
-        Say ('startup check: down -> ' + ($down -join ', ') + '  handing over to start_all.ps1')
-        & (Join-Path $Project 'start_all.ps1') -Quiet | Out-Null
+        Say ('startup check: down -> ' + ($down -join ', ') + '  delegating to SaraInfinity-StartAll (boot) + auto_supervisor (5-min)')
+        # No spawn here either (2026-12-15): same wedge class as the loop below;
+        # boot repair is already owned by the SaraInfinity-StartAll boot trigger.
         $still = @($Watch | Where-Object { -not (Test-Url $_.Url) } | ForEach-Object { $_.Name })
         if ($still.Count) { Say ('ERROR after start_all: ' + ($still -join ', ')) } else { Say 'startup check: all up' }
     } else {
@@ -190,10 +284,7 @@ if ($Once) {
     }
     # Reaped at startup too, because the box may have been restarted mid-load and left
     # runners behind before anything was watching.
-    if (Test-Path $Reaper) {
-        $out = & $Reaper -Quiet 2>&1 | Out-String
-        if ($out -match 'reaped (\d+)') { Say ('startup reap: ' + $Matches[1] + ' orphaned model runner(s) freed') }
-    }
+    if (Test-Path $Reaper) { Invoke-Reaper }
     exit 0
 }
 
@@ -207,12 +298,8 @@ while ($true) {
     # reports. Two of them were found holding 12 GB on 2026-09-30. The reaper only touches
     # llama-server whose parent is gone and whose port has no client, so the live LM Studio
     # backend is never at risk.
-    if (Test-Path $Reaper) {
-        try {
-            $out = & $Reaper -Quiet 2>&1 | Out-String
-            if ($out -match 'reaped (\d+)') { Say ("REAP  " + $Matches[1] + " orphaned model runner(s) freed") }
-        } catch { Say ('reaper failed: ' + $_.Exception.Message) }
-    }
+    Set-Stage ("pass {0}: reaper" -f $pass)
+    if (Test-Path $Reaper) { Invoke-Reaper }
 
     # One launcher call per pass, not one per down service. start_all.ps1 walks the
     # whole service table every time, so three down services used to mean three full
@@ -225,6 +312,7 @@ while ($true) {
     # the check that was missing when the watchdog stopped for 43+ minutes on
     # 2026-12-11 and nobody noticed (heartbeat lines, shifts, minutes ago).
     try { (Get-Date).ToString('o') | Set-Content -LiteralPath $DeadManFile -Encoding UTF8 } catch { }
+    Set-Stage ("pass {0}: probes" -f $pass)
     $down = @($Watch | Where-Object { -not (Test-Url $_.Url) })
     if ($down.Count) {
         # Circuit gate: services whose breaker is open are left alone this pass.
@@ -242,14 +330,31 @@ while ($true) {
             $names = ($actionable | ForEach-Object { $_.Name }) -join ', '
             Say ("DOWN  {0}  -- restarting" -f $names)
             if (-not $DryRun) {
-                & (Join-Path $Project 'start_all.ps1') -Quiet -ReadyTimeoutSec $ReadyTimeoutSec | Out-Null
+                # No spawn from here, ever (2026-12-15): the start_all call
+                # wedged this watchdog TWICE -- 14-Dec (`& pwsh ... | Out-Null`)
+                # and 15-Dec 11:50:57 (Start-Process + a 600s bound that was
+                # never reached: no child process ever existed, no next log
+                # line, deadman frozen 28 min). Both wedges landed exactly when
+                # the box was under RAM pressure and services were dying -- the
+                # one moment this process must NOT freeze, because the deadman
+                # is how anyone tells a live watchdog from a dead one. Spawn
+                # measured fine seconds later (6.6s) and F: was Healthy, so
+                # the block is stress-timed and cannot be reproduced on demand:
+                # the only fix that cannot wedge is not spawning at all.
+                # Repairs have owners already: the auto_supervisor DAG walks
+                # start_all every 5 minutes (verified active, */5 * * * *,
+                # scheduler healthy 2026-12-15 12:21) and SaraInfinity-StartAll
+                # runs the same walk at boot. This watchdog's job is to NOTICE
+                # and record, which needs no child process.
+                Say ("repair delegated to auto_supervisor (5-min start_all walk) -- watchdog records only ({0} down)" -f $actionable.Count)
             } else {
-                Say 'dryrun: start_all.ps1 would be called now'
+                Say 'dryrun: auto_supervisor would repair this within 5 min'
             }
 
             # Wait for the answer, not for the port. Restarting and declaring victory
             # immediately is how a watchdog ends up reporting "restarted" every minute for a
             # service that never comes back.
+            Set-Stage ("pass {0}: waiting for back" -f $pass)
             $until = (Get-Date).AddSeconds($ReadyTimeoutSec)
             $still = @()
             while ((Get-Date) -lt $until) {
@@ -261,12 +366,10 @@ while ($true) {
             foreach ($b in $back) { Note-Recovered $b.Name }
             foreach ($s in $still) {
                 # The child pid behind the service, so the same dying process
-                # is counted once even if ten passes see it down.
-                $pid_ = 0
-                try {
-                    $conn = Get-NetTCPConnection -State Listen -LocalPort ($s.Url -replace '^https?://[^:/]+(?::(\d+))?.*', '$1') -ErrorAction SilentlyContinue | Select-Object -First 1
-                    if ($conn) { $pid_ = $conn.OwningProcess }
-                } catch { }
+                # is counted once even if ten passes see it down. Bounded at
+                # 10s (Get-ListenerPid) -- an unbounded TCP-table call here
+                # stalled pass 4 for 19 minutes per service.
+                $pid_ = Get-ListenerPid $s.Url
                 Note-Failure $s.Name $pid_
             }
             if ($still.Count) { Save-Circuit }
@@ -281,5 +384,6 @@ while ($true) {
     # A heartbeat every 5 minutes makes a stuck watcher visible in the log. The old
     # once-an-hour line could leave a wedged process looking healthy for 59 minutes.
     if ($pass % 5 -eq 0) { Say ("still watching -- pass {0}, nothing down" -f $pass) }
+    Set-Stage ("pass {0}: sleep" -f $pass)
     Start-Sleep -Seconds $IntervalSec
 }

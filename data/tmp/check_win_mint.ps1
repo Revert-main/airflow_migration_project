@@ -53,4 +53,4 @@ Get-ChildItem 'K:\VMware\Mints\Mint-2' -File -ErrorAction SilentlyContinue | For
 "D:\VMware\VMs:"
 Get-ChildItem 'D:\VMware\VMs' -Directory -ErrorAction SilentlyContinue | ForEach-Object { "  $($_.FullName)" }
 
-# time: real 2026-12-11T07:27:44.953Z  |  warped 2026-12-11T07:27:46.558Z (+00:00:00.974)  |  5.0x  |  saved 0.974s  |  real 00:00:00.486  |  modelled 00:00:01.460  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.362Z  |  warped 2026-12-16T04:04:31.421Z (+00:00:16.844)  |  5.0x  |  saved 16.844s  |  real 00:00:08.422  |  modelled 00:00:25.266  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

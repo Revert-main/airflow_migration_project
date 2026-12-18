@@ -114,4 +114,4 @@ async function get(path, headers) {
   process.exit(fail === 0 ? 0 : 1);
 })();
 
-// time: real 2026-12-11T07:27:45.024Z  |  warped 2026-12-11T07:27:46.771Z (+00:00:01.116)  |  5.0x  |  saved 1.116s  |  real 00:00:00.557  |  modelled 00:00:01.673  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.524Z  |  warped 2026-12-16T04:04:31.908Z (+00:00:17.169)  |  5.0x  |  saved 17.169s  |  real 00:00:08.584  |  modelled 00:00:25.753  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -129,3 +129,5 @@ main().catch((e) => {
     console.error('verify crashed: ' + ((e && e.stack) || e));
     process.exit(2);
 });
+
+// time: real 2026-12-16T04:04:06.471Z  |  warped 2026-12-16T04:04:31.749Z (+00:00:17.062)  |  5.0x  |  saved 17.062s  |  real 00:00:08.531  |  modelled 00:00:25.593  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

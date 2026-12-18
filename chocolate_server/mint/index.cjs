@@ -58,6 +58,11 @@ const MINT_CANDIDATES = (process.env.MINT_ENDPOINTS || [
        00:0c:29:0f:5e:48 in vmnetdhcp.leases, ARP Reachable); .128 now
        Incomplete/dead. Measured: .129 answers /whoami.json, /forge/routes
        on :80 and :8080, and /pods.json on :18080. 2026-12-12: lease moved .129 -> .130 (measured .130 answers locally; .129/.128 timeout from Windows). */
+    /* 2026-12-16: lease is back on .128 - measured .128 answers /forge/routes
+       (200, 2763 B) while .129/.130 time out from Windows, so /localhtml and
+       every other proxied mint path 404'd with an empty route list. .128 goes
+       first; the rest stay as fallbacks for the next DHCP move. */
+    'http://192.168.108.128:80',
     'http://192.168.108.130:80',
     'http://192.168.108.129:80',
     'http://mint:80',

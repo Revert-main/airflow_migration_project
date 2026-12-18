@@ -1,0 +1,186 @@
+{
+ "at": "2026-12-13T10:10:31.410Z",
+ "budgetSec": 1200,
+ "drives": [
+  {
+   "root": "N:\\",
+   "ms": 1200088,
+   "newIps": 7,
+   "timedOut": true
+  }
+ ],
+ "stats": {
+  "files": 845848,
+  "dirs": 290,
+  "dirsSkipped": 2,
+  "withIp": 29,
+  "tooBig": 2,
+  "extSkipped": 9,
+  "unreadable": 0,
+  "timedOut": true
+ },
+ "byIp": {
+  "0.6.4.2": {
+   "count": 9,
+   "class": "unspecified",
+   "samples": [
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\fd\\aa83e64610cbb48864a4e73cafc3ecb4775724",
+     "line": 1960
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\f4\\3b80c3b82c59114cd2cd73ce9d25fe5637d788",
+     "line": 1942
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\f4\\60eaa040d12836b037102b2b25e5ec3b07e128",
+     "line": 1942
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\e4\\24e82c8aa5c72ac11e06eb245a63200e168485",
+     "line": 1960
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\dc\\9fbe12c986be0a621655d28dddeb9167a222ff",
+     "line": 1960
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\d6\\859d9f50e76ff46267c287a42c498a08c67e95",
+     "line": 1942
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\d2\\26f0f560b36ffcb6a81f4b05d4d5aa65cc245c",
+     "line": 1967
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\cd\\7e4575d7e36ce233d788a05af8e55fe47a7c4f",
+     "line": 1967
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\c7\\cb2938816f3c0cad83ed471547d5f94908a281",
+     "line": 1967
+    }
+   ]
+  },
+  "2.5.3.7": {
+   "count": 9,
+   "class": "public",
+   "samples": [
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\f4\\53acea588c01d6961825d5deb41ff6d2942b5d",
+     "line": 1795
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\f3\\baede8e959f6ea64e9edd234b69d2908775953",
+     "line": 1808
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\e6\\ddd574764085548955cb7de21b15698d1e3e80",
+     "line": 1801
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\e3\\c82abcd46c88f8760b2d349375cbbee0909634",
+     "line": 1795
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\da\\7cc54caeafbb756bf56e5171cf6540fb8f74d5",
+     "line": 1797
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\d5\\c02bc894e628d654e22f8b4fa6f0c14d974808",
+     "line": 1801
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\c7\\c3d3319edec5ce19f1a5d2995ce16cfe37edd4",
+     "line": 1801
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\c6\\146f8e197cc2513f69908c44a59a617f642f2d",
+     "line": 1801
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\c4\\46419073585b5a454d841e064ed42843f0e194",
+     "line": 1808
+    }
+   ]
+  },
+  "2.0.2.3": {
+   "count": 5,
+   "class": "public",
+   "samples": [
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\f3\\b88b8ca3f14ae67f8eedda64b0b81964d7701e",
+     "line": 1004
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\da\\66c2392e8521d8e1a2aa5cd089173ae2787440",
+     "line": 1001
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\d2\\6a3beb84410f276daa9f03dfc70a6ad1f34d21",
+     "line": 984
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\d2\\a999a044e9496221d08b8381070f7b3c0e7087",
+     "line": 1001
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\cd\\403b8b26e1a09cebc0cce7757fcec6be09605e",
+     "line": 993
+    }
+   ]
+  },
+  "7.4.2.6": {
+   "count": 4,
+   "class": "public",
+   "samples": [
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\ef\\159b894cfaa1fc22871adf57841921bba49a5e",
+     "line": 880
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\eb\\f3d9dc0d0b6786235de2bebd5d519f6cae4063",
+     "line": 882
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\d0\\36c419bec7695d9c5386e7e91d456fb522938f",
+     "line": 880
+    },
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\cd\\8b8a87e65f84c788228f90ce8f22668de6ff0e",
+     "line": 880
+    }
+   ]
+  },
+  "1.4.2.6": {
+   "count": 1,
+   "class": "public",
+   "samples": [
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\d5\\13d89e114a9817165d563675402423e0d21423",
+     "line": 1431
+    }
+   ]
+  },
+  "1.5.3.7": {
+   "count": 1,
+   "class": "public",
+   "samples": [
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\d5\\13d89e114a9817165d563675402423e0d21423",
+     "line": 1431
+    }
+   ]
+  },
+  "4.2.6.1": {
+   "count": 1,
+   "class": "public",
+   "samples": [
+    {
+     "file": "Users\\This-Project\\.local\\share\\opencode\\snapshot\\global\\dce36ea291df2f20410387c93cdb23fc8daa2b2f\\objects\\cd\\426d228579ab392be92cf55ec033b149dca09f",
+     "line": 612
+    }
+   ]
+  }
+ }
+}

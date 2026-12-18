@@ -65,4 +65,4 @@ async function amdInstall() {
 
 module.exports = { amdStart, amdStop, amdStatus, amdInstall };
 
-// time: real 2026-12-11T07:27:44.627Z  |  warped 2026-12-11T07:27:45.580Z (+00:00:00.322)  |  5.0x  |  saved 0.322s  |  real 00:00:00.160  |  modelled 00:00:00.482  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.419Z  |  warped 2026-12-16T04:04:25.593Z (+00:00:12.958)  |  5.0x  |  saved 12.958s  |  real 00:00:06.479  |  modelled 00:00:19.437  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

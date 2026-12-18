@@ -9,4 +9,4 @@ scripts.forEach((s, i) => {
   catch (e) { console.log('HOME_SCRIPT_FAIL[' + i + '] ' + e.message); process.exit(1); }
 });
 
-// time: real 2026-12-11T07:27:44.706Z  |  warped 2026-12-11T07:27:45.815Z (+00:00:00.478)  |  5.0x  |  saved 0.478s  |  real 00:00:00.239  |  modelled 00:00:00.717  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.117Z  |  warped 2026-12-16T04:04:27.688Z (+00:00:14.355)  |  5.0x  |  saved 14.355s  |  real 00:00:07.177  |  modelled 00:00:21.533  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

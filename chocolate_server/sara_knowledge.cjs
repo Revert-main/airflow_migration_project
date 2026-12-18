@@ -55,7 +55,10 @@ const PROJECT_DOCS = [
 ];
 
 const CODE_DIRS = ['dags', 'plugins', 'chocolate_server', 'pages', 'data', 'wsl_units', 'thiscode_agent'];
-const CODE_EXT = /\.(?:md|txt|py|pyi|js|jsx|ts|tsx|cjs|mjs|sql|html|htm|css|svg|json|yaml|yml|toml|ps1|sh|cfg|ini)$/i;
+/* jsonl is here because every memory store on this box is jsonl: the duo
+   permanent ledger, K:\duo_memory, K:\brain and the mimo journal. Without it
+   the MEMORY_ROOTS below index nothing but README files. */
+const CODE_EXT = /\.(?:md|txt|py|pyi|js|jsx|ts|tsx|cjs|mjs|jsonl|sql|html|htm|css|svg|json|yaml|yml|toml|ps1|sh|cfg|ini)$/i;
 const IGNORE_DIR = /node_modules|\.git$|\.venv|__pycache__|AppData|\.cache|logs$/i;
 const SECRET_NAME = /(?:token|secret|credential|password|\.env|web_tokens|auth)/i;
 const MAX_FILES = 5000;
@@ -79,6 +82,23 @@ function allowedSource(p) {
     const full = path.resolve(p);
     return SOURCE_ROOTS.some(root => full === root || full.startsWith(root + path.sep));
 }
+
+/* The box's own memory stores, indexed alongside the knowledge base.
+   Measured 2026-12-18: infinity_memory/sara_knowledge_sources.json does not
+   exist, so dynamicSources() is empty and NONE of these were reachable from
+   /sara -- the duo permanent ledger, Duo-Mimo-Infinity's long-term store, the
+   whatisthis memory tree and the mimo journal answered no question at all,
+   while duo recall already reads them. Read-only, existence-checked (K: and
+   H: are removable drives), and bounded by the same walk depth, MAX_FILES
+   and per-file MAX_BYTES as every other source. */
+const MEMORY_ROOTS = [
+    { root: 'C:\\memory', label: 'ledger' },                  /* duo permanent ledger.jsonl + README */
+    { root: 'C:\\knowledge', label: 'duo-knowledge' },        /* duo knowledge files (54 .md) */
+    { root: 'C:\\mimo_infinity\\learning', label: 'mimo-learning' }, /* mimo daily journal + digests */
+    { root: 'K:\\duo_memory', label: 'duo-memory' },          /* Duo-Mimo-Infinity long-term store */
+    { root: 'K:\\brain', label: 'brain' },                    /* brain jsonl notes */
+    { root: 'H:\\whatisthis-memory', label: 'whatisthis-memory' } /* whatisthis assistant/knowledge/outbox */
+];
 
 function addSource(input) {
     const p = String(input || '').trim();
@@ -132,6 +152,16 @@ function collectSources() {
             if (fs.statSync(p).isDirectory()) walk(p, 'extra/' + path.basename(p), out, 0);
             else out.push({ file: p, label: 'extra/' + path.basename(p) });
         } catch (_) { /* a stale source is ignored rather than breaking search */ }
+    }
+    /* Memory stores are gathered the same way, under their own label so a hit
+       can be attributed to the store it came from. An offline drive or a
+       deleted folder is skipped, never fatal: the index must still answer
+       when K: or H: is not mounted. */
+    for (const m of MEMORY_ROOTS) {
+        try {
+            if (!fs.existsSync(m.root)) continue;
+            walk(m.root, 'memory/' + m.label, out, 0);
+        } catch (_) { /* an unreadable store is skipped, not fatal */ }
     }
     return out;
 }

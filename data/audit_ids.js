@@ -17,4 +17,4 @@ console.log('pages=' + files.length + ' · with missing ids=' + issues.length);
 issues.forEach(i => console.log('  ' + i.f.padEnd(24) + i.missing.join(' ')));
 console.log(issues.length === 0 ? 'ID_AUDIT_CLEAN' : 'ID_ISSUES ' + issues.length);
 
-// time: real 2026-12-11T07:27:44.670Z  |  warped 2026-12-11T07:27:45.708Z (+00:00:00.407)  |  5.0x  |  saved 0.407s  |  real 00:00:00.203  |  modelled 00:00:00.610  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.476Z  |  warped 2026-12-16T04:04:25.763Z (+00:00:13.071)  |  5.0x  |  saved 13.071s  |  real 00:00:06.536  |  modelled 00:00:19.607  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

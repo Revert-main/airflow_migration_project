@@ -1,8 +1,8 @@
 {
  "ok": true,
- "at": "2026-11-15T10:17:00.336300Z",
- "file_count": 1147,
- "inventory_age_days": 14.4,
+ "at": "2026-12-13T10:17:01.634751Z",
+ "file_count": 1680,
+ "inventory_age_days": 17.3,
  "stale": true,
  "dotless_count": 6,
  "dotless_sample": [
@@ -13,20 +13,21 @@
   "this_project.egg-info/PKG-INFO",
   "VERSION"
  ],
- "multi_dot_count": 172,
+ "multi_dot_count": 345,
  "multi_dot_sample": [
   ".foundry/.deployment.json",
+  ".gitignore.bak-nodetemplate-20261101",
+  ".mcp.json",
   ".opencode/opencode.json.bak-20261014",
   ".opencode/opencode.json.bak-20261014-minifix",
   ".opencode/opencode.json.bak-model-20261021",
   ".opencode/opencode.json.bak-repair-20261021-214657",
   ".opencode/opencode.json.bak-unlock",
   ".secrets.local.json",
-  "auto_runner_server.py.bak-20261016-winrm",
-  "chocolate_server/botphotal/index.cjs.bak-20261014-bunny",
-  "chocolate_server/botphotal/index.cjs.bak-20261015-v2health"
+  "AGENTS.md.bak-20261109-shiftlog"
  ],
  "binary_exts_seen": [
+  ".exe",
   ".jpg",
   ".png",
   ".zip"
@@ -34,51 +35,51 @@
  "top_exts": [
   [
    ".py",
-   283
+   368
   ],
   [
    ".json",
-   128
+   200
   ],
   [
    ".html",
-   120
+   135
   ],
   [
-   ".cjs",
-   80
-  ],
-  [
-   ".md",
-   70
+   ".bak-20261109-lineart",
+   107
   ],
   [
    ".ps1",
-   53
+   100
   ],
   [
-   ".svg",
-   38
+   ".md",
+   91
   ],
   [
-   ".js",
-   37
-  ],
-  [
-   ".txt",
-   23
-  ],
-  [
-   ".sh",
-   22
+   ".cjs",
+   86
   ],
   [
    ".log",
-   19
+   58
   ],
   [
-   ".css",
-   16
+   ".svg",
+   42
+  ],
+  [
+   ".js",
+   41
+  ],
+  [
+   ".yml",
+   34
+  ],
+  [
+   ".png",
+   26
   ]
  ]
 }

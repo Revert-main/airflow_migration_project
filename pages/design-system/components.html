@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system - component gallery</title>
+<link rel="stylesheet" href="./tokens.css">
+<style>
+/* Component gallery -- every block below is built ONLY from tokens.css.
+ * No magic numbers: sizes, colours, radii, layers all come from a token,
+ * which is what makes the same file render identically on Windows and Ubuntu. */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--wt-bg);color:var(--wt-txt);
+  font:var(--wt-fs-body)/1.5 var(--wt-font);
+  display:flex;flex-direction:column;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--wt-blue);outline-offset:2px}
+
+/* ---- 1. TOP BAR ---------------------------------------------------------- */
+.topbar{
+  position:sticky;top:0;z-index:var(--wt-z-header);
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:10px var(--wt-pad-outer);
+  background:linear-gradient(180deg,rgba(16,27,54,.90),rgba(8,13,26,.90));
+  border-bottom:1px solid var(--wt-line);
+  box-shadow:var(--wt-frame-shadow);
+  backdrop-filter:blur(10px);
+}
+.topbar .brand{display:flex;align-items:center;gap:10px;min-width:0}
+.topbar .dot{width:10px;height:10px;border-radius:50%;background:var(--wt-here);
+  box-shadow:0 0 8px var(--wt-here);flex:0 0 auto}
+.topbar h1{font-size:var(--wt-fs-h);margin:0;font-weight:650;color:var(--wt-heading)}
+.topbar .sub{font-size:var(--wt-fs-xs);color:var(--wt-dim)}
+.topbar .spacer{margin-left:auto}
+.chip{
+  font-size:var(--wt-fs-xs);padding:4px 10px;border-radius:var(--wt-radius-pill);
+  background:var(--wt-panel2);border:1px solid var(--wt-line);color:var(--wt-dim);
+  white-space:nowrap;
+}
+.chip.ok{color:var(--wt-green);border-color:#1e5c4c}
+.btn{
+  min-height:var(--wt-hit);padding:5px 14px;cursor:pointer;
+  border:1px solid var(--wt-line);border-radius:var(--wt-radius-sm);
+  background:transparent;color:var(--wt-txt);
+  transition:border-color var(--wt-dur) var(--wt-ease),color var(--wt-dur) var(--wt-ease);
+}
+.btn:hover{border-color:var(--wt-blue);box-shadow:var(--wt-btn-shadow-hover)}
+.btn.primary{background:var(--wt-blue);border-color:var(--wt-blue);color:#04060d;font-weight:650}
+.btn.icon{min-width:var(--wt-hit);padding:5px 9px;font-size:13px}
+
+main{flex:1;min-height:0;overflow-y:auto;padding:var(--wt-gap) var(--wt-pad-outer);
+  display:grid;gap:var(--wt-gap);grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+  align-content:start}
+section{border:1px solid var(--wt-line);border-radius:var(--wt-radius);
+  background:var(--wt-panel);padding:var(--wt-pad-inner) var(--wt-pad-outer) var(--wt-pad-outer)}
+section > h2{font-size:12px;letter-spacing:.6px;text-transform:uppercase;
+  color:var(--wt-dim);margin:0 0 4px}
+section > .where{font-size:var(--wt-fs-xs);color:var(--wt-dim);opacity:.75;margin:0 0 12px}
+section > .where code{font-family:inherit;color:var(--wt-amber)}
+.wide{grid-column:1/-1}
+
+/* ---- 2. POPUP MENU ------------------------------------------------------- */
+.menuwrap{position:relative;display:inline-block}
+.menu{
+  position:absolute;top:calc(100% + 6px);left:0;z-index:var(--wt-z-popup);
+  min-width:250px;padding:6px;display:none;
+  background:var(--wt-panel-solid);border:1px solid var(--wt-line);
+  border-radius:var(--wt-radius);box-shadow:var(--wt-popup-shadow);
+}
+.menu.on{display:block}
+.menu .grp{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--wt-dim);padding:8px 10px 4px}
+.menu button{
+  display:flex;justify-content:space-between;gap:14px;width:100%;
+  padding:7px 10px;border:0;border-radius:var(--wt-radius-sm);
+  background:transparent;color:var(--wt-txt);cursor:pointer;text-align:left;
+  font-size:var(--wt-fs-sm);
+}
+.menu button:hover{background:var(--wt-panel2);color:var(--wt-blue)}
+.menu button .k{color:var(--wt-dim);font-size:var(--wt-fs-xs)}
+.menu hr{border:0;border-top:1px solid var(--wt-line);margin:6px 4px}
+
+/* ---- 3. FUNCTIONS STRIP -------------------------------------------------- */
+.fns{display:flex;flex-wrap:wrap;gap:8px}
+.fns .fn{display:flex;align-items:center;gap:7px;min-height:var(--wt-hit);
+  padding:5px 12px;border:1px solid var(--wt-line);border-radius:var(--wt-radius-sm);
+  background:var(--wt-panel2);color:var(--wt-txt);cursor:pointer;font-size:var(--wt-fs-sm)}
+.fns .fn:hover{border-color:var(--wt-accent);color:var(--wt-blue)}
+.fns .fn b{color:var(--wt-amber);font-weight:600}
+
+/* ---- 4. FILTER + VIEW ---------------------------------------------------- */
+.filterbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:8px;border:1px solid var(--wt-line);border-radius:var(--wt-radius-sm);
+  background:var(--wt-side)}
+.filterbar input[type=text]{flex:1;min-width:140px;min-height:var(--wt-hit);
+  padding:5px 10px;border:1px solid var(--wt-line);border-radius:var(--wt-radius-sm);
+  background:var(--wt-bg);color:var(--wt-txt)}
+.filterbar input[type=text]::placeholder{color:var(--wt-dim);opacity:.7}
+.viewtog{display:flex;border:1px solid var(--wt-line);border-radius:var(--wt-radius-sm);overflow:hidden}
+.viewtog button{min-height:var(--wt-hit);padding:5px 12px;border:0;background:transparent;
+  color:var(--wt-dim);cursor:pointer;font-size:var(--wt-fs-sm)}
+.viewtog button.on{background:var(--wt-blue);color:#04060d;font-weight:650}
+.count{font-size:var(--wt-fs-xs);color:var(--wt-dim);margin-left:auto}
+
+/* ---- 8. OBJECT LIST (grid/list views) ------------------------------------ */
+.objects{display:grid;gap:8px;margin-top:10px;list-style:none;padding:0}
+.objects.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.objects li{border:1px solid var(--wt-line);border-radius:var(--wt-radius-sm);
+  background:var(--wt-panel2);padding:9px 11px;font-size:var(--wt-fs-sm)}
+.objects li b{display:block;color:var(--wt-ink);font-weight:650}
+.objects li span{color:var(--wt-dim);font-size:var(--wt-fs-xs)}
+.objects.list li{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.objects.list li b{display:inline}
+.objects .state{padding:1px 8px;border-radius:var(--wt-radius-pill);font-size:10.5px;
+  border:1px solid var(--wt-line);color:var(--wt-dim)}
+.objects .state.live{color:var(--wt-green);border-color:#1e5c4c}
+
+/* ---- 9. OPEN/CLOSE CONTROLS ---------------------------------------------- */
+.controls{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.sw{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:var(--wt-fs-sm);color:var(--wt-dim)}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw .track{width:38px;height:20px;border-radius:var(--wt-radius-pill);
+  background:var(--wt-panel2);border:1px solid var(--wt-line);position:relative;
+  transition:background var(--wt-dur) var(--wt-ease)}
+.sw .track i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:var(--wt-dim);transition:transform var(--wt-dur) var(--wt-ease),background var(--wt-dur) var(--wt-ease)}
+.sw input:checked + .track{background:rgba(53,168,255,.28);border-color:var(--wt-blue)}
+.sw input:checked + .track i{transform:translateX(18px);background:var(--wt-blue)}
+.sw input:focus-visible + .track{outline:2px solid var(--wt-blue);outline-offset:2px}
+.disclosure{display:flex;align-items:center;gap:8px;min-height:var(--wt-hit);
+  padding:5px 12px;border:1px solid var(--wt-line);border-radius:var(--wt-radius-sm);
+  background:transparent;color:var(--wt-txt);cursor:pointer;font-size:var(--wt-fs-sm)}
+.disclosure .caret{transition:transform var(--wt-dur) var(--wt-ease);color:var(--wt-dim)}
+.disclosure[aria-expanded=true] .caret{transform:rotate(90deg);color:var(--wt-blue)}
+.xbtn{min-width:var(--wt-hit);min-height:var(--wt-hit);border:1px solid var(--wt-line);
+  border-radius:var(--wt-radius-sm);background:transparent;color:var(--wt-dim);cursor:pointer;font-size:14px}
+.xbtn:hover{color:var(--wt-txt);border-color:var(--wt-blue)}
+
+/* ---- 6. HELP POPOVER ----------------------------------------------------- */
+.helpwrap{position:relative;display:inline-block}
+.helppop{position:absolute;bottom:calc(100% + 8px);left:0;z-index:var(--wt-z-popup);
+  width:270px;padding:11px 13px;display:none;font-size:var(--wt-fs-sm);color:var(--wt-dim);
+  background:var(--wt-panel-solid);border:1px solid var(--wt-line);
+  border-radius:var(--wt-radius);box-shadow:var(--wt-popup-shadow);line-height:1.55}
+.helppop.on{display:block}
+.helppop b{color:var(--wt-ink)}
+
+/* ---- 5/7/10. LAYERS: modal, options drawer, bottom sheet ----------------- */
+.backdrop{position:fixed;inset:0;z-index:var(--wt-z-modal-bd);background:rgba(2,6,15,.58);
+  backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .18s ease}
+.backdrop.on{opacity:1;pointer-events:auto}
+.modal{position:fixed;inset:0;z-index:var(--wt-z-modal);display:none;
+  align-items:center;justify-content:center;padding:18px;pointer-events:none}
+.modal.on{display:flex}
+.modal .box{pointer-events:auto;width:var(--wt-modal-w);max-height:86vh;overflow:hidden;
+  display:flex;flex-direction:column;background:var(--wt-panel-solid);
+  border:1px solid var(--wt-line);border-radius:var(--wt-radius);box-shadow:var(--wt-popup-shadow)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:var(--wt-drawer-w);z-index:var(--wt-z-drawer);
+  background:var(--wt-panel-solid);border-left:1px solid var(--wt-line);
+  box-shadow:-14px 0 40px rgba(0,0,0,.45);transform:translateX(103%);
+  transition:transform var(--wt-dur) var(--wt-ease);display:flex;flex-direction:column}
+.drawer.on{transform:translateX(0)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:var(--wt-z-drawer);
+  max-height:70vh;overflow:auto;padding:14px var(--wt-pad-outer) 20px;
+  background:var(--wt-panel-solid);border-top:1px solid var(--wt-line);
+  border-radius:var(--wt-radius) var(--wt-radius) 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.45);
+  transform:translateY(103%);transition:transform var(--wt-dur) var(--wt-ease)}
+.sheet.on{transform:translateY(0)}
+.dlg-head{display:flex;align-items:center;gap:10px;padding:11px 16px;
+  border-bottom:1px solid var(--wt-line);flex:0 0 auto}
+.dlg-head h3{margin:0;font-size:14px;flex:1;color:var(--wt-ink)}
+.dlg-body{padding:14px 16px;overflow-y:auto;overscroll-behavior:contain;
+  font-size:var(--wt-fs-sm);color:var(--wt-dim);line-height:1.6}
+.dlg-body p{margin:0 0 10px}
+.optrow{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:9px 0;border-bottom:1px solid var(--wt-line)}
+.optrow:last-child{border-bottom:0}
+.optrow small{display:block;color:var(--wt-dim);opacity:.75;font-size:var(--wt-fs-xs)}
+
+/* ---- toasts -------------------------------------------------------------- */
+.toasts{position:fixed;top:84px;right:14px;z-index:var(--wt-z-toast);display:flex;
+  flex-direction:column;gap:8px;max-width:min(340px,90vw);pointer-events:none}
+.toast{pointer-events:auto;display:flex;gap:8px;align-items:flex-start;
+  background:var(--wt-panel-solid);border:1px solid var(--wt-line);
+  border-left:3px solid var(--wt-blue);border-radius:8px;padding:9px 12px;
+  font-size:var(--wt-fs-sm);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.toast.ok{border-left-color:var(--wt-green)}
+</style>
+</head>
+<body>
+
+<!-- 1. TOP BAR: sticky chrome, sits at --wt-z-header, below every popup layer -->
+<header class="topbar">
+  <div class="brand">
+    <span class="dot" title="live"></span>
+    <div>
+      <h1>Design System</h1>
+      <div class="sub">component gallery - tokens.css is the only input</div>
+    </div>
+  </div>
+  <span class="chip ok">tokens: 41</span>
+  <span class="chip">z-scale: 14 layers</span>
+  <span class="spacer"></span>
+  <button class="btn" id="helpBtn" aria-expanded="false">Help</button>
+  <button class="btn" id="optBtn" aria-expanded="false">Options &#9662;</button>
+
+  <!-- 2. POPUP MENU: topmost layer (--wt-z-popup), closes on outside click / Esc -->
+  <div class="menuwrap">
+    <div class="menu" id="optMenu" role="menu" aria-label="Options">
+      <div class="grp">View</div>
+      <button role="menuitem" data-toast="Layout: compact applied">Layout<span class="k">compact</span></button>
+      <button role="menuitem" data-toast="Theme: system followed">Theme<span class="k">system</span></button>
+      <hr>
+      <div class="grp">System</div>
+      <button role="menuitem" data-toast="Design system source opened">Design System<span class="k">tokens, layers</span></button>
+      <button role="menuitem" data-toast="Settings are a drawer, not a page">Settings<span class="k">drawer</span></button>
+      <hr>
+      <button role="menuitem" data-toast="Reset is destructive - confirm first">Reset<span class="k">danger</span></button>
+    </div>
+  </div>
+
+  <!-- 6. HELP POPOVER: same popup layer, anchored to its opener -->
+  <div class="helpwrap">
+    <div class="helppop" id="helpPop" role="tooltip">
+      <b>Every block on this page</b> is drawn from tokens.css: colours, sizes,
+      radii, the z-scale and motion. Copy the folder, keep the names, and a new
+      program on Windows or Ubuntu inherits this look without a build step.
+      Esc closes any layer; the backdrop click closes the top one only.
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- 3. FUNCTIONS: one strip of repeat actions -->
+  <section>
+    <h2>Functions</h2>
+    <p class="where">repeat actions in one strip - <code>.fns .fn</code></p>
+    <div class="fns">
+      <button class="fn" data-toast="Indexed 0 files - demo"><b>&#8635;</b> reindex</button>
+      <button class="fn" data-toast="Conversation cleared - demo"><b>&#128465;</b> reset</button>
+      <button class="fn" data-toast="Exported to clipboard - demo"><b>&#8681;</b> export</button>
+      <button class="fn" data-toast="Panel pinned - demo"><b>&#128204;</b> pin</button>
+    </div>
+  </section>
+
+  <!-- 4. FILTER + VIEW: filter input, list/grid toggle, live count -->
+  <section>
+    <h2>Filter view</h2>
+    <p class="where">filter bar + view toggle - <code>.filterbar</code>, <code>.viewtog</code></p>
+    <div class="filterbar">
+      <input type="text" id="flt" placeholder="Filter by name or group..." aria-label="Filter objects">
+      <div class="viewtog" role="group" aria-label="View mode">
+        <button id="vList" class="on" aria-pressed="true">List</button>
+        <button id="vGrid" aria-pressed="false">Grid</button>
+      </div>
+      <span class="count" id="fltCount">4 objects</span>
+    </div>
+
+    <!-- 8. OBJECT: rows carry name, group and a live state pill -->
+    <ul class="objects list" id="objs">
+      <li data-g="system"><b>airflow</b><span>system</span><span class="state live">live</span></li>
+      <li data-g="system"><b>portal</b><span>system</span><span class="state live">live</span></li>
+      <li data-g="media"><b>music</b><span>media</span><span class="state">idle</span></li>
+      <li data-g="media"><b>gallery</b><span>media</span><span class="state">idle</span></li>
+    </ul>
+  </section>
+
+  <!-- 9. OPEN/CLOSE CONTROLS: switch, disclosure, close button -->
+  <section>
+    <h2>Open / close</h2>
+    <p class="where">toggle, disclosure, close - <code>.sw</code>, <code>.disclosure</code>, <code>.xbtn</code></p>
+    <div class="controls">
+      <label class="sw"><input type="checkbox" id="webSw" checked><span class="track"><i></i></span><span>web search</span></label>
+      <label class="sw"><input type="checkbox"><span class="track"><i></i></span><span>auto-scroll</span></label>
+      <button class="disclosure" id="discBtn" aria-expanded="false" aria-controls="discBody">
+        <span class="caret">&#9656;</span> advanced
+      </button>
+      <button class="xbtn" data-toast="Closed - demo" title="Close">&times;</button>
+    </div>
+    <p id="discBody" hidden style="margin:10px 0 0;font-size:var(--wt-fs-xs);color:var(--wt-dim)">
+      Disclosure content: hidden, never removed - the row keeps its ids so scripts
+      can keep writing into it while it is closed.
+    </p>
+  </section>
+
+  <!-- 5. WINDOW: modal over shared backdrop, focus returns to the opener -->
+  <section>
+    <h2>Window</h2>
+    <p class="where">modal layer 1020 over backdrop 1010 - <code>.modal</code></p>
+    <div class="controls">
+      <button class="btn primary" id="modalBtn">Open window</button>
+      <button class="btn" id="drawerBtn">Open slide panel</button>
+      <button class="btn" id="sheetBtn">Open bottom sheet</button>
+      <button class="btn" id="toastBtn">Show toast</button>
+    </div>
+  </section>
+
+  <!-- 7. OPTIONS: a slide-over drawer, settings live in layers not pages -->
+  <section class="wide">
+    <h2>Options</h2>
+    <p class="where">drawer 1000 over backdrop 990, own scroll - <code>.drawer</code></p>
+    <p style="margin:0;font-size:var(--wt-fs-sm);color:var(--wt-dim)">
+      Options open in the right slide-over (<b>Options &#9662;</b> in the top bar),
+      Help opens the popover, Window opens the modal - three layers, one scale,
+      Escape always closes the top one only.
+    </p>
+  </section>
+
+</main>
+
+<!-- shared layers: one backdrop, one modal, one drawer, one sheet, one toast stack -->
+<div class="backdrop" id="backdrop"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="box">
+    <div class="dlg-head">
+      <h3 id="modalTitle">Confirm</h3>
+      <button class="xbtn" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="dlg-body">
+      <p>This window sits in the modal layer (<b>z1020</b>) above the sticky top
+      bar (<b>z200</b>). The backdrop is shared with the drawer and the sheet.</p>
+      <p>Body scroll is locked while it is open, focus moved in on open and
+      returns to <b>Open window</b> on close.</p>
+      <div class="controls">
+        <button class="btn primary" data-close>Confirm</button>
+        <button class="btn" data-close>Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="dlg-head">
+    <h3 id="drawerTitle">Options</h3>
+    <button class="xbtn" data-close aria-label="Close">&times;</button>
+  </div>
+  <div class="dlg-body">
+    <div class="optrow"><span>Web search<small>search the web with every question</small></span>
+      <label class="sw"><input type="checkbox" checked><span class="track"><i></i></span></label></div>
+    <div class="optrow"><span>Compact layout<small>denser rows in lists and tables</small></span>
+      <label class="sw"><input type="checkbox"><span class="track"><i></i></span></label></div>
+    <div class="optrow"><span>Reduce motion<small>honours the OS setting as well</small></span>
+      <label class="sw"><input type="checkbox" checked><span class="track"><i></i></span></label></div>
+    <div class="optrow"><span>Accent colour<small>--wt-blue from tokens.css</small></span>
+      <select class="btn" aria-label="Accent"><option>blue #35a8ff</option><option>green #3ff5a7</option><option>amber #ffd23f</option></select></div>
+    <div class="controls" style="margin-top:14px">
+      <button class="btn primary" data-close>Save</button>
+      <button class="btn" data-close>Cancel</button>
+    </div>
+  </div>
+</aside>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Bottom sheet">
+  <div class="dlg-head" style="border:0;padding:4px 0 10px">
+    <h3>Bottom sheet</h3>
+    <button class="xbtn" data-close aria-label="Close">&times;</button>
+  </div>
+  <div class="dlg-body" style="padding:0">
+    <p>Narrow screens get the same content as a bottom sheet: same tokens,
+    same backdrop, same Escape rule - only the anchor changes.</p>
+    <div class="controls"><button class="btn" data-close>Close</button></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var backdrop = document.getElementById('backdrop');
+  var layers = []; /* {el, opener} - one stack, top layer closes first */
+
+  function openLayer(el, opener) {
+    layers.push({ el: el, opener: opener || document.activeElement });
+    backdrop.classList.add('on');
+    el.classList.add('on');
+    document.body.style.overflow = 'hidden';
+    var f = el.querySelector('button,input,select,textarea,[href]');
+    if (f) { try { f.focus(); } catch (e) {} }
+  }
+
+  function closeTop() {
+    var top = layers.pop();
+    if (!top) return;
+    top.el.classList.remove('on');
+    if (!layers.length) {
+      backdrop.classList.remove('on');
+      document.body.style.overflow = '';
+    }
+    if (top.opener && top.opener.focus) { try { top.opener.focus(); } catch (e) {} }
+  }
+
+  backdrop.addEventListener('click', closeTop);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') { closeTop(); closePopups(); }
+  });
+  document.addEventListener('click', function (ev) {
+    var c = ev.target.closest && ev.target.closest('[data-close]');
+    if (c) { ev.preventDefault(); closeTop(); }
+  });
+
+  /* popups: menu + help popover (their own rules, not the layer stack) */
+  var menu = document.getElementById('optMenu');
+  var optBtn = document.getElementById('optBtn');
+  var helpPop = document.getElementById('helpPop');
+  var helpBtn = document.getElementById('helpBtn');
+
+  function closePopups() {
+    menu.classList.remove('on'); optBtn.setAttribute('aria-expanded', 'false');
+    helpPop.classList.remove('on'); helpBtn.setAttribute('aria-expanded', 'false');
+  }
+  function togglePopup(btn, pop) {
+    var on = pop.classList.toggle('on');
+    btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+  optBtn.addEventListener('click', function (ev) { ev.stopPropagation(); var was = menu.classList.contains('on'); closePopups(); if (!was) togglePopup(optBtn, menu); });
+  helpBtn.addEventListener('click', function (ev) { ev.stopPropagation(); var was = helpPop.classList.contains('on'); closePopups(); if (!was) togglePopup(helpBtn, helpPop); });
+  document.addEventListener('click', function (ev) {
+    if (!ev.target.closest('.menuwrap') && !ev.target.closest('.helpwrap')) closePopups();
+  });
+
+  /* layer openers */
+  document.getElementById('modalBtn').addEventListener('click', function () { openLayer(document.getElementById('modal'), this); });
+  document.getElementById('drawerBtn').addEventListener('click', function () { openLayer(document.getElementById('drawer'), this); });
+  document.getElementById('sheetBtn').addEventListener('click', function () { openLayer(document.getElementById('sheet'), this); });
+  document.getElementById('optBtn').addEventListener('dblclick', function () { openLayer(document.getElementById('drawer'), this); });
+
+  /* toast */
+  function toast(text, kind) {
+    var box = document.getElementById('toasts');
+    var t = document.createElement('div');
+    t.className = 'toast' + (kind ? ' ' + kind : '');
+    t.textContent = text;
+    box.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 3500);
+  }
+  document.getElementById('toastBtn').addEventListener('click', function () { toast('Saved - toasts stack top-right.', 'ok'); });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-toast]');
+    if (b) toast(b.getAttribute('data-toast'), 'ok');
+  });
+
+  /* filter + view */
+  var flt = document.getElementById('flt');
+  var objs = document.getElementById('objs');
+  var count = document.getElementById('fltCount');
+  function applyFilter() {
+    var q = (flt.value || '').trim().toLowerCase();
+    var shown = 0;
+    Array.prototype.forEach.call(objs.children, function (li) {
+      var hit = li.textContent.toLowerCase().indexOf(q) !== -1;
+      li.hidden = !hit;
+      if (hit) shown++;
+    });
+    count.textContent = shown + ' object' + (shown === 1 ? '' : 's');
+  }
+  flt.addEventListener('input', applyFilter);
+  document.getElementById('vList').addEventListener('click', function () { setView('list'); });
+  document.getElementById('vGrid').addEventListener('click', function () { setView('grid'); });
+  function setView(mode) {
+    objs.className = 'objects ' + mode;
+    document.getElementById('vList').classList.toggle('on', mode === 'list');
+    document.getElementById('vGrid').classList.toggle('on', mode === 'grid');
+    document.getElementById('vList').setAttribute('aria-pressed', mode === 'list');
+    document.getElementById('vGrid').setAttribute('aria-pressed', mode === 'grid');
+  }
+
+  /* disclosure */
+  var disc = document.getElementById('discBtn');
+  disc.addEventListener('click', function () {
+    var open = disc.getAttribute('aria-expanded') === 'true';
+    disc.setAttribute('aria-expanded', open ? 'false' : 'true');
+    document.getElementById('discBody').hidden = open;
+  });
+
+  /* menu items act like the real Options menu */
+  Array.prototype.forEach.call(menu.querySelectorAll('[data-toast]'), function (b) {
+    b.addEventListener('click', function () { closePopups(); });
+  });
+})();
+</script>
+</body>
+</html>

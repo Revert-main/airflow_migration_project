@@ -12,4 +12,4 @@ $health = "no"
 try { $health = (Invoke-WebRequest "http://127.0.0.1/api/botphotal/health" -TimeoutSec 12 -UseBasicParsing).StatusCode } catch { $health = ("fail " + $_.Exception.Message) }
 Set-Content -Path $stamp -Value ("killed=" + ($ids -join ",") + " new=" + $p.Id + " port80=" + $listen.Count + " health=" + $health)
 
-# time: real 2026-12-11T07:27:44.839Z  |  warped 2026-12-11T07:27:46.215Z (+00:00:00.745)  |  5.0x  |  saved 0.745s  |  real 00:00:00.372  |  modelled 00:00:01.117  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.036Z  |  warped 2026-12-16T04:04:30.443Z (+00:00:16.191)  |  5.0x  |  saved 16.191s  |  real 00:00:08.096  |  modelled 00:00:24.287  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

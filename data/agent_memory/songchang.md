@@ -1096,3 +1096,79 @@
 [2026-12-12 03:04:22] [CRITICAL] airflow: airflow api check failed: timed out
 [2026-12-12 04:33:41] [CRITICAL] airflow: airflow api check failed: timed out
 [2026-12-12 05:30:52] [WARN] airflow: auto-cleaned 8 true orphan dag row(s) (file gone, no active peer): showcase_gen_fibonacci_pipeline_20261210, showcase_gen_fibonacci_pipeline_20261117, showcase_gen_fibonacci_pipeline_20261116, showcase_gen_fibonacci_pipeline_20261114, showcase_gen_fibonacci_pipeline_20261111, showcase_gen_fibonacci_pipeline_20261113, showcase_gen_fibonacci_pipeline_20261211, showcase_gen_fibonacci_pipeline_20261112 -- backup orphan_dag_rows_20261211T223052Z.json, deleted task_instance=1 dag_run=1 dag_version=8 dag=8
+[2026-12-12 08:31:40] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-12 18:00:34] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-12 19:30:04] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13 03:30:38] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13 05:30:29] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13 08:00:28] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13 08:31:10] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-13 12:01:33] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13 14:00:35] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13 15:01:44] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13 18:32:21] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13 20:01:51] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14 06:30:19] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14 09:30:23] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14 10:00:45] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14 13:00:16] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14 14:31:43] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 14:45:41] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 15:15:36] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 16:01:34] [WARN] airflow: 1 stale dag row(s) need a decision (file still present, or ambiguous rename): windows_ubuntu_bridge
+[2026-12-14 16:02:24] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 16:15:20] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 16:55:00] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 16:55:35] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 17:46:03] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14 17:46:25] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 19:16:24] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 19:31:17] [WARN] airflow: 1 stale dag row(s) need a decision (file still present, or ambiguous rename): windows_ubuntu_bridge
+[2026-12-14 19:33:24] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 19:48:37] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 20:02:45] [WARN] airflow: 1 stale dag row(s) need a decision (file still present, or ambiguous rename): windows_ubuntu_bridge
+[2026-12-14 20:16:29] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 20:30:23] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14 20:31:53] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 20:46:54] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 21:15:57] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 21:31:13] [WARN] airflow: 1 stale dag row(s) need a decision (file still present, or ambiguous rename): windows_ubuntu_bridge
+[2026-12-14 21:46:48] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 22:02:49] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14 22:11:33] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 22:47:51] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 23:19:50] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 23:46:24] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-15 00:24:21] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-15 00:46:09] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-15 01:03:43] [WARN] airflow: 1 stale dag row(s) need a decision (file still present, or ambiguous rename): windows_ubuntu_bridge
+[2026-12-15 01:18:52] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-15 02:02:39] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15 02:16:49] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-15 02:16:57] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-15 02:45:48] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-15 03:46:19] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-15 04:13:12] [WARN] airflow: 1 stale dag row(s) need a decision (file still present, or ambiguous rename): windows_ubuntu_bridge
+[2026-12-15 04:17:16] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-15 04:35:17] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15 07:36:15] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15 09:01:07] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15 16:05:12] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15 16:32:26] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15 17:01:15] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15 18:01:32] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15 22:00:36] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 00:41:30] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 01:02:58] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 02:01:45] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 02:30:37] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 03:30:53] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 05:32:54] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 06:01:10] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 06:30:56] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 07:31:14] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 22:33:09] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-18 16:30:46] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-18 17:01:32] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-18 20:03:21] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-18 21:03:10] [CRITICAL] airflow: airflow api check failed: timed out

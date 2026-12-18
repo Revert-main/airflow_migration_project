@@ -637,4 +637,4 @@ module.exports = {
     MAX_FILE_BYTES, TEXT_EXT, SKIP_DIRS
 };
 
-// time: real 2026-12-11T07:27:44.587Z  |  warped 2026-12-11T07:27:45.460Z (+00:00:00.242)  |  5.0x  |  saved 0.242s  |  real 00:00:00.120  |  modelled 00:00:00.362  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:03.249Z  |  warped 2026-12-16T04:04:22.082Z (+00:00:10.618)  |  5.0x  |  saved 10.618s  |  real 00:00:05.309  |  modelled 00:00:15.927  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

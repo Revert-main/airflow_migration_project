@@ -54,4 +54,4 @@ server.listen(PORT, HOST, () => {
   console.log('mint8080_proxy listening on http://' + HOST + ':' + PORT + ' -> ' + MINT);
 });
 
-// time: real 2026-12-11T07:27:44.822Z  |  warped 2026-12-11T07:27:46.165Z (+00:00:00.712)  |  5.0x  |  saved 0.712s  |  real 00:00:00.355  |  modelled 00:00:01.067  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.000Z  |  warped 2026-12-16T04:04:30.337Z (+00:00:16.121)  |  5.0x  |  saved 16.121s  |  real 00:00:08.060  |  modelled 00:00:24.181  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -26,6 +26,16 @@ h1,h2,h3,.num,.mono,.mono *{letter-spacing:normal;text-transform:none}
 
 header{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:22px}
 h1{font-size:24px;font-weight:800}
+/* The page title gets the same dressing as the category rails and the zone
+   headings — icon, two-tone gradient, a shadow that follows the glyphs — so all
+   three levels of heading read as one system. h1 stays block-level: the small
+   line below it is a flex-independent block. */
+h1 .ic{font-size:22px;line-height:1;vertical-align:-2px;margin-right:2px;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+h1 .hl{background:linear-gradient(95deg,#4fd6c8 0%,#7aa2ff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
 h1 small{display:block;font-size:13px;color:var(--faint);font-weight:500;margin-top:2px}
 .spacer{flex:1}
 #verdict{
@@ -42,6 +52,16 @@ h1 small{display:block;font-size:13px;color:var(--faint);font-weight:500;margin-
 #problems:empty{display:none}
 #problems li{margin-left:20px}
 
+/* KPI strip (2026-12-15): six numbers from the same /api/ops/status payload
+   the verdict reads, so the page answers "how much trouble" before the reader
+   reaches any zone. Same tokens as the rest of the page. */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 14px;min-width:0}
+.kpi .k{display:block;font-size:11.5px;color:var(--faint);margin-bottom:4px}
+.kpi .v{font:700 17px/1.2 var(--mono);color:var(--ink);word-break:break-word}
+.kpi .v.good{color:var(--good)} .kpi .v.bad{color:var(--hot)} .kpi .v.warn{color:var(--warm)}
+.kpi .s{display:block;font-size:11px;color:var(--faint);margin-top:3px;line-height:1.4}
+
 button{font:600 13.5px/1 var(--sans);padding:9px 15px;border-radius:9px;cursor:pointer;
   background:var(--panel-2);color:var(--ink);border:1px solid var(--line-hot)}
 button:hover:not(:disabled){border-color:var(--accent-2)}
@@ -50,8 +70,35 @@ button.primary{background:var(--accent);color:#06231f;border-color:var(--accent)
 button:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
 
 .zone{margin:26px 0 0}
-.zone > h2{font-size:12px;color:var(--faint);margin-bottom:10px;
-  padding-bottom:7px;border-bottom:1px solid var(--line)}
+/* Heading dressing (2026-12-16): an icon in front, the label painted with a
+   two-tone gradient (cyan → blue), and a drop-shadow that follows the glyphs.
+   The gradient lives on the inner .hl span so trailing meta or links in the
+   same h2 keep their own colours. Thai stays safe: h1/h2 already carry
+   letter-spacing:normal and text-transform:none higher up. */
+.zone > h2{font-size:12.5px;color:var(--faint);margin-bottom:10px;
+  padding-bottom:7px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zone > h2 .ic{font-size:15px;line-height:1;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.hl{background:linear-gradient(95deg,#4fd6c8 0%,#7aa2ff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;font-weight:700;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+
+/* Category rails (2026-12-16): the four kinds of work this page holds —
+   Execute, Monitor, Control, Reference — so a reader lands on the kind of
+   task they came for instead of scrolling eight undifferentiated zones. */
+.cat-rail{display:flex;align-items:center;gap:10px;margin:36px 0 4px;padding:10px 15px;
+  border:1px solid var(--line-hot);border-radius:12px;
+  background:linear-gradient(90deg,rgba(79,214,200,.09),rgba(122,162,255,.05) 60%,transparent)}
+.cat-rail .ci{font-size:17px;line-height:1;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.cat-rail .ch{font:700 15px/1.2 var(--sans);background:linear-gradient(95deg,#4fd6c8 0%,#7aa2ff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.cat-rail .cd{font-size:12.5px;color:var(--faint)}
+nav.cats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+nav.cats a{font:600 12.5px/1 var(--sans);padding:7px 12px;border-radius:9px;
+  background:var(--panel);border:1px solid var(--line);color:var(--dim);text-decoration:none}
+nav.cats a:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 
 .row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}
@@ -133,53 +180,109 @@ nav a{margin-left:16px;font-size:13.5px}
 <div class="wrap">
 
 <header>
-  <h1>Ops<small>ควบคุมทั้งเครื่อง · Sara Infinity</small></h1>
+  <h1><span class="ic">🛠️</span><span class="hl">Ops</span><small>control the whole box · Sara Infinity</small></h1>
   <div class="spacer"></div>
   <nav>
     <a href="/">portal</a><a href="/control">Airflow control</a>
-    <a href="/assistant">assistant</a><a href="/hub">hub</a><a href="/api-docs">API index</a>
+    <a href="/assistant">assistant</a><a href="/assistant/ops">assistant/ops</a><a href="/shifts">shifts</a><a href="/hub">hub</a><a href="/api-docs">API index</a>
   </nav>
-  <div id="verdict" class=""><span class="dot"></span><span id="verdict-text">กำลังตรวจ…</span></div>
-  <button class="primary" id="refresh">รีเฟรช</button>
+  <div id="verdict" class=""><span class="dot"></span><span id="verdict-text">checking…</span></div>
+  <button class="primary" id="refresh">refresh</button>
 </header>
 
+<nav class="cats">
+  <a href="#cat-execute">⚡ Execute</a>
+  <a href="#cat-monitor">📊 Monitor</a>
+  <a href="#cat-control">🎛️ Control</a>
+  <a href="#cat-reference">📚 Reference</a>
+</nav>
+
 <ul id="problems"></ul>
+<div id="kpis" class="kpis"></div>
+
+<!-- ===== EXECUTE: buttons that really run something on the box ===== -->
+<div class="cat-rail" id="cat-execute"><span class="ci">⚡</span><span class="ch">Execute</span>
+  <span class="cd">press to run — the output below is the real command result, not a copy of state</span></div>
 
 <section class="zone">
-  <h2>เครื่องมือ — กดเพื่อรันจริง</h2>
+  <h2><span class="ic">🧰</span><span class="hl">Tools</span> <span class="note">click to run for real</span></h2>
   <div class="tools" id="tools"></div>
   <div id="out"><pre id="out-text"></pre></div>
 </section>
 
+<!-- ===== MONITOR: read-only — status, ports, memory, disk ===== -->
+<div class="cat-rail" id="cat-monitor"><span class="ci">📊</span><span class="ch">Monitor</span>
+  <span class="cd">read-only — nothing here changes state; it only reports what is up, how much is left, and what answered</span></div>
+
 <section class="zone">
-  <h2>บริการ (Windows)</h2>
-  <div class="card" id="services"><p class="row note">กำลังโหลด…</p></div>
+  <h2><span class="ic">🧩</span><span class="hl">Windows services</span></h2>
+  <div class="card" id="services"><p class="row note">loading…</p></div>
 </section>
 
 <section class="zone">
-  <h2>Airflow / WSL2</h2>
+  <h2><span class="ic">🤖</span><span class="hl">Assistant — live detail</span></h2>
+  <div class="card" id="assistantPorts"><p class="row note">loading…</p></div>
+  <div class="card" id="assistantDoctor"><p class="row note">loading…</p></div>
+  <div class="card" id="assistantValues"><p class="row note">loading…</p></div>
+  <div class="card" id="assistantModels"><p class="row note">loading…</p></div>
+  <div class="card" id="ipCard"><p class="row note">loading…</p></div>
+  <p class="note" style="margin-top:8px">Open for real: <a href="/assistant">/assistant</a> · <a href="/assistant/sara">sara workbench</a> · <a href="/assistant/opencode">opencode</a> · <a href="http://127.0.0.1:8788/assistant" target="_blank" rel="noopener">assistant :8788</a> · <a href="/bot-capability">bot-capability</a></p>
+</section>
+
+<section class="zone">
+  <h2><span class="ic">🐧</span><span class="hl">Mint VM — whatisthis :8080</span> <span class="note">moved here from the Mint /ops page</span></h2>
+  <div class="card" id="mintStatus"><p class="row note">loading…</p></div>
+  <div class="card" id="mintBackend"><p class="row note">loading…</p></div>
+  <div class="card" id="mintOc"><p class="row note">loading…</p></div>
+  <div class="card" id="mintSessions"><p class="row note">loading…</p></div>
+  <div class="card" id="mintTools"><p class="row note">loading…</p></div>
+  <div class="card" id="mintDisks"><p class="row note">loading…</p></div>
+  <p class="note" style="margin-top:8px">Mint's own page (<a href="http://192.168.108.128.nip.io:8080/ops" target="_blank" rel="noopener">mint :8080/ops</a>) moved in here — live data from <span class="mono">/ops.json</span> through the server-side <span class="mono">/api/ops/mint</span></p>
+</section>
+
+<section class="zone">
+  <h2><span class="ic">🧱</span><span class="hl">Airflow / WSL2 units</span></h2>
   <div class="card" id="wsl"></div>
 </section>
 
 <section class="zone">
-  <h2>Airflow — เครื่องมือจริงผ่าน API</h2>
-  <p class="note" id="af-summary">กำลังโหลด…</p>
-  <div class="card" id="dags"></div>
-
-  <div class="zone">
-    <h2>โหลด (pool slots)</h2>
-    <div class="card" id="pools"></div>
-  </div>
-
-  <div class="zone">
-    <h2>REST API — ดูรายการทั้งหมดที่ <a href="/api-docs">/api-docs</a> · <a href="/api">/api</a></h2>
-    <div class="card" id="endpoints"></div>
-  </div>
+  <h2><span class="ic">💾</span><span class="hl">Disks · SMB · Tunnel</span> <span class="note">real system checks</span></h2>
+  <div class="card" id="sysextra"><p class="row note">loading…</p></div>
 </section>
 
 <section class="zone">
-  <h2>หน่วยความจำ</h2>
+  <h2><span class="ic">🧠</span><span class="hl">Memory</span></h2>
   <div class="card" id="mem"></div>
+</section>
+
+<!-- ===== CONTROL: the only zone that changes pipeline state ===== -->
+<div class="cat-rail" id="cat-control"><span class="ci">🎛️</span><span class="ch">Control</span>
+  <span class="cd">the only zone that changes pipeline state — pause, trigger, retune slots</span></div>
+
+<section class="zone">
+  <h2><span class="ic">🌪️</span><span class="hl">Airflow — real tools over the API</span></h2>
+  <p class="note" id="af-summary">loading…</p>
+  <div class="card" style="margin-bottom:12px">
+    <p class="note" style="padding:11px 16px">How to use this zone — 1) read the summary in the zone header (DAG count · active · paused · running · import errors) before ordering anything · 2) each DAG row: the name opens Airflow's grid page, the status badge is the latest run, pause/unpause stops or resumes the schedule, ▶ trigger runs it now (the system mints the run_id and the page reloads itself in ~2 s) · 3) load (pool slots): edit the number and press save — -1 means unlimited · 4) if this zone says "Airflow is not answering", check the snapshot writer in WSL (unit <span class="mono">airflow-snapshot</span>) before Airflow itself, because this zone reads a snapshot refreshed every ~10 s rather than hitting the REST API directly</p>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <p class="note" style="padding:11px 16px">What each tool does (short version) — <span class="mono">▶ trigger</span> runs that DAG once right now · <span class="mono">pause/unpause</span> stops or resumes the schedule (it does not run anything) · a DAG name that is a link opens the Airflow grid page for graphs and history · the status badge is the latest run's result · the <span class="mono">slots</span> box in a pool is how many jobs that pool may run at once (used = running · queued = waiting); edit the number and press save · -1 means unlimited</p>
+  </div>
+  <div class="card" id="dags"></div>
+
+  <div class="zone">
+    <h2><span class="ic">⚖️</span><span class="hl">Load (pool slots)</span></h2>
+    <div class="card" id="pools"></div>
+  </div>
+</section>
+
+<!-- ===== REFERENCE: read the shape of the API ===== -->
+<div class="cat-rail" id="cat-reference"><span class="ci">📚</span><span class="ch">Reference</span>
+  <span class="cd">read-only index — copy a URL, open it, see what the portal exposes</span></div>
+
+<section class="zone">
+  <h2><span class="ic">🔗</span><span class="hl">REST API</span> <span class="note">full list at <a href="/api-docs">/api-docs</a> · <a href="/api">/api</a></span></h2>
+  <div class="card" id="endpoints"></div>
 </section>
 
 </div>
@@ -201,7 +304,7 @@ nav a{margin-left:16px;font-size:13.5px}
   function setVerdict(v) {
     var box = $('verdict');
     box.className = v.ok ? 'ok' : 'bad';
-    $('verdict-text').textContent = v.ok ? 'ทุกอย่างทำงาน' : v.problems.length + ' ปัญหา';
+    $('verdict-text').textContent = v.ok ? 'all good' : v.problems.length + ' problems';
     var ul = $('problems');
     ul.textContent = '';
     v.problems.forEach(function (p) {
@@ -209,6 +312,49 @@ nav a{margin-left:16px;font-size:13.5px}
       li.textContent = p;
       ul.appendChild(li);
     });
+  }
+
+  /* KPI strip (2026-12-15): six numbers computed from the SAME status payload
+     the verdict just read -- no extra request, so the tiles can never disagree
+     with the banner above them. */
+  function kpi(k, v, cls, sub) {
+    var d = document.createElement('div');
+    d.className = 'kpi';
+    d.innerHTML = '<span class="k">' + esc(k) + '</span>' +
+      '<span class="v ' + (cls || '') + '">' + esc(v) + '</span>' +
+      (sub ? '<span class="s">' + esc(sub) + '</span>' : '');
+    $('kpis').appendChild(d);
+  }
+  function renderKpis(d) {
+    var host = $('kpis');
+    host.textContent = '';
+    var svcs = d.services || [];
+    var up = svcs.filter(function (s) { return s.up; }).length;
+    kpi('services', up + '/' + svcs.length, up === svcs.length ? 'good' : 'bad',
+      up === svcs.length ? 'all answering' : (svcs.length - up) + ' not answering');
+    var units = d.units || [];
+    var act = units.filter(function (u) { return u.state === 'active'; }).length;
+    var unk = units.filter(function (u) { return u.state === 'unknown'; }).length;
+    kpi('wsl units', act + '/' + units.length, unk ? 'warn' : (act === units.length ? 'good' : 'bad'),
+      unk ? unk + ' unreadable (not evidence they are down)' : 'all active');
+    var hm = d.hostMem;
+    kpi('host ram', hm ? gb(hm.availMB) : '?', !hm ? 'warn' : (hm.availMB < 512 ? 'bad' : 'good'),
+      'free of ' + (hm ? gb(hm.totalMB) : '?'));
+    var wm = d.wsl && d.wsl.mem;
+    kpi('wsl ram', wm ? gb(wm.available) : '?', !wm ? 'warn' : (wm.available < 256 ? 'bad' : 'good'),
+      wm ? 'free of ' + gb(wm.total) : 'unreadable');
+    var tight = (d.disks || []).filter(function (dk) {
+      return dk.totalGB > 0 && dk.path && dk.path.toUpperCase() !== 'G:\\' &&
+        dk.freeGB < (dk.path.toUpperCase().indexOf('C:') === 0 ? 8 : 20);
+    });
+    kpi('disks tight', String(tight.length), tight.length ? 'bad' : 'good',
+      tight.length ? tight.map(function (x) { return x.path + ' ' + x.freeGB + 'GB'; }).join(' · ') : 'every drive has room');
+    var ie = d.airflow ? d.airflow.importErrors : null;
+    kpi('dag import err', ie == null ? '?' : String(ie), ie == null ? 'warn' : (ie > 0 ? 'bad' : 'good'),
+      ie == null ? 'cannot read Airflow' : 'counted from live Airflow');
+    var t = d.tunnel;
+    kpi('tunnel', t ? (t.ageMin + ' min') : 'no URL', !t ? 'bad' : (t.stale ? 'bad' : 'good'),
+      t ? (t.stale ? 'too old — the publisher may not be able to write' : 'published') : 'airflow_url.json missing');
   }
 
   function renderTools(tools) {
@@ -227,7 +373,7 @@ nav a{margin-left:16px;font-size:13.5px}
   function runTool(t) {
     if (running) return;
     running = true;
-    $('out-text').textContent = 'กำลังรัน ' + t.label + '…\n';
+    $('out-text').textContent = 'running ' + t.label + '…\n';
     document.querySelectorAll('#tools button').forEach(function (b) { b.disabled = true; });
     fetch('/api/ops/run', {
       method: 'POST', credentials: 'same-origin',
@@ -235,17 +381,17 @@ nav a{margin-left:16px;font-size:13.5px}
       body: JSON.stringify({ tool: t.id })
     }).then(function (r) { return r.json(); }).then(function (j) {
       var head = j.ok
-        ? j.label + '  สำเร็จ  (' + j.ms + ' ms)'
-        : j.label + '  ไม่สำเร็จ  exit=' + j.exitCode + '  (' + j.ms + ' ms)';
+        ? j.label + '  ok  (' + j.ms + ' ms)'
+        : j.label + '  failed  exit=' + j.exitCode + '  (' + j.ms + ' ms)';
       var body = (j.output || '') + (j.error ? '\n\n[stderr]\n' + j.error : '') +
         (j.note ? '\n\n' + j.note : '');
-      $('out-text').textContent = head + '\n' + (body.trim() || '(ไม่มีผลลัพธ์)');
+      $('out-text').textContent = head + '\n' + (body.trim() || '(no output)');
       /* Refreshed after the tool, because a tool that starts something is only useful
          if you can then see it up. The delay is for the portal, which takes about
          twenty seconds to answer after a restart — measured, not guessed. */
       setTimeout(load, t.id === 'restartportal' ? 22000 : 1500);
     }).catch(function (e) {
-      $('out-text').textContent = 'เรียกไม่สำเร็จ: ' + e.message;
+      $('out-text').textContent = 'call failed: ' + e.message;
     }).finally(function () {
       running = false;
       document.querySelectorAll('#tools button').forEach(function (b) { b.disabled = false; });
@@ -265,7 +411,7 @@ nav a{margin-left:16px;font-size:13.5px}
         '<span class="spacer"></span>' +
         '<span class="tag ' + (s.up ? 'good' : 'bad') + '">:' + s.port + ' ' + (s.up ? 'up' : 'down') + '</span>' +
         '<span class="tag">' + (s.ms || 0) + ' ms</span>' +
-        '<a class="tag" href="' + esc(s.url) + '" target="_blank" rel="noopener">เปิด</a>';
+        '<a class="tag" href="' + esc(s.url) + '" target="_blank" rel="noopener">open</a>';
       host.appendChild(r);
     });
   }
@@ -294,7 +440,7 @@ nav a{margin-left:16px;font-size:13.5px}
         '<span class="note">' + (u.user ? 'user unit' : 'system unit') + '</span>' +
         '<span class="spacer"></span>' +
         '<span class="tag ' + tag + '">' + esc(u.state || '?') +
-        (unk ? ' (อ่านค่าไม่ได้)' : '') + '</span>');
+        (unk ? ' (unreadable)' : '') + '</span>');
     });
 
     if (d.dags.windows !== null) {
@@ -303,21 +449,21 @@ nav a{margin-left:16px;font-size:13.5px}
       var agreed = d.dags.agree;
       var counted = agreed !== null && agreed !== undefined;
       line('<span class="pill ' + (counted ? (agreed ? 'up' : 'down') : '') + '"></span>' +
-        '<span class="name">dags\\ โฟลเดอร์</span>' +
-        '<span class="note">Windows เห็น ' + d.dags.windows + ' · WSL เห็น ' +
-        (d.dags.wsl === null ? 'นับไม่ได้' : esc(String(d.dags.wsl))) + ' ไฟล์</span>' +
+        '<span class="name">dags\\ folder</span>' +
+        '<span class="note">Windows sees ' + d.dags.windows + ' · WSL sees ' +
+        (d.dags.wsl === null ? 'cannot count' : esc(String(d.dags.wsl))) + ' files</span>' +
         '<span class="spacer"></span>' +
         '<span class="tag ' + (counted ? (agreed ? 'good' : 'bad') : 'warn') + '">' +
-        (!counted ? 'นับฝั่ง WSL ไม่ได้' : (agreed ? 'สองฝั่งตรงกัน' : 'ไม่ตรงกัน — /mnt/c เสีย')) +
+        (!counted ? 'cannot count on the WSL side' : (agreed ? 'both sides agree' : 'mismatch — /mnt/c is broken')) +
         '</span>');
     }
 
     if (d.orphanRunners && d.orphanRunners.length) {
       line('<span class="pill down"></span>' +
-        '<span class="name">model runner ค้าง</span>' +
-        '<span class="note">พ่นแม่ตายแล้ว ยังถือ RAM อยู่ · ' + esc(d.orphanRunners.join(', ')) + ' GB</span>' +
+        '<span class="name">stuck model runners</span>' +
+        '<span class="note">parent process gone, still holding RAM · ' + esc(d.orphanRunners.join(', ')) + ' GB</span>' +
         '<span class="spacer"></span>' +
-        '<span class="tag bad">กดปุ่ม "Free orphaned model memory" ด้านบน</span>');
+        '<span class="tag bad">press "Free orphaned model memory" above</span>');
     }
   }
 
@@ -342,13 +488,13 @@ nav a{margin-left:16px;font-size:13.5px}
          portal's retry and reconnection layer, so a 500 here can mean a WSL relay blip
          rather than anything being wrong with the request. */
       var j = r.json || {};
-      $('out-text').textContent = (j.ok ? 'สำเร็จ: ' : 'ไม่สำเร็จ (' + r.status + '): ') +
+      $('out-text').textContent = (j.ok ? 'ok: ' : 'failed (' + r.status + '): ') +
         (j.error || j.message || url) + (j.needs ? '\n' + j.needs.join('\n') : '');
       btn.disabled = false;
       btn.textContent = old;
       if (after) after(j);
     }).catch(function (e) {
-      $('out-text').textContent = 'เรียกไม่สำเร็จ: ' + e.message;
+      $('out-text').textContent = 'call failed: ' + e.message;
       btn.disabled = false;
       btn.textContent = old;
     });
@@ -387,9 +533,9 @@ nav a{margin-left:16px;font-size:13.5px}
 
     var s = d.summary || {};
     $('af-summary').textContent =
-      'DAG ' + (s.total || 0) + ' ตัว · active ' + (s.active || 0) + ' · paused ' + (s.paused || 0) +
-      ' · กำลังรัน ' + (s.running_runs || 0) + ' · import error ' + (s.import_errors || 0) +
-      (d.import_errors && d.import_errors.length ? ' — ' + d.import_errors.length + ' รายการ' : '');
+      'DAGs ' + (s.total || 0) + ' · active ' + (s.active || 0) + ' · paused ' + (s.paused || 0) +
+      ' · running ' + (s.running_runs || 0) + ' · import error ' + (s.import_errors || 0) +
+      (d.import_errors && d.import_errors.length ? ' — ' + d.import_errors.length + ' listed' : '');
   }
 
   function renderPools(pools) {
@@ -400,11 +546,11 @@ nav a{margin-left:16px;font-size:13.5px}
       r.className = 'pool';
       r.innerHTML =
         '<span class="nm">' + esc(p.name) + '</span>' +
-        '<span class="note">ใช้ไป ' + (p.occupied_slots || 0) + ' · คิว ' + (p.queued_slots || 0) + '</span>' +
+        '<span class="note">used ' + (p.occupied_slots || 0) + ' · queued ' + (p.queued_slots || 0) + '</span>' +
         '<span class="spacer"></span>' +
         '<label class="note">slots</label>' +
         '<input type="number" value="' + (p.slots === -1 ? -1 : p.slots) + '" min="-1" step="1">' +
-        '<button>บันทึก</button>';
+        '<button>save</button>';
       var input = r.querySelector('input');
       var btn = r.querySelector('button');
       btn.addEventListener('click', function () {
@@ -413,25 +559,27 @@ nav a{margin-left:16px;font-size:13.5px}
       host.appendChild(r);
     });
     if (!host.children.length) {
-      host.innerHTML = '<p class="row note">ไม่มี pool</p>';
+      host.innerHTML = '<p class="row note">no pools</p>';
     }
   }
 
   var ENDPOINTS = [
-    ['GET', '/api/ops/status', 'สถานะทั้งเครื่อง (หน้านี้ใช้ตัวนี้)'],
-    ['POST', '/api/ops/run', 'รันเครื่องมือที่อนุญาต'],
-    ['GET', '/api/control/overview', 'ภาพรวม Airflow'],
-    ['GET', '/api/control/dags', 'รายชื่อ DAG'],
-    ['POST', '/api/control/dag/{dag_id}/trigger', 'สั่งรัน DAG'],
-    ['POST', '/api/control/dag/{dag_id}/pause', 'หยุด/เดิน DAG'],
-    ['POST', '/api/control/dags/bulk', 'ทำกับทั้งชุด'],
-    ['GET', '/api/control/dag/{dag_id}/runs', 'ประวัติการรัน'],
-    ['GET', '/api/control/dag/{dag_id}/source', 'ดูซอร์ส DAG'],
-    ['POST', '/api/control/pools/{pool}', 'แก้จำนวน slot'],
-    ['GET', '/api', 'ดัชนี endpoint ทั้งหมด'],
-    ['GET', '/tools/health', 'สุขภาพเครื่อง'],
-    ['GET', '/airflow-api/dags', 'proxy ตรงไป Airflow'],
-    ['GET', '/mode-chat-api/api/status', 'proxy ไป Mode Chat']
+    ['GET', '/api/ops/status', 'whole-machine status (this page reads it)'],
+    ['POST', '/api/ops/run', 'run an allowed tool'],
+    ['POST', '/api/ops/shift-report', 'push every current error into today\'s /shifts'],
+    ['GET', '/shifts', 'per-shift work log (ops-check lives here)'],
+    ['GET', '/api/control/overview', 'Airflow overview'],
+    ['GET', '/api/control/dags', 'DAG list'],
+    ['POST', '/api/control/dag/{dag_id}/trigger', 'run a DAG now'],
+    ['POST', '/api/control/dag/{dag_id}/pause', 'pause / unpause a DAG'],
+    ['POST', '/api/control/dags/bulk', 'bulk action on the whole set'],
+    ['GET', '/api/control/dag/{dag_id}/runs', 'run history'],
+    ['GET', '/api/control/dag/{dag_id}/source', 'read the DAG source'],
+    ['POST', '/api/control/pools/{pool}', 'change the slot count'],
+    ['GET', '/api', 'index of every endpoint'],
+    ['GET', '/tools/health', 'machine health'],
+    ['GET', '/airflow-api/dags', 'straight proxy to Airflow'],
+    ['GET', '/mode-chat-api/api/status', 'proxy to Mode Chat']
   ];
 
   function renderEndpoints() {
@@ -442,17 +590,17 @@ nav a{margin-left:16px;font-size:13.5px}
       r.className = 'ep';
       r.innerHTML = '<span class="m ' + e[0] + '">' + e[0] + '</span>' +
         '<span class="u">' + esc(e[1]) + ' <span class="note">— ' + esc(e[2]) + '</span></span>' +
-        '<span class="copy">คัดลอก</span>';
+        '<span class="copy">copy</span>';
       var c = r.querySelector('.copy');
       c.addEventListener('click', function () {
         var text = location.origin + e[1];
         if (navigator.clipboard) {
           navigator.clipboard.writeText(text).then(function () {
-            c.textContent = 'คัดลอกแล้ว';
-            setTimeout(function () { c.textContent = 'คัดลอก'; }, 1400);
-          }, function () { c.textContent = 'คัดลอกไม่ได้'; });
+            c.textContent = 'copied';
+            setTimeout(function () { c.textContent = 'copy'; }, 1400);
+          }, function () { c.textContent = 'cannot copy'; });
         } else {
-          c.textContent = 'ใช้ Ctrl+C เอง';
+          c.textContent = 'select and Ctrl+C';
         }
       });
       host.appendChild(r);
@@ -471,12 +619,12 @@ nav a{margin-left:16px;font-size:13.5px}
         '<span class="bar"><i class="used" style="width:' + uPct + '%"></i>' +
         '<i class="avail" style="width:' + (100 - uPct) + '%"></i></span>' +
         '<span class="val">' + gb(used) + ' / ' + gb(total) + '</span>' +
-        (avail != null ? '<span class="tag">' + gb(avail) + ' ใช้ได้</span>' : '');
+        (avail != null ? '<span class="tag">' + gb(avail) + ' free</span>' : '');
       host.appendChild(r);
     }
 
     if (d.wsl && d.wsl.mem) bar('WSL2', d.wsl.mem.used, d.wsl.mem.total, d.wsl.mem.available);
-    if (d.wsl && d.wsl.swap) bar('WSL2 swap (ดิสก์)', d.wsl.swap.used, d.wsl.swap.total, null);
+    if (d.wsl && d.wsl.swap) bar('WSL2 swap (on disk)', d.wsl.swap.used, d.wsl.swap.total, null);
 
     /* hostMem is the parsed form and is what the bar uses; hostMemRaw is kept only as a
        fallback for a server that predates it. Before 2026-10-28 the server sent a single
@@ -496,46 +644,315 @@ nav a{margin-left:16px;font-size:13.5px}
     } else {
       var note = document.createElement('div');
       note.className = 'row note';
-      note.textContent = 'อ่านหน่วยความจำของ Windows host ไม่ได้ — PowerShell ไม่ตอบค่าที่ใช้ได้';
+      note.textContent = 'cannot read Windows host memory — PowerShell did not answer a usable value';
       host.appendChild(note);
     }
 
+    /* Disk free space, measured server-side with statfs. A full C: kills the
+       portal's temp/log writes while every service above still answers 200. */
+    (d.disks || []).forEach(function (dk) {
+      var freeMB = dk.freeGB * 1024, totalMB = dk.totalGB * 1024;
+      bar('disk ' + dk.path, totalMB - freeMB, totalMB, freeMB);
+    });
+
     var r = document.createElement('div');
     r.className = 'row';
-    r.innerHTML = '<span class="note">หน่วยความจำที่ค้างอยู่คือปัญหาที่ไม่มีหน้าไหนรายงาน — ' +
-      'ทุกอย่างตอบ 200 หมด แต่เครื่องช้ากว่าเดิม 4 เท่า ดูคอลัมน์ model runner ค้างด้านบน</span>';
+    r.innerHTML = '<span class="note">Lingering memory is the problem no other page reports — ' +
+      'everything answers 200 and the box is still four times slower; see the stuck model runner row above</span>';
     host.appendChild(r);
   }
 
-  function load() {
+  /* ---- disks, SMB both sides, tunnel, import errors: the checks that used to
+     require asking four different pages ---- */
+  function renderSysExtra(d) {
+    var host = $('sysextra');
+    host.textContent = '';
+
+    function line(pill, name, note, tagCls, tagText, href) {
+      var r = document.createElement('div');
+      r.className = 'row';
+      r.innerHTML = '<span class="pill ' + pill + '"></span>' +
+        '<span class="name">' + esc(name) + '</span>' +
+        '<span class="note">' + esc(note) + '</span>' +
+        '<span class="spacer"></span>' +
+        (href ? '<a class="tag" href="' + esc(href) + '" target="_blank" rel="noopener">open</a>' : '') +
+        '<span class="tag ' + tagCls + '">' + esc(tagText) + '</span>';
+      host.appendChild(r);
+    }
+
+    var smb = d.smb || {};
+    var win = smb.windows || {};
+    line(win.port445 === false ? 'down' : 'up', 'SMB · Windows',
+      'port 445 ' + (win.port445 ? 'answering' : 'not answering') + ' · shares: ' + ((win.shares || []).join(', ') || 'unreadable'),
+      win.port445 === false ? 'bad' : 'good', win.port445 ? '445 up' : '445 down');
+
+    var ws = smb.wsl || {};
+    var wOk = ws.listening139 > 0;
+    line(wOk ? 'up' : (ws.listening139 === 0 ? 'down' : ''), 'SMB · WSL (smbd)',
+      'state: ' + (ws.state || '?') + ' · listening on 139: ' + (ws.listening139 == null ? '?' : ws.listening139) +
+      ' listener (445 belongs to Windows through VirtioProxy) · shares: ' + ((ws.shares || []).join(', ') || '-'),
+      wOk ? 'good' : (ws.listening139 === 0 ? 'bad' : 'warn'),
+      ws.state === 'active' ? 'active' : (ws.state || 'unknown'));
+
+    var t = d.tunnel;
+    if (!t) {
+      line('down', 'Airflow tunnel', 'no published URL yet (airflow_url.json missing) — cloudflared may have failed to connect, or the publisher cannot write the file',
+        'bad', 'no URL');
+    } else {
+      line(t.stale ? 'down' : 'up', 'Airflow tunnel',
+        t.url + ' · age ' + (t.ageMin == null ? '?' : t.ageMin) + ' min' + (t.stale ? ' — too old, the publisher may not be able to write' : ''),
+        t.stale ? 'bad' : 'good', t.stale ? 'stale' : 'published', t.stale ? null : t.url);
+    }
+
+    var ie = d.airflow ? d.airflow.importErrors : null;
+    line(ie === null || ie === undefined ? '' : (ie > 0 ? 'down' : 'up'), 'DAG import errors',
+      ie === null || ie === undefined ? 'cannot read Airflow (not confirmed clean)' : String(ie),
+      ie === null || ie === undefined ? 'warn' : (ie > 0 ? 'bad' : 'good'),
+      ie === null || ie === undefined ? 'unknown' : String(ie));
+  }
+
+  /* Assistant detail, read from the live routes rather than restated here:
+     the port scan /ipmap serves, Sara's own doctor, the bot values other
+     agents hold, and the whatisthis model catalog. A section that cannot be
+     read says so in its own card instead of borrowing another section's green. */
+  var AS_PORTS = [80, 8788, 8022, 5000, 4096, 8192, 8097, 8000];
+  function asRow(host, pill, name, note, tagCls, tagText, href) {
+    var r = document.createElement('div');
+    r.className = 'row';
+    r.innerHTML = '<span class="pill ' + pill + '"></span>' +
+      '<span class="name">' + esc(name) + '</span>' +
+      '<span class="note">' + esc(note) + '</span>' +
+      '<span class="spacer"></span>' +
+      (href ? '<a class="tag" href="' + esc(href) + '" target="_blank" rel="noopener">open</a>' : '') +
+      '<span class="tag ' + tagCls + '">' + esc(tagText) + '</span>';
+    host.appendChild(r);
+  }
+  function asFail(host, e) {
+    host.innerHTML = '<p class="row note">failed to load: ' + esc(e.message) + '</p>';
+  }
+  function loadAssistant() {
+    fetch('/api/ipmap', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+      var host = $('assistantPorts');
+      host.textContent = '';
+      var known = (d.ports && d.ports.known) || [];
+      var rows = known.filter(function (k) { return AS_PORTS.indexOf(k.port) >= 0; });
+      var sum = (d.ports && d.ports.summary) || {};
+      asRow(host, 'up', 'Assistant services',
+        'scanned ' + String((d.ports && d.ports.scanned_at) || '').slice(0, 19).replace('T', ' ') +
+        ' · tracked ' + (sum.tracked_up || 0) + ' up / ' + (sum.tracked_down || 0) + ' down',
+        'good', rows.length + ' listed');
+      rows.forEach(function (k) {
+        asRow(host, k.listening ? 'up' : 'down', k.port === 80 ? k.service + ' — assistant gate (Windows)' : k.service,
+          [k.addr ? k.addr + ':' + k.port : ':' + k.port, k.pid ? 'pid ' + k.pid : '', k.process || '', 'http ' + (k.http || '-')].filter(Boolean).join(' · '),
+          k.listening ? 'good' : 'bad', ':' + k.port + ' ' + (k.listening ? 'up' : 'down'), k.page || null);
+      });
+      if (!rows.length) asRow(host, '', 'no services in the scan list', '', 'warn', 'empty');
+      var ipHost = $('ipCard');
+      if (ipHost) {
+        ipHost.textContent = '';
+        var live = d.live && d.live.ipv4 ? d.live.ipv4 : null;
+        if (live) asRow(ipHost, 'up', 'localhost / this LAN right now', live.ip + ' · ' + (live.interface || '') + ' via ' + (live.gateway || '-'), 'good', 'live');
+        (d.standard || []).forEach(function (s) {
+          asRow(ipHost, s.alive ? 'up' : 'down', s.ip, (s.role || '') + (s.ms != null ? ' · ping ' + s.ms + 'ms' : ' · no answer') + (s.live ? ' · live' : (s.standard ? ' · standard' : '')), s.alive ? 'good' : 'bad', s.alive ? 'up' : 'down');
+        });
+        var ret = d.retired || [];
+        var retDown = ret.filter(function (s) { return !s.alive; }).length;
+        asRow(ipHost, '', 'retired', ret.length + ' listed · down ' + retDown + ' · full table at /ipmap', 'warn', 'retired');
+      }
+    }).catch(function (e) { asFail($('assistantPorts'), e); });
+
+    fetch('/api/sara/doctor', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+      var host = $('assistantDoctor');
+      host.textContent = '';
+      var meas = (d.targets && d.targets.measured) || {};
+      asRow(host, d.ok ? 'up' : 'down', 'Sara doctor',
+        'checked ' + String(d.at || '').slice(0, 19).replace('T', ' '),
+        d.ok ? 'good' : 'bad', d.passed + '/' + d.total);
+      asRow(host, '', 'knowledge files', String(meas.knowledgeFiles || 0), '', 'files');
+      asRow(host, '', 'systems', String(meas.systems || 0), '', 'systems');
+      asRow(host, '', 'hub groups / cards', (meas.groups || 0) + ' / ' + (meas.cards || 0), '', 'cards');
+      asRow(host, '', 'online sources', String(meas.onlineSources || 0), '', 'sources');
+      var fails = (d.checks || []).filter(function (c) { return !c.ok; });
+      fails.forEach(function (c) { asRow(host, 'down', c.name, c.detail || '', 'bad', 'fail'); });
+      if (!fails.length) asRow(host, 'up', 'every check passed', (d.checks || []).length + ' checks', 'good', 'pass');
+    }).catch(function (e) { asFail($('assistantDoctor'), e); });
+
+    fetch('/api/sara/values?sources=assistant,duo', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+      var host = $('assistantValues');
+      host.textContent = '';
+      var vals = d.values || {};
+      var srcs = Object.keys(vals);
+      asRow(host, 'up', 'Bot values (assistant + duo)',
+        'read ' + String(d.at || '').slice(0, 19).replace('T', ' '),
+        'good', srcs.length + ' sources');
+      var flat = [];
+      srcs.forEach(function (src) {
+        var o = vals[src] || {};
+        Object.keys(o).forEach(function (k) {
+          var v = o[k];
+          flat.push([src + '.' + k, (v && typeof v === 'object') ? JSON.stringify(v).slice(0, 100) : String(v == null ? '-' : v), src]);
+        });
+      });
+      flat.slice(0, 30).forEach(function (r) { asRow(host, '', r[0], r[1], '', r[2]); });
+      if (flat.length > 30) asRow(host, '', '…' + (flat.length - 30) + ' more values', 'press refresh to read again', 'warn', 'partial');
+      if (!flat.length) asRow(host, '', 'no values', '', 'warn', 'empty');
+    }).catch(function (e) { asFail($('assistantValues'), e); });
+
+    fetch('/api/whatisthis/models', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+      var host = $('assistantModels');
+      host.textContent = '';
+      var models = d.models || [];
+      asRow(host, 'up', 'WhatisThis models',
+        'default: ' + (d.default || '-') + (d.sets ? ' · sets: ' + (Array.isArray(d.sets) ? d.sets.length : Object.keys(d.sets).length) : ''),
+        'good', models.length + ' models');
+      models.slice(0, 12).forEach(function (x) {
+        var id = (typeof x === 'string') ? x : (x.id || x.name || JSON.stringify(x));
+        asRow(host, '', id, id === d.default ? 'default' : '', '', 'model');
+      });
+    }).catch(function (e) { asFail($('assistantModels'), e); });
+  }
+
+  /* Mint zone: the Mint whatisthis app's own /ops data (status / backend /
+     Thiscode / sessions / tools), migrated from mint :8080/ops into this page
+     per owner instruction 2026-12-13. Read through the portal proxy route
+     /api/ops/mint (server-side fetch, no cross-origin browser call), on open
+     and manual refresh only, like the Assistant zone. The Mint JSON names its
+     opencode block "Thiscode" (measured); accept both spellings so a rename
+     there cannot blank this card. */
+  function mintDur(sec) {
+    sec = Math.max(0, Math.round(Number(sec) || 0));
+    if (sec < 60) return sec + 's';
+    if (sec < 3600) return Math.floor(sec / 60) + 'm ' + (sec % 60) + 's';
+    if (sec < 86400) return Math.floor(sec / 3600) + 'h ' + Math.floor(sec % 3600 / 60) + 'm';
+    return Math.floor(sec / 86400) + 'd ' + Math.floor(sec % 86400 / 3600) + 'h';
+  }
+  function mintAgo(ms) {
+    if (!ms) return '-';
+    return mintDur(Date.now() / 1000 - Number(ms) / 1000);
+  }
+  function mintBytes(n) {
+    n = Number(n) || 0;
+    var u = ['B', 'KB', 'MB', 'GB'], i = 0;
+    while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+    return (i ? n.toFixed(1) : n) + ' ' + u[i];
+  }
+  function loadMint() {
+    fetch('/api/ops/mint', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || d.ok === false) throw new Error((d && d.error) || 'mint ops.json did not answer');
+      var b = d.backend || {}, o = d.opencode || d.Thiscode || {}, af = d.airflow || {};
+      var hStatus = $('mintStatus'); hStatus.textContent = '';
+      var ocCls = !b.upstreamUp ? 'bad' : (o.healthy ? 'good' : 'warn');
+      asRow(hStatus, 'up', 'Mint ops.json', 'at ' + String(new Date(d.generated || 0)).slice(0, 24) + ' · age ' + mintAgo(d.generated), 'good', 'live');
+      asRow(hStatus, 'up', 'frontend', 'serving · ' + (b.listen || '-'), 'good', 'serving');
+      asRow(hStatus, b.upstreamUp ? 'up' : 'down', 'Thiscode', (b.upstreamUp ? (o.healthy ? 'healthy' : 'unhealthy') : 'unreachable') + ' · ' + (b.upstream || '-'), ocCls, b.upstreamUp ? (o.healthy ? 'healthy' : 'unhealthy') : 'down');
+      asRow(hStatus, '', 'uptime', mintDur(b.uptime) + ' · since ' + (b.started || '-'), '', 'uptime');
+      asRow(hStatus, '', 'sessions / models', (o.sessions == null ? '-' : o.sessions) + ' / ' + (o.models == null ? '-' : o.models) +
+        (o.modelsAge != null && o.modelsAge > 90 ? ' · list read ' + mintDur(o.modelsAge) + ' ago' : '') +
+        (o.modelsStale ? ' · last refresh failed: ' + String(o.modelsStale).slice(0, 60) : ''), '', 'counts');
+
+      var hBackend = $('mintBackend'); hBackend.textContent = '';
+      asRow(hBackend, '', 'pid', String(b.pid == null ? '-' : b.pid), '', 'pid');
+      asRow(hBackend, '', 'python', String(b.python || '-'), '', 'python');
+      asRow(hBackend, '', 'threads', String(b.threads == null ? '-' : b.threads), '', 'threads');
+      var connWarn = Number(b.openConn) > Number(b.connLimit) * 0.8;
+      asRow(hBackend, connWarn ? '' : 'up', 'open connections', (b.openConn == null ? '-' : b.openConn) + ' · peak ' + (b.peakConn == null ? '-' : b.peakConn) + ' of ' + (b.connLimit == null ? '-' : b.connLimit) + ' limit', connWarn ? 'warn' : 'good', String(b.openConn == null ? '-' : b.openConn));
+      asRow(hBackend, Number(b.rejected) ? '' : 'up', 'refused (too many clients)', String(b.rejected || 0), Number(b.rejected) ? 'warn' : '', String(b.rejected || 0));
+      asRow(hBackend, '', 'requests served', String(b.requests == null ? '-' : b.requests), '', 'requests');
+      asRow(hBackend, '', 'proxied to Thiscode', String(b.proxied == null ? '-' : b.proxied), '', 'proxied');
+      asRow(hBackend, '', 'not found', String(b.notFound == null ? '-' : b.notFound), '', '404');
+      var sseWarn = Number(b.sseActive) > 2;
+      asRow(hBackend, sseWarn ? '' : 'up', 'event streams live', (b.sseActive == null ? '-' : b.sseActive) + ' of ' + (b.sseStreams == null ? '-' : b.sseStreams) + ' opened', sseWarn ? 'warn' : 'good', String(b.sseActive == null ? '-' : b.sseActive));
+      asRow(hBackend, '', 'streamed', mintBytes(b.sseBytes), '', 'sse bytes');
+      asRow(hBackend, '', 'process uptime', mintDur(b.uptime), '', 'uptime');
+
+      var hOc = $('mintOc'); hOc.textContent = '';
+      asRow(hOc, o.healthy ? 'up' : 'down', 'healthy', String(o.healthy == null ? '-' : o.healthy), o.healthy ? 'good' : 'bad', String(o.healthy == null ? '-' : o.healthy));
+      asRow(hOc, '', 'directory', String(o.directory || '-'), '', 'dir');
+      asRow(hOc, '', 'project', String(o.project || '-'), '', 'project');
+      asRow(hOc, '', 'sessions', String(o.sessions == null ? '-' : o.sessions), '', 'sessions');
+      asRow(hOc, '', 'opencode models', String(o.models == null ? '-' : o.models), '', 'models');
+      asRow(hOc, '', 'providers', String(o.providers == null ? '-' : o.providers) +
+        (o.providersAge != null && o.providersAge > 90 ? ' · read ' + mintDur(o.providersAge) + ' ago' : '') +
+        (o.providersStale ? ' · last refresh failed' : ''), '', 'providers');
+      asRow(hOc, '', 'agents', String(o.agents == null ? '-' : o.agents), '', 'agents');
+      if (af.installed) asRow(hOc, af.apiListening ? 'up' : '', 'airflow', af.apiListening ? 'up' : 'api port closed', af.apiListening ? 'good' : 'warn', af.apiListening ? 'up' : 'closed');
+      else asRow(hOc, '', 'airflow', 'not installed', 'warn', 'none');
+
+      var hSess = $('mintSessions'); hSess.textContent = '';
+      var s = d.sessions || [];
+      asRow(hSess, 'up', 'sessions', s.length ? s.length + ' newest' : 'no sessions', 'good', String(s.length));
+      s.slice(0, 15).forEach(function (x) {
+        asRow(hSess, '', String(x.title || '(untitled)').slice(0, 44), (x.model || '-') + ' · ' + mintAgo(x.updated), '', String(x.id || '').slice(0, 10));
+      });
+
+      var hTools = $('mintTools'); hTools.textContent = '';
+      var tools = d.tools || [];
+      asRow(hTools, 'up', 'Mint tools', tools.length + ' tools on mint :8080', 'good', String(tools.length));
+      tools.forEach(function (x) {
+        var cls = x.state === 'ok' ? 'good' : (x.state === 'warn' ? 'warn' : 'bad');
+        var pill = x.state === 'ok' ? 'up' : (x.state === 'warn' ? '' : 'down');
+        asRow(hTools, pill, x.name, (x.path || '') + (x.note ? ' · ' + x.note : ''), cls, x.state || '?',
+          x.path ? 'http://192.168.108.128.nip.io:8080' + x.path : null);
+      });
+      var hDisks = $('mintDisks');
+      if (hDisks) {
+        hDisks.textContent = '';
+        var mdisks = d.disks || [];
+        asRow(hDisks, 'up', 'disks from the Mint side (SMB)', 'Mint measures its own //192.168.108.1/D and /K — a different layer from Windows statfs, so the numbers may differ slightly', 'good', 'mint view');
+        mdisks.forEach(function (dk) {
+          asRow(hDisks, dk.freeGB > 0 ? 'up' : 'down', dk.path, 'used ' + dk.usedGB + ' GB · left ' + dk.freeGB + ' GB', dk.freeGB > 0 ? 'good' : 'bad', dk.freeGB + ' GB free');
+        });
+        if (!mdisks.length) asRow(hDisks, '', 'cannot read disks from Mint', '', 'warn', 'empty');
+      }
+    }).catch(function (e) {
+      asFail($('mintStatus'), e); asFail($('mintBackend'), e); asFail($('mintOc'), e);
+      asFail($('mintSessions'), e); asFail($('mintTools'), e); asFail($('mintDisks'), e);
+    });
+  }
+
+  var loading = false;
+  function load(fresh) {
+    /* One flight at a time: the 20 s timer below fired while the previous status
+       read was still running, and the overlapping collects piled wsl.exe clients
+       up until WSL stopped answering (measured 2026-12-13). */
+    if (loading) return;
+    loading = true;
     /* Two calls, in parallel and separately. The ops status answers for the machine and
        the control overview answers for Airflow, and asking one to stand in for the other
        is how a page shows a green Airflow row while Airflow is down. */
-    var a = fetch('/api/ops/status', { credentials: 'same-origin' }).then(function (r) { return r.json(); });
+    var a = fetch('/api/ops/status' + (fresh ? '?fresh=1' : ''), { credentials: 'same-origin' }).then(function (r) { return r.json(); });
     var b = fetch('/api/control/overview', { credentials: 'same-origin' }).then(function (r) { return r.json(); });
     Promise.all([a, b]).then(function (both) {
       var d = both[0], af = both[1];
       setVerdict(d.verdict || { ok: false, problems: ['no verdict'] });
+      renderKpis(d);
       renderServices(d.services || []);
       renderWsl(d);
+      renderSysExtra(d);
       renderMem(d);
       renderTools(d.tools);
       if (af && af.ok) {
         renderDags(af);
         renderPools(af.pools);
       } else {
-        $('af-summary').textContent = 'Airflow ไม่ตอบ — ' + ((af && af.error) || 'ไม่ทราบสาเหตุ');
-        $('dags').innerHTML = '<p class="row note">Airflow ไม่ตอบ จึงไม่มีรายการ DAG</p>';
-        $('pools').innerHTML = '<p class="row note">Airflow ไม่ตอบ</p>';
+        $('af-summary').textContent = 'Airflow is not answering — ' + ((af && af.error) || 'unknown cause');
+        $('dags').innerHTML = '<p class="row note">Airflow is not answering, so there is no DAG list</p>';
+        $('pools').innerHTML = '<p class="row note">Airflow is not answering</p>';
       }
       renderEndpoints();
     }).catch(function (e) {
-      setVerdict({ ok: false, problems: ['โหลดข้อมูลไม่สำเร็จ: ' + e.message] });
-    });
+      setVerdict({ ok: false, problems: ['failed to load data: ' + e.message] });
+    }).finally(function () { loading = false; });
   }
 
-  $('refresh').addEventListener('click', load);
+  $('refresh').addEventListener('click', function () { load(true); loadAssistant(); loadMint(); });
+  /* Assistant detail is read on open and on manual refresh only, not on the 20 s
+     timer: doctor walks the hub and values probe live sources, and this page has
+     already measured what overlapping collects do to WSL (see load() above).
+     The timer's load() reads the 60 s server cache; refresh bypasses it. */
   load();
+  loadAssistant();
+  loadMint();
   /* Re-read on its own, because the whole value of this page is knowing without asking.
      Slow enough not to matter, fast enough that a service which just died is visible
      while the person is still looking at the page. */

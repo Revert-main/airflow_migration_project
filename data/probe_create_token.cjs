@@ -45,4 +45,4 @@ const BASE = 'http://127.0.0.1';
   await browser.close();
 })();
 
-// time: real 2026-12-11T07:27:44.851Z  |  warped 2026-12-11T07:27:46.252Z (+00:00:00.770)  |  5.0x  |  saved 0.770s  |  real 00:00:00.384  |  modelled 00:00:01.154  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.055Z  |  warped 2026-12-16T04:04:30.501Z (+00:00:16.230)  |  5.0x  |  saved 16.230s  |  real 00:00:08.115  |  modelled 00:00:24.345  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

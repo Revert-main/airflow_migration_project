@@ -3,7 +3,7 @@
   "category": "AI",
   "slug": "ai",
   "dag_id": "showcase_ai_pipeline",
-  "generated_at": "2026-12-09T02:02:59+00:00",
+  "generated_at": "2026-12-16T02:02:42+00:00",
   "verdict": "ok",
   "result": {
     "engine": "local-rule-v1 (deterministic, offline)",
@@ -15,7 +15,7 @@
         "pos_hits": 3,
         "risk_hits": 0,
         "confidence": 0.9802,
-        "latency_ms": 0.011
+        "latency_ms": 0.006
       },
       {
         "id": "s5",
@@ -33,7 +33,7 @@
         "pos_hits": 1,
         "risk_hits": 0,
         "confidence": 0.8581,
-        "latency_ms": 1.483
+        "latency_ms": 0.178
       },
       {
         "id": "s4",
@@ -42,7 +42,7 @@
         "pos_hits": 0,
         "risk_hits": 1,
         "confidence": 0.4502,
-        "latency_ms": 0.007
+        "latency_ms": 0.004
       },
       {
         "id": "s2",
@@ -51,17 +51,17 @@
         "pos_hits": 0,
         "risk_hits": 4,
         "confidence": 0.0522,
-        "latency_ms": 0.039
+        "latency_ms": 0.01
       }
     ],
-    "total_ms": 1.566,
+    "total_ms": 0.212,
     "sample_count": 5,
-    "avg_latency_ms": 0.309,
+    "avg_latency_ms": 0.041,
     "label_distribution": {
       "risk": 2,
       "positive": 3
     },
-    "throughput_items_per_s": 3193.1
+    "throughput_items_per_s": 23582.68
   },
   "tool_version": "1.0.0",
   "notes": "Offline deterministic demo (no external model/network). Swap engine with a real model behind the same I/O contract when available."

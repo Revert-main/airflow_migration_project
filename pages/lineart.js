@@ -104,7 +104,12 @@
       div.innerHTML = svg;
       document.body.insertBefore(div, document.body.firstChild);
     }
-    if (document.body) { inject(); brand(); }
-    else document.addEventListener('DOMContentLoaded', function () { inject(); brand(); });
+    /* 2026-12-16: the background drawing (wave field, cross currents,
+       infinity ribbon, drafting frame) is off by owner request -- only the
+       heading ∞ mark (a logo, not the background) is still placed. inject()
+       stays defined so a cached copy of this file that still calls it is
+       caught by the .lineart-bg guard in lineart.css. */
+    if (document.body) { brand(); }
+    else document.addEventListener('DOMContentLoaded', brand);
   } catch (e) { /* art must never break a page */ }
 })();

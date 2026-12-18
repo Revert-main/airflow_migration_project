@@ -61,6 +61,14 @@
         } catch (e) { /* a page that throws here is a page that is still readable */ }
     }
 
+    /* Set the marker the moment this script executes, not at DOMContentLoaded:
+       the red "did not run" banner in thai-text.css keys off this attribute, and
+       between first paint and DOMContentLoaded it would claim the script never
+       ran -- which is exactly the slow-load window (low RAM, a stalled
+       /thai-text.js fetch) where a reader sees it. run() then replaces 'boot'
+       with the real marked-element count. */
+    try { document.documentElement.setAttribute('data-thai-fixed', 'boot'); } catch (e) {}
+
     /* Run now and again once, because most of these pages fill parts of the DOM after
        load — a registry, a file list, a DAG table. Marking only what was there at first
        paint leaves the dynamically added rows broken, which is exactly the part a reader

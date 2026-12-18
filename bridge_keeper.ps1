@@ -4,7 +4,7 @@
 # is the reliable supervisor. Checks the port every 15 s and relaunches if down.
 $ErrorActionPreference = 'SilentlyContinue'
 $node   = 'C:\Program Files\nodejs\node.exe'
-$script = 'F:\Users\User\airflow_migration_project\chocolate_server\public_bridge.cjs'
+$script = Join-Path $PSScriptRoot 'chocolate_server\public_bridge.cjs'
 $dir    = Split-Path $script
 
 while ($true) {

@@ -18,6 +18,9 @@
       deploy   -- deploy_out/ on local disk: deployed DAGs (.py), auto_triage
                   reports, ps_runs, showcase, context_pack, work_atlas (counts
                   measured 2026-12-09; GS billing is retired, target is local)
+       mime     -- data/anyfile_mime.json local cache: 363 mime types, 111
+                   syntaxes, 54 extensions (measured 2026-12-17), joined into
+                   ext -> mime -> ace-mode display rows
 
    Read-only. No caller URL, no command, no secret value crosses this module. */
 
@@ -30,7 +33,7 @@ const fuzzy = require('./sara_fuzzy.cjs');
 
 /* Fixed reading vocabulary. A caller may mistype any of these and SARA still
    reads the value, with the correction reported alongside it. */
-const SOURCES = Object.freeze(['airflow', 'assistant', 'duo', 'video', 'online', 'amd', 'ram', 'deploy']);
+const SOURCES = Object.freeze(['airflow', 'assistant', 'duo', 'video', 'online', 'amd', 'ram', 'deploy', 'mime']);
 /* Fixed reading aliases: `ram` is the AMD/host-memory probe, `whatisthis` is the
    assistant source. Aliases are fixed here, never supplied by the caller. */
 const ALIASES = Object.freeze({ ram: 'amd', whatisthis: 'assistant', deployout: 'deploy', deploy_out: 'deploy' });
@@ -257,6 +260,99 @@ async function deployOut() {
     };
 }
 
+const MIME_JSON = path.join(__dirname, '..', 'data', 'anyfile_mime.json');
+/* mime families that are text even though they do not start with "text/".
+   Mirrors TEXTISH in tools/anyfile_mime.py -- keep the two sets in sync. */
+const TEXTISH = new Set([
+    'application/json', 'application/xml', 'application/yaml', 'application/sql',
+    'application/javascript', 'application/x-sh', 'application/x-httpd-php',
+    'application/x-perl', 'application/x-tex', 'application/vnd.ctc-posml',
+    'application/x-actionscript', 'image/svg+xml'
+]);
+/* anyfile-notepad MIME table: the display values a code viewer needs. The join
+   is extension -> mime_type_id -> type_name and syntax_id -> ace mode, read from
+   the local cache that tools/anyfile_mime.py pull refreshes (no network here). */
+async function mime() {
+    let j;
+    try { j = JSON.parse(fs.readFileSync(MIME_JSON, 'utf8')); }
+    catch (e) { return { ok: false, source: 'data/anyfile_mime.json', error: 'unavailable (run tools/anyfile_mime.py pull): ' + (e.code || e.message) }; }
+    const mt = Array.isArray(j.mime_types) ? j.mime_types : [];
+    const sx = Array.isArray(j.syntaxes) ? j.syntaxes : [];
+    const ex = Array.isArray(j.extensions) ? j.extensions : [];
+    const mimeById = new Map(mt.map(m => [m.id, m.type_name]));
+    const synById = new Map(sx.map(s => [s.id, s]));
+    const rows = ex.slice(0, 40).map(e => {
+        const m = mimeById.get(e.mime_type_id) || null;
+        const s = synById.get(e.syntax_id) || {};
+        return { ext: e.name, mime: m, ace_mode: s.ace_js_mode || null, display_name: s.display_name || null };
+    });
+    return {
+        ok: true, source: 'data/anyfile_mime.json', pulled_at: j.pulled_at || null,
+        counts: { mime_types: mt.length, syntaxes: sx.length, extensions: ex.length },
+        rows, total_extensions: ex.length,
+        note: 'Display values from the anyfile-notepad admin table; rows are a bounded sample of the extension join.'
+    };
+}
+
+/* DAGFILE_MIME lives inside server.cjs as a plain object literal, so the
+   join is parsed from source (same regex as tools/anyfile_mime.py
+   _portal_mime) and cached for the life of the process -- server.cjs edits
+   only take effect on a portal restart anyway. */
+let _portalMime = null;
+function portalMime(ext) {
+    if (!_portalMime) {
+        _portalMime = {};
+        try {
+            const src = fs.readFileSync(path.join(__dirname, 'server.cjs'), 'utf8');
+            const body = src.match(/const DAGFILE_MIME = \{([\s\S]*?)\n\};/);
+            if (body) {
+                for (const m of body[1].matchAll(/'(\.[a-z0-9]+)':\s*'([^']+)'/g)) _portalMime[m[1]] = m[2];
+            }
+        } catch (_) { /* unreadable source: every lookup misses, octet-stream stands */ }
+    }
+    return _portalMime[ext] || null;
+}
+
+/* One file's type identity from the same table: content type, ACE mode,
+   display label and whether the bytes are text. A viewer asks this BEFORE
+   it dumps bytes into a <pre>, so a binary file gets a refusal line with a
+   real name instead of mojibake. Accepts ".py", "foo.py" or a full path. */
+function mimeOne(target) {
+    const raw = String(target || '').trim();
+    if (!raw) return { ok: false, error: 'name required' };
+    const base = raw.split(/[\\/]/).pop() || '';
+    const m = base.match(/(\.[A-Za-z0-9]+)$/);
+    const ext = m ? m[1].toLowerCase()
+        : (raw.includes('/') || raw.includes('\\') ? ''
+            : (raw.startsWith('.') ? raw.toLowerCase() : '.' + raw.toLowerCase()));
+    if (!ext || ext === '.') return { ok: false, error: 'no extension in "' + raw.slice(0, 80) + '"' };
+    let j;
+    try { j = JSON.parse(fs.readFileSync(MIME_JSON, 'utf8')); }
+    catch (e) { return { ok: false, source: 'data/anyfile_mime.json', error: 'unavailable (run tools/anyfile_mime.py pull): ' + (e.code || e.message) }; }
+    const rows = Array.isArray(j.extensions) ? j.extensions : [];
+    const syn = Array.isArray(j.syntaxes) ? j.syntaxes : [];
+    const mts = Array.isArray(j.mime_types) ? j.mime_types : [];
+    const row = rows.find(r => r && r.name === ext) || null;
+    const sx = row ? syn.find(s => s && s.id === row.syntax_id) : null;
+    const mt = row ? mts.find(t => t && t.id === row.mime_type_id) : null;
+    /* Content type follows the PORTAL table first -- the same order as
+       tools/anyfile_mime.py resolve, where DAGFILE_MIME is the source of
+       truth for what this box actually serves. Upstream types a few rows
+       wrong (.svg -> text/plain); the badge must match the served header.
+       Upstream still owns ACE mode and display label, its curated fields. */
+    const portalType = portalMime(ext);
+    const content_type = portalType || (mt && mt.type_name) || 'application/octet-stream';
+    const origin = portalType ? 'portal' : (mt ? 'anyfile' : 'none');
+    const baseCt = content_type.split(';')[0].trim();
+    return {
+        ok: true, ext: ext, known: !!row, origin: origin, content_type: content_type,
+        ace_mode: (sx && sx.ace_js_mode) || 'text',
+        display_name: (sx && sx.display_name) || ext.slice(1).toUpperCase(),
+        is_text: baseCt.startsWith('text/') || TEXTISH.has(baseCt),
+        pulled_at: j.pulled_at || null
+    };
+}
+
 async function online(keys) {
     const wanted = Array.isArray(keys) && keys.length ? keys : Object.keys(ONLINE);
     const out = {};
@@ -273,7 +369,7 @@ async function online(keys) {
 async function snapshot(opts) {
     opts = opts || {};
     const which = Array.isArray(opts.sources) && opts.sources.length ? opts.sources :
-        ['airflow', 'assistant', 'duo', 'video', 'online', 'amd', 'deploy'];
+        ['airflow', 'assistant', 'duo', 'video', 'online', 'amd', 'deploy', 'mime'];
     const jobs = {};
     if (which.includes('airflow')) jobs.airflow = airflow();
     if (which.includes('assistant')) jobs.assistant = assistant();
@@ -282,6 +378,7 @@ async function snapshot(opts) {
     if (which.includes('online')) jobs.online = online(opts.online_keys);
     if (which.includes('amd') || which.includes('ram')) jobs.amd = amd();
     if (which.includes('deploy')) jobs.deploy = deployOut();
+    if (which.includes('mime')) jobs.mime = mime();
     const keys = Object.keys(jobs);
     const settled = await Promise.all(keys.map(k => jobs[k].catch(e => ({ ok: false, error: e.message }))));
     const out = {};
@@ -333,4 +430,4 @@ async function read(query, opts) {
     };
 }
 
-module.exports = { snapshot, airflow, assistant, duo, video, online, amd, amdConfig, deployOut, read, ONLINE, SOURCES, ALIASES };
+module.exports = { snapshot, airflow, assistant, duo, video, online, amd, amdConfig, deployOut, mime, mimeOne, read, ONLINE, SOURCES, ALIASES };

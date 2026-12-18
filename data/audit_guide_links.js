@@ -13,4 +13,4 @@ for (const f of files) {
 console.log('AUDIT linked=' + ok + ' missing=' + missing + ' total=' + (files.length - 1));
 process.exit(missing ? 1 : 0);
 
-// time: real 2026-12-11T07:27:44.669Z  |  warped 2026-12-11T07:27:45.704Z (+00:00:00.404)  |  5.0x  |  saved 0.404s  |  real 00:00:00.202  |  modelled 00:00:00.606  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.474Z  |  warped 2026-12-16T04:04:25.758Z (+00:00:13.068)  |  5.0x  |  saved 13.068s  |  real 00:00:06.534  |  modelled 00:00:19.602  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

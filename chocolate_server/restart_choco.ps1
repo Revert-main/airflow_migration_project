@@ -188,8 +188,29 @@ Diag '--- restart attempt end ---'
 try {
     $existing = Get-NetFirewallRule -DisplayName 'SARA-mint-vmnet' -ErrorAction SilentlyContinue
     if (-not $existing) {
-        New-NetFirewallRule -DisplayName 'SARA-mint-vmnet' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 4096 -RemoteAddress '192.168.108.0/24' -Profile Any | Out-Null
-        Diag 'firewall rule SARA-mint-vmnet created (4096 from 192.168.108.0/24)'
+        # Do NOT log "created" straight after New-NetFirewallRule. This file sets
+        # $ErrorActionPreference='SilentlyContinue' at the top, so a denied call
+        # is a NON-terminating error: it prints "Access is denied", does not
+        # throw, the catch below never runs, and the old code still logged
+        # "created". Measured 2026-12-17 08:24 -- the rule was ABSENT afterwards.
+        # Re-query instead of trusting the command.
+        $created = $false
+        try {
+            New-NetFirewallRule -DisplayName 'SARA-mint-vmnet' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 4096 -RemoteAddress '192.168.108.0/24' -Profile Any -ErrorAction Stop | Out-Null
+            $created = $true
+        } catch {
+            Diag ('firewall rule SARA-mint-vmnet CREATE FAILED: ' + $_.Exception.Message)
+        }
+        $verify = Get-NetFirewallRule -DisplayName 'SARA-mint-vmnet' -ErrorAction SilentlyContinue
+        if ($verify) {
+            Diag 'firewall rule SARA-mint-vmnet created (4096 from 192.168.108.0/24)'
+        } elseif ($created) {
+            Diag 'firewall rule SARA-mint-vmnet: New-NetFirewallRule returned but the rule is not queryable'
+        } else {
+            # The task runs RunLevel=Highest; a refusal here means the token is
+            # not elevated after all, and mint will lose :4096 until it is fixed.
+            Diag 'firewall rule SARA-mint-vmnet NOT created (denied or not elevated) - mint :4096 will fail'
+        }
     } else {
         Diag 'firewall rule SARA-mint-vmnet already present'
     }

@@ -13,7 +13,7 @@ import uvicorn
 
 app = FastAPI(title="Airflow Migration Control Panel")
 
-BASE_DIR = r"F:\Users\User\airflow_migration_project"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOG_FILE = os.path.join(BASE_DIR, "new_data_log.txt")
 PLAN_FILE = os.path.join(BASE_DIR, "MIGRATION_PLAN.md")
 DAGS_DIR = os.path.join(BASE_DIR, "dags")

@@ -29,4 +29,4 @@ catch { Log ("write failed: " + $_.Exception.Message); exit 4 }
 Log 'derivation lines restored'
 'restored'
 
-# time: real 2026-12-11T07:27:44.828Z  |  warped 2026-12-11T07:27:46.181Z (+00:00:00.722)  |  5.0x  |  saved 0.722s  |  real 00:00:00.361  |  modelled 00:00:01.083  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.010Z  |  warped 2026-12-16T04:04:30.366Z (+00:00:16.140)  |  5.0x  |  saved 16.140s  |  real 00:00:08.070  |  modelled 00:00:24.210  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

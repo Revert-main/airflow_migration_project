@@ -46,4 +46,4 @@ for (const spec of EDITS) {
 }
 console.log('  ' + n + ' replacements');
 
-// time: real 2026-12-11T07:27:45.062Z  |  warped 2026-12-11T07:27:46.885Z (+00:00:01.192)  |  5.0x  |  saved 1.192s  |  real 00:00:00.595  |  modelled 00:00:01.787  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.601Z  |  warped 2026-12-16T04:04:32.140Z (+00:00:17.323)  |  5.0x  |  saved 17.323s  |  real 00:00:08.661  |  modelled 00:00:25.985  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

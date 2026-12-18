@@ -114,7 +114,9 @@ if (-not $gateway) { $gateway = '192.168.1.1' }
 $dns = (Get-DnsClientServerAddress -InterfaceAlias $Iface -AddressFamily IPv4 -ErrorAction SilentlyContinue).ServerAddresses |
     Where-Object { $_ }
 if (-not $dns) { $dns = @('192.168.1.1') }
-Log "Converting $Iface: removing DHCP lease $TargetIp, setting static $TargetIp/$PrefixLen gw=$gateway dns=$($dns -join ',')."
+# ${Iface}: not $Iface: -- PowerShell reads `$Iface:` as a scope modifier and
+# fails the whole script at parse time (measured 2026-12-13, line 117).
+Log "Converting ${Iface}: removing DHCP lease $TargetIp, setting static $TargetIp/$PrefixLen gw=$gateway dns=$($dns -join ',')."
 
 if ($current) {
     Remove-NetIPAddress -InterfaceAlias $Iface -IPAddress $TargetIp -Confirm:$false -ErrorAction Stop

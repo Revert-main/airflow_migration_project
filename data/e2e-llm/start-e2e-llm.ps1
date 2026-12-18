@@ -94,4 +94,4 @@ $p2 = Start-Process -FilePath $bin -ArgumentList $argsCpu -WindowStyle Hidden `
         -RedirectStandardOutput $log -RedirectStandardError $err -PassThru
 Write-GuardLog ("cpu retry pid={0}" -f $p2.Id)
 
-# time: real 2026-12-11T07:27:44.743Z  |  warped 2026-12-11T07:27:45.927Z (+00:00:00.553)  |  5.0x  |  saved 0.553s  |  real 00:00:00.276  |  modelled 00:00:00.829  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.381Z  |  warped 2026-12-16T04:04:28.479Z (+00:00:14.882)  |  5.0x  |  saved 14.882s  |  real 00:00:07.441  |  modelled 00:00:22.323  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -173,4 +173,4 @@ console.log('  ' + pass + ' passed, ' + fail + ' failed');
 if (fail && !FIX) console.log('  (run with --fix to add what is missing)');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-12-11T07:27:44.801Z  |  warped 2026-12-11T07:27:46.100Z (+00:00:00.668)  |  5.0x  |  saved 0.668s  |  real 00:00:00.334  |  modelled 00:00:01.002  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.962Z  |  warped 2026-12-16T04:04:30.222Z (+00:00:16.044)  |  5.0x  |  saved 16.044s  |  real 00:00:08.022  |  modelled 00:00:24.066  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

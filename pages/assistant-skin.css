@@ -48,14 +48,19 @@
   /* One stacking scale for every injected overlay. The global rule
      `body > :not(#particleBG){position:relative;z-index:1}` outranks a bare #id,
      so each viewport layer must carry its own !important position + z-index.
-     Order: background < app chrome < read-only chips < terminal < dialogs. */
+     Order: background < app chrome < terminal < standard layers < chips <
+     Options popup.
+     2026-12-17: the middle values now interleave with the standard layers
+     owner window.wtUI (assistant_shell_boot.html): drawer 1000, modal 1020,
+     toast 1030. Before this the two scales were unrelated (9000-12000 here,
+     990-1030 there), so a palette could paint over a standard modal. */
   --pro-z-bg: 0;
   --pro-z-chrome: 1;
-  --pro-z-chip: 9000;
-  --pro-z-term: 9200;
-  --pro-z-term-toggle: 9400;
-  --pro-z-palette: 9600;
-  --pro-z-welcome: 10000;
+  --pro-z-chip: 1030;
+  --pro-z-term: 1000;
+  --pro-z-term-toggle: 1010;
+  --pro-z-palette: 1020;
+  --pro-z-welcome: 1020;
   --pro-z-popup: 12000;
 }
 
@@ -526,7 +531,16 @@ button.primary:hover:not(:disabled) {
    that fills the panel and give each cell its own scroll. */
 #chat.wt-duo-on { min-height: 0 !important; overflow: hidden !important; grid-template-rows: minmax(0,1fr) !important; align-content: stretch !important; }
 #chat.wt-duo-on > .wt-duo-left, #chat.wt-duo-on > #wtDuoPane { min-height: 0 !important; overflow: auto !important; }
-#chat.wt-duo-on > .wt-duo-left { display: flex !important; flex-direction: column !important; }
+/* :not(.wt-duo-only) added 2026-12-16. The portal's stored screen state is
+   "duo" (GET /api/duo/screen, set by owner 2026-12-15T13:29:09Z), so #chat
+   carries wt-duo-only and assistant_duo_boot.html:54 hides the chat cell with
+   `display:none` (specificity 1,3,0, no !important). This rule's !important
+   outranked it regardless of specificity, so BOTH cells stayed visible inside
+   the one-column grid and stacked: measured grid-template-rows 1164px +
+   638px = 1816px of content inside a 268px panel, clipped by
+   main{overflow:hidden}. In split mode the left cell must still be a flex
+   column - only the duo-only case is excluded here. */
+#chat.wt-duo-on:not(.wt-duo-only) > .wt-duo-left { display: flex !important; flex-direction: column !important; }
 
 /* ---- Overlay stacking: one scale, no surprises --------------------------
    THE terminal overflow root cause: `body > :not(#particleBG){position:relative;
@@ -1754,3 +1768,70 @@ header .head-tools > * {
 #chat > #chatStat .cs .k { font-size: 9px !important; letter-spacing: .4px !important; }
 #chat > #chatStat .cs b { font-size: 11px !important; max-width: 150px !important; }
 #chat > #chatStat #capBox { font-size: 10px !important; }
+
+/* ===========================================================================
+   LAYOUT FIXES - appended 2026-12-16. The workbench shell grid.
+
+   MEASURED BEFORE, at 1280x720 on /assistant/chat:
+     header      412px  (57% of the viewport)
+     main        268px  (overflow:hidden, flex-wrap:wrap)
+     #panelTabs  top 2254 / bottom 2366, while main ends at 680
+                 -> 1686px of the panel switcher clipped away.
+     #chat       1816px of content (wt-duo-left 1164px + #wtDuoPane 638px)
+
+   The PANELS bar was simply unreachable: not by clicking, not by scrolling,
+   because body.wt-shell is overflow:hidden and scrollHeight == innerHeight.
+
+   TWO CAUSES, both in the base file D:\part2\thiscode_agent\web_ui\
+   index.html - installer-owned, so nothing is edited there (same rule as
+   assistant_headbar_boot.html):
+
+   1. index.html:88  main{display:flex; flex-wrap:wrap; overflow:hidden}
+      index.html:121 #panelTabs{order:99; flex:1 1 100%}
+      A flex line's cross size is the tallest item's content height, and
+      #chat carries 1816px, so line 1 alone overflows main by ~1500px and the
+      switcher on line 2 lands far below the clip. main never grows either -
+      the window height is fixed - so there is no scroll to reach it.
+
+   2. index.html:949-957 .aiCard, inside .brand: a landing-page intro
+      (tagline + h3 + a Thai paragraph + an English paragraph) that makes
+      .brand 173px and .head-top 218px. Chrome is not copy: at 412px it
+      left the workbench 268px of a 720px screen.
+
+   FIX 1 - main becomes an explicit 3x2 grid. nav / section / #cmd take row 1
+   (minmax(0,1fr), bounded by the window, so content cannot push it), and
+   #panelTabs is pinned to row 2 across all three columns at its own auto
+   height - always painted, always reachable, whatever the panel contains.
+   Every grid item gets min-height:0 explicitly: a grid item's automatic
+   minimum size is content-based and would re-overflow row 1 exactly the way
+   the flex line did. nav keeps body.wt-shell's width (shell boot) and #cmd
+   keeps its 266px, so the auto columns resolve to the same widths as before;
+   if cmdToggle() hides #cmd its column collapses to 0.
+
+   With a definite row 1, #chat finally has a definite height, so its own
+   grid-template-rows:minmax(0,1fr) from :527 above resolves against the panel
+   instead of against its content - which is what that rule always intended.
+
+   FIX 2 - .aiCard is collapsed by default. Nothing is deleted: the headbar
+   boot injects an "Intro" toggle into the existing .head-tools row (already
+   a flex toolbar, so the button costs no height), and the copy is one click
+   away. Default header drops 412px -> ~209px, which gives main back ~470px.
+
+   Verified live after this block: header 209px, #panelTabs fully inside the
+   viewport, #chat height == row 1 height, .scroll scrolls internally. */
+main{
+  flex:1; display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-rows:minmax(0,1fr) auto;
+  min-height:0; min-width:0; overflow:hidden;
+}
+main > nav{grid-column:1; grid-row:1; min-height:0}
+main > section{grid-column:2; grid-row:1; min-height:0}
+main > #cmd{grid-column:3; grid-row:1; min-height:0; overflow:hidden}
+main > #panelTabs{grid-column:1 / -1; grid-row:2; order:0; flex:none}
+
+/* The intro is opt-in. Base .aiCard is index.html:487 (max-width/margin only),
+   so this bare selector ties on specificity and wins on the later load order
+   of /pages/assistant-skin.css. */
+.aiCard{display:none}
+.brand.ai-open .aiCard{display:block}

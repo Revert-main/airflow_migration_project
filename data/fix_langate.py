@@ -50,4 +50,4 @@ s=s.replace(old2,new2)
 p.write_text(s,encoding='utf-8')
 print('ok')
 
-# time: real 2026-12-11T07:27:44.762Z  |  warped 2026-12-11T07:27:45.984Z (+00:00:00.591)  |  5.0x  |  saved 0.591s  |  real 00:00:00.295  |  modelled 00:00:00.886  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.619Z  |  warped 2026-12-16T04:04:29.192Z (+00:00:15.357)  |  5.0x  |  saved 15.357s  |  real 00:00:07.679  |  modelled 00:00:23.036  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

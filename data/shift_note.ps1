@@ -29,4 +29,4 @@ try {
     exit 1
 }
 
-# time: real 2026-12-11T07:27:44.908Z  |  warped 2026-12-11T07:27:46.422Z (+00:00:00.883)  |  5.0x  |  saved 0.883s  |  real 00:00:00.441  |  modelled 00:00:01.324  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.141Z  |  warped 2026-12-16T04:04:30.760Z (+00:00:16.403)  |  5.0x  |  saved 16.403s  |  real 00:00:08.201  |  modelled 00:00:24.604  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

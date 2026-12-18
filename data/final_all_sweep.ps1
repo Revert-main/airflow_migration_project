@@ -56,4 +56,4 @@ Write-Output ''
 Write-Output '=== python MCP processes (RAM pressure) ==='
 @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -match '_mcp\.py$' }).Count
 
-# time: real 2026-12-11T07:27:44.751Z  |  warped 2026-12-11T07:27:45.950Z (+00:00:00.568)  |  5.0x  |  saved 0.568s  |  real 00:00:00.284  |  modelled 00:00:00.852  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.392Z  |  warped 2026-12-16T04:04:28.511Z (+00:00:14.904)  |  5.0x  |  saved 14.904s  |  real 00:00:07.452  |  modelled 00:00:22.356  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

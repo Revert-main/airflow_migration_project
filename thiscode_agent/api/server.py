@@ -35,6 +35,13 @@ except ImportError:
     _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from core.config import MemoryTier
 
+# The port selector's multi-port parser, shared with the scanner so the API
+# and the scanner cannot disagree about what '80,8788' means.
+try:
+    from ..scanner.localhost_scanner import parse_port_selection
+except ImportError:
+    from scanner.localhost_scanner import parse_port_selection
+
 # The calculator. Same two-step import: the package form when this module is
 # imported as part of the package, the flat form when uvicorn loads
 # api.server:app with the agent directory as the working directory.
@@ -728,11 +735,26 @@ class SynthetixAPIServer:
             return self.agent.scan_all_machines(req.deep)
         
         @app.get("/scan/ports/{machine_id}")
-        async def scan_ports(machine_id: str, api_key: str = Depends(verify_api_key), _: None = Depends(rate_limit)):
+        async def scan_ports(machine_id: str, ports: str = "", resolve: bool = True,
+                             api_key: str = Depends(verify_api_key), _: None = Depends(rate_limit)):
+            # Port-first: no `ports` lists every listener and resolves no pid.
+            # `ports=80,8788,8091` resolves pid + process name for exactly
+            # those ports, so the expensive half runs only on a selection.
             machine = self.config.get_machine(machine_id)
             if not machine:
                 raise HTTPException(404, "Machine not found")
-            return self.agent.scanner.scan_ports(machine)
+            scanner = self.agent.scanner
+            selected = parse_port_selection(ports)
+            if selected and resolve:
+                return scanner.select_pids(machine, selected)
+            listing = scanner.list_ports(machine)
+            if selected:
+                wanted = set(selected)
+                listing['ports'] = [p for p in listing['ports']
+                                    if p.get('port') in wanted]
+                listing['selected'] = selected
+                listing['count'] = len(listing['ports'])
+            return listing
         
         # --- File Operations ---
         @app.post("/files/read")

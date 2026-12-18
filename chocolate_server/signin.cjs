@@ -32,6 +32,9 @@
  */
 "use strict";
 
+const net = require("net");
+const os = require("os");
+
 let HELPERS = null;
 
 function h() {
@@ -43,7 +46,64 @@ function register(app, helpers) {
     HELPERS = helpers;
     app.post("/api/user/providers/test", providersTest);
     app.post("/api/user/login/vscode", vscodeLogin);
-    app.post("/api/user/vscode/link", vscodeLink);
+        app.post("/api/user/vscode/link", vscodeLink);
+    app.get("/api/server-status", serverStatus);
+}
+
+/* ---- server status -------------------------------------------------------
+   The sign-in screen shows whether this portal answers at BOTH of its LAN
+   addresses (192.168.108.1 on VMnet, 192.168.1.23 on the LAN). Measured
+   server-side as a TCP connect to port 80 of each fixed address: the caller
+   supplies nothing, so there is no probe target to abuse, and the numbers
+   come from this host instead of a browser guessing across origins (which
+   CORS and mixed-content rules would quietly turn into "down"). Both
+   addresses belong to this same host; each row reports its own address. */
+function currentTargets() {
+    var out = [{ ip: "127.0.0.1", port: 80, role: "loopback" }];
+    try {
+        var ifaces = os.networkInterfaces();
+        Object.keys(ifaces).forEach(function (k) {
+            (ifaces[k] || []).forEach(function (n) {
+                if (!n || n.family !== "IPv4" || n.internal) return;
+                var ip = String(n.address);
+                if (out.some(function (t) { return t.ip === ip; })) return;
+                var role = ip.indexOf("192.168.108.") === 0 ? "VMnet"
+                    : ip.indexOf("192.168.82.") === 0 ? "VMnet1" : "LAN";
+                out.push({ ip: ip, port: 80, role: role });
+            });
+        });
+    } catch (e) { /* loopback row still answers */ }
+    return out.slice(0, 6);
+}
+
+function tcpProbe(target, timeoutMs) {
+    return new Promise(function (resolve) {
+        const t0 = Date.now();
+        let settled = false;
+        let sock = null;
+        function finish(ok, error) {
+            if (settled) return;
+            settled = true;
+            if (sock) { try { sock.destroy(); } catch (e) { /* already gone */ } }
+            resolve({ ip: target.ip, port: target.port, role: target.role, ok: ok, ms: Date.now() - t0, error: error || null });
+        }
+        try {
+            sock = net.connect({ host: target.ip, port: target.port });
+        } catch (e) {
+            finish(false, String((e && e.code) || (e && e.message) || e));
+            return;
+        }
+        sock.setTimeout(timeoutMs);
+        sock.once("connect", function () { finish(true, null); });
+        sock.once("timeout", function () { finish(false, "timeout"); });
+        sock.once("error", function (e) { finish(false, String((e && e.code) || (e && e.message) || e)); });
+    });
+}
+
+async function serverStatus(req, res) {
+    const servers = await Promise.all(currentTargets().map(function (t) { return tcpProbe(t, 2500); }));
+    res.set("Cache-Control", "no-store");
+    res.json({ ok: true, checkedAt: new Date().toISOString(), measuredFrom: "portal host, TCP connect", servers: servers });
 }
 
 /* ---- the door ----------------------------------------------------------- */
@@ -113,7 +173,21 @@ const GATE_CSS = [
     "button.ghost:hover{border-color:var(--accent);color:var(--accent)}",
     ".out{min-height:20px;font-size:12.5px;margin-top:12px;white-space:pre-line}",
     ".foot{margin-top:16px;color:var(--faint);font-size:11.5px;line-height:1.6}",
-    "code{font-family:ui-monospace,Consolas,monospace;color:var(--dim);word-break:break-all}"
+    "code{font-family:ui-monospace,Consolas,monospace;color:var(--dim);word-break:break-all}",
+    ".srvbox{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#0e141d}",
+    ".srvhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin-bottom:8px}",
+    ".srvbtn{width:auto;min-height:40px;background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:8px 14px;font:600 12px/1 inherit;cursor:pointer}",
+    ".srvbtn:hover{border-color:var(--accent)}",
+    ".srvbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}",
+    ".srvrow{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;min-width:0}",
+    ".srvrow code{font-size:13px}",
+    ".srvrole{color:var(--dim);font-size:12px}",
+    ".dot{width:10px;height:10px;border-radius:50%;background:var(--faint);flex:none}",
+    ".dot-ok{background:var(--good)}",
+    ".dot-bad{background:var(--hot)}",
+    ".srvlab{font-weight:700}",
+    ".srvms{margin-left:auto;font-family:ui-monospace,Consolas,monospace;color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}",
+    ".srvfoot{margin-top:8px;color:var(--dim);font-size:11.5px;line-height:1.6}"
 ].join("");
 
 function sendSignIn(req, res) {
@@ -135,6 +209,11 @@ function sendSignIn(req, res) {
         "  <button class=\"ghost\" id=\"vs\">Sign in with this machine's VS Code identity</button>\n" +
         "  <button class=\"ghost\" id=\"prof\" style=\"display:none\">Account page and other sign-in options</button>\n" +
         "  <div class=\"out\" id=\"out\"></div>\n" +
+        "  <div class=\"srvbox\" id=\"srvbox\" aria-live=\"polite\">\n" +
+        "    <div class=\"srvhead\"><span>Server status</span><button type=\"button\" id=\"srvrefresh\" class=\"srvbtn\" aria-label=\"Refresh server status\">Refresh</button></div>\n" +
+        "    <div id=\"srvrows\"></div>\n" +
+        "    <div class=\"srvfoot\" id=\"srvfoot\">TCP probe from this server, port 80. Refreshes every 10 seconds.</div>\n" +
+        "  </div>\n" +
         "  <div class=\"foot\">The password is posted to <code>/api/user/login</code> on this origin and " +
         "cleared from the field as soon as it is sent. Nothing here is written to storage. " +
         "The VS Code identity is only accepted for an account that has been linked to it on the " +
@@ -159,6 +238,40 @@ function sendSignIn(req, res) {
         "    .then(function (r) { return r.ok ? r.json().catch(function () { return {}; }) : null; })\n" +
         "    .then(function (j) { if (j && j.ok) document.getElementById('prof').style.display = ''; })\n" +
         "    .catch(function () { });\n" +
+        "  var srvBtn = document.getElementById('srvrefresh');\n" +
+        "  function srvRender(j) {\n" +
+        "    if (!j || !j.servers) return;\n" +
+        "    var box = document.getElementById('srvrows');\n" +
+        "    if (box) {\n" +
+        "      box.innerHTML = '';\n" +
+        "      j.servers.forEach(function (s) {\n" +
+        "        var row = document.createElement('div'); row.className = 'srvrow';\n" +
+        "        var dot = document.createElement('span'); dot.className = 'dot ' + (s.ok ? 'dot-ok' : 'dot-bad');\n" +
+        "        var code = document.createElement('code'); code.textContent = s.ip;\n" +
+        "        var role = document.createElement('span'); role.className = 'srvrole'; role.textContent = '(' + (s.role || '') + ')';\n" +
+        "        var lab = document.createElement('span'); lab.className = 'srvlab'; lab.textContent = s.ok ? 'Online' : 'Offline';\n" +
+        "        lab.style.color = s.ok ? 'var(--good)' : 'var(--hot)';\n" +
+        "        var ms = document.createElement('span'); ms.className = 'srvms'; ms.textContent = s.ok ? (s.ms + ' ms') : (s.error || '');\n" +
+        "        row.appendChild(dot); row.appendChild(code); row.appendChild(role); row.appendChild(lab); row.appendChild(ms);\n" +
+        "        box.appendChild(row);\n" +
+        "      });\n" +
+        "    }\n" +
+        "    var f = document.getElementById('srvfoot');\n" +
+        "    if (f && j.checkedAt) f.textContent = 'Measured by this server (TCP port 80) at ' + new Date(j.checkedAt).toLocaleTimeString() + '. Refreshes every 10 seconds.';\n" +
+        "  }\n" +
+        "  function srvPoll() {\n" +
+        "    fetch('/api/server-status', { credentials: 'same-origin', cache: 'no-store' })\n" +
+        "      .then(function (r) { return r.ok ? r.json().catch(function () { return null; }) : null; })\n" +
+        "      .then(srvRender)\n" +
+        "      .catch(function () {\n" +
+        "        var box = document.getElementById('srvrows'); if (box) box.innerHTML = '';\n" +
+        "        var f = document.getElementById('srvfoot');\n" +
+        "        if (f) f.textContent = 'Status endpoint did not answer on this origin.';\n" +
+        "      });\n" +
+        "  }\n" +
+        "  if (srvBtn) srvBtn.onclick = srvPoll;\n" +
+        "  srvPoll();\n" +
+        "  setInterval(srvPoll, 10000);\n" +
         "  function post(path, body) {\n" +
         "    return fetch(path, { method: 'POST', credentials: 'same-origin',\n" +
         "      headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) })\n" +
@@ -192,11 +305,24 @@ function sendSignIn(req, res) {
         "  }\n" +
         "  document.getElementById('go').onclick = go;\n" +
         "  document.getElementById('vs').onclick = goVscode;\n" +
+        "  var altDiv = document.createElement('div'); altDiv.className = 'foot';\n" +
+        "  altDiv.appendChild(document.createTextNode('Same sign-in on this machine: '));\n" +
+        "  ['127.0.0.1','localhost','192.168.1.23','192.168.1.49','192.168.108.1'].forEach(function(hh,i,arr){\n" +
+        "    var a=document.createElement('a'); a.href='http://'+hh+location.pathname+location.search; a.textContent=hh;\n" +
+        "    altDiv.appendChild(a); if(i<arr.length-1) altDiv.appendChild(document.createTextNode(' \u00b7 '));\n" +
+        "  });\n" +
+        "  altDiv.appendChild(document.createTextNode(' \u2014 cookies are per-address; sign in once on each you use.'));\n" +
+        "  document.querySelector('.card').appendChild(altDiv);\n" +
         "  document.getElementById('p').addEventListener('keydown', function (ev) {\n" +
         "    if (ev.key === 'Enter') go();\n" +
         "  });\n" +
         "})();\n" +
-        "</script>\n</body>\n</html>\n";
+        "</script>\n" +
+        /* Same background as every other page on :80. This route builds its HTML
+           as a string and never passes through res.sendFile, so the injector in
+           server.cjs cannot reach it -- without this the sign-in screen was the
+           one page still showing a flat colour. */
+        "<script src=\"/pages/portal-fx.js\"></script>\n</body>\n</html>\n";
     try {
         res.status(200).set("Cache-Control", "no-store").type("html").send(html);
     } catch (e) { /* the peer hung up on a sign-in screen nobody waited for */ }

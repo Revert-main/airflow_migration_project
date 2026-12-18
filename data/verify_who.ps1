@@ -21,4 +21,4 @@ foreach ($u in $urls) {
   }
 }
 
-# time: real 2026-12-11T07:27:45.055Z  |  warped 2026-12-11T07:27:46.863Z (+00:00:01.177)  |  5.0x  |  saved 1.177s  |  real 00:00:00.588  |  modelled 00:00:01.765  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.585Z  |  warped 2026-12-16T04:04:32.092Z (+00:00:17.291)  |  5.0x  |  saved 17.291s  |  real 00:00:08.645  |  modelled 00:00:25.936  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

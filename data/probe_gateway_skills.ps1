@@ -43,4 +43,4 @@ if ($m.json) {
     $mcps | ForEach-Object { '   - ' + $_.id + '  enabled=' + $_.enabled + '  status=' + $_.state.status }
 } else { 'mcp failed: ' + $m.code }
 
-# time: real 2026-12-11T07:27:44.853Z  |  warped 2026-12-11T07:27:46.258Z (+00:00:00.774)  |  5.0x  |  saved 0.774s  |  real 00:00:00.386  |  modelled 00:00:01.160  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.058Z  |  warped 2026-12-16T04:04:30.511Z (+00:00:16.238)  |  5.0x  |  saved 16.238s  |  real 00:00:08.118  |  modelled 00:00:24.356  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

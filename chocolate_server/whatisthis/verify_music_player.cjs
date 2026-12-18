@@ -108,4 +108,4 @@ async function main() {
 
 main().catch(e => { console.error('verify failed: ' + e.message); process.exit(1); });
 
-// time: real 2026-12-11T07:27:44.646Z  |  warped 2026-12-11T07:27:45.636Z (+00:00:00.359)  |  5.0x  |  saved 0.359s  |  real 00:00:00.179  |  modelled 00:00:00.538  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.433Z  |  warped 2026-12-16T04:04:25.634Z (+00:00:12.985)  |  5.0x  |  saved 12.985s  |  real 00:00:06.493  |  modelled 00:00:19.478  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

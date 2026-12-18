@@ -61,4 +61,4 @@ Write-Output '=== version of the binary start-gateways.ps1 points at ==='
 $g = 'F:\Users\User\AppData\Roaming\npm\node_modules\@opencode\cli\bin\opencode.exe'
 if (Test-Path $g) { & $g --version 2>&1 | Select-Object -First 2 } else { 'gateway binary missing' }
 
-# time: real 2026-12-11T07:27:44.991Z  |  warped 2026-12-11T07:27:46.672Z (+00:00:01.050)  |  5.0x  |  saved 1.050s  |  real 00:00:00.524  |  modelled 00:00:01.575  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.461Z  |  warped 2026-12-16T04:04:31.720Z (+00:00:17.043)  |  5.0x  |  saved 17.043s  |  real 00:00:08.521  |  modelled 00:00:25.564  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

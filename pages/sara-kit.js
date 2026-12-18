@@ -223,7 +223,7 @@ html.no-pulse .auth h1,html.no-pulse .read h2,html.no-pulse #gate h2,html.no-pul
   position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
   background:rgba(0,0,0,.62);backdrop-filter:blur(4px);padding:20px;
 }
-#saraModal.open{display:flex}
+#saraModal.open,#saraModal.on{display:flex}
 #saraModal .panel{
   width:min(720px,94vw);max-height:86vh;overflow:auto;
   background:linear-gradient(160deg,#121722,#0e131c);border:1px solid #1e2636;border-radius:16px;
@@ -594,13 +594,23 @@ html.no-pulse .auth h1,html.no-pulse .read h2,html.no-pulse #gate h2,html.no-pul
   function openModal(title, html) {
     document.getElementById('saraModalTitle').textContent = title;
     document.getElementById('saraModalBody').innerHTML = html;
-    modal.classList.add('open');
+    /* standard layer when wtUI is on the page (shared backdrop, Escape closes
+       the top layer only, scroll lock, focus return); own overlay otherwise. */
+    if (window.wtUI && window.wtUI.layer) window.wtUI.layer(modal, 'custom');
+    else modal.classList.add('open');
     flash(modal.querySelector('.panel'));
   }
-  function closeModal() { modal.classList.remove('open'); }
+  function closeModal() {
+    if (window.wtUI && window.wtUI.closeLayer) {
+      if (window.wtUI.closeLayer(modal)) modal.classList.remove('open');
+      return;
+    }
+    modal.classList.remove('open');
+  }
   document.getElementById('saraModalClose').onclick = closeModal;
   modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  /* fallback only: with wtUI loaded its capture handler owns Escape */
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !window.wtUI) closeModal(); });
 
   function toolsHtml() {
     return `
@@ -621,6 +631,11 @@ html.no-pulse .auth h1,html.no-pulse .read h2,html.no-pulse #gate h2,html.no-pul
 
   // ---- Universal tools bar (home · refresh · copy · export · hub · tools) ----
   function toolsToast(msg, kind) {
+    /* one toast stack per page: wtUI's when it is loaded, the legacy one else */
+    if (window.wtUI && window.wtUI.toast) {
+      window.wtUI.toast(msg, kind === 'ok' ? 'ok' : kind === 'err' ? 'bad' : '');
+      return;
+    }
     let t = document.getElementById('saraToolsToast');
     if (!t) {
       t = document.createElement('div');

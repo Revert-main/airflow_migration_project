@@ -1,0 +1,834 @@
+<script>
+/* Sara Ask Live -- appended to the coding workbench by index.cjs.
+ *
+ * What the owner asked for (2026-12-15): the Sara ask chat must THINK OUT
+ * LOUD. Not one answer at the end, but the whole reasoning as it happens --
+ * which systems are being used, what each of them returned and how long it
+ * took, how every candidate was scored, and the answer being written out --
+ * all visible in real time, including the raw data of every event.
+ *
+ * Server side (chocolate_server/server.cjs):
+ *   /api/sara/ask        the original JSON door, unchanged behaviour
+ *   /api/sara/ask/stream the same run as Server-Sent Events:
+ *       open -> start -> analysis -> source(start) ... source(end)
+ *             -> merge -> answer(slice)* -> done
+ * Both drive ONE function (saraAskRun), so the answer can never differ
+ * between the two doors.
+ *
+ * This page reads the stream with fetch + a reader (POST body, so the
+ * read-only EventSource API cannot be used) through the same-origin forward
+ * /api/wt/sara/ask/stream, which works on both hosts (/assistant is served
+ * from the portal :80 and from the standalone assistant :8788; only the
+ * portal mounts the real route).
+ *
+ * Honest scope: the answer arrives as one string from the merge, so the
+ * `answer` events are a PROGRESSIVE RENDER of text that already exists --
+ * never invented tokens. Everything else is measured as it happens.
+ *
+ * All literals are ASCII, like the other boots. */
+(function () {
+  'use strict';
+  if (window.__wtAskStreamBoot) return;
+  window.__wtAskStreamBoot = true;
+
+  var STREAM_URL = '/api/wt/sara/ask/stream';
+  var MODES = ['auto', 'unlimited', 'assistant', 'knowledge', 'memory',
+    'capabilities', 'code', 'airflow', 'web'];
+  var LOG_CAP = 2000;
+  /* This box's Wi-Fi flaps every 1-3 minutes (measured 54 disconnects in 6 h,
+     the interface roaming between two known SSIDs), and Chrome answers each
+     flap with ERR_NETWORK_CHANGED on every in-flight request -- loopback
+     included. A panel that dies on the first blip would be useless here, so
+     transient errors are retried up to 3 attempts and a stall watchdog catches
+     a request that hangs without ever failing. */
+  var MAX_ATTEMPTS = 3;
+  var STALL_MS = 45000;
+  var TRANSIENT = /failed to fetch|networkerror|network_changed|network changed|stream ended before done|terminated|ECONNRESET|HTTP (408|429|50[0-9])/i;
+
+  var T_IDLE = 'idle';
+  var T_RUN = 'running';
+  var T_DONE = 'finished';
+  var T_STOP = 'stopped';
+  var T_ERR = 'failed';
+
+  var state = {
+    ctrl: null, running: false, t0: 0, tick: null,
+    rows: {}, logLines: 0, dropped: 0, started: false,
+    q: '', mode: 'auto', attempt: 0, stopped: false, watchdog: 0
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function stat(t) { var e = $('asStat'); if (e) e.textContent = t; }
+  function hhmmss(d) {
+    function p(n, w) { n = String(n); while (n.length < w) n = '0' + n; return n; }
+    var x = d || new Date();
+    return p(x.getHours(), 2) + ':' + p(x.getMinutes(), 2) + ':' +
+      p(x.getSeconds(), 2) + '.' + p(x.getMilliseconds(), 3);
+  }
+
+  /* ---- raw log: every event, exactly as the server wrote it -------------- */
+  function logLine(event, data) {
+    var pre = $('asLog');
+    if (!pre) return;
+    var line = hhmmss() + '  ' + event + '  ' +
+      (data === undefined ? '' : JSON.stringify(data));
+    pre.textContent += line + '\n';
+    state.logLines++;
+    var lines = pre.textContent.split('\n');
+    if (lines.length > LOG_CAP) {
+      state.dropped += lines.length - LOG_CAP;
+      pre.textContent = lines.slice(lines.length - LOG_CAP).join('\n');
+      var note = $('asLogDropped');
+      if (note) note.textContent = state.dropped + ' older lines scrolled out (cap ' + LOG_CAP + ')';
+    }
+    pre.scrollTop = pre.scrollHeight;
+  }
+
+  /* ---- panel 1: analysis (which systems, and why) ----------------------- */
+  function paintAnalysis(d) {
+    var box = $('asAnalysis');
+    if (!box) return;
+    var src = Array.isArray(d.sources) ? d.sources : [];
+    var h = '<div class="asrow"><span class="ask">question</span><span>' +
+      esc(d.q || '') + '</span></div>' +
+      '<div class="asrow"><span class="ask">mode</span><span>' + esc(d.mode) +
+      ' &middot; unlimited=' + esc(String(d.unlimited)) +
+      ' &middot; language=' + esc(d.lang || '?') + '</span></div>' +
+      '<div class="asrow"><span class="ask">systems</span><span>' + src.length +
+      ' will be queried before anything is scored</span></div>';
+    h += '<ul class="aschips">' + src.map(function (s) {
+      return '<li><b>' + esc(s.source) + '</b><i>' + esc(s.why || '') + '</i></li>';
+    }).join('') + '</ul>';
+    box.innerHTML = h;
+  }
+
+  /* ---- panel 2: sources, one live row each ------------------------------ */
+  function sourceRow(name) {
+    var tb = $('asSourcesBody');
+    if (!tb || state.rows[name]) return;
+    var tr = document.createElement('tr');
+    tr.id = 'asRow_' + name.replace(/[^a-z0-9_-]/gi, '_');
+    tr.innerHTML = '<td>' + esc(name) + '</td><td class="asstate">running</td>' +
+      '<td class="asnum">-</td><td class="asnum">-</td><td class="asmeta">-</td>';
+    tb.appendChild(tr);
+    state.rows[name] = tr;
+  }
+  function paintSource(d) {
+    if (d.event === 'start') { sourceRow(d.source); return; }
+    sourceRow(d.source);
+    var tr = state.rows[d.source];
+    if (!tr) return;
+    var cells = tr.cells;
+    cells[1].textContent = d.ok ? 'ok' : 'failed';
+    cells[1].className = 'asstate ' + (d.ok ? 'asok' : 'asbad');
+    cells[2].textContent = (d.ms == null ? '-' : d.ms + ' ms');
+    cells[3].textContent = (d.chars == null ? '-' : d.chars + ' ch');
+    cells[4].textContent = d.error ? String(d.error) :
+      String(d.meta || '') + (d.priority ? ' [priority]' : '');
+    cells[4].title = d.preview || '';
+  }
+
+  /* ---- panel 3: the merge, every score in rank order -------------------- */
+  function paintMerge(d) {
+    var box = $('asMerge');
+    if (!box) return;
+    var list = Array.isArray(d.candidates) ? d.candidates : [];
+    var h = '<div class="asrow"><span class="ask">winner</span><span><b>' +
+      esc(d.winner == null ? 'none' : d.winner) + '</b> score ' +
+      esc(String(d.winnerScore)) + ' &middot; ok=' + esc(String(d.ok)) +
+      (d.measured_wins ? ' &middot; a measured local answer won' : '') +
+      (d.model_priority_demoted ? ' &middot; model answer demoted (a measurement won)' : '') +
+      '</span></div>';
+    h += '<table class="astable"><thead><tr><th>#</th><th>source</th><th>score</th>' +
+      '<th>len</th><th>ms</th><th>ok</th><th>meta / error</th></tr></thead><tbody>' +
+      list.map(function (c, i) {
+        return '<tr><td class="asnum">' + (i + 1) + '</td><td>' + esc(c.source) +
+          (i === 0 ? ' &#9660;' : '') + '</td><td class="asnum">' + esc(String(c.score)) +
+          '</td><td class="asnum">' + esc(String(c.length)) + '</td><td class="asnum">' +
+          esc(String(c.ms)) + '</td><td class="' + (c.ok ? 'asok' : 'asbad') + '">' +
+          (c.ok ? 'ok' : 'no') + '</td><td class="asmeta">' +
+          esc(c.error || c.meta || '') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    box.innerHTML = h;
+  }
+
+  /* ---- panel 4: the answer, written as it is produced ------------------- */
+  function paintAnswer(d) {
+    var pre = $('asAnswer');
+    if (!pre) return;
+    if (d.i === 0) pre.textContent = '';
+    pre.textContent += d.text || '';
+    pre.scrollTop = pre.scrollHeight;
+  }
+
+  function finish(payload, failed) {
+    stopTick();
+    if (state.watchdog) { clearTimeout(state.watchdog); state.watchdog = 0; }
+    state.running = false;
+    state.ctrl = null;
+    var btn = $('asAsk');
+    if (btn) btn.disabled = false;
+    var stop = $('asStop');
+    if (stop) stop.disabled = true;
+    if (failed) { stat(T_ERR + ': ' + failed); return; }
+    if (!payload) { stat(T_STOP); return; }
+    stat(T_DONE + ' -- ' + (payload.winner || 'none') +
+      ' -- ' + Math.round((Date.now() - state.t0) / 100) / 10 + ' s');
+    var box = $('asAnalysis');
+    if (box && payload.candidates) {
+      var meta = document.createElement('div');
+      meta.className = 'asrow';
+      meta.innerHTML = '<span class="ask">totals</span><span>knowledge ' +
+        esc(String(payload.knowledgeFiles)) + ' files &middot; memory ' +
+        esc(String(payload.memoryCount)) + ' notes &middot; capabilities ' +
+        esc(String(payload.capabilityCount)) + ' &middot; answer language ' +
+        esc(String(payload.question_language)) + '</span>';
+      box.appendChild(meta);
+    }
+  }
+
+  function startTick() {
+    stopTick();
+    state.tick = setInterval(function () {
+      var e = $('asElapsed');
+      if (e) e.textContent = Math.round((Date.now() - state.t0) / 100) / 10 + ' s';
+      stat(T_RUN + ' ' + (Math.round((Date.now() - state.t0) / 100) / 10) + ' s');
+    }, 250);
+  }
+  function stopTick() { if (state.tick) { clearInterval(state.tick); state.tick = null; } }
+
+  function onEvent(event, data) {
+    /* Any event proves the connection is alive -- cancel the stall watchdog. */
+    if (state.watchdog) { clearTimeout(state.watchdog); state.watchdog = 0; }
+    logLine(event, data);
+    vizTick(event);
+    switch (event) {
+      case 'open':
+      case 'start': vizReset(data && data.q ? data.q : viz.q); break;
+      case 'analysis': viz.q = data.q || viz.q; vizPlan(data.sources); paintAnalysis(data); break;
+      case 'source': vizSource(data); paintSource(data); break;
+      case 'merge': vizMerge(data); paintMerge(data); break;
+      case 'answer': vizAnswer(data); paintAnswer(data); break;
+      case 'done': vizAnswer({ i: -1, text: '', total: (data && data.answer || '').length }); finish(data); break;
+      case 'error': finish(null, (data && data.error) || 'stream error'); break;
+      default: break; /* start/analysis are visible in the log and the canvas */
+    }
+  }
+
+  function readStream(resp, done) {
+    if (!resp.body || typeof resp.body.getReader !== 'function') {
+      done('this browser cannot read a response stream');
+      return;
+    }
+    var reader = resp.body.getReader();
+    var dec = new TextDecoder();
+    var buf = '';
+    function pump() {
+      return reader.read().then(function (r) {
+        if (r.done) { done(null); return; }
+        buf += dec.decode(r.value, { stream: true });
+        var blocks = buf.split('\n\n');
+        buf = blocks.pop();
+        for (var i = 0; i < blocks.length; i++) {
+          var ev = 'message', payload = '';
+          var lines = blocks[i].split('\n');
+          for (var j = 0; j < lines.length; j++) {
+            if (lines[j].indexOf('event:') === 0) ev = lines[j].slice(6).replace(/^\s+|\s+$/g, '');
+            else if (lines[j].indexOf('data:') === 0) payload += lines[j].slice(5);
+          }
+          if (!payload) continue; /* ": ping" keep-alives carry no data */
+          var obj;
+          try { obj = JSON.parse(payload); } catch (e) { obj = { raw: payload }; }
+          onEvent(ev, obj);
+        }
+        return pump();
+      });
+    }
+    pump().catch(function (e) { done(e && e.message ? e.message : String(e)); });
+  }
+
+  function ask() {
+    if (state.running) return;
+    var input = $('asInput');
+    var q = String(input && input.value || '').trim();
+    if (!q) { stat('question required'); return; }
+    var modeEl = $('asMode');
+    state.q = q;
+    state.mode = modeEl ? modeEl.value : 'auto';
+    state.stopped = false;
+    state.attempt = 1;
+    state.t0 = Date.now();
+    beginRun();
+  }
+
+  /* One attempt: clear the panels so a retry cannot show the previous
+     attempt's rows, open a fresh stream, wire every failure to failRun.
+     t0 survives retries so the elapsed clock shows the whole operation. */
+  function beginRun() {
+    state.rows = {};
+    var body = $('asSourcesBody');
+    if (body) body.innerHTML = '';
+    var ans = $('asAnswer');
+    if (ans) ans.textContent = '';
+    var mg = $('asMerge');
+    if (mg) mg.innerHTML = '-';
+    var an = $('asAnalysis');
+    if (an) an.innerHTML = 'starting&hellip;';
+
+    state.running = true;
+    if (state.attempt === 1) vizReset(state.q);
+    state.ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var btn = $('asAsk');
+    if (btn) btn.disabled = true;
+    var stop = $('asStop');
+    if (stop) stop.disabled = false;
+    startTick();
+
+    /* Stall watchdog: a request killed by a network flap can also just hang
+       with no error (observed: sent, then nothing for 120 s), and a promise
+       that never settles would leave the panel spinning forever. No event at
+       all within STALL_MS means the connection is dead -- treat it as one. */
+    if (state.watchdog) clearTimeout(state.watchdog);
+    state.watchdog = setTimeout(function () {
+      state.watchdog = 0;
+      if (state.running) failRun(new Error('no event from the stream within ' +
+        Math.round(STALL_MS / 1000) + 's'));
+    }, STALL_MS);
+
+    var opt = { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ question: state.q, mode: state.mode }), cache: 'no-store' };
+    if (state.ctrl) opt.signal = state.ctrl.signal;
+
+    fetch(STREAM_URL, opt).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      readStream(r, function (err) {
+        /* The server ends the stream after `done`; a missing `done` means the
+           connection died mid-run, and saying so beats a spinner forever. */
+        if (state.running) {
+          failRun(new Error(err || 'stream ended before done'));
+        }
+      });
+    }).catch(function (e) { failRun(e); });
+  }
+
+  /* A run died. User stop wins over everything; a transient network error
+     (the Wi-Fi flap class) retries up to MAX_ATTEMPTS with a short pause;
+     anything else -- a real HTTP error, an exhausted retry budget -- is
+     reported honestly instead of hidden behind another spin. */
+  function failRun(e) {
+    if (!state.running) return; /* stop() or a previous failure already ended it */
+    if (state.stopped || (e && e.name === 'AbortError')) { finish(null, null); return; }
+    var msg = e && e.message ? e.message : String(e);
+    if (state.attempt < MAX_ATTEMPTS && TRANSIENT.test(msg)) {
+      state.attempt++;
+      logLine('retry', { attempt: state.attempt, of: MAX_ATTEMPTS, error: msg });
+      stat('network trouble - retry ' + state.attempt + '/' + MAX_ATTEMPTS + ' in 1.5s');
+      setTimeout(function () {
+        if (state.running && !state.stopped) beginRun();
+      }, 1500);
+      return;
+    }
+    finish(null, msg);
+  }
+
+  function stop() {
+    state.stopped = true;
+    if (state.watchdog) { clearTimeout(state.watchdog); state.watchdog = 0; }
+    if (state.ctrl) { try { state.ctrl.abort(); } catch (e) { /* already gone */ } }
+    finish(null, null);
+  }
+
+  function clearLog() {
+    var pre = $('asLog');
+    if (pre) pre.textContent = '';
+    state.logLines = 0;
+    state.dropped = 0;
+    var note = $('asLogDropped');
+    if (note) note.textContent = '';
+  }
+
+  /* ---- panel 0: the picture of the thinking, continuous ------------------
+   * The owner wants to SEE the reasoning, not only read it: the question on
+   * the left, every system the run decided to use down the middle, the merge
+   * on the right, and packets moving along the edges while the work really is
+   * running. A dot travels question->source only while that source is
+   * unsettled (dashed, moving edge); when it settles the edge becomes solid
+   * green or red and carries that source's measured ms, and a packet keeps
+   * flowing source->merge so the convergence never looks frozen. The winner's
+   * edge is gold and faster. The bottom strip keeps one tick per event the
+   * server wrote, so a stall in the thinking shows as a gap in the tape.
+   * requestAnimationFrame while visible, a 200 ms timer when the tab is
+   * hidden -- the picture is always alive, but it never burns CPU in the
+   * background. */
+  var viz = {
+    q: '', nodes: [], winner: '', winnerScore: 0, mergeAt: 0,
+    chars: 0, total: 0, ticks: [], t0: 0, raf: 0, timer: 0, started: false
+  };
+
+  function vizReset(q) {
+    viz.q = q || '';
+    viz.nodes = [];
+    viz.winner = '';
+    viz.winnerScore = 0;
+    viz.mergeAt = 0;
+    viz.chars = 0;
+    viz.total = 0;
+    viz.ticks = [];
+    viz.t0 = Date.now();
+  }
+
+  function vizPlan(sources) {
+    viz.nodes = (sources || []).map(function (s) {
+      return { name: String(s.source), why: String(s.why || ''), status: 'idle',
+        ms: null, chars: 0, score: null, ok: null };
+    });
+  }
+
+  function vizNode(name) {
+    for (var i = 0; i < viz.nodes.length; i++) {
+      if (viz.nodes[i].name === name) return viz.nodes[i];
+    }
+    var n = { name: String(name), why: '', status: 'idle', ms: null, chars: 0,
+      score: null, ok: null };
+    viz.nodes.push(n);
+    return n;
+  }
+
+  function vizSource(d) {
+    var n = vizNode(d.source);
+    if (d.event === 'start') { n.status = 'running'; return; }
+    n.status = d.ok ? 'ok' : 'fail';
+    n.ok = !!d.ok;
+    n.ms = d.ms == null ? null : d.ms;
+    n.chars = d.chars || 0;
+  }
+
+  function vizMerge(d) {
+    viz.winner = String(d.winner || '');
+    viz.winnerScore = Number(d.winnerScore) || 0;
+    viz.mergeAt = Date.now();
+    (d.candidates || []).forEach(function (c) {
+      var n = vizNode(c.source);
+      n.score = Number(c.score) || 0;
+    });
+  }
+
+  function vizAnswer(d) {
+    viz.total = Number(d.total) || viz.total;
+    if (d.i === 0) viz.chars = 0;
+    viz.chars += d.text ? String(d.text).length : 0;
+  }
+
+  function vizTick(event) {
+    viz.ticks.push({ t: Date.now(), ev: String(event) });
+    if (viz.ticks.length > 800) viz.ticks.shift();
+  }
+
+  function vizPoint(t, x1, y1, x2, y2) {
+    var cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, u = 1 - t;
+    return {
+      x: u * u * x1 + 2 * u * t * cx + t * t * x2,
+      y: u * u * y1 + 2 * u * t * cy + t * t * y2
+    };
+  }
+
+  function vizDraw() {
+    var cv = $('asViz');
+    if (!cv || !cv.getContext) return;
+    var dpr = window.devicePixelRatio || 1;
+    var cw = cv.clientWidth || 640;
+    var ch = cv.clientHeight || 260;
+    if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) {
+      cv.width = Math.round(cw * dpr);
+      cv.height = Math.round(ch * dpr);
+    }
+    var g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, cw, ch);
+    var now = Date.now();
+    var C = { dim: '#93a4bd', line: '#1e293b', ok: '#4ade80', fail: '#f87171',
+      run: '#60a5fa', win: '#dcdcaa', text: '#e2e8f0' };
+
+    g.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    g.fillStyle = C.dim;
+    g.textAlign = 'left';
+    var elapsed = viz.t0 ? ((now - viz.t0) / 1000).toFixed(1) + ' s' : '-';
+    g.fillText('t=' + elapsed + '   events=' + viz.ticks.length +
+      '   systems=' + viz.nodes.length, 10, 14);
+
+    var n = viz.nodes.length;
+    if (!n) {
+      g.textAlign = 'center';
+      g.fillStyle = C.dim;
+      g.fillText('waiting for the analysis event ...', cw / 2, ch / 2);
+      return;
+    }
+
+    var rowH = Math.max(20, Math.min(40, (ch - 76) / n));
+    var top = (ch - 46 - (n - 1) * rowH) / 2;
+    var qx = 96, sx = Math.round(cw * 0.46), mx = cw - 120;
+    var midY = ch / 2 - 8;
+
+    /* question block */
+    g.fillStyle = 'rgba(96,165,250,.12)';
+    g.strokeStyle = C.run;
+    g.lineWidth = 1;
+    g.beginPath();
+    g.rect(8, midY - 26, qx - 22, 52);
+    g.fill();
+    g.stroke();
+    g.fillStyle = C.text;
+    g.textAlign = 'left';
+    var q = viz.q.length > 46 ? viz.q.slice(0, 46) + '...' : viz.q;
+    g.fillText('Q', 14, midY - 10);
+    g.fillText(q.slice(0, 24), 14, midY + 4);
+    g.fillText(q.slice(24, 48), 14, midY + 17);
+
+    /* merge node */
+    var mPulse = now - viz.mergeAt < 700 ? 3 * Math.sin((now - viz.mergeAt) / 60) : 0;
+    g.beginPath();
+    g.arc(mx, midY, 16 + mPulse, 0, Math.PI * 2);
+    g.fillStyle = viz.winner ? 'rgba(220,220,170,.18)' : 'rgba(147,164,189,.10)';
+    g.fill();
+    g.strokeStyle = viz.winner ? C.win : C.line;
+    g.stroke();
+    g.fillStyle = viz.winner ? C.win : C.dim;
+    g.textAlign = 'center';
+    g.fillText(viz.winner ? 'merge' : '...', mx, midY + 3);
+
+    /* edges + nodes */
+    for (var i = 0; i < n; i++) {
+      var node = viz.nodes[i];
+      var y = top + i * rowH;
+      var running = node.status === 'running';
+      var win = viz.winner && node.name === viz.winner;
+
+      g.beginPath();
+      g.moveTo(qx, midY);
+      g.quadraticCurveTo((qx + sx) / 2, (midY + y) / 2, sx - 9, y);
+      if (running) {
+        g.strokeStyle = C.run;
+        g.setLineDash([4, 6]);
+        g.lineDashOffset = -now / 30;
+      } else if (node.status === 'idle') {
+        g.strokeStyle = C.line;
+        g.setLineDash([2, 6]);
+        g.lineDashOffset = 0;
+      } else if (node.status === 'ok') {
+        g.strokeStyle = win ? C.win : C.ok;
+        g.setLineDash([]);
+        g.globalAlpha = 0.55;
+      } else {
+        g.strokeStyle = C.fail;
+        g.setLineDash([2, 4]);
+        g.globalAlpha = 0.5;
+      }
+      g.lineWidth = win ? 2 : 1;
+      g.stroke();
+      g.globalAlpha = 1;
+      g.setLineDash([]);
+
+      if (node.status === 'ok') {
+        g.beginPath();
+        g.moveTo(sx + 9, y);
+        g.quadraticCurveTo((sx + mx) / 2, (y + midY) / 2, mx - 17, midY);
+        g.strokeStyle = win ? C.win : C.ok;
+        g.globalAlpha = win ? 0.8 : 0.35;
+        g.lineWidth = win ? 2 : 1;
+        g.stroke();
+        g.globalAlpha = 1;
+      }
+
+      /* travelling packets: work in flight, then convergence into the merge */
+      var p = null;
+      if (running) {
+        p = vizPoint((now / 750 + i * 0.13) % 1, qx, midY, sx - 9, y);
+        g.fillStyle = C.run;
+        g.beginPath();
+        g.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.arc(sx - 9, y, 7 + 3 * Math.sin(now / 180 + i), 0, Math.PI * 2);
+        g.strokeStyle = C.run;
+        g.stroke();
+      } else if (node.status === 'ok') {
+        var speed = win ? 900 : 1700;
+        p = vizPoint((now / speed + i * 0.11) % 1, sx + 9, y, mx - 17, midY);
+        g.fillStyle = win ? C.win : C.ok;
+        g.beginPath();
+        g.arc(p.x, p.y, win ? 3.5 : 2.5, 0, Math.PI * 2);
+        g.fill();
+      }
+
+      g.fillStyle = node.status === 'ok' ? C.ok : node.status === 'fail' ? C.fail
+        : running ? C.run : C.line;
+      g.beginPath();
+      g.arc(sx, y, 6, 0, Math.PI * 2);
+      g.fill();
+
+      g.textAlign = 'center';
+      g.fillStyle = C.text;
+      g.fillText(node.name + (win ? '  << winner' : ''), sx, y - 10);
+      g.fillStyle = C.dim;
+      var sub = (node.status === 'running' ? 'running' :
+        (node.ms == null ? node.status : node.ms + ' ms')) +
+        (node.chars ? '  ' + node.chars + ' ch' : '') +
+        (node.score != null ? '  score ' + node.score : '');
+      g.fillText(sub, sx, y + 16);
+    }
+
+    /* answer bar */
+    var bx = mx - 60, bw = cw - 16 - bx, by = ch - 30;
+    var frac = viz.total ? Math.min(1, viz.chars / viz.total) : (viz.chars ? 1 : 0);
+    g.fillStyle = 'rgba(147,164,189,.12)';
+    g.fillRect(bx, by, bw, 8);
+    g.fillStyle = frac >= 1 ? C.ok : C.run;
+    g.fillRect(bx, by, bw * frac, 8);
+    g.fillStyle = C.dim;
+    g.textAlign = 'left';
+    g.fillText('answer ' + viz.chars + (viz.total ? '/' + viz.total : '') + ' ch', bx, by - 5);
+
+    /* event tape: one mark per event, last 10 s across the strip */
+    var tx0 = 10, tx1 = cw - 16, ty = ch - 8;
+    var span = 10000;
+    g.strokeStyle = C.line;
+    g.beginPath();
+    g.moveTo(tx0, ty);
+    g.lineTo(tx1, ty);
+    g.stroke();
+    for (var k = 0; k < viz.ticks.length; k++) {
+      var age = now - viz.ticks[k].t;
+      if (age > span) continue;
+      var x = tx1 - (age / span) * (tx1 - tx0);
+      var ev = viz.ticks[k].ev;
+      g.strokeStyle = ev === 'merge' ? C.win : ev === 'answer' ? C.ok
+        : ev === 'source' ? C.run : ev === 'done' || ev === 'error' ? C.text : C.dim;
+      g.globalAlpha = 0.85;
+      g.beginPath();
+      g.moveTo(x, ty - 6);
+      g.lineTo(x, ty + 2);
+      g.stroke();
+      g.globalAlpha = 1;
+    }
+    g.fillStyle = C.text;
+    g.fillRect(tx1 - 1, ty - 8, 2, 12);
+  }
+
+  function vizLoop() {
+    viz.raf = 0;
+    viz.timer = 0;
+    try { vizDraw(); } catch (e) { /* a canvas failure must not kill the page */ }
+    if (document.hidden) viz.timer = setTimeout(vizLoop, 200);
+    else if (window.requestAnimationFrame) viz.raf = window.requestAnimationFrame(vizLoop);
+    else viz.timer = setTimeout(vizLoop, 100);
+  }
+
+  function vizStart() {
+    if (viz.started) return;
+    viz.started = true;
+    vizLoop();
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && !viz.raf && !viz.timer) vizLoop();
+    });
+  }
+
+  /* ---- shell wiring ----------------------------------------------------- */
+  function ensureCss() {
+    if (document.getElementById('wtAskStreamCss')) return;
+    var st = document.createElement('style');
+    st.id = 'wtAskStreamCss';
+    st.textContent = [
+      '#askstream .asbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}',
+      '#askstream .asbar h3{margin:0;font-size:14px}',
+      '#askstream .asstat{font-size:12px;color:var(--dim,#93a4bd)}',
+      '#askstream .asq{display:flex;flex-direction:column;gap:6px;margin:10px 0}',
+      '#askstream .asq textarea{width:100%;min-height:52px;resize:vertical}',
+      '#askstream .asctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
+      '#askstream .asgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px;margin-bottom:10px}',
+      '#askstream .ascell{border:1px solid var(--line,#1e293b);border-radius:6px;padding:8px;min-width:0}',
+      '#askstream .ash{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim,#93a4bd);margin:12px 0 6px}',
+      '#askstream .asbody{font-size:12px;line-height:1.55;word-break:break-word}',
+      '#askstream .asrow{display:flex;gap:8px;padding:3px 0;font-size:12px}',
+      '#askstream .ask{min-width:74px;color:var(--dim,#93a4bd)}',
+      '#askstream .aschips{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}',
+      '#askstream .aschips li{font-size:12px;border-left:2px solid var(--line,#1e293b);padding-left:6px}',
+      '#askstream .aschips b{color:var(--yellow,#dcdcaa);margin-right:6px}',
+      '#askstream .aschips i{color:var(--dim,#93a4bd);font-style:normal}',
+      '#askstream .astable{border-collapse:collapse;width:100%;font-size:12px}',
+      '#askstream .astable th{text-align:left;color:var(--dim,#93a4bd);border-bottom:1px solid var(--line,#1e293b);padding:3px 6px}',
+      '#askstream .astable td{border-bottom:1px solid var(--line,#1e293b);padding:3px 6px;vertical-align:top}',
+      '#askstream .asnum{color:var(--yellow,#dcdcaa);white-space:nowrap}',
+      '#askstream .asstate{white-space:nowrap}',
+      '#askstream .asok{color:#4ade80}',
+      '#askstream .asbad{color:#f87171}',
+      '#askstream .asmeta{color:var(--dim,#93a4bd);word-break:break-word}',
+      '#askstream .asanswer,#askstream .aslog{background:rgba(0,0,0,.25);border:1px solid var(--line,#1e293b);border-radius:6px;padding:8px;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;margin:0}',
+      '#askstream .aslog{max-height:240px;color:var(--dim,#93a4bd)}',
+      '#askstream .asviz{width:100%;height:270px;display:block;border:1px solid var(--line,#1e293b);border-radius:6px;background:rgba(0,0,0,.22)}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function ensureNav(nav) {
+    if (document.getElementById('navAskStream')) return;
+    var b = document.createElement('button');
+    b.id = 'navAskStream';
+    b.setAttribute('onclick', "show('askstream')");
+    b.textContent = 'Ask Live';
+    b.title = 'Sara Ask live: the reasoning of /api/sara/ask in real time -- the systems used, each source with its measured ms, every score, and the answer as it is written';
+    nav.appendChild(b);
+  }
+
+  function ensureSection(main) {
+    if (document.getElementById('askstream')) return;
+    var s = document.createElement('section');
+    s.id = 'askstream';
+    var modeOpts = MODES.map(function (m) {
+      return '<option value="' + m + '"' + (m === 'auto' ? ' selected' : '') + '>' + m + '</option>';
+    }).join('');
+    s.innerHTML =
+      '<div class="scroll">' +
+        '<div class="asbar"><h3>Sara Ask -- live reasoning</h3>' +
+          '<span id="asStat" class="asstat">' + T_IDLE + '</span>' +
+          '<span id="asElapsed" class="asstat"></span>' +
+          '<button id="asStop" disabled>Stop</button>' +
+          '<button id="asClear">Clear log</button></div>' +
+        '<div class="asq">' +
+          '<textarea id="asInput" placeholder="Ask Sara -- the answer arrives through /api/sara/ask, and every step of how it was reached appears below, live."></textarea>' +
+          '<div class="asctl"><label class="asstat">mode <select id="asMode">' + modeOpts + '</select></label>' +
+            '<button id="asAsk">Ask (live)</button>' +
+            '<a class="asstat" href="/api/sara/ask/stream" target="_blank" rel="noopener">POST /api/sara/ask/stream</a></div>' +
+        '</div>' +
+        '<div class="ash">0 -- live picture: the thinking, continuous</div>' +
+        '<canvas id="asViz" class="asviz" aria-label="Live picture of Sara reasoning: question, every system in use, the merge and the answer being written"></canvas>' +
+        '<div class="asgrid">' +
+          '<div class="ascell"><div class="ash">1 -- analysis: which systems are about to be used</div>' +
+            '<div id="asAnalysis" class="asbody">not run yet</div></div>' +
+          '<div class="ascell"><div class="ash">2 -- sources: live, measured here</div>' +
+            '<table class="astable"><thead><tr><th>source</th><th>state</th><th>took</th>' +
+            '<th>size</th><th>meta / error</th></tr></thead><tbody id="asSourcesBody"></tbody></table></div>' +
+          '<div class="ascell"><div class="ash">3 -- merge: every score, ranked</div>' +
+            '<div id="asMerge" class="asbody">-</div></div>' +
+          '<div class="ascell"><div class="ash">4 -- answer: written as it is produced</div>' +
+            '<pre id="asAnswer" class="asanswer"></pre></div>' +
+        '</div>' +
+        '<div class="ash">5 -- raw event log: every line the server wrote, nothing hidden</div>' +
+        '<pre id="asLog" class="aslog"></pre>' +
+        '<div id="asLogDropped" class="asstat"></div>' +
+        '<div class="ashint">One run, two doors: this panel reads the Server-Sent stream from ' +
+          '/api/wt/sara/ask/stream (same-origin forward to the portal), while POST /api/sara/ask ' +
+          'still answers with the same payload in one JSON -- both drive one saraAskRun, so the ' +
+          'answer cannot differ. `answer` events are a progressive render of the merged string, ' +
+          'not invented tokens; every other event is measured as it happens.</div>' +
+      '</div>';
+    main.appendChild(s);
+    vizStart();
+    s.querySelector('#asAsk').addEventListener('click', ask);
+    s.querySelector('#asStop').addEventListener('click', stop);
+    s.querySelector('#asClear').addEventListener('click', clearLog);
+    s.querySelector('#asInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ask();
+    });
+  }
+
+  function wrapShow() {
+    if (window.__wtAskStreamShowWrapped) return;
+    var original = window.show;
+    if (typeof original !== 'function') return;
+    window.show = function (name) {
+      var out = original.apply(this, arguments);
+      if (name === 'askstream') {
+        var input = $('asInput');
+        if (input && !state.started) { state.started = true; try { input.focus(); } catch (e) { /* no focus */ } }
+      }
+      return out;
+    };
+    window.__wtAskStreamShowWrapped = true;
+  }
+
+  function guide() {
+    if (typeof PANEL_GUIDE === 'undefined' || !PANEL_GUIDE || PANEL_GUIDE.askstream) return;
+    PANEL_GUIDE.askstream = {
+      purpose: 'Sara answering OUT LOUD and PICTURED: a continuous canvas of the reasoning (question, every system in use, packets moving while the work runs, the merge converging, the answer bar filling), plus which systems the answer is built from, what each returned and how long it took, how every candidate scored, and the raw event log beside it.',
+      usage: [
+        'Panel 0 is the live picture: it animates while the run is in flight and keeps the last state after it, with one tape mark per event so a stall is visible as a gap.',
+        'Type a question and press Ask (live); Ctrl/Cmd+Enter does the same.',
+        'Panel 1 shows the plan before anything answers: mode, unlimited, question language and every system with the reason it was picked.',
+        'Panel 2 fills in as each source settles, with the ms measured around the work.',
+        'Panel 3 is the merge: every candidate, its score, and which priority rule decided the winner.',
+        'Panel 4 writes the answer out as it is produced; panel 5 keeps every raw event line.',
+        'Stop aborts the connection; the server stops writing when the stream closes.',
+        'A network blip (this box Wi-Fi flaps every few minutes) is retried automatically up to 3 times -- the raw log shows each retry; a request that hangs with no events is cut after 45 s and retried the same way.'
+      ],
+      api: ['POST /api/wt/sara/ask/stream (forward) -> POST /api/sara/ask/stream (portal)',
+        'POST /api/sara/ask (the same run, one JSON, unchanged)']
+    };
+  }
+
+  function prompts() {
+    if (typeof PROMPTS === 'undefined' || !PROMPTS || PROMPTS.askstream) return;
+    PROMPTS.askstream = 'Ask Live: Sara reasoning in real time -- systems used, per-source ms, every score, the answer as it is written.';
+  }
+
+  function boot(retry) {
+    var nav = document.querySelector('main > nav');
+    var main = document.querySelector('main');
+    if (!nav || !main || typeof window.show !== 'function') {
+      if ((retry || 0) < 240) setTimeout(function () { boot((retry || 0) + 1); }, 250);
+      return;
+    }
+    ensureCss();
+    if (typeof PANELS !== 'undefined' && PANELS &&
+        !PANELS.some(function (p) { return p[0] === 'askstream'; })) {
+      PANELS.push(['askstream', 'Ask Live']);
+    }
+    ensureNav(nav);
+    ensureSection(main);
+    wrapShow();
+    guide();
+    prompts();
+    var want = String(location.pathname || '');
+    try {
+      var navEntry = (performance.getEntriesByType('navigation') || [])[0];
+      if (navEntry && navEntry.name) {
+        want = String(navEntry.name).replace(/^https?:\/\/[^/]+/, '').split('#')[0].split('?')[0];
+      }
+    } catch (e) { /* older engine: pathname is the only signal */ }
+    if (/\/assistant\/askstream\/?$/.test(want)) {
+      try { window.show('askstream'); } catch (e) { /* shell still loading */ }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); });
+  else boot(0);
+})();
+</script>
+
+<!-- time: real 2026-12-14T23:48:08.253Z  |  warped 2026-12-14T23:48:09.676Z (+00:00:00.183)  |  5.0x  |  saved 0.183s  |  real 00:00:00.093  |  modelled 00:00:00.276  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:50:04.053Z  |  warped 2026-12-14T23:50:04.547Z (+00:00:00.208)  |  5.0x  |  saved 0.208s  |  real 00:00:00.103  |  modelled 00:00:00.312  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:52:47.405Z  |  warped 2026-12-14T23:52:48.125Z (+00:00:00.200)  |  5.0x  |  saved 0.200s  |  real 00:00:00.099  |  modelled 00:00:00.299  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:31:58.694Z  |  warped 2026-12-15T00:32:02.169Z (+00:00:00.183)  |  5.0x  |  saved 0.183s  |  real 00:00:00.091  |  modelled 00:00:00.274  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:35:43.959Z  |  warped 2026-12-15T00:35:44.944Z (+00:00:00.307)  |  5.0x  |  saved 0.307s  |  real 00:00:00.154  |  modelled 00:00:00.461  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:48:11.481Z  |  warped 2026-12-15T00:48:13.880Z (+00:00:00.222)  |  5.0x  |  saved 0.222s  |  real 00:00:00.111  |  modelled 00:00:00.333  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:55:43.694Z  |  warped 2026-12-15T00:55:49.615Z (+00:00:00.262)  |  5.0x  |  saved 0.262s  |  real 00:00:00.130  |  modelled 00:00:00.392  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T06:12:26.655Z  |  warped 2026-12-15T06:12:37.943Z (+00:00:00.181)  |  5.0x  |  saved 0.181s  |  real 00:00:00.091  |  modelled 00:00:00.272  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:32:01.452Z  |  warped 2026-12-16T02:32:04.196Z (+00:00:00.184)  |  5.0x  |  saved 0.184s  |  real 00:00:00.092  |  modelled 00:00:00.276  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:36:47.062Z  |  warped 2026-12-16T02:36:47.761Z (+00:00:00.249)  |  5.0x  |  saved 0.249s  |  real 00:00:00.125  |  modelled 00:00:00.375  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T03:25:07.576Z  |  warped 2026-12-16T03:25:09.939Z (+00:00:00.221)  |  5.0x  |  saved 0.221s  |  real 00:00:00.111  |  modelled 00:00:00.332  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T04:04:02.877Z  |  warped 2026-12-16T04:04:20.968Z (+00:00:09.875)  |  5.0x  |  saved 9.875s  |  real 00:00:04.937  |  modelled 00:00:14.812  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

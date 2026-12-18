@@ -1,0 +1,852 @@
+<script>
+/* Assistant Shell / Design System boot -- appended LAST to the coding
+ * workbench by index.cjs, so it sees every section the earlier boots
+ * added. Served only inside /assistant (and its deep links), on the
+ * portal :80 origin and on the standalone :8788 origin, which is the
+ * same page -- one change reaches localhost:80/assistant,
+ * 192.168.108.1/assistant and 127.0.0.1:8788/assistant.
+ *
+ * What this boot standardises, without touching the installer-owned
+ * D: workbench or any panel's own logic:
+ *
+ * 1. LAYOUT TOKENS. One z-index scale and one set of shell sizes,
+ *    scoped under body.wt-shell, mapped onto the tokens the page
+ *    already defines (--bg, --panel, --line, --txt, --blue, ...).
+ *    Measured overlap fixed here: #pal was z60, #welcome z80 and
+ *    .mmask z120, all UNDER the sticky header (z200), so the header
+ *    painted over the command palette, the welcome popup and modal
+ *    masks. They now sit in the modal layer (1020), the drawer in
+ *    1000, toasts in 1030, #toolsPopup stays 12000. Header 200 and
+ *    the mobile sidebar (290 scrim / 300 panel) stay below every
+ *    popup, so no layer can cover work it does not own.
+ *
+ * 2. SIDEBAR SLIDE. Desktop: the nav slides away (negative margin,
+ *    content reclaims the space, nothing overlaps) and the choice
+ *    persists in localStorage. Narrow screens (<=900px): the nav
+ *    becomes an off-canvas slide-over with a scrim, closed by
+ *    default, closed again after navigation. Toggle lives in the
+ *    header toolbar (first button) and in every page bar.
+ *
+ * 3. PAGE BAR. Every /assistant panel gets the same slim standard
+ *    bar: panel title, the /assistant/<id> path, and the actions
+ *    (sidebar toggle, Design System). Where assistant_files_boot
+ *    already added .wt-panel-head, this boot adopts that bar
+ *    (restyles it, appends the actions) instead of adding a second
+ *    one; sections that carry their own h1/h2 get .wt-pagebar.
+ *    Bars are layout rows (flex:none) above each section's own
+ *    .scroll region -- they never float over content.
+ *
+ * 4. SCROLL REGIONS. Sidebar, panel scroll areas, modal box and
+ *    drawer body each scroll inside their own box with
+ *    overscroll-behavior:contain, so a wheel over one region can
+ *    no longer chain into the page behind it.
+ *
+ * 5. POPUP SYSTEM (window.wtUI). One shared backdrop, one modal
+ *    box, one right slide-over drawer, one toast stack, all owned
+ *    here: open/close with Escape and backdrop click, focus moves
+ *    into the layer and returns to the opener, body scroll locks
+ *    while a layer is open. Panels keep their own popups; this
+ *    system is the standard for new ones and the layering repair
+ *    for the old ones.
+ *
+ * 6. DESIGN SYSTEM PANEL (/assistant/design). Live tokens read
+ *    from the page itself, the z-scale, working demos of modal /
+ *    drawer / toast / sidebar, and the steps to add a panel.
+ *    The panel is a page in this same shell; the real tools stay
+ *    on their own /assistant/<panel> pages, untouched.
+ *
+ * All literals are ASCII, same rule as the other boots. */
+(function () {
+  'use strict';
+  if (window.__wtShellBoot) return;
+  window.__wtShellBoot = true;
+
+  var SB_KEY = 'wt_shell_sb'; /* 'open' | 'closed', desktop only */
+  var layers = [];            /* stack of {kind, el, opener} */
+  var lockCount = 0;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ------------------------------ CSS ------------------------------ */
+  function ensureCss() {
+    if (document.getElementById('wtShellCss')) return;
+    var st = document.createElement('style');
+    st.id = 'wtShellCss';
+    st.textContent = [
+      ':root{--wt-sb-w:212px;--wt-bar-h:41px;--wt-drawer-w:min(440px,92vw);--wt-radius:10px;',
+      '--wt-z-header:200;--wt-z-scrim:290;--wt-z-sidebar:300;--wt-z-drawer-bd:990;--wt-z-drawer:1000;',
+      '--wt-z-modal-bd:1010;--wt-z-modal:1020;--wt-z-toast:1030}',
+      /* shell frame: header / sidebar / content never overlap on desktop */
+      'body.wt-shell{overflow:hidden}',
+      'body.wt-shell main{min-height:0}',
+      'body.wt-shell main>nav{width:var(--wt-sb-w);flex:0 0 var(--wt-sb-w);min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;transition:margin-left .22s ease,transform .22s ease;scrollbar-width:thin;scrollbar-color:rgba(90,130,190,.55) transparent}',
+      'body.wt-shell.wt-sb-closed main>nav{margin-left:calc(-1 * var(--wt-sb-w))}',
+      'body.wt-shell section{min-height:0;min-width:0}',
+      'body.wt-shell main>section>.scroll,body.wt-shell .wt-scroll{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(90,130,190,.55) transparent}',
+      'body.wt-shell ::-webkit-scrollbar{width:10px;height:10px}',
+      'body.wt-shell ::-webkit-scrollbar-thumb{background:rgba(90,130,190,.45);border-radius:6px;border:2px solid transparent;background-clip:padding-box}',
+      'body.wt-shell ::-webkit-scrollbar-thumb:hover{background:rgba(120,165,225,.65);background-clip:padding-box}',
+      'body.wt-shell ::-webkit-scrollbar-track{background:transparent}',
+      /* layer repair: existing popups join the standard layers, above the
+       * header. The base page rule body>:not(#particleBG) is (1,0,1) and
+       * outranks a bare id rule (1,0,0), which left direct-child overlays
+       * in flow (measured 2026-12-17: #modalMask position:relative, so the
+       * generic modal pushed layout instead of covering it). body.wt-shell>#id
+       * is (1,1,1): it wins without !important. */
+      'body.wt-shell>#pal{position:fixed;z-index:var(--wt-z-modal)}',
+      'body.wt-shell>#welcome{position:fixed;z-index:var(--wt-z-modal)}',
+      'body.wt-shell>#modalMask{position:fixed;z-index:var(--wt-z-modal)}',
+      'body.wt-shell>#toolsPopup{z-index:12000}',
+      /* floating tool windows (terminal-boot, direct children of body) */
+      'body.wt-shell>#wtTerm{position:fixed;z-index:var(--wt-z-drawer)}',
+      'body.wt-shell>#wtToggle,body.wt-shell>#wtTopics{position:fixed;z-index:var(--wt-z-drawer)}',
+      'body.wt-shell>#wtPalette{position:fixed;z-index:var(--wt-z-modal)}',
+      'body.wt-shell header{z-index:var(--wt-z-header)}',
+      /* standard page bar (adopted .wt-panel-head or new .wt-pagebar) */
+      'body.wt-shell .wt-panel-head,body.wt-shell .wt-pagebar{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-height:var(--wt-bar-h);padding:5px 14px;border-bottom:1px solid var(--line,#243044);background:rgba(8,13,26,.55)}',
+      'body.wt-shell .wt-panel-head h2,body.wt-shell .wt-pagebar h2{font-size:14px;margin:0;font-weight:650;color:var(--txt,#e6edf3);white-space:nowrap}',
+      'body.wt-shell .wt-panel-head .wt-panel-url,body.wt-shell .wt-pagebar .wt-pagebar-url{font-size:11px;color:var(--dim,#8b949e);font-family:ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      'body.wt-shell .wt-pagebar-actions{margin-left:auto;display:flex;gap:6px;flex:0 0 auto}',
+      'body.wt-shell .wt-pagebar-actions button{border:1px solid var(--line,#243044);background:transparent;color:var(--dim,#9fb0c4);border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer;font-family:inherit}',
+      'body.wt-shell .wt-pagebar-actions button:hover{border-color:var(--blue,#35a8ff);color:var(--txt,#e6edf3)}',
+      'body.wt-shell #wtSbToggle[aria-expanded="false"]{border-color:var(--blue,#35a8ff);color:var(--blue,#35a8ff)}',
+      /* mobile scrim for the off-canvas sidebar */
+      '/* 2026-12-14 layer fix: base page rule body>:not(#particleBG) has specificity (1,0,1) and outranked bare #id layer rules (1,0,0), leaving modal/drawer/toasts in-flow (drawer measured position:relative, h=186px). body.wt-shell>#id (1,1,1) restores fixed layers. */',
+      'body.wt-shell>#wtScrim{position:fixed;inset:0;background:rgba(2,6,15,.55);z-index:var(--wt-z-scrim);opacity:0;pointer-events:none;transition:opacity .22s ease}',
+      'body.wt-shell.wt-sb-open #wtScrim{opacity:1;pointer-events:auto}',
+      /* shared backdrop + modal + drawer + toasts (window.wtUI) */
+      'body.wt-shell>#wtBackdrop{position:fixed;inset:0;background:rgba(2,6,15,.58);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .18s ease}',
+      'body.wt-shell>#wtBackdrop.on{opacity:1;pointer-events:auto}',
+      '#wtBackdrop.z-drawer{z-index:var(--wt-z-drawer-bd)}',
+      '#wtBackdrop.z-modal{z-index:var(--wt-z-modal-bd)}',
+      'body.wt-shell>#wtModal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;z-index:var(--wt-z-modal);pointer-events:none}',
+      'body.wt-shell>#wtModal.on{display:flex}',
+      '#wtModalBox{pointer-events:auto;width:min(560px,94vw);max-height:86vh;display:flex;flex-direction:column;background:var(--panel,#0b1120);border:1px solid var(--line,#243044);border-radius:var(--wt-radius);box-shadow:0 18px 50px rgba(0,0,0,.5);overflow:hidden}',
+      '#wtModalBox{max-width:560px}',
+      /* opt-in wide modal for embedded full pages (opts.cls = wt-modal-wide) */
+      '#wtModalBox.wt-modal-wide{width:min(1200px,96vw);max-width:min(1200px,96vw);height:min(820px,90vh);max-height:90vh}',
+      '#wtModalBox.wt-modal-wide .wt-dialog-body{display:flex;flex-direction:column;padding:0;overflow:hidden}',
+      '#wtModalBox.wt-modal-wide .wt-dialog-body iframe{flex:1;width:100%;border:0;background:#fff}',
+      '.wt-dialog-body{overflow-y:auto;overscroll-behavior:contain;padding:14px 16px;min-height:0;scrollbar-width:thin}',
+      '.wt-dialog-head{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line,#243044);flex:0 0 auto}',
+      '.wt-dialog-head h3{margin:0;font-size:14px;flex:1;min-width:0}',
+      '.wt-dialog-x{border:1px solid var(--line,#243044);background:transparent;color:var(--dim,#9fb0c4);border-radius:6px;padding:2px 9px;font-size:13px;cursor:pointer;font-family:inherit;flex:0 0 auto}',
+      '.wt-dialog-x:hover{color:var(--txt,#e6edf3);border-color:var(--blue,#35a8ff)}',
+      'body.wt-shell>#wtDrawer{position:fixed;top:0;right:0;bottom:0;width:var(--wt-drawer-w);background:var(--panel,#0b1120);border-left:1px solid var(--line,#243044);box-shadow:-14px 0 40px rgba(0,0,0,.45);z-index:var(--wt-z-drawer);transform:translateX(103%);transition:transform .22s ease;display:flex;flex-direction:column}',
+      'body.wt-shell>#wtDrawer.on{transform:translateX(0)}',
+      /* opt-in wide drawer for full embedded pages (opts.cls = wt-drawer-wide).
+       * body.wt-shell>#wtDrawer (1,1,1) owns the default width, so the wide
+       * rule must outrank it: (1,2,1). */
+      'body.wt-shell>#wtDrawer.wt-drawer-wide{width:min(94vw,1080px)}',
+      '#wtDrawer.wt-drawer-wide #wtDrawerBody{display:flex;flex-direction:column;padding:10px 12px}',
+      '#wtDrawer.wt-drawer-wide #wtDrawerBody iframe{flex:1;width:100%;min-height:0;border:0;background:#fff;border-radius:8px}',
+      '#wtDrawerBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px;scrollbar-width:thin}',
+      'body.wt-shell>#wtToasts{position:fixed;top:84px;right:14px;z-index:var(--wt-z-toast);display:flex;flex-direction:column;gap:8px;max-width:min(340px,90vw);pointer-events:none}',
+      '.wt-toast{pointer-events:auto;display:flex;align-items:flex-start;gap:8px;background:var(--panel,#0b1120);border:1px solid var(--line,#243044);border-left:3px solid var(--blue,#35a8ff);border-radius:8px;padding:9px 12px;font-size:12.5px;box-shadow:0 10px 28px rgba(0,0,0,.4)}',
+      '.wt-toast.ok{border-left-color:var(--status-ok,#3ff5a7)}',
+      '.wt-toast.bad{border-left-color:var(--status-bad,#ff5f6d)}',
+      '.wt-toast .wt-toast-x{margin-left:auto;border:0;background:transparent;color:var(--dim,#9fb0c4);cursor:pointer;font-size:14px;line-height:1;padding:0 2px;font-family:inherit}',
+      /* narrow screens: sidebar slides over content, modal layer unchanged */
+      '@media (max-width:900px){',
+      'body.wt-shell main>nav{position:fixed;left:0;top:0;bottom:0;z-index:var(--wt-z-sidebar);width:var(--wt-sb-w);flex-basis:var(--wt-sb-w);transform:translateX(-104%);box-shadow:14px 0 40px rgba(0,0,0,.45)}',
+      'body.wt-shell.wt-sb-closed main>nav{margin-left:0}',
+      'body.wt-shell.wt-sb-open main>nav{transform:translateX(0)}',
+      'body.wt-shell .wt-panel-head .wt-panel-url,body.wt-shell .wt-pagebar .wt-pagebar-url{display:none}',
+      '}',
+      /* design-system panel bits (scoped to #design) */
+      '#design .wtDsGrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}',
+      '#design .wtDsCard{border:1px solid var(--line,#243044);border-radius:var(--wt-radius,10px);padding:12px 14px;background:var(--panel,#0b1120)}',
+      '#design .wtDsCard h4{margin:0 0 8px;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--dim,#93a4bd)}',
+      '#design .wtDsCard p{margin:0 0 8px;font-size:12.5px;color:var(--dim,#93a4bd);line-height:1.55}',
+      '#design .wtDsSw{display:flex;align-items:center;gap:8px;font-size:12px;padding:2px 0}',
+      '#design .wtDsSw i{width:16px;height:16px;border-radius:4px;border:1px solid var(--line,#243044);display:inline-block;flex:0 0 auto}',
+      '#design .wtDsSw code{color:var(--dim,#93a4bd)}',
+      '#design table.wtDsTable{border-collapse:collapse;width:100%;font-size:12.5px}',
+      '#design table.wtDsTable th,#design table.wtDsTable td{border-bottom:1px solid var(--line,#1b2432);padding:5px 8px;text-align:left;vertical-align:top}',
+      '#design table.wtDsTable th{color:var(--dim,#93a4bd);font-weight:600}',
+      '#design .wtDsBtns{display:flex;gap:8px;flex-wrap:wrap}',
+      '#design .wtDsBtns button{border:1px solid var(--line,#243044);background:transparent;color:var(--txt,#e6edf3);border-radius:6px;padding:6px 14px;font-size:12.5px;cursor:pointer;font-family:inherit}',
+      '#design .wtDsBtns button:hover{border-color:var(--blue,#35a8ff);color:var(--blue,#35a8ff)}',
+      '#design code.wtDsCode{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:4px}',
+      '#design .wtDsMap{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:12.5px}',
+      '#design .wtDsMap b{color:var(--dim,#93a4bd);font-weight:600}',
+      '#design pre.wtDsPre{white-space:pre-wrap;word-break:break-word;font-size:12px;border:1px solid var(--line,#1e293b);border-radius:7px;padding:10px;margin:0;max-height:44vh;overflow:auto;overscroll-behavior:contain}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  /* --------------------------- wtUI layers --------------------------- */
+  function lockScroll(on) {
+    lockCount = Math.max(0, lockCount + (on ? 1 : -1));
+    document.body.style.overflow = lockCount > 0 ? 'hidden' : '';
+  }
+
+  function ensureLayers() {
+    if (document.getElementById('wtModal')) return;
+    var bd = document.createElement('div');
+    bd.id = 'wtBackdrop';
+    document.body.appendChild(bd);
+    bd.addEventListener('click', function () { closeTop(); });
+
+    var modal = document.createElement('div');
+    modal.id = 'wtModal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.innerHTML =
+      '<div id="wtModalBox">' +
+        '<div class="wt-dialog-head"><h3 id="wtModalTitle"></h3>' +
+        '<button class="wt-dialog-x" id="wtModalX" type="button" aria-label="Close">&times;</button></div>' +
+        '<div class="wt-dialog-body" id="wtModalBody"></div>' +
+      '</div>';
+    document.body.appendChild(modal);
+    modal.querySelector('#wtModalX').addEventListener('click', closeTop);
+
+    var drawer = document.createElement('div');
+    drawer.id = 'wtDrawer';
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
+    drawer.innerHTML =
+      '<div class="wt-dialog-head"><h3 id="wtDrawerTitle"></h3>' +
+      '<button class="wt-dialog-x" id="wtDrawerX" type="button" aria-label="Close">&times;</button></div>' +
+      '<div id="wtDrawerBody" class="wt-scroll"></div>';
+    document.body.appendChild(drawer);
+    drawer.querySelector('#wtDrawerX').addEventListener('click', closeTop);
+
+    var scrim = document.createElement('div');
+    scrim.id = 'wtScrim';
+    scrim.addEventListener('click', function () { setSidebar(false, true); });
+    document.body.appendChild(scrim);
+
+    var toasts = document.createElement('div');
+    toasts.id = 'wtToasts';
+    toasts.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toasts);
+  }
+
+  function focusables(box) {
+    return Array.prototype.filter.call(
+      box.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])'),
+      function (el) { return !el.disabled && el.offsetParent !== null; });
+  }
+
+  function pushLayer(kind, el) {
+    var opener = document.activeElement;
+    layers.push({ kind: kind, el: el, opener: opener && opener !== document.body ? opener : null });
+    lockScroll(true);
+    var bd = document.getElementById('wtBackdrop');
+    if (bd) {
+      bd.className = 'on z-' + kind;
+      bd.style.zIndex = kind === 'drawer' ? 'var(--wt-z-drawer-bd)' : 'var(--wt-z-modal-bd)';
+    }
+    var f = focusables(kind === 'modal' ? document.getElementById('wtModalBox') : el);
+    if (f.length) { try { f[0].focus(); } catch (e) { /* panel still laying out */ } }
+  }
+
+  function closeTop() {
+    var top = layers.pop();
+    if (!top) return false;
+    if (top.kind === 'modal') {
+      document.getElementById('wtModal').classList.remove('on');
+    } else {
+      top.el.classList.remove('on');
+    }
+    lockScroll(false);
+    var bd = document.getElementById('wtBackdrop');
+    if (bd && !layers.length) bd.className = '';
+    else if (bd && layers.length) bd.className = 'on z-' + layers[layers.length - 1].kind;
+    if (top.opener && top.opener.focus) { try { top.opener.focus(); } catch (e) { /* opener gone */ } }
+    return true;
+  }
+
+  /* Escape closes only the top wtUI layer; other popups keep their own
+   * handlers. Capture phase so a modal Esc never falls through to the
+   * page handler and closes two things at once. */
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape' || !layers.length) return;
+    ev.stopPropagation();
+    closeTop();
+  }, true);
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Tab' || !layers.length) return;
+    var top = layers[layers.length - 1];
+    var box = top.kind === 'modal' ? document.getElementById('wtModalBox') : top.el;
+    var f = focusables(box);
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); try { last.focus(); } catch (e) {} }
+    else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); try { first.focus(); } catch (e) {} }
+  }, true);
+
+  /* opts is optional: {cls:'wt-modal-wide'} / {cls:'wt-drawer-wide'} for
+   * embedded full pages. The default stays the measured 560px dialog and the
+   * 440px slide-over, so every existing caller keeps its exact look. */
+  function openModal(title, html, opts) {
+    ensureLayers();
+    document.getElementById('wtModalTitle').textContent = title || '';
+    document.getElementById('wtModalBody').innerHTML = html || '';
+    document.getElementById('wtModalBox').className = (opts && opts.cls) || '';
+    document.getElementById('wtModal').classList.add('on');
+    pushLayer('modal', document.getElementById('wtModal'));
+  }
+
+  function openDrawer(title, html, opts) {
+    ensureLayers();
+    document.getElementById('wtDrawerTitle').textContent = title || '';
+    document.getElementById('wtDrawerBody').innerHTML = html || '';
+    var d = document.getElementById('wtDrawer');
+    d.className = 'on' + (opts && opts.cls ? ' ' + opts.cls : '');
+    pushLayer('drawer', d);
+  }
+
+  function toast(text, kind) {
+    ensureLayers();
+    var box = document.getElementById('wtToasts');
+    var t = document.createElement('div');
+    t.className = 'wt-toast' + (kind ? ' ' + kind : '');
+    var span = document.createElement('span');
+    span.textContent = String(text == null ? '' : text);
+    var x = document.createElement('button');
+    x.className = 'wt-toast-x';
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Dismiss');
+    x.innerHTML = '&times;';
+    var gone = false;
+    function dismiss() {
+      if (gone) return;
+      gone = true;
+      if (t.parentNode) t.parentNode.removeChild(t);
+    }
+    x.addEventListener('click', dismiss);
+    t.appendChild(span);
+    t.appendChild(x);
+    box.appendChild(t);
+    setTimeout(dismiss, 3500);
+  }
+
+  window.wtUI = {
+    openModal: openModal,
+    openDrawer: openDrawer,
+    toast: toast,
+    closeTop: closeTop,
+    closeAll: function () { while (layers.length) closeTop(); }
+  };
+
+  /* ------------------------------ sidebar ------------------------------ */
+  function isNarrow() {
+    try { return window.matchMedia('(max-width:900px)').matches; } catch (e) { return false; }
+  }
+
+  function storedSidebar() {
+    try { return localStorage.getItem(SB_KEY); } catch (e) { return null; }
+  }
+
+  function setSidebar(open, fromScrim) {
+    var b = document.body;
+    if (isNarrow()) {
+      b.classList.toggle('wt-sb-open', !!open);
+      b.classList.remove('wt-sb-closed');
+    } else {
+      b.classList.toggle('wt-sb-closed', !open);
+      b.classList.remove('wt-sb-open');
+      if (!fromScrim) {
+        try { localStorage.setItem(SB_KEY, open ? 'open' : 'closed'); } catch (e) { /* private mode */ }
+      }
+    }
+    syncToggle();
+  }
+
+  function toggleSidebar() {
+    if (isNarrow()) setSidebar(!document.body.classList.contains('wt-sb-open'));
+    else setSidebar(document.body.classList.contains('wt-sb-closed'));
+  }
+
+  function sidebarIsOpen() {
+    if (isNarrow()) return document.body.classList.contains('wt-sb-open');
+    return !document.body.classList.contains('wt-sb-closed');
+  }
+
+  function syncToggle() {
+    var btns = document.querySelectorAll('[data-wt-sb-toggle]');
+    var open = sidebarIsOpen();
+    Array.prototype.forEach.call(btns, function (b) {
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      b.title = open ? 'Hide sidebar' : 'Show sidebar';
+    });
+    var head = document.getElementById('wtSbToggle');
+    if (head) head.textContent = open ? '\u2630' : '\u2630';
+  }
+
+  function ensureHeaderToggle() {
+    if (document.getElementById('wtSbToggle')) return;
+    var tb = document.getElementById('mainTb');
+    if (!tb) return;
+    var b = document.createElement('button');
+    b.id = 'wtSbToggle';
+    b.className = 'nhbtn';
+    b.type = 'button';
+    b.setAttribute('data-wt-sb-toggle', '');
+    b.setAttribute('aria-expanded', 'true');
+    b.setAttribute('aria-controls', '');
+    b.title = 'Hide sidebar';
+    b.textContent = '\u2630';
+    b.addEventListener('click', toggleSidebar);
+    tb.insertBefore(b, tb.firstChild);
+  }
+
+  /* ------------------------------ page bars ------------------------------ */
+  function panelLabel(id) {
+    try {
+      var found = null;
+      if (typeof PANELS !== 'undefined' && PANELS) {
+        PANELS.forEach(function (p) { if (p[0] === id) found = p[1]; });
+      }
+      if (found) return found;
+    } catch (e) { /* fall back to the id */ }
+    return id;
+  }
+
+  function barActions() {
+    var wrap = document.createElement('span');
+    wrap.className = 'wt-pagebar-actions';
+    var tg = document.createElement('button');
+    tg.type = 'button';
+    tg.setAttribute('data-wt-sb-toggle', '');
+    tg.setAttribute('aria-expanded', 'true');
+    tg.textContent = '\u2630 Sidebar';
+    tg.title = 'Toggle sidebar';
+    tg.addEventListener('click', toggleSidebar);
+    wrap.appendChild(tg);
+    var ds = document.createElement('button');
+    ds.type = 'button';
+    ds.textContent = 'Design System';
+    ds.title = 'Open the /assistant Design System panel';
+    ds.addEventListener('click', function () {
+      if (typeof window.show === 'function') window.show('design');
+    });
+    wrap.appendChild(ds);
+    return wrap;
+  }
+
+  function ensureBar(sec) {
+    if (!sec || !sec.id) return;
+    var adopted = sec.querySelector('.wt-panel-head');
+    if (adopted) {
+      if (!adopted.querySelector('[data-wt-sb-toggle]')) adopted.appendChild(barActions());
+      return;
+    }
+    if (sec.querySelector('.wt-pagebar')) return;
+    var bar = document.createElement('div');
+    bar.className = 'wt-pagebar';
+    var title = document.createElement('h2');
+    title.textContent = panelLabel(sec.id);
+    var url = document.createElement('span');
+    url.className = 'wt-pagebar-url';
+    url.textContent = '/assistant/' + sec.id;
+    bar.appendChild(title);
+    bar.appendChild(url);
+    bar.appendChild(barActions());
+    sec.insertBefore(bar, sec.firstChild);
+  }
+
+  function ensureBars() {
+    var main = document.querySelector('main');
+    if (!main) return;
+    Array.prototype.forEach.call(main.querySelectorAll('section[id]'), ensureBar);
+  }
+
+  /* ------------------------- design system panel ------------------------- */
+  var DS_ZROWS = [
+    ['header (sticky)', '200', '--wt-z-header', 'Page chrome. Below every popup layer since this boot.'],
+    ['sidebar scrim', '290', '--wt-z-scrim', 'Mobile only. Click closes the slide-over.'],
+    ['sidebar (mobile)', '300', '--wt-z-sidebar', 'Off-canvas panel; in-flow on desktop, never overlaps content there.'],
+    ['drawer backdrop', '990', '--wt-z-drawer-bd', 'Shared backdrop element, drawer kind.'],
+    ['drawer (slide-over)', '1000', '--wt-z-drawer', 'Right slide panel from window.wtUI.openDrawer (opts.cls widens it).'],
+    ['terminal (tool window)', '1000', '--pro-z-term', 'terminal-boot console; repaired to fixed, shares the drawer layer (later DOM wins).'],
+    ['modal backdrop', '1010', '--wt-z-modal-bd', 'Shared backdrop element, modal kind.'],
+    ['terminal toggles', '1010', '--pro-z-term-toggle', '>_ Terminal and Commands pills.'],
+    ['modal layer', '1020', '--wt-z-modal', '#wtModal, and the repaired #pal / #welcome / #modalMask / #wtPalette.'],
+    ['toasts + status chips', '1030', '--wt-z-toast / --pro-z-chip', 'window.wtUI.toast top-right, 3.5 s; read-only chips bottom-right.'],
+    ['#toolsPopup (Options)', '12000', 'kept', 'Existing Options menu; untouched, stays on top.']
+  ];
+
+  function tokenRows() {
+    var names = ['--bg', '--panel', '--panel2', '--line', '--txt', '--dim', '--heading',
+      '--blue', '--cyan', '--green', '--red', '--amber', '--pink',
+      '--status-ok', '--status-bad'];
+    var cs = getComputedStyle(document.documentElement);
+    return names.map(function (n) {
+      var v = String(cs.getPropertyValue(n) || '').trim();
+      return '<div class="wtDsSw"><i style="background:' + esc(v || 'transparent') + '"></i>' +
+        '<code>' + esc(n) + '</code><span>' + esc(v || '(empty)') + '</span></div>';
+    }).join('');
+  }
+
+  function ensureNav(nav) {
+    if (document.getElementById('navDesign')) return;
+    var grp = document.createElement('div');
+    grp.className = 'grp';
+    grp.textContent = 'System';
+    nav.appendChild(grp);
+    var b = document.createElement('button');
+    b.id = 'navDesign';
+    b.setAttribute('onclick', "show('design')");
+    b.textContent = 'Design System';
+    b.title = 'UI/UX design system for /assistant: tokens, z-index scale, popup / drawer / toast demos, scroll and sidebar rules';
+    nav.appendChild(b);
+    /* Options menu entry, best-effort: append into its System group. */
+    try {
+      var groups = document.querySelectorAll('#optMenu .tool-group');
+      var sys = groups[groups.length - 1];
+      if (sys && !sys.querySelector('[data-wt-ds-opt]')) {
+        var mi = document.createElement('button');
+        mi.className = 'mi';
+        mi.setAttribute('data-wt-ds-opt', '');
+        mi.innerHTML = '<span class="t">Design System</span><span class="k">UI/UX tokens, layers, popups</span>';
+        mi.addEventListener('click', function () {
+          if (typeof window.show === 'function') window.show('design');
+          if (typeof window.closeMenu === 'function') window.closeMenu();
+        });
+        sys.appendChild(mi);
+      }
+    } catch (e) { /* menu markup changed; the nav button is enough */ }
+  }
+
+  function ensureDsSection(main) {
+    if (document.getElementById('design')) return;
+    var s = document.createElement('section');
+    s.id = 'design';
+    s.innerHTML =
+      '<div class="scroll">' +
+        '<div class="wtDsGrid">' +
+          '<div class="wtDsCard"><h4>Scope</h4>' +
+            '<p>This shell styles <b>/assistant only</b> -- the root page and every ' +
+            '/assistant/&lt;panel&gt; deep link. Real tools keep living on their own ' +
+            'panel pages; this panel documents the frame they share. One backend ' +
+            'serves localhost:80/assistant, 192.168.108.1/assistant and the ' +
+            'standalone :8788 origin, so this design reaches all three at once.</p>' +
+            '<p>Loaded by <code class="wtDsCode">assistant_shell_boot.html</code>, appended ' +
+            'last by index.cjs. The installer-owned workbench file is not edited.</p></div>' +
+          '<div class="wtDsCard"><h4>Live system values (Sara)</h4>' +
+            '<p>The bounded probes behind this design - Airflow pod, Duo screensys, host RAM/GPU. A slow source reports as down, never guessed.</p>' +
+            '<div id="wtDsValues">loading…</div>' +
+            '<div class="wtDsBtns"><button type="button" id="wtDsValuesBtn">Refresh values</button></div></div>' +
+          '<div class="wtDsCard"><h4>Layout map</h4>' +
+            '<div class="wtDsMap">' +
+              '<b>Header</b><span>sticky top chrome, z200. Brand, server switch, toolbar.</span>' +
+              '<b>Sidebar</b><span>212px, own scroll. Slides away on desktop; off-canvas + scrim &lt;=900px.</span>' +
+              '<b>Page bar</b><span>41px standard row per panel: title, /assistant/&lt;id&gt;, actions. Layout row, never floats.</span>' +
+              '<b>Content</b><span>each section scrolls inside its own .scroll region.</span>' +
+              '<b>Popups</b><span>modal / drawer / toasts from window.wtUI, above the header.</span>' +
+            '</div></div>' +
+          '<div class="wtDsCard"><h4>Component coverage (full set)</h4>' +
+            '<p>Every component class the shell standardises, with its live selector. ' +
+            'Edit here first, then mirror into the portable kit.</p>' +
+            '<div class="wtDsMap">' +
+              '<b>Top bar</b><span><code class="wtDsCode">.wt-pagebar</code> / <code class="wtDsCode">.wt-panel-head</code> - 41px standard row per panel (shell boot).</span>' +
+              '<b>Popup menu</b><span><code class="wtDsCode">#optMenu</code> in <code class="wtDsCode">#toolsPopup</code> - Options dropdown, z12000 (workbench + skin).</span>' +
+              '<b>Functions</b><span><code class="wtDsCode">#mainTb .nhbtn</code> toolbar strip + reindex/reset row (workbench header).</span>' +
+              '<b>Filter</b><span><code class="wtDsCode">.dagfilter</code>, <code class="wtDsCode">#afFilter</code>, <code class="wtDsCode">#calcFilter</code> - one input skin (workbench).</span>' +
+              '<b>View</b><span>list/grid toggles <code class="wtDsCode">.viewtog</code> in the kit gallery; panels keep their own views.</span>' +
+              '<b>Windows</b><span><code class="wtDsCode">wtUI.openModal</code> - z1020 over backdrop z1010, one shared layer.</span>' +
+              '<b>Help</b><span>palette Help group + <code class="wtDsCode">.helppop</code> popover in the kit (same popup layer).</span>' +
+              '<b>Options</b><span><code class="wtDsCode">#optBtn</code> opens the menu; long settings go to <code class="wtDsCode">wtUI.openDrawer</code>.</span>' +
+              '<b>Object</b><span>object rows/cards <code class="wtDsCode">.objects</code> with state pills (kit gallery).</span>' +
+              '<b>Open/close</b><span><code class="wtDsCode">.wt-dialog-x</code>, <code class="wtDsCode">[data-wt-sb-toggle]</code>, <code class="wtDsCode">.sw</code> switches, <code class="wtDsCode">#grip</code>.</span>' +
+              '<b>Slide panels</b><span><code class="wtDsCode">#wtDrawer</code> z1000, <code class="wtDsCode">#wtScrim</code> z290, rail/grip slide (shell boot).</span>' +
+            '</div>' +
+            '<p style="margin-top:8px">Portable twin (Windows + Ubuntu, no build): ' +
+            '<code class="wtDsCode">/pages/design-system/components.html</code> - gallery of all of the above on <code class="wtDsCode">tokens.css</code>.</p></div>' +
+          '<div class="wtDsCard"><h4>Colour tokens (live)</h4>' +
+            '<p>Read from the page at render time -- change a token in the theme and this panel follows.</p>' +
+            '<div id="wtDsTokens"></div></div>' +
+          '<div class="wtDsCard"><h4>Z-index scale</h4>' +
+            '<table class="wtDsTable"><thead><tr><th>Layer</th><th>z</th><th>Token</th><th>Rule</th></tr></thead><tbody>' +
+            DS_ZROWS.map(function (r) {
+              return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td><code class="wtDsCode">' + esc(r[2]) + '</code></td><td>' + esc(r[3]) + '</td></tr>';
+            }).join('') +
+            '</tbody></table>' +
+            '<p style="margin-top:8px">Measured repair: the command palette (#pal, was 60), ' +
+            'the welcome popup (#welcome, was 80) and .mmask masks (was 120) sat under the ' +
+            'sticky header (200) and were painted over by it. All three now sit in the modal layer.</p></div>' +
+          '<div class="wtDsCard"><h4>Popup / drawer / toast</h4>' +
+            '<p>The standard layers, owned by <code class="wtDsCode">window.wtUI</code>: one shared backdrop, ' +
+            'Escape closes the top layer only, focus moves in and back, body scroll locks while open.</p>' +
+            '<div class="wtDsBtns">' +
+              '<button type="button" id="wtDsModalBtn">Open modal</button>' +
+              '<button type="button" id="wtDsDrawerBtn">Open slide-over</button>' +
+              '<button type="button" id="wtDsToastBtn">Show toast</button>' +
+            '</div>' +
+            '<p style="margin-top:8px">API: <code class="wtDsCode">wtUI.openModal(title, html, opts?)</code>, ' +
+            '<code class="wtDsCode">wtUI.openDrawer(title, html, opts?)</code>, <code class="wtDsCode">wtUI.toast(text, kind)</code>, ' +
+            '<code class="wtDsCode">wtUI.closeTop()</code>. ' +
+            '<code class="wtDsCode">opts.cls</code> (<code class="wtDsCode">wt-modal-wide</code> / ' +
+            '<code class="wtDsCode">wt-drawer-wide</code>) is for embedded full pages; the default stays 560px / 440px.</p></div>' +
+          '<div class="wtDsCard"><h4>Sidebar + scroll rules</h4>' +
+            '<div class="wtDsBtns" style="margin-bottom:8px">' +
+              '<button type="button" id="wtDsSbBtn">Toggle sidebar</button>' +
+            '</div>' +
+            '<p>Desktop: slide-out hides the nav and the content reclaims the space -- no overlap ' +
+            'either way. Narrow (&lt;=900px): slide-over with scrim, closes after navigation. ' +
+            'Choice persists per breakpoint. Sidebar, panels, modal and drawer each scroll in ' +
+            'their own box with overscroll containment, so wheel events never chain into the page behind.</p></div>' +
+          '<div class="wtDsCard" style="grid-column:1/-1"><h4>Add a panel the standard way</h4>' +
+            '<p>1. Append a boot file like the others (guarded IIFE, own CSS under its panel id, PANELS entry, nav button, section, guarded PANEL_GUIDE/PROMPTS). ' +
+            '2. Add the id to PANEL_PATHS in index.cjs so /assistant/&lt;id&gt; serves this shell instead of 404. ' +
+            '3. Register the boot file in codingUiHtml(). 4. The shell boot runs last and gives the new section its page bar automatically. ' +
+            '5. Use wtUI layers for dialogs -- do not create a new fixed overlay with its own z-index.' +
+            ' Deep link: <code class="wtDsCode">/assistant/design</code>.</p>' +
+            '<pre class="wtDsPre">' + esc(
+              '// window.wtUI -- the only popup door new panels need\n' +
+              'wtUI.openModal(\'Confirm\', \'<p>Delete this run?</p>\');\n' +
+              'wtUI.openDrawer(\'Details\', html);\n' +
+              'wtUI.toast(\'Saved\', \'ok\');\n' +
+              'wtUI.toast(\'Upstream down\', \'bad\');'
+            ) + '</pre></div>' +
+        '</div>' +
+      '</div>';
+    main.appendChild(s);
+
+    s.querySelector('#wtDsModalBtn').addEventListener('click', function () {
+      openModal('Standard modal', '<p style="margin:0 0 8px">This dialog sits in the modal layer (z1020), above the sticky header. The backdrop is shared with the drawer; Escape closes only this layer.</p><p style="margin:0">Body scroll is locked and focus returns to the button that opened it.</p>');
+    });
+    s.querySelector('#wtDsDrawerBtn').addEventListener('click', function () {
+      openDrawer('Slide-over (drawer)', '<p>The drawer (z1000) slides from the right over its own backdrop (z990) and scrolls inside its own body. Use it for details, settings and long forms that must not replace the panel behind them.</p><p>Try scrolling here: the panel behind the backdrop does not move.</p>');
+    });
+    s.querySelector('#wtDsToastBtn').addEventListener('click', function () {
+      toast('Saved -- toasts stack top-right and auto-dismiss.', 'ok');
+    });
+    s.querySelector('#wtDsSbBtn').addEventListener('click', toggleSidebar);
+    var vb = s.querySelector('#wtDsValuesBtn');
+    if (vb) vb.addEventListener('click', renderDsValues);
+  }
+
+  function dsHexRgb(hex) {
+    var m = /^#([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return null;
+    var n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function dsLum(rgb) {
+    function ch(v) { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+    return 0.2126 * ch(rgb[0]) + 0.7152 * ch(rgb[1]) + 0.0722 * ch(rgb[2]);
+  }
+  function dsContrast(a, b) {
+    var ca = dsHexRgb(a), cb = dsHexRgb(b);
+    if (!ca || !cb) return null;
+    var la = dsLum(ca), lb = dsLum(cb);
+    var hi = Math.max(la, lb), lo = Math.min(la, lb);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  function renderDsValues() {
+    var el = document.getElementById('wtDsValues');
+    if (!el) return;
+    el.textContent = 'loading…';
+    var ctrl = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(20000) : null;
+    var opt = { cache: 'no-store' };
+    if (ctrl) opt.signal = ctrl;
+    fetch('/api/sara/values?sources=airflow,duo,amd', opt).then(function (r) { return r.json(); }).then(function (j) {
+      var v = (j && j.values) || {};
+      function line(label, text, ok) {
+        return '<div class="wtDsSw"><i style="background:' + (ok ? 'var(--status-ok,#3ff5a7)' : 'var(--status-bad,#ff5f6d)') + '"></i><code>' + esc(label) + '</code><span>' + esc(text) + '</span></div>';
+      }
+      var af = v.airflow || {}, duo = v.duo || {}, amd = v.amd || {};
+      el.innerHTML = [
+        line('airflow', af.ok ? ('Airflow ' + af.version + ' - meta ' + af.metadatabase + ' - scheduler ' + af.scheduler + ' - DAGs ' + (af.dag_count_returned == null ? '?' : af.dag_count_returned)) : ('down - ' + (af.error || 'no data')), !!af.ok),
+        line('duo', duo.ok ? ('screensys ok - in_use=' + duo.in_use + ' - frame_age=' + duo.frame_age_s + 's') : ('down - ' + (duo.error || 'no data')), !!duo.ok),
+        line('amd', amd.ok ? ('RAM free ' + (amd.ram && amd.ram.free_gb) + ' GB - ' + ((amd.gpu || {}).name || 'GPU unknown') + ' - llm ' + (amd.service && amd.service.live ? 'live' : 'off')) : 'host values unavailable', !!amd.ok)
+      ].join('');
+    }, function (e) {
+      el.textContent = 'values unavailable: ' + (e && e.message ? e.message : e);
+    });
+  }
+
+  function renderTokens() {
+    var el = document.getElementById('wtDsTokens');
+    if (el) {
+      var cs = getComputedStyle(document.documentElement);
+      var bg = String(cs.getPropertyValue('--bg') || '').trim();
+      var rows = tokenRows();
+      ['--txt', '--dim'].forEach(function (n) {
+        var fg = String(cs.getPropertyValue(n) || '').trim();
+        var ratio = dsContrast(fg, bg);
+        rows += '<div class="wtDsSw"><i style="background:' + esc(fg || 'transparent') + '"></i>' +
+          '<code>contrast ' + esc(n) + ' on --bg</code><span>' +
+          (ratio == null ? 'n/a (non-hex token)' : (ratio.toFixed(2) + ':1 ' + (ratio >= 4.5 ? '· WCAG AA pass' : '· below AA 4.5:1'))) + '</span></div>';
+      });
+      el.innerHTML = rows;
+    }
+  }
+
+  function guide() {
+    try {
+      if (typeof PANEL_GUIDE !== 'undefined' && PANEL_GUIDE && !PANEL_GUIDE.design) {
+        PANEL_GUIDE.design = {
+          purpose: 'The /assistant UI/UX design system: layout tokens, the z-index scale, the standard page bar, sidebar slide behaviour, scroll regions, and the wtUI modal/drawer/toast layers every panel shares.',
+          usage: [
+            'Open Design System from the sidebar System group, the Options menu, any panel page bar, or /assistant/design.',
+            'Try the live demos: modal, slide-over drawer, toast, sidebar toggle.',
+            'New panels: follow the add-a-panel steps on this page; dialogs go through window.wtUI, never a private fixed overlay.'
+          ],
+          api: ['client only: window.wtUI (openModal/openDrawer/toast/closeTop)', 'localStorage wt_shell_sb (sidebar state)']
+        };
+      }
+    } catch (e) { /* guide object replaced; panel still works */ }
+    try {
+      if (typeof PROMPTS !== 'undefined' && PROMPTS && !PROMPTS.design) {
+        PROMPTS.design = 'Design System: tokens, z-scale, page bar, sidebar, scroll regions, wtUI modal/drawer/toast. Demos are live on this panel.';
+      }
+    } catch (e) { /* prompts object replaced */ }
+  }
+
+  /* ------------------------------- boot ------------------------------- */
+  function wrapShow() {
+    if (typeof window.show !== 'function' || window.show.__wtShellWrapped) return;
+    var orig = window.show;
+    var wrapped = function (name) {
+      var r = orig.apply(this, arguments);
+      try {
+        if (isNarrow()) document.body.classList.remove('wt-sb-open'), syncToggle();
+        var label = panelLabel(String(name || ''));
+        document.title = 'Assistant / ' + label + ' - WhatisThis';
+        if (name === 'design') { renderTokens(); renderDsValues(); }
+      } catch (e) { /* title sync is decoration */ }
+      return r;
+    };
+    wrapped.__wtShellWrapped = true;
+    window.show = wrapped;
+  }
+
+  function boot(retry) {
+    var nav = document.querySelector('main > nav');
+    var main = document.querySelector('main');
+    if (!nav || !main || typeof window.show !== 'function') {
+      if ((retry || 0) < 240) setTimeout(function () { boot((retry || 0) + 1); }, 250);
+      return;
+    }
+    document.body.classList.add('wt-shell');
+    ensureCss();
+    ensureLayers();
+    ensureHeaderToggle();
+    /* initial sidebar state: stored choice on desktop, closed on narrow */
+    if (isNarrow()) setSidebar(false, true);
+    else setSidebar(storedSidebar() !== 'closed', true);
+    if (typeof PANELS !== 'undefined' && PANELS &&
+        !PANELS.some(function (p) { return p[0] === 'design'; })) {
+      PANELS.push(['design', 'Design System']);
+    }
+    ensureNav(nav);
+    ensureDsSection(main);
+    ensureBars();
+    guide();
+    wrapShow();
+    /* Sections added by later boots (or lazily) get their bar too. */
+    try {
+      var mo = new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var added = muts[i].addedNodes;
+          for (var j = 0; j < added.length; j++) {
+            var n = added[j];
+            if (n.nodeType !== 1) continue;
+            if (n.tagName === 'SECTION' && n.id) ensureBar(n);
+            else if (n.querySelectorAll) {
+              var secs = n.querySelectorAll('section[id]');
+              for (var k = 0; k < secs.length; k++) ensureBar(secs[k]);
+            }
+          }
+        }
+      });
+      mo.observe(main, { childList: true, subtree: false });
+    } catch (e) { /* bars for late sections are best-effort */ }
+    var want = String(location.pathname || '');
+    try {
+      var navEntry = (performance.getEntriesByType('navigation') || [])[0];
+      if (navEntry && navEntry.name) {
+        want = String(navEntry.name).replace(/^https?:\/\/[^/]+/, '').split('#')[0].split('?')[0];
+      }
+    } catch (e) { /* older engine: pathname is the only signal */ }
+    if (/\/assistant\/design\/?$/.test(want)) {
+      try { window.show('design'); } catch (e) { /* shell still loading */ }
+    } else {
+      try {
+        var m = /\/assistant\/([a-z0-9-]+)\/?$/.exec(want);
+        if (m) document.title = 'Assistant / ' + panelLabel(m[1]) + ' - WhatisThis';
+      } catch (e) { /* title sync is decoration */ }
+    }
+    syncToggle();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { boot(0); });
+  } else {
+    boot(0);
+  }
+})();
+</script>
+
+<!-- time: real 2026-12-13T01:44:43.017Z  |  warped 2026-12-13T01:44:45.384Z (+00:00:00.282)  |  5.0x  |  saved 0.282s  |  real 00:00:00.141  |  modelled 00:00:00.423  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:47:10.829Z  |  warped 2026-12-13T01:47:11.547Z (+00:00:00.238)  |  5.0x  |  saved 0.238s  |  real 00:00:00.119  |  modelled 00:00:00.357  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:56:27.597Z  |  warped 2026-12-13T01:56:29.119Z (+00:00:00.280)  |  5.0x  |  saved 0.280s  |  real 00:00:00.141  |  modelled 00:00:00.421  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:00:32.401Z  |  warped 2026-12-13T02:00:32.767Z (+00:00:00.323)  |  5.0x  |  saved 0.323s  |  real 00:00:00.161  |  modelled 00:00:00.484  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:02:04.869Z  |  warped 2026-12-13T02:02:05.716Z (+00:00:00.316)  |  5.0x  |  saved 0.316s  |  real 00:00:00.159  |  modelled 00:00:00.475  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:47:35.695Z  |  warped 2026-12-13T02:47:37.536Z (+00:00:00.236)  |  5.0x  |  saved 0.236s  |  real 00:00:00.118  |  modelled 00:00:00.354  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:51:55.097Z  |  warped 2026-12-13T02:51:56.845Z (+00:00:00.487)  |  5.0x  |  saved 0.487s  |  real 00:00:00.242  |  modelled 00:00:00.729  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:53:52.657Z  |  warped 2026-12-13T02:53:53.316Z (+00:00:00.227)  |  5.0x  |  saved 0.227s  |  real 00:00:00.113  |  modelled 00:00:00.340  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:56:47.512Z  |  warped 2026-12-13T02:56:48.350Z (+00:00:00.283)  |  5.0x  |  saved 0.283s  |  real 00:00:00.142  |  modelled 00:00:00.425  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:01:26.801Z  |  warped 2026-12-13T03:01:28.583Z (+00:00:00.296)  |  5.0x  |  saved 0.296s  |  real 00:00:00.148  |  modelled 00:00:00.444  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:36:29.194Z  |  warped 2026-12-13T03:36:31.709Z (+00:00:00.376)  |  5.0x  |  saved 0.376s  |  real 00:00:00.189  |  modelled 00:00:00.565  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:54:53.327Z  |  warped 2026-12-13T21:54:54.324Z (+00:00:00.266)  |  5.0x  |  saved 0.266s  |  real 00:00:00.134  |  modelled 00:00:00.400  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:56:45.619Z  |  warped 2026-12-13T21:56:46.265Z (+00:00:00.229)  |  5.0x  |  saved 0.229s  |  real 00:00:00.114  |  modelled 00:00:00.343  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:00:02.808Z  |  warped 2026-12-13T22:00:03.542Z (+00:00:00.276)  |  5.0x  |  saved 0.276s  |  real 00:00:00.137  |  modelled 00:00:00.413  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:02:37.989Z  |  warped 2026-12-13T22:02:38.868Z (+00:00:00.446)  |  5.0x  |  saved 0.446s  |  real 00:00:00.224  |  modelled 00:00:00.670  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:04:40.358Z  |  warped 2026-12-13T22:04:40.901Z (+00:00:00.262)  |  5.0x  |  saved 0.262s  |  real 00:00:00.132  |  modelled 00:00:00.394  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:10:30.957Z  |  warped 2026-12-13T22:10:36.025Z (+00:00:00.348)  |  5.0x  |  saved 0.348s  |  real 00:00:00.173  |  modelled 00:00:00.521  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:13:08.918Z  |  warped 2026-12-13T22:13:10.862Z (+00:00:00.623)  |  5.0x  |  saved 0.623s  |  real 00:00:00.311  |  modelled 00:00:00.934  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:14:59.681Z  |  warped 2026-12-13T22:15:00.309Z (+00:00:00.230)  |  5.0x  |  saved 0.230s  |  real 00:00:00.115  |  modelled 00:00:00.345  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:48:08.284Z  |  warped 2026-12-14T23:48:09.769Z (+00:00:00.245)  |  5.0x  |  saved 0.245s  |  real 00:00:00.124  |  modelled 00:00:00.369  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:50:04.089Z  |  warped 2026-12-14T23:50:04.653Z (+00:00:00.279)  |  5.0x  |  saved 0.279s  |  real 00:00:00.139  |  modelled 00:00:00.418  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:52:47.450Z  |  warped 2026-12-14T23:52:48.259Z (+00:00:00.290)  |  5.0x  |  saved 0.290s  |  real 00:00:00.144  |  modelled 00:00:00.434  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:31:58.732Z  |  warped 2026-12-15T00:32:02.283Z (+00:00:00.259)  |  5.0x  |  saved 0.259s  |  real 00:00:00.129  |  modelled 00:00:00.388  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:35:44.095Z  |  warped 2026-12-15T00:35:45.353Z (+00:00:00.580)  |  5.0x  |  saved 0.580s  |  real 00:00:00.290  |  modelled 00:00:00.870  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:48:11.536Z  |  warped 2026-12-15T00:48:14.047Z (+00:00:00.334)  |  5.0x  |  saved 0.334s  |  real 00:00:00.167  |  modelled 00:00:00.501  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:55:43.755Z  |  warped 2026-12-15T00:55:49.796Z (+00:00:00.383)  |  5.0x  |  saved 0.383s  |  real 00:00:00.191  |  modelled 00:00:00.574  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T06:12:26.715Z  |  warped 2026-12-15T06:12:38.123Z (+00:00:00.301)  |  5.0x  |  saved 0.301s  |  real 00:00:00.151  |  modelled 00:00:00.452  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:32:01.568Z  |  warped 2026-12-16T02:32:04.541Z (+00:00:00.413)  |  5.0x  |  saved 0.413s  |  real 00:00:00.208  |  modelled 00:00:00.621  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:36:47.146Z  |  warped 2026-12-16T02:36:48.014Z (+00:00:00.418)  |  5.0x  |  saved 0.418s  |  real 00:00:00.209  |  modelled 00:00:00.627  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T03:25:07.671Z  |  warped 2026-12-16T03:25:10.224Z (+00:00:00.411)  |  5.0x  |  saved 0.411s  |  real 00:00:00.205  |  modelled 00:00:00.616  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T04:04:03.215Z  |  warped 2026-12-16T04:04:21.982Z (+00:00:10.551)  |  5.0x  |  saved 10.551s  |  real 00:00:05.275  |  modelled 00:00:15.826  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

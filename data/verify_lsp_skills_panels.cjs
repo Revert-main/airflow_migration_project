@@ -88,9 +88,9 @@ function req(p) {
        unescaped `$` mid-pattern is an end-anchor that can never be satisfied,
        which made this assertion report FAIL on a file that was correct. */
     add(/function Get-LanIpForNip/.test(env) && /Get-NetRoute -DestinationPrefix '0\.0\.0\.0\/0'/.test(env)
-      && /\$env:NIPIP_WINDOWS = if \(\$__lanip\)/.test(env) && /\{ '192\.168\.1\.23' \}/.test(env)
+      && /\$env:NIPIP_WINDOWS = if \(\$__lanip\)/.test(env) && /\{ '192\.168\.108\.1' \}/.test(env)
       && /NIPIP_MINT\s+= '192\.168\.108\.1'/.test(env),
-      'env.ps1 derives the Windows nip address from the live default route');
+      'env.ps1 derives the Windows nip address from the live default route (fallback 192.168.108.1, set 2026-12-16 because 192.168.1.23 went down)');
     for (const k of ['WT_HTMLLS', 'WT_CSSLS', 'WT_JSONLS', 'WT_YAMLLS']) {
       add(new RegExp("\\$env:" + k + "\\s+=").test(env), 'env.ps1 holds ' + k);
     }
@@ -100,4 +100,4 @@ function req(p) {
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-12-11T07:27:45.025Z  |  warped 2026-12-11T07:27:46.773Z (+00:00:01.117)  |  5.0x  |  saved 1.117s  |  real 00:00:00.558  |  modelled 00:00:01.675  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.525Z  |  warped 2026-12-16T04:04:31.911Z (+00:00:17.170)  |  5.0x  |  saved 17.170s  |  real 00:00:08.585  |  modelled 00:00:25.755  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

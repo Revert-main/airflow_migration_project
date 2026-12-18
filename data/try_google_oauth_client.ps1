@@ -45,4 +45,4 @@ foreach ($u in $urls) {
 }
 Write-Host DONE
 
-# time: real 2026-12-11T07:27:44.986Z  |  warped 2026-12-11T07:27:46.655Z (+00:00:01.038)  |  5.0x  |  saved 1.038s  |  real 00:00:00.519  |  modelled 00:00:01.557  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.453Z  |  warped 2026-12-16T04:04:31.695Z (+00:00:17.026)  |  5.0x  |  saved 17.026s  |  real 00:00:08.513  |  modelled 00:00:25.539  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

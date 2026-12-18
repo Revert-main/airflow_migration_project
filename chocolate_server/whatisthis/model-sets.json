@@ -12,7 +12,10 @@
       ],
       "aliases": {
         "duo-mimo-infinity": "opencode/big-pickle",
-        "duo/mimo-infinity": "opencode/big-pickle"
+        "duo/mimo-infinity": "opencode/big-pickle",
+        "Duo/big-pickle": "opencode/big-pickle",
+        "Duo/mimo-v2.6-flash-free": "opencode/mimo-v2.6-flash-free",
+        "Duo/nemotron-3.5-lightning-free": "opencode/nemotron-3.5-lightning-free"
       },
       "measured": {
         "note": "Milliseconds for one real turn, `opencode run -m <model> \"reply with exactly: pong\" --format json`, wall clock around the whole CLI call so it includes startup. Three samples for the default because one sample of a free-quota model is a rumour.",

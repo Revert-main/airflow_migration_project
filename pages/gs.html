@@ -51,6 +51,7 @@ pre{background:var(--side);border:1px solid var(--border);padding:10px;border-ra
   <div class="card">
     <h2>Pipeline status</h2>
     <div class="body"><div id="info" class="meta">…</div></div>
+    <div class="body" style="padding-top:0"><div class="meta" style="opacity:.75;margin-bottom:6px;">Other jobs — current</div><div id="otherInfo" class="meta">loading…</div></div>
   </div>
   <div class="card">
     <h2>Run result</h2>
@@ -192,7 +193,55 @@ async function loadStatus(){
     $('status').textContent = '● offline';
   }
 }
+async function loadOther(){
+  const box = document.getElementById('otherInfo');
+  if (!box) return;
+  async function secOverview(){
+    const rows = [];
+    try{
+      const ov = await (await fetch('/api/system/overview', {cache:'no-store'})).json();
+      const h = ov.health || {};
+      if (h.mem_free_gb != null) rows.push(['RAM free', h.mem_free_pct >= 25 ? true : (h.mem_free_pct >= 10 ? 'warn' : false), h.mem_free_gb + ' GB (' + h.mem_free_pct + '% free)']);
+      if (h.local_ip) rows.push(['local IP', true, h.local_ip]);
+      rows.push(['ngrok', h.ngrok_running ? true : 'warn', h.ngrok_running ? (h.ngrok_url || 'running') : 'off (LAN-only by design)']);
+      const ports = ov.ports || [];
+      const offPorts = ports.filter(p => !p.listening).map(p => p.port);
+      rows.push(['listening ports', offPorts.length === 0, ports.filter(p => p.listening).length + '/' + ports.length + ' listening' + (offPorts.length ? ' · off: ' + offPorts.join(', ') : '')]);
+    }catch(e){ rows.push(['system overview', false, 'unreachable']); }
+    return rows;
+  }
+  async function secServices(){
+    try{
+      const sv = await (await fetch('/api/wt/duo/services/health', {cache:'no-store'})).json();
+      const down = (sv.services || []).filter(x => !x.ok).map(x => x.name);
+      return [['core services', down.length === 0, sv.up + '/' + sv.total + ' up' + (down.length ? ' · down: ' + down.join(', ') : '')]];
+    }catch(e){ return [['core services', false, 'unreachable']]; }
+  }
+  async function secConn(){
+    try{
+      const cs = await (await fetch('/api/wt/duo/connection/status', {cache:'no-store'})).json();
+      const age = cs.watchdog_deadman_age_s;
+      return [
+        ['watchdog deadman', age != null && age < 300 ? true : (age != null && age < 900 ? 'warn' : false), age != null ? (Math.round(age) + 's ago') : 'unknown'],
+        ['screensys frame', !!cs.frame_fresh, cs.frame_age_s + 's · ' + cs.windows + ' windows']
+      ];
+    }catch(e){ return [['watchdog', false, 'unreachable']]; }
+  }
+  async function secVm(){
+    try{
+      const vm = await (await fetch('/api/wt/duo/vmware/list', {cache:'no-store'})).json();
+      const vms = vm.vms || [];
+      const stopped = vms.filter(x => !x.running).map(x => x.name);
+      return [['VMware guests', stopped.length === 0 && vms.length > 0, vms.map(x => (x.guest_ip || 'no-ip') + ' · ' + (x.memsize_mb || '?') + 'MB' + (x.running ? '' : ' · STOPPED')).join(' | ') || 'none']];
+    }catch(e){ return [['VMware guests', false, 'unreachable']]; }
+  }
+  const parts = await Promise.all([secOverview(), secServices(), secConn(), secVm()]);
+  const rows = parts.reduce((acc, p) => acc.concat(p), []);
+  box.innerHTML = rows.map(r => '<b>'+esc(r[0])+'</b><span class="'+cls(r[1])+'">'+esc(r[2])+'</span>').join('');
+}
 loadStatus();
+loadOther();
+setInterval(loadOther, 60000);
 </script>
 <script src="sara-side.js"></script>
 <script src="/sara-kit.js"></script><script src="/pages/sara-systems.js" defer></script>

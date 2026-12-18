@@ -41,13 +41,42 @@ app.set('trust proxy', true);
  * injector installed much later in the file. */
 app.get('/sara', (req, res) => {
     try {
-        res.type('html').send(fs.readFileSync(path.join(PAGES_FOLDER, 'sara.html')));
+        /* This route reads the file itself instead of going through res.sendFile,
+           so it is the one page the injector below never touches: no theme, no
+           thai-text, no portal-fx. The independence is deliberate (the comment
+           above), but it left /sara as the only page on :80 with a flat background
+           while every other page carried the particle scene. The background is
+           appended here rather than by routing this through sendFile, which would
+           pull in the whole injection set and change what /sara is. */
+        let saraHtml = fs.readFileSync(path.join(PAGES_FOLDER, 'sara.html'), 'utf8');
+        if (saraHtml.indexOf('/pages/portal-fx.js') === -1 &&
+            !/name=['"]portalfx['"]\s+content=['"]off['"]/i.test(saraHtml)) {
+            const fxTag = '<script src="/pages/portal-fx.js"></script>';
+            saraHtml = /<\/body>/i.test(saraHtml)
+                ? saraHtml.replace(/<\/body>(?![\s\S]*<\/body>)/i, fxTag + '\n</body>')
+                : saraHtml + '\n' + fxTag;
+        }
+        res.type('html').send(saraHtml);
     } catch (e) {
         res.status(500).type('html').send('<!doctype html><title>sara</title><p>' +
-            String(e && e.message || e).replace(/[<>&]/g, '') + '</p>');
+            String(e && e.message || e).replace(/[<>&]/g, '') + '</p>' +
+            '<script src="/pages/portal-fx.js"></script>');
     }
 });
 const PORT = process.env.PORT ? (parseInt(process.env.PORT, 10) || 80) : 80;
+/* Seven pages moved into /sara (2026-12-16): /resume-chat, /mode-chat,
+   /botflow (HTML branch only), /codegallery, /bot-vscode (page only), /chat
+   (GET only) and the /hub?photal=open modal all redirect here, so an old
+   link or bookmark keeps working instead of 404-ing or losing the feature.
+   The query string is carried across -- /mode-chat?token=... used to save the
+   web token, and /sara reads ?token= back into localStorage -- and the hash
+   selects the tab that took over the page. JSON/API callers of the same paths
+   are never redirected: each handler branches on what the caller asked for. */
+function redirectSara(req, res, tab) {
+    const u = String(req.originalUrl || '');
+    const qs = u.indexOf('?') >= 0 ? u.slice(u.indexOf('?')) : '';
+    res.redirect(302, '/sara' + qs + '#' + (tab || 'ask'));
+}
 // PORT is overridable so one payload runs on Windows (:80) and on
 // Mint without root (:8080 via PORT=8080). Default stays 80.
 const PROJECT_ROOT = 'F:\\Users\\User\\airflow_migration_project';
@@ -147,6 +176,7 @@ const saraMerge = require('./sara_merge.cjs');
 const saraKnowledge = require('./sara_knowledge.cjs');
 const saraMemory = require('./sara_memory.cjs');
 const saraSystems = require('./sara_systems.cjs');
+const saraWriteForward = require('./sara_write_forward.cjs');
 const saraObserve = require('./sara_observe.cjs');
 const saraFind = require('./sara_find.cjs');
 const saraHub = require('./sara_hub.cjs');
@@ -189,6 +219,9 @@ const duoScreen = require('./duo_screen.cjs');
 /* One language model for every script: the ask route detects the question's
    script once and the merge scorer uses the same terms and bonus. */
 const saraLanguage = require('./sara_language.cjs');
+/* Anyfile map: live join of the admin-table cache, DAGFILE_MIME and the
+   push plan - read-only, feeds GET /api/anyfile/status and /anyfile. */
+const anyfileStatus = require('./anyfile_status.cjs');
 saraDrive.ensure();
 console.log('[server] thiscode loaded');
 const SRC_FOLDERS = ['dags', 'infinity_api', 'infinity_core', 'chocolate_server', 'mep_proto'];
@@ -612,6 +645,7 @@ function pageAllowedForCaller(req) {
                             '<h1>token required</h1>' +
                             '<p>This page needs an active web token from outside the LAN.</p>' +
                             '<p>Open it once with <code>?token=YOUR_TOKEN</code> and the browser keeps the cookie.</p>' +
+                            '<script src="/pages/portal-fx.js"></script>' +
                             '</body></html>');
                         return;
                     }
@@ -655,6 +689,16 @@ function pageAllowedForCaller(req) {
                     else html += '\n<script src="/helpbot.js"></script>';
                 }
                 /* The oc-chat popup was removed: no page should inject it anymore. */
+                /* Standard popup layers (one shared backdrop, modal, slide-over
+                   drawer, toast stack; window.wtUI). Injected before sara-kit so
+                   every page's popups can join the same stack; the kit costs
+                   nothing until a layer opens. A page that loads the file itself
+                   is left alone. */
+                if (html.indexOf('/pages/wt-ui.js') === -1) {
+                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, '<script src="/pages/wt-ui.js"></script>\n</body>');
+                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>(?![\s\S]*<\/html>)/i, '<script src="/pages/wt-ui.js"></script>\n</html>');
+                    else html += '\n<script src="/pages/wt-ui.js"></script>';
+                }
                 if (html.indexOf('/sara-kit.js') === -1) {
                     if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, '<script src="/sara-kit.js"></script>\n</body>');
                     else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>(?![\s\S]*<\/html>)/i, '<script src="/sara-kit.js"></script>\n</html>');
@@ -1114,7 +1158,7 @@ app.get('/api/servers', fileAuth, async (req, res) => {
     }
 });
 
-/* ================= GEMINI SKILLS — live catalog from F:\Users\User\.gemini + sync into .agents ================= */
+/* ================= GEMINI SKILLS — live catalog from C:\Users\User\.gemini + sync into .agents ================= */
 const GEMINI_SKILLS_DIR = 'F:\\Users\\User\\.gemini\\skills';
 const AGENTS_SKILLS_DIR = path.join(PROJECT_ROOT, '.agents', 'skills');
 
@@ -4570,7 +4614,9 @@ app.get('/api/settings-page-check', (req, res) => res.json({
     exists: fs.existsSync(path.join(PAGES_FOLDER, 'settings.html'))
 }));
 
-app.get('/bot-vscode', (req, res) => res.sendFile(path.join(BOT_FOLDER, 'index.html')));
+/* Page only: /bot-vscode/list, /read, /run and the splat below keep serving
+   the simulator API. The UI moved into /sara's files tab (2026-12-16). */
+app.get('/bot-vscode', (req, res) => redirectSara(req, res, 'files'));
 
 app.get('/bot-vscode/list', execAuth, (req, res) => {
     const files = walk(WORKSPACE, '', []);
@@ -5140,7 +5186,7 @@ app.get('/ide/read', fileAuth, (req, res) => {
         let content = fs.readFileSync(abs, 'utf8');
         let truncated = false;
         if (content.length > 1.5 * 1024 * 1024) { content = content.slice(0, 1.5 * 1024 * 1024); truncated = true; }
-        res.json({ path: relP(abs), content, lines: content.split('\n').length, size, truncated });
+        res.json({ path: relP(abs), content, lines: content.split('\n').length, size, truncated, mime: dagfileMime(abs) });
     } catch (e) { res.status(400).json({ error: e.message }); }
 });
 
@@ -5261,7 +5307,7 @@ app.get('/codex/read', fileAuth, (req, res) => {
         let content = fs.readFileSync(abs, 'utf8');
         let truncated = false;
         if (content.length > 1.5 * 1024 * 1024) { content = content.slice(0, 1.5 * 1024 * 1024); truncated = true; }
-        res.json({ path: relP(abs), content, lines: content.split('\n').length, size, truncated });
+        res.json({ path: relP(abs), content, lines: content.split('\n').length, size, truncated, mime: dagfileMime(abs) });
     } catch (e) { res.status(400).json({ error: e.message }); }
 });
 
@@ -5457,7 +5503,10 @@ app.get('/botflow', (req, res) => {
     const wantsJson = req.query.limit !== undefined || req.query.api !== undefined
         || String(req.get('accept') || '').includes('application/json');
     if (!wantsJson) {
-        return res.sendFile(path.join(PAGES_FOLDER, 'botflow.html'));
+        /* HTML page moved into /sara's flow tab (2026-12-16). The JSON branch
+           below is the API and is untouched -- /botflow?limit=50 still answers
+           with the ledger, which is what /sara itself calls. */
+        return redirectSara(req, res, 'flow');
     }
     try {
         const limit = parseInt(req.query.limit) || 50;
@@ -6464,7 +6513,10 @@ function ensureModeChat() {
 ensureModeChat();
 setInterval(ensureModeChat, 60000);
 
-app.get('/mode-chat', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'mode-chat.html')));
+/* /mode-chat page moved into /sara (2026-12-16) -- the proxy below (the
+   actual API) stays. A ?token= on the old URL is carried across and stored
+   by /sara, so the gate keeps working after the redirect. */
+app.get('/mode-chat', fileAuth, (req, res) => redirectSara(req, res, 'mode'));
 app.use(MODE_CHAT_PREFIX, fileAuth, modeChatProxy);
 
 // ---- opencode gateway (Task D /opencode + Task E /opencode/chat) ----
@@ -7059,7 +7111,7 @@ function openCodeShapeBody(bare, body) {
         ? Object.assign({}, body) : {};
 
     /* v2 scopes every location-scoped route to a directory. Without it a session is
-       created against F:\Users\User and then cannot be found again by a page asking
+       created against C:\Users\User and then cannot be found again by a page asking
        for the project — which is exactly the symptom that looks like "sessions
        randomly disappear". Only fill it in when the caller did not send one. */
     if (!b.location && typeof b.directory === 'string') b.location = { directory: b.directory };
@@ -7547,7 +7599,10 @@ registerControl({
 registerOps({
     app: app,
     fileAuth: fileAuth,
-    prefix: '/api/ops'
+    prefix: '/api/ops',
+    appendNote: appendNote,
+    shiftOf: shiftOf,
+    pushShiftNotification: pushShiftNotification
 });
 
 /* ---- local: the machine's own values, and the local stack's updates ----
@@ -7646,6 +7701,36 @@ app.get('/assistant/boot', fileAuth, (req, res) =>
 app.get('/assistant/ps1', fileAuth, (req, res) =>
     res.sendFile(path.join(PAGES_FOLDER, 'ps1.html')));
 
+/* The registry of pages /sara absorbed (2026-12-16). One fixed list, no
+   caller-supplied path: it exists so "what did /sara replace, and which API
+   survived" is data a page can read instead of a comment in a diff. The
+   workbench merged-pages panel and the doctor read this route. Registered
+   before registerWhatIsThis so the generic /assistant/:panel handler cannot
+   swallow it (same rule as /assistant/boot and /assistant/ps1 above). */
+app.get('/assistant/sara/merged', fileAuth, (req, res) => {
+    res.json({
+        ok: true,
+        page: '/sara',
+        replaced_at: '2026-12-16',
+        pages: [
+            { from: '/resume-chat', to: '/sara#resume', tab: 'resume',
+              kept: ['/opencode-api/session', '/api/whoisthis/chat/history', '/bot/api/history', '/idchat/api/threads', '/api/whoisthis/search'] },
+            { from: '/mode-chat', to: '/sara#mode', tab: 'mode',
+              kept: ['/mode-chat-api/api/status', '/mode-chat-api/api/chat', '/mode-chat-api/api/file', '/mode-chat-api/api/history'] },
+            { from: '/botflow', to: '/sara#flow', tab: 'flow',
+              kept: ['GET /botflow?limit= (JSON ledger)', 'POST /botsend'] },
+            { from: '/codegallery', to: '/sara#code', tab: 'code',
+              kept: ['GET /api/code/list', 'POST /api/code/toai', 'POST /api/code/delete'] },
+            { from: '/bot-vscode', to: '/sara#files', tab: 'files',
+              kept: ['/bot-vscode/list', '/bot-vscode/read', '/bot-vscode/* (simulator API)'] },
+            { from: '/chat', to: '/sara#chat', tab: 'chat',
+              kept: ['POST /chat', 'GET|POST /api/our-chat', '/api/todos', '/api/commands', '/api/commands/run'] },
+            { from: '/hub?photal=open', to: '/sara', tab: 'ask',
+              kept: ['/hub (page unchanged without ?photal)'] }
+        ]
+    });
+});
+
 /* ---- whatisthis: the machine's own assistant ----
    Reads the real files on this box into a searchable index and answers from them,
    citing file and line. Registered after the control surface so /whatisthis and
@@ -7697,7 +7782,48 @@ const DAGFILE_MIME = {
     '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
     '.gif': 'image/gif', '.pdf': 'application/pdf',
     '.zip': 'application/zip', '.gz': 'application/gzip',
-    '.parquet': 'application/octet-stream', '.avro': 'application/octet-stream'
+    '.parquet': 'application/octet-stream', '.avro': 'application/octet-stream',
+    /* Added 2026-12-17. Sources: jshttp/mime-db (the registry behind npm's
+     * `mime`) and nginx conf/mime.types. Only extensions with a registered
+     * type were taken from there; .go/.rb/.cs/.rs/.tsx/.vue/.jsonc have no
+     * registered type and are text, so they get text/plain rather than a
+     * wrong type. Two collisions deliberately NOT copied from mime-db:
+     *   .rs -> application/rls-services+xml  (Real Networks, not Rust)
+     *   .ts -> video/mp2t                   (MPEG transport stream)
+     * .ts stays text/plain above; .rs is typed as plain text for the same
+     * reason. Non-IANA text/* values (text/x-php, text/jsx, ...) are the
+     * de-facto types in mime-db without an IANA source. */
+    '.c': 'text/x-c; charset=utf-8', '.h': 'text/x-c; charset=utf-8',
+    '.cc': 'text/x-c; charset=utf-8', '.cpp': 'text/x-c; charset=utf-8',
+    '.cs': 'text/plain; charset=utf-8', '.go': 'text/plain; charset=utf-8',
+    '.rs': 'text/plain; charset=utf-8', '.rb': 'text/plain; charset=utf-8',
+    '.java': 'text/x-java-source; charset=utf-8', '.php': 'text/x-php; charset=utf-8',
+    '.pl': 'application/x-perl', '.pas': 'text/x-pascal; charset=utf-8',
+    '.f': 'text/x-fortran; charset=utf-8', '.f90': 'text/x-fortran; charset=utf-8',
+    '.f95': 'text/x-fortran; charset=utf-8', '.f03': 'text/x-fortran; charset=utf-8',
+    '.f08': 'text/x-fortran; charset=utf-8', '.f15': 'text/x-fortran; charset=utf-8',
+    '.mjs': 'text/javascript; charset=utf-8', '.cjs': 'text/javascript; charset=utf-8',
+    '.jsx': 'text/jsx; charset=utf-8', '.tsx': 'text/plain; charset=utf-8',
+    '.vue': 'text/plain; charset=utf-8', '.jsonc': 'text/plain; charset=utf-8',
+    '.bat': 'text/plain; charset=utf-8', '.shell': 'text/x-shellscript; charset=utf-8',
+    '.coffee': 'text/coffeescript; charset=utf-8',
+    '.markdown': 'text/markdown; charset=utf-8',
+    '.less': 'text/less; charset=utf-8', '.scss': 'text/x-scss; charset=utf-8',
+    '.sass': 'text/x-sass; charset=utf-8', '.shtml': 'text/html; charset=utf-8',
+    '.tex': 'application/x-tex', '.xsd': 'application/xml; charset=utf-8',
+    '.pml': 'application/vnd.ctc-posml',
+    /* Added 2026-12-18 from the anyfile-notepad admin table (run
+     * tools/anyfile_mime.py check: 13 missing). The three .pmlfnc / .pmlfrm /
+     * .pmlobj rows are NOT copied -- upstream types them with an invalid
+     * star-slash wildcard (TRAPS in anyfile_mime.py). .asciidoc takes the
+     * upstream text/plain only; its upstream ACE row claims "ActionScript",
+     * a known upstream bug, so no syntax claim is made here. Charset follows
+     * the portal convention. */
+    '.as': 'application/x-actionscript', '.asciidoc': 'text/plain; charset=utf-8',
+    '.crd': 'text/plain; charset=utf-8', '.erb': 'text/html; charset=utf-8',
+    '.haml': 'text/plain; charset=utf-8', '.jsp': 'text/x-java; charset=utf-8',
+    '.rdoc': 'text/plain; charset=utf-8', '.scad': 'text/plain; charset=utf-8',
+    '.textile': 'text/plain; charset=utf-8', '.vhdl': 'text/x-vhdl; charset=utf-8'
 };
 
 function dagfileMime(name) {
@@ -7923,7 +8049,7 @@ app.delete('/api/dagfiles', fileAuth, async (req, res) => {
 });
 
 /* ================= AIRFLOW PLUGINS =================
-   The plugins folder is F:\Users\User\airflow_migration_project\plugins, which WSL imports
+   The plugins folder is C:\Users\User\airflow_migration_project\plugins, which WSL imports
    as /mnt/c/Users/User/airflow_migration_project/plugins (wired via
    AIRFLOW__CORE__PLUGINS_FOLDER in airflow-standalone.service). Because it lives on the
    Windows side, plugins can be dropped in from Explorer, uploaded from the portal UI, or
@@ -8044,17 +8170,40 @@ app.get('/api/airflow/plugins', fileAuth, async (req, res) => {
     }
 });
 
-/* Check a plugin file for syntax errors before Airflow imports it, so the UI can show
-   a real traceback instead of just "plugin failed to import". */
-function afPluginCheck(file) {
-    const r = spawnSync('python', ['-m', 'py_compile', file], { timeout: 20000, windowsHide: true, encoding: 'utf8' });
-    const py = r && r.error ? null : r;
-    const err = (py && py.stderr) || '';
-    const ok = !!(py && py.status === 0);
-    return {
-        ok,
-        detail: ok ? 'syntax OK' : (err.trim().split('\n').slice(-6).join('\n') || (py && py.error ? py.error.message : 'compile failed'))
-    };
+/* Check a plugin file: .py -> py_compile; .txt/.html -> UTF-8 text sanity
+   (html also requires an html tag). Other extensions have no check -> null,
+   so callers keep their "not a .py file" skip. */
+function afPluginCheck(abs) {
+    const ext = path.extname(abs).toLowerCase();
+    if (ext === '.py') {
+        const r = spawnSync('python', ['-m', 'py_compile', abs], { timeout: 20000, windowsHide: true, encoding: 'utf8' });
+        const py = r && r.error ? null : r;
+        const err = (py && py.stderr) || '';
+        const ok = !!(py && py.status === 0);
+        return {
+            ok,
+            detail: ok ? 'syntax OK' : (err.trim().split('\n').slice(-6).join('\n') || (py && py.error ? py.error.message : 'compile failed'))
+        };
+    }
+    if (ext === '.txt' || ext === '.html') return afTextPluginCheck(abs, ext);
+    return null;
+}
+
+/* .txt/.html plugin files are data, not Python: they must decode as UTF-8 text;
+   .html additionally must contain an html tag. */
+function afTextPluginCheck(abs, ext) {
+    let buf;
+    try { buf = fs.readFileSync(abs); } catch (e) { return { ok: false, detail: 'cannot read file: ' + e.message }; }
+    let text;
+    try {
+        text = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+    } catch (e) {
+        return { ok: false, detail: 'not valid UTF-8 text' };
+    }
+    if (ext === '.html' && !/<\s*html[\s>]/i.test(text) && !/<\/\s*html>/i.test(text)) {
+        return { ok: false, detail: 'html file without an html tag' };
+    }
+    return { ok: true, detail: (ext === '.html' ? 'html file OK: ' : 'txt file OK: ') + text.split('\n').length + ' line(s), ' + buf.length + ' byte(s)' };
 }
 
 app.post('/api/airflow/plugins/check', fileAuth, async (req, res) => {
@@ -8062,8 +8211,9 @@ app.post('/api/airflow/plugins/check', fileAuth, async (req, res) => {
         const abs = dagfileAbs('plugins', (req.body && req.body.name) || req.query.name);
         if (!abs) return res.status(400).json({ ok: false, error: 'bad path' });
         if (!fs.existsSync(abs)) return res.status(404).json({ ok: false, error: 'not found' });
-        if (path.extname(abs).toLowerCase() !== '.py') return res.json({ ok: true, name: path.basename(abs), skipped: true, detail: 'not a .py file' });
-        res.json(Object.assign({ name: path.basename(abs) }, afPluginCheck(abs)));
+        const check = afPluginCheck(abs);
+        if (!check) return res.json({ ok: true, name: path.basename(abs), skipped: true, detail: 'not a .py file' });
+        res.json(Object.assign({ name: path.basename(abs) }, check));
     } catch (e) {
         res.status(500).json({ ok: false, error: e.message });
     }
@@ -8099,7 +8249,7 @@ app.post('/api/airflow/plugins/install', fileAuth, async (req, res) => {
         const abs = dagfileAbs('plugins', name);
         if (!abs) return res.status(400).json({ ok: false, error: 'bad filename' });
         fs.writeFileSync(abs, buf);
-        const check = path.extname(abs).toLowerCase() === '.py' ? afPluginCheck(abs) : { ok: true, detail: 'not a .py file' };
+        const check = afPluginCheck(abs) || { ok: true, detail: 'not a .py file' };
         ledger('AIRFLOW_PLUGIN', 'INSTALL', name + ' from ' + url + ' ok=' + check.ok);
         res.json({ ok: true, name: name, bytes: buf.length, from: url, check });
     } catch (e) {
@@ -8116,7 +8266,7 @@ app.post('/api/airflow/plugins/save', fileAuth, async (req, res) => {
         if (!abs) return res.status(400).json({ ok: false, error: 'bad path' });
         const content = body.content == null ? '' : String(body.content);
         await fs.promises.writeFile(abs, content, 'utf8');
-        const check = path.extname(abs).toLowerCase() === '.py' ? afPluginCheck(abs) : { ok: true, detail: 'not a .py file' };
+        const check = afPluginCheck(abs) || { ok: true, detail: 'not a .py file' };
         const st = await fs.promises.stat(abs);
         res.json({ ok: true, name: path.basename(abs), size: st.size, mtime: st.mtimeMs, check });
     } catch (e) {
@@ -8132,7 +8282,7 @@ app.post('/api/airflow/plugins/upload', fileAuth, express.raw({ type: '*/*', lim
         const buf = Buffer.isBuffer(req.body) ? req.body : Buffer.from(String(req.body || ''));
         if (!buf.length) return res.status(400).json({ ok: false, error: 'empty body' });
         await fs.promises.writeFile(abs, buf);
-        const check = path.extname(abs).toLowerCase() === '.py' ? afPluginCheck(abs) : { ok: true, detail: 'not a .py file' };
+        const check = afPluginCheck(abs) || { ok: true, detail: 'not a .py file' };
         const st = await fs.promises.stat(abs);
         res.json({ ok: true, name: path.basename(abs), size: st.size, mtime: st.mtimeMs, check });
     } catch (e) {
@@ -8208,23 +8358,55 @@ app.get('/api/airflow/portal_bridge', fileAuth, async (req, res) => {
 /* Job Dispatcher — run a small job on the host (windows) and/or on a Mint VM
  * (via vmrun runScriptInGuest on a running Mint). Read+write: owner-only like
  * the other vmmint mutations (it writes files in the guest). */
-app.get('/hub', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'index.html')));
+/* The Photal modal door now IS /sara (2026-12-16): ?photal=open used to open
+   the bjModal inside the hub page; the operator asked for one page, so that
+   link lands on /sara instead. /hub itself is unchanged without the param. */
+app.get('/hub', (req, res) => {
+    if (req.query.photal !== undefined) return res.redirect(302, '/sara');
+    res.sendFile(path.join(PAGES_FOLDER, 'index.html'));
+});
+
+/* Showcase topic pages under the hub namespace: /hub/showcase/<name> serves
+   pages/showcase/<name>/index.html. Registered 2026-12-15 for work_atlas (the
+   work/tasks/systems atlas) so its hub card has a stable hub-path URL on every
+   interface the portal binds (:80 is 0.0.0.0, so :23 and :108.1 answer the
+   same route). The name pattern admits no path separators, so this cannot
+   climb out of showcase/; a missing page answers the normal 404 page. */
+app.get('/hub/showcase/:name', fileAuth, (req, res) => {
+    const n = String(req.params.name || '');
+    const f = /^[A-Za-z0-9_-]+$/.test(n) ? path.join(PAGES_FOLDER, 'showcase', n, 'index.html') : null;
+    if (f && fs.existsSync(f)) return res.sendFile(f);
+    res.status(404).sendFile(path.join(PAGES_FOLDER, '404.html'));
+});
 
 /* Standard IP table (2026-12-11): the page is the single source of truth for
    every address this machine answers on, plus the retired ones. Open on
    purpose -- /hub is open too and the table carries no secret (the LAN token
-   gates actions, not addresses). /api/ipmap pings live, cached 60s. */
+   gates actions, not addresses). /api/ipmap pings live, cached 60s.
+   2026-12-12: the report now carries the live IPv4/IPv6 pair (lan_ip.cjs) and
+   this route appends the full listener sweep (toolsPortScan) so one page shows
+   every port of the machine under its current address - the IP system the
+   owner asked for, one source instead of per-page literals. */
 app.get('/ipmap', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'ipmap.html')));
 app.get('/api/ipmap', async (req, res) => {
-    try { res.json(await ipmap.report()); }
+    try {
+        const rep = await ipmap.report();
+        /* Ports are a bonus, not the report: a netstat failure must not take
+           the IP table down with it. */
+        try { rep.ports = await toolsPortScan(); }
+        catch (e) { rep.ports = { ok: false, error: String((e && e.message) || e) }; }
+        res.json(rep);
+    }
     catch (e) { res.status(500).json({ error: String((e && e.message) || e) }); }
 });
 app.get('/profile', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'profile.html')));
 app.get('/hub-old', fileAuth, (req, res) => res.redirect(302, '/hub'));
 /* One canonical Photal entry point with memorable aliases. These redirect rather than
    serving separate pages: Bot-Photal is the same global modal on every page, so aliases
-   must not create a second implementation, route, or transcript. */
-app.get(['/photal', '/botphotal', '/bot-photal'], (req, res) => res.redirect(302, '/hub?photal=open'));
+   must not create a second implementation, route, or transcript.
+   2026-12-16: they land on /sara directly (one hop) -- /sara replaced the
+   /hub?photal=open modal, and a double redirect would only add a blink. */
+app.get(['/photal', '/botphotal', '/bot-photal'], (req, res) => res.redirect(302, '/sara'));
 
 app.get('/tododata', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'tododata.html')));
 
@@ -13123,8 +13305,11 @@ function ourChatAppend(msg) {
     return rec;
 }
 
-app.get('/chat', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'chat.html')));
-app.get('/resume-chat', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'resume_chat.html')));
+/* GET /chat moved into /sara (2026-12-16): the log, todos and command presets
+   now live in the ask tab's "Our chat / Todos / Commands" accordion. The POST
+   route below is an API and stays exactly where it is. */
+app.get('/chat', fileAuth, (req, res) => redirectSara(req, res, 'chat'));
+app.get('/resume-chat', fileAuth, (req, res) => redirectSara(req, res, 'resume'));
 
 app.get('/api/our-chat', fileAuth, (req, res) => {
     try {
@@ -15402,7 +15587,11 @@ app.post('/api/workfiles/ai', fileAuth, workfilesOwnerOnly, (req, res) => {
             const ext = path.extname(abs) || '';
             tmp = path.join(PROJECT_ROOT, 'uploads', '.wfai-' + process.pid + '-' + Date.now() + ext);
             fs.mkdirSync(path.dirname(tmp), { recursive: true });
-            fs.writeFileSync(tmp, content, 'utf8');
+            /* On the content_b64 path `content` is '' (set only so the presence
+               check passes) while the real bytes sit in contentBuf. Writing
+               `content` handed the engine an empty buffer and returned a report
+               about nothing; a Buffer is written as-is, encoding ignored. */
+            fs.writeFileSync(tmp, contentBuf || content, 'utf8');
             target = tmp;
         } else if (!fs.existsSync(abs)) {
             return res.status(404).json({ ok: false, error: 'not found', missing: true });
@@ -16701,7 +16890,7 @@ app.get('/ftp/read', fileAuth, (req, res) => {
             let content = fs.readFileSync(smb.abs, 'utf8');
             let truncated = false;
             if (content.length > 1.5 * 1024 * 1024) { content = content.slice(0, 1.5 * 1024 * 1024); truncated = true; }
-            return res.json({ ok: true, path: String(req.query.path || ''), content, lines: content.split('\n').length, size, truncated, readOnly: true });
+            return res.json({ ok: true, path: String(req.query.path || ''), content, lines: content.split('\n').length, size, truncated, readOnly: true, mime: dagfileMime(smb.abs) });
         }
         const abs = safeResolve(PROJECT_ROOT, String(req.query.path || ''));
         if (!fs.existsSync(abs) || fs.statSync(abs).isDirectory()) return res.status(404).json({ error: 'File not found' });
@@ -16709,7 +16898,7 @@ app.get('/ftp/read', fileAuth, (req, res) => {
         let content = fs.readFileSync(abs, 'utf8');
         let truncated = false;
         if (content.length > 1.5 * 1024 * 1024) { content = content.slice(0, 1.5 * 1024 * 1024); truncated = true; }
-        res.json({ ok: true, path: relP(abs), content, lines: content.split('\n').length, size, truncated });
+        res.json({ ok: true, path: relP(abs), content, lines: content.split('\n').length, size, truncated, mime: dagfileMime(abs) });
     } catch (e) { res.status(400).json({ error: e.message }); }
 });
 
@@ -18724,7 +18913,7 @@ async function invMintRows(rows) {
     /* mint's address is DHCP (it was 192.168.137.106, now .108.128, renewing
        every 15 min), so this follows the same override the rest of the portal
        uses rather than inventing a second source of truth for it. */
-    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.130:8080').replace(/\/+$/, '');
+    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.128:8080').replace(/\/+$/, '');
     const url = mint + '/files.json';
     /* First pull of the day timed out at 9s (cold cache on mint's side) and cost
        the index a whole cycle before it answered -- measured 2026-10-23:
@@ -19202,7 +19391,8 @@ function decodeB64(data) {
     return Buffer.from(m ? s.slice(m[0].length) : s, 'base64');
 }
 
-app.get('/codegallery', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'codegallery.html')));
+/* Page moved into /sara's code tab (2026-12-16); /api/code/* below unchanged. */
+app.get('/codegallery', (req, res) => redirectSara(req, res, 'code'));
 
 app.post('/api/whoisthis/upload', fileAuth, (req, res) => {
     try {
@@ -20554,7 +20744,13 @@ app.post('/api/workbench/page', fileAuth, (req, res) => {
         let contentBuf = null;
         if (content == null && typeof b.content_b64 === 'string' && b.content_b64.length) { contentBuf = Buffer.from(b.content_b64, 'base64'); content = ''; }
         if (content == null) return res.status(400).json({ ok: false, error: 'content required' });
-        if (Buffer.byteLength(content, 'utf8') > WORKBENCH_PAGE_MAX) {
+        /* Every use below must take the buffer when the caller sent base64:
+           `content` is '' on that path (set only so the presence check passes),
+           so measuring or writing it produced a 0-byte page that still
+           answered ok:true. */
+        const pageBody = contentBuf || content;
+        const pageBytes = contentBuf ? contentBuf.length : Buffer.byteLength(content, 'utf8');
+        if (pageBytes > WORKBENCH_PAGE_MAX) {
             return res.status(413).json({ ok: false, error: 'content over the 16 MB page cap' });
         }
         /* Certify .py before it is written: compile the bytes that are about to
@@ -20562,7 +20758,7 @@ app.post('/api/workbench/page', fileAuth, (req, res) => {
         if (ext === '.py') {
             advEnsureMem();
             const probe = path.join(ADV_MEM_DIR, '.adv_page_' + process.pid + '_' + Date.now() + '.py');
-            fs.writeFileSync(probe, content, 'utf8');
+            fs.writeFileSync(probe, pageBody, 'utf8');
             const chk = advSyntaxCheck([probe]);
             const err = chk ? chk[probe] : null;
             try { fs.unlinkSync(probe); } catch (e) { /* temp already gone */ }
@@ -20583,7 +20779,7 @@ app.post('/api/workbench/page', fileAuth, (req, res) => {
             fs.copyFileSync(abs, backup);
         }
         const tmp = abs + '.tmp-save-' + process.pid + '-' + Date.now();
-        fs.writeFileSync(tmp, content, 'utf8');
+        fs.writeFileSync(tmp, pageBody, 'utf8');
         try { fs.renameSync(tmp, abs); }
         catch (e) { try { fs.unlinkSync(tmp); } catch (e2) { /* target intact */ } throw e; }
         const after = fs.statSync(abs);
@@ -21481,7 +21677,7 @@ app.use((req, res, next) => {
 // it loads and then every one of its calls answers 404. Redirect to mint's
 // front door, where the page and its endpoints live on the same origin.
 app.get('/terminal', fileAuth, (req, res) => {
-    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.130:8080').replace(/\/+$/, '');
+    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.128:8080').replace(/\/+$/, '');
     // Mint is a separate box; when it is down the 302 lands the user on a
     // dead page with no explanation (measured 2026-12-05: 192.168.108.128
     // answers nothing, 6s timeout). Probe once with a short deadline and
@@ -21537,7 +21733,7 @@ app.post('/ftp/mint/:op', fileAuth, (req, res) => {
     if (!['save','new','mkdir','rename','delete'].includes(op)) {
         return res.status(400).json({ ok: false, error: 'unknown mint op: ' + op });
     }
-    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.130:8080').replace(/\/+$/, '');
+    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.128:8080').replace(/\/+$/, '');
     const q = req.originalUrl.indexOf('?');
     const qs = q >= 0 ? req.originalUrl.slice(q) : '';
     const target = mint + '/mintfs/' + op + qs;
@@ -21585,7 +21781,19 @@ app.post('/ftp/mint/:op', fileAuth, (req, res) => {
  * registerMint so the local answer wins over the forwarded one. No tokens or
  * URLs leave this endpoint: only server names and their connection state. */
 let _localMcpStatus = { at: 0, data: null };
-const _LOCAL_MCP_TTL = 10000;
+/* 2026-12-12: raised 10s -> 5min. A caller polling every 60s therefore took a
+ * cache miss on every single hit, and each miss spawned `opencode mcp list`
+ * (pid 17216 measured at 08:40:54, parent = this portal, pid 22092). Under the
+ * memory pressure of that morning each run brought up a full MCP wave -- the
+ * opencode log shows a "mcp connected" wave at 08:29:30 followed by
+ * `cli starting ["mcp","list"]` at 08:29:44, and 264 new processes appeared in
+ * the next 3 minutes, 97 of them children of the opencode service. That wave is
+ * what drove available RAM to 251 MB with 152,487 pages-in/sec and made
+ * localhost/ and localhost/vscode time out. The 1.4 s cost this cache was
+ * written for no longer describes the real cost: the real cost is a process
+ * storm on a box with 15.77 GB. MCP connection state does not change
+ * second-to-second, so 5 minutes is plenty for a status panel. */
+const _LOCAL_MCP_TTL = 300000;
 app.get('/api/mcp-status', (req, res) => {
     const now = Date.now();
     if (_localMcpStatus.data && now - _localMcpStatus.at < _LOCAL_MCP_TTL)
@@ -21707,6 +21915,46 @@ app.get('/api/mcp-status', (req, res) => {
     }
 });
 
+/* ---- POST /api/mcp/update: reconnect/disconnect ONE gateway MCP server ----
+ * 2026-12-13 (owner asked for an Update button on /assistant/extensions/mcps):
+ * the /opencode-api proxy stays read-only on purpose (OPENCODE_RULES above),
+ * so this is a dedicated portal route instead of a proxy rule — sign-in
+ * gated (fileAuth), the server name validated against the gateway's own live
+ * roster, and the call sent through ocFetch so the gateway credential never
+ * reaches the browser. Paths measured from the gateway's OpenAPI spec
+ * (GET /openapi.json on 4096, 535049 bytes): POST
+ * /api/experimental/mcp/{server}/connect and .../disconnect. Success busts
+ * the /api/mcp-status cache above, so the next read spawns a fresh
+ * `opencode mcp list` instead of serving the old connection state for up to
+ * 5 minutes. No retry: ocFetch only retries rate-limit statuses, and a
+ * retried connect would double-spawn MCP processes. */
+app.post('/api/mcp/update', fileAuth, async (req, res) => {
+    const body = (req.body && typeof req.body === 'object') ? req.body : {};
+    const name = String(body.name || '');
+    const action = String(body.action || '');
+    if (!/^[A-Za-z0-9_.-]+$/.test(name) || (action !== 'connect' && action !== 'disconnect')) {
+        return res.status(400).json({ ok: false, error: 'name and action=connect|disconnect required' });
+    }
+    /* Allowlist = the live roster: a typo or an invented name is a 404 here,
+       not a mystery upstream error after a 30 s wait. */
+    const roster = await ocFetch('GET', '/api/mcp', null, 10000);
+    const rows = (roster.json && roster.json.data) || [];
+    const found = rows.find(r => r && r.name === name);
+    if (!found) {
+        return res.status(404).json({ ok: false, error: 'unknown MCP server: ' + name, known: rows.length });
+    }
+    const up = await ocFetch('POST', '/api/experimental/mcp/' + encodeURIComponent(name) + '/' + action, null, 60000);
+    const ok = up.status >= 200 && up.status < 300;
+    if (ok) {
+        _localMcpStatus = { at: 0, data: null };
+        try { ledger('MCP', 'UPDATE', name + ' ' + action); } catch (e) { /* ledger is best-effort */ }
+    }
+    res.status(ok ? 200 : 502).json({
+        ok: ok, name: name, action: action, upstreamStatus: up.status,
+        error: ok ? null : String(up.error || (up.json && (up.json.message || up.json.error)) || up.raw || 'upstream error').slice(0, 300)
+    });
+});
+
 registerMint(app);
 
 // ---- thiscode: model discovery, keys, probe, binary, time, knowledge, references
@@ -21816,7 +22064,12 @@ try {
         }
         function notifyCheckServices(cfg){
             if (!cfg.notify_services) return Promise.resolve([]);
-            var targets = [{name:'portal-80',host:'127.0.0.1',port:80},{name:'airflow-8091',host:'127.0.0.1',port:8091},{name:'proxy-8081',host:'127.0.0.1',port:8081}];
+            /* 8082, not 8081: the WSL portal-proxy moved off 8081 (measured
+               2026-12-18 -- 8081 refuses the connection, 8082 answers 200), and
+               the port table above already records it as 'WSL portal-proxy
+               (ex-8081)'. Probing the dead port made every 15-minute check
+               report service_down:proxy-8081 against a healthy proxy. */
+            var targets = [{name:'portal-80',host:'127.0.0.1',port:80},{name:'airflow-8091',host:'127.0.0.1',port:8091},{name:'proxy-8082',host:'127.0.0.1',port:8082}];
             return Promise.all(targets.map(function(t){
                 return new Promise(function(resolve){
                     var s = require('net').createConnection({host:t.host, port:t.port}, function(){ try{s.destroy();}catch(e){} resolve(null); });
@@ -21952,7 +22205,7 @@ function vscodeUserDataDirs() {
         if (fs.existsSync(p)) out.push(p);
     };
     add(path.join(process.env.APPDATA || '', 'Code', 'User'));
-    add('F:\\Users\\User\\AppData\\Roaming\\Code\\User');
+    add('C:\\Users\\User\\AppData\\Roaming\\Code\\User');
     return out;
 }
 function vscodeProfileOf(userDir) {
@@ -21960,7 +22213,7 @@ function vscodeProfileOf(userDir) {
     return path.resolve(userDir).toLowerCase() === path.resolve(app).toLowerCase()
         ? 'default' : 'old-F';
 }
-/* C:\Users\User was moved to F:\Users\User. Rewrite an old recent entry only
+/* C:\Users\User was moved to C:\Users\User. Rewrite an old recent entry only
    when the moved twin really exists, so dead paths stay visibly dead. */
 function vscodeMovedPath(p) {
     const m = /^C:\\Users\\User\\(.*)$/i.exec(p);
@@ -22911,8 +23164,13 @@ const SARA_CAPABILITY_LIST = Object.freeze([
    No caller-supplied host and no saved literal: this is the source Sara and
    the portal UI use when they need a link another device can actually open. */
 app.get('/api/system/lan-ip', fileAuth, (req, res) => {
-    const v = lanIp.current(String(req.query && req.query.refresh || '') === '1');
-    res.json({ ok: !!v, value: v, note: v ? 'measured from default route' : 'measurement unavailable' });
+    const force = String(req.query && req.query.refresh || '') === '1';
+    const v = lanIp.current(force);
+    /* ipv6 rides the same route so every consumer reads both families from one
+       place: null ip means "no global/ULA address on this host" (link-local is
+       listed inside the object, not promoted). */
+    const ipv6 = typeof lanIp.current6 === 'function' ? lanIp.current6(force) : null;
+    res.json({ ok: !!v, value: v, ipv6: ipv6, note: v ? 'measured from default route' : 'measurement unavailable' });
 });
 
 app.get('/api/sara/status', fileAuth, async (req, res) => {
@@ -23034,30 +23292,69 @@ function saraGroundingContext(q) {
     return parts.join('\n').slice(0, 2400);
 }
 
-app.post('/api/sara/ask', fileAuth, async (req, res) => {
-    const q = String((req.body && (req.body.question || req.body.q)) || '').trim().slice(0, 4000);
-    if (!q) return res.status(400).json({ ok: false, error: 'question required' });
-    const mode = String((req.body && req.body.mode) || 'auto');
-    /* Owner order 2026-11-26: Sara has no usage charge and no scope limit, so
-       unlimited is the default for auto/unknown modes. Named narrow modes stay
-       available for UI panels that need a fast, single-source answer. An explicit
-       unlimited:false opt-out is honoured; everything else widens every source. */
-    /* Only modes with a real candidate branch may be narrow. 'systems' and
-       'files' still have no branch, so they fall through to unlimited where the
-       knowledge index covers them. 'code' is narrow again since UP-0015 added
-       the want('code') branch below: before it, a code question reached only
-       the unconditional lan-ip candidate and the merge had no usable answer.
-       'airflow' keeps its fast single-source behaviour. */
-    const NARROW_SARA_MODES = new Set(['assistant', 'web', 'knowledge', 'memory', 'capabilities', 'airflow', 'code']);
-    const unlimited = req.body && req.body.unlimited === false ? false
-        : req.body && req.body.unlimited === true ? true
-            : !NARROW_SARA_MODES.has(mode);
+/* Owner order 2026-11-26: Sara has no usage charge and no scope limit, so
+   unlimited is the default for auto/unknown modes. Named narrow modes stay
+   available for UI panels that need a fast, single-source answer. An explicit
+   unlimited:false opt-out is honoured; everything else widens every source. */
+/* Only modes with a real candidate branch may be narrow. 'systems' and
+   'files' still have no branch, so they fall through to unlimited where the
+   knowledge index covers them. 'code' is narrow again since UP-0015 added
+   the want('code') branch below: before it, a code question reached only
+   the unconditional lan-ip candidate and the merge had no usable answer.
+   'airflow' keeps its fast single-source behaviour. Kept at module scope so
+   the JSON route and the stream route resolve scope through ONE function --
+   a second copy of this policy is how the two doors would drift apart. */
+const NARROW_SARA_MODES = new Set(['assistant', 'web', 'knowledge', 'memory', 'capabilities', 'airflow', 'code', 'mimo']);
+function saraAskUnlimited(body) {
+    return body && body.unlimited === false ? false
+        : body && body.unlimited === true ? true
+            : !NARROW_SARA_MODES.has(String((body && body.mode) || 'auto'));
+}
+
+/* One question, one run. /api/sara/ask (JSON) and /api/sara/ask/stream (SSE)
+   both drive this function, so the candidate list, the priority rules and the
+   merge scorer are written once and cannot drift between the two doors.
+   emit(event, data) is optional: the JSON route passes nothing and pays
+   nothing, the stream route receives every stage as it happens --
+   start, analysis (which systems are about to be used), one source event per
+   candidate when it settles (with the elapsed ms measured here), the merge
+   with every score, the answer written out in slices, then the caller sends
+   done with the same payload the JSON route answers with. */
+async function saraAskRun(q, mode, unlimited, emit) {
+    const note = (event, data) => {
+        if (typeof emit !== 'function') return;
+        try { emit(event, Object.assign({ at: Date.now() }, data || {})); }
+        catch (e) { /* a closed or dead stream must never break the answer */ }
+    };
     const want = (name) => unlimited || mode === 'auto' || mode === name;
     const lang = saraLanguage.detect(q).lang;
     const tasks = [];
+    /* plan is what is ABOUT to be used; push() records it and then reports the
+       real settle time of that same promise. The ms is measured around the
+       work, never copied from a candidate's own claim (most say 0). */
+    const plan = [];
+    const push = (source, why, p) => {
+        plan.push({ source: source, why: String(why || '') });
+        const t0 = Date.now();
+        tasks.push(p.then((r) => {
+            note('source', {
+                source: source, event: 'end',
+                ok: !!(r && r.ok !== false),
+                ms: Date.now() - t0,
+                meta: String((r && r.meta) || ''),
+                error: r && r.ok === false && r.error ? String(r.error) : null,
+                priority: !!(r && r.priority),
+                chars: r && r.text ? String(r.text).length : 0,
+                preview: r && r.text ? String(r.text).slice(0, 400) : ''
+            });
+            return r;
+        }));
+    };
+    note('start', { q: q, mode: mode, unlimited: unlimited, lang: lang });
 
     if (want('assistant')) {
-        tasks.push(saraWithTimeout(whoChat(q, { page: '/sara', title: 'Sara Modal' }), 30000, 'assistant')
+        push('assistant', 'whoChat: the assistant host answering this box (30 s cap)',
+            saraWithTimeout(whoChat(q, { page: '/sara', title: 'Sara Modal' }), 30000, 'assistant')
             .then(out => out && out.reply ? {
                 source: 'assistant', text: String(out.reply).slice(0, unlimited ? 40000 : 12000), ok: true,
                 meta: String(out.meta || out.source || ''), ms: 0,
@@ -23073,7 +23370,8 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
     }
 
     if (want('web')) {
-        tasks.push(saraWithTimeout(whoWebSearch('google', q, unlimited ? 12 : 5), 30000, 'web')
+        push('web', 'google search through whoWebSearch (12 hits unlimited / 5 narrow)',
+            saraWithTimeout(whoWebSearch('google', q, unlimited ? 12 : 5), 30000, 'web')
             .then(r => {
                 const items = ((r && r.items) || []).slice(0, unlimited ? 12 : 5);
                 const text = items.map((it, i) =>
@@ -23092,7 +23390,8 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
        indexed code/design/doc files plus the owner's own notes is what makes
        unlimited different from a fixed topic list. */
     if (want('knowledge')) {
-        tasks.push(Promise.resolve().then(() => {
+        push('knowledge', 'the knowledge index over every indexed file on this box',
+            Promise.resolve().then(() => {
             const hits = saraKnowledge.search(q, unlimited ? 100 : 5, { unlimited });
             const text = hits.map((h, i) =>
                 '[' + (i + 1) + '] ' + h.source + ':' + h.line + ' ' + JSON.stringify(h.languages || {}) + '\n' + h.text).join('\n\n');
@@ -23104,7 +23403,8 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
         }).catch(e => ({ source: 'knowledge', text: '', ok: false, error: e.message })));
     }
     if (unlimited || mode === 'memory') {
-        tasks.push(Promise.resolve().then(() => {
+        push('memory', 'sara_modal_memory.json personal notes',
+            Promise.resolve().then(() => {
             const notes = saraMemory.recall(q, 100);
             const text = notes.map((n, i) =>
                 '[' + (i + 1) + '] ' + n.at + ' [' + n.kind + '] ' + n.text).join('\n\n');
@@ -23125,7 +23425,8 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
        title/tag term match makes the lesson priority so generic 20 KB file
        hits cannot outvote what Sara was actually taught. */
     if (unlimited || mode === 'memory' || mode === 'assistant') {
-        tasks.push(Promise.resolve().then(() => {
+        push('learned', 'taught lessons written through /api/sara/learn (title/tag match)',
+            Promise.resolve().then(() => {
             const notes = saraLearn.recall(q, 20);
             if (!notes.length) return { source: 'learned', text: '', ok: false, error: 'no learned note' };
             const stop = new Set(['the', 'and', 'for', 'with', 'are', 'was', 'were', 'this',
@@ -23169,7 +23470,8 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
     /* Capability memory is a separate, append-only source: typed questions
        can now recall what Sara actually learned and mirrored, not just notes. */
     if (want('capabilities')) {
-        tasks.push(Promise.resolve().then(() => {
+        push('capabilities', 'the append-only capability ledger (mirrored)',
+            Promise.resolve().then(() => {
             const items = saraCapabilities.recall(q, 20);
             const text = items.map((n, i) =>
                 '[' + (i + 1) + '] ' + n.skill + ' [' + n.kind + '] ' + n.text).join('\n\n');
@@ -23187,7 +23489,8 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
        priority candidate. It is bounded, synchronous over one small local file,
        and never touches the WSL UNC share. */
     if (want('airflow')) {
-        tasks.push(Promise.resolve().then(() => {
+        push('airflow-live', 'data/airflow_live/live.conf -- the 8091 pod modal, measured',
+            Promise.resolve().then(() => {
             const hit = saraAirflowLive.answer(q);
             if (!hit) return { source: 'airflow-live', text: '', ok: false, error: 'not relevant' };
             return {
@@ -23204,7 +23507,8 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
        not outscored by web links; the write itself still goes through
        /api/sara/write -> /api/workfiles/save, never through this route. */
     if (want('code')) {
-        tasks.push(Promise.resolve().then(() => {
+        push('code', 'duo-authored code preview + the guarded forge templates',
+            Promise.resolve().then(() => {
             const hit = saraCode.answer(q, { narrow: mode === 'code' });
             if (!hit) return { source: 'code', text: '', ok: false, error: 'not relevant' };
             return {
@@ -23221,7 +23525,8 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
        direct read is a priority candidate: questions about this project's rules
        answer from the file itself with file+line attribution and safe output. */
     if (want('knowledge')) {
-        tasks.push(Promise.resolve().then(() => {
+        push('agents-rules', 'AGENTS.md read directly, file+line attribution',
+            Promise.resolve().then(() => {
             const hit = saraAgentsRules.answer(q);
             if (!hit) return { source: 'agents-rules', text: '', ok: false, error: 'not relevant' };
             return {
@@ -23234,7 +23539,8 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
 
     /* Current LAN IP is measured, never recalled from stale docs. A relevance
        gate keeps ordinary chat on the normal sources. */
-    tasks.push(Promise.resolve().then(() => {
+    push('lan-ip', 'data/lan_ip.cjs -- the current LAN IP, measured not recalled',
+        Promise.resolve().then(() => {
         const hit = saraLanIp.answer(q);
         if (!hit) return { source: 'lan-ip', text: '', ok: false, error: 'not relevant' };
         return {
@@ -23252,7 +23558,8 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
        honest file/web answer instead of inventing a reply. */
     if (unlimited || mode === 'auto' || mode === 'assistant') {
         const grounding = saraGroundingContext(q);
-        tasks.push(saraWithTimeout(
+        push('model', 'the general answerer: saraModelForum.compare over the active model set (model-preference.json)',
+            saraWithTimeout(
             saraModelForum.compare(
                 'You are Sara, the assistant of this machine. Use the grounded values below ' +
                 'when they are relevant, and say so when an answer comes from them.\n' +
@@ -23274,6 +23581,54 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
             .catch(e => ({ source: 'model', text: '', ok: false, error: e.message })));
     }
 
+    /* Duo-Mimo-Infinity is a second answer engine on this box: its own model
+       chain (opencode-go/mimo-v2.6-pro down through the free members to the
+       local llama.cpp floor) and its own journal on C:\mimo_infinity. It was
+       reachable only through the duo MCP tool, so /sara -- the one Ask point --
+       never gathered it. duo-http answers on 127.0.0.1:8193 and exempts
+       loopback callers from the token (http_server.py _authorized), so no
+       credential is read or written here. learn:false keeps this a READ-ONLY
+       merge: /api/sara/learn and duo_mimo_learn stay the guarded write paths.
+       The 90 s cap sits under the 120 s the model forum already holds, so
+       Promise.all is not slowed past what an ask already waits. Measured
+       2026-12-18: POST /tool {"name":"mimo_ask"} answers 200 in 4.3 s with
+       result.content[0].text = JSON of {ok, mimo:{ok, text, model_used}} --
+       and the same day the chain once needed more than 55 s to walk down to
+       the local floor, so the first 55 s deadline aborted a live answer. */
+    if (want('mimo')) {
+        push('mimo', 'Duo-Mimo-Infinity chain through duo-http 127.0.0.1:8193 (90 s cap)',
+            saraWithTimeout(
+            fetch('http://127.0.0.1:8193/tool', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ name: 'mimo_ask', arguments: { prompt: q, learn: false } }),
+                signal: AbortSignal.timeout(85000)
+            })
+            .then(r => { if (!r.ok) throw new Error('duo-http HTTP ' + r.status); return r.json(); })
+            .then(j => {
+                const block = j && j.result && Array.isArray(j.result.content) ? j.result.content[0] : null;
+                let inner = null;
+                try { inner = block && block.text ? JSON.parse(block.text) : null; } catch (_) { inner = null; }
+                const m = inner && inner.mimo ? inner.mimo : null;
+                if (!inner || inner.ok === false || !m || m.ok === false || !m.text) {
+                    return { source: 'mimo', text: '', ok: false,
+                        error: String((inner && inner.error) || (m && m.error) || 'no mimo answer') };
+                }
+                return {
+                    source: 'mimo', text: String(m.text).slice(0, unlimited ? 40000 : 12000), ok: true,
+                    meta: 'model=' + String(m.model_used || '?') + (m.local ? ' [local floor]' : ''),
+                    citations: [], ms: 0
+                };
+            }),
+            90000, 'mimo')
+            .catch(e => ({ source: 'mimo', text: '', ok: false, error: e.message })));
+    }
+
+    /* The plan is complete the moment every candidate has been pushed: this is
+       the "which systems is it using" event, sent before any of them answers. */
+    note('analysis', { mode: mode, unlimited: unlimited, lang: lang, sources: plan });
+    for (const s of plan) note('source', { source: s.source, event: 'start' });
+
     const candidates = await Promise.all(tasks);
     /* A grounded answer read live system data for THIS question. Taught notes
        keep their priority for ordinary questions, but a title/tag overlap must
@@ -23287,6 +23642,19 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
     const modelAnswer = candidates.find(c => c && c.source === 'model');
     const measured = candidates.some(c => c && c !== modelAnswer && c.priority === true && c.ok !== false);
     if (modelAnswer) modelAnswer.priority = !!(modelAnswer.ok && !measured);
+    /* mimo is a generated answer, so it gets a gate of its own rather than the
+       forum model's: the owner's standing order is that the project's long
+       model name answers a general question, and the mimo chain often falls
+       through to a small local llama.cpp floor that hallucinated the hostname
+       as its model path (measured 2026-12-18). So mimo may take priority only
+       when nothing measured answered AND the forum itself failed -- it stays a
+       gathered cross-check otherwise. It is not priority yet while `measured`
+       is computed, so it cannot inflate its own gate. */
+    const mimoAnswer = candidates.find(c => c && c.source === 'mimo');
+    if (mimoAnswer) {
+        mimoAnswer.priority = !!(mimoAnswer.ok && !measured
+            && !(modelAnswer && modelAnswer.ok));
+    }
     /* Pass the question so the scorer can rank candidates by term overlap.
        All sources are still queried (unlimited); an unrelated web hit simply
        stops outscoring a grounded local answer. */
@@ -23304,7 +23672,7 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
             if (url && !seen.has(url)) { seen.add(url); citations.push(typeof cite === 'string' ? { url } : cite); }
         }
     }
-    res.json({
+    const payload = {
         ok: merged.ok,
         answer: merged.answer,
         winner: merged.winner,
@@ -23320,25 +23688,107 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
         memoryCount: saraMemory.count(),
         capabilityCount: saraCapabilities.count(),
         dual_time: dualNow()
+    };
+    /* Every score in rank order with the priority rules already applied: this
+       is the "how was that decided" event, and it carries the same candidate
+       list the JSON route answers with, so a client can show the whole
+       reasoning from one run instead of querying a second time. */
+    note('merge', {
+        winner: payload.winner, winnerScore: payload.winnerScore, ok: payload.ok,
+        answer_model: payload.answer_model,
+        candidates: merged.candidates,
+        measured_wins: !!measured,
+        model_priority_demoted: !!(modelAnswer && modelAnswer.priority === false),
+        mimo_ok: !!(mimoAnswer && mimoAnswer.ok !== false),
+        mimo_priority: !!(mimoAnswer && mimoAnswer.priority === true)
     });
+    /* The merge winner is one string already in memory, so "streaming" here
+       means the answer is WRITTEN OUT in slices with a real yield between
+       them: the client watches the text appear as it is produced instead of
+       receiving one blob at the end. This is a progressive render of data that
+       exists -- never invented tokens, never a fake typing effect over a
+       finished answer, and never sent when nobody is listening (the JSON
+       route passes no emit, so it skips this loop entirely). */
+    if (typeof emit === 'function' && payload.answer) {
+        const SLICE = 200;
+        for (let i = 0; i < payload.answer.length; i += SLICE) {
+            note('answer', {
+                i: Math.floor(i / SLICE), text: payload.answer.slice(i, i + SLICE),
+                total: payload.answer.length
+            });
+            await new Promise((r) => setTimeout(r, 12));
+        }
+    }
+    return payload;
+}
+
+/* The original door: one JSON answer when the run is over. Same function, no
+   emit, so nothing about the answer changes for every existing caller (the
+   Duo pane, the ok-boot full-system learn, the workbench). */
+app.post('/api/sara/ask', fileAuth, async (req, res) => {
+    const q = String((req.body && (req.body.question || req.body.q)) || '').trim().slice(0, 4000);
+    if (!q) return res.status(400).json({ ok: false, error: 'question required' });
+    const mode = String((req.body && req.body.mode) || 'auto');
+    try {
+        res.json(await saraAskRun(q, mode, saraAskUnlimited(req.body)));
+    } catch (e) {
+        res.status(500).json({ ok: false, error: e && e.message ? e.message : String(e) });
+    }
+});
+
+/* Real-time twin of /api/sara/ask: the same run, delivered as it happens.
+   Server-Sent Events over one POST -- the question lives in the request body,
+   so the read-only EventSource API cannot be used and the browser reads the
+   stream with fetch + a reader. One JSON object per event line (JSON.stringify
+   escapes newlines, so no payload can break the framing), a ": ping" comment
+   every 15 s so an idle-timeout proxy or a sleeping tab cannot cut a model
+   call that is legitimately allowed 120 s. The last event is `done`, carrying
+   exactly the payload /api/sara/ask answers with. */
+app.post('/api/sara/ask/stream', fileAuth, async (req, res) => {
+    const q = String((req.body && (req.body.question || req.body.q)) || '').trim().slice(0, 4000);
+    if (!q) return res.status(400).json({ ok: false, error: 'question required' });
+    const mode = String((req.body && req.body.mode) || 'auto');
+    const unlimited = saraAskUnlimited(req.body);
+    res.writeHead(200, {
+        'content-type': 'text/event-stream; charset=utf-8',
+        'cache-control': 'no-cache, no-transform',
+        connection: 'keep-alive',
+        'x-accel-buffering': 'no'
+    });
+    let closed = false;
+    const ping = setInterval(() => {
+        if (closed) return;
+        try { res.write(': ping\n\n'); } catch (e) { closed = true; }
+    }, 15000);
+    const send = (event, data) => {
+        if (closed) return;
+        try { res.write('event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n'); }
+        catch (e) { closed = true; }
+    };
+    res.on('close', () => { closed = true; clearInterval(ping); });
+    try {
+        send('open', { mode: mode, unlimited: unlimited });
+        const payload = await saraAskRun(q, mode, unlimited, send);
+        send('done', payload);
+    } catch (e) {
+        send('error', { ok: false, error: e && e.message ? e.message : String(e) });
+    } finally {
+        clearInterval(ping);
+        if (!closed) { try { res.end(); } catch (e) { /* peer already gone */ } }
+    }
 });
 
 app.post('/api/sara/write', fileAuth, workfilesOwnerOnly, async (req, res) => {
-    const b = req.body || {};
-    const p = String(b.path || '').trim();
-    let content = typeof b.content === 'string' ? b.content : null;
-        let contentBuf = null;
-        if (content == null && typeof b.content_b64 === 'string' && b.content_b64.length) { contentBuf = Buffer.from(b.content_b64, 'base64'); content = ''; }
-    if (!p || content == null) return res.status(400).json({ ok: false, error: 'path and content required' });
-    const forwarded = { path: p, content, via: 'sara-modal' };
-    for (const key of ['create', 'base_mtime', 'force', 'encoding']) {
-        if (b[key] !== undefined) forwarded[key] = b[key];
-    }
+    /* The forward body is built in sara_write_forward.cjs, not here: it used to
+       decode content_b64 into a Buffer that was never sent, so every binary
+       write through this route landed as a zero-byte file and answered ok:true. */
+    const built = saraWriteForward.buildForward(req.body || {});
+    if (!built.ok) return res.status(built.status).json({ ok: false, error: built.error });
     try {
         const r = await fetch('http://127.0.0.1:' + PORT + '/api/workfiles/save', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify(forwarded),
+            body: JSON.stringify(built.body),
             signal: AbortSignal.timeout(30000)
         });
         const j = await r.json();
@@ -23652,6 +24102,19 @@ app.get('/api/sara/read', fileAuth, async (req, res) => {
         ? String(req.query.online_keys).split(',').filter(Boolean) : undefined })); }
     catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+/* ---- Anyfile map: status of the admin-table bridge (read-only) ---- */
+app.get('/api/anyfile/status', fileAuth, (req, res) => {
+    try { res.json(anyfileStatus.status()); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.get('/anyfile', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'anyfile.html')));
+/* One file's type identity (content_type / ace_mode / display_name / is_text)
+   from the anyfile-notepad table -- the same join tools/anyfile_mime.py resolve
+   answers -- so a viewer can label a file before it dumps any bytes. */
+app.get('/api/sara/mime', fileAuth, (req, res) => {
+    try { res.json(saraValues.mimeOne(req.query && req.query.name)); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 /* Resolve one typed name to a fixed candidate without reading a value. */
 app.get('/api/sara/fuzzy', fileAuth, (req, res) => {
     const q = String((req.query && req.query.q || '') || '').slice(0, 200);
@@ -23695,7 +24158,12 @@ app.post('/api/sara/compare', fileAuth, async (req, res) => {
     res.status(out.ok ? 200 : 502).json(out);
 });
 app.get('/api/sara/forum', fileAuth, (req, res) => {
-    res.json({ ok: true, defaultModels: saraModelForum.DEFAULT_MODELS,
+    res.json({ ok: true,
+               /* active is the list the forum actually asks with: the stored
+                  active model first, then its set's members. defaultModels is
+                  the frozen fallback, kept for comparison. */
+               active: saraModelForum.activeModels(),
+               defaultModels: saraModelForum.DEFAULT_MODELS,
                members: saraModelForum.members().map(m => ({ typed: m.typed, model: m.model })) });
 });
 
@@ -23852,6 +24320,13 @@ app.post('/api/sara/workbench/tasks', fileAuth, workfilesOwnerOnly, async (req, 
     res.status(out.ok ? 200 : (out.error && /title|id|op|nothing to edit/.test(out.error) ? 400 : 502)).json(out);
 });
 
+/* Decompose the work: tasks + previous DAG runs + the MIME table + model sets,
+   each typed, routed to /sara | /assistant | saramodal, and checked against the
+   sara-values vocabulary. Read-only and local -- no network, no write. */
+app.get('/api/sara/workbench/decompose', fileAuth, (req, res) => {
+    res.json(saraWorkbench.decompose());
+});
+
 /* ---- settings: fixed keys, no secret, guarded write ---- */
 /* Fast read-only mirror for callers that only need the values (duo's `settings`
    action, the probe). saraSettings.settings() strips token/password/secret and
@@ -23986,4 +24461,3 @@ _server.on('listening', () => {
     }, 15 * 60 * 1000).unref();
 });
 
-// time: real 2026-12-11T07:27:45.088Z  |  warped 2026-12-11T07:27:46.963Z (+00:00:01.244)  |  5.0x  |  saved 1.244s  |  real 00:00:00.621  |  modelled 00:00:01.865  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

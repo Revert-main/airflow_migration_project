@@ -424,4 +424,4 @@ input::placeholder{color:#6b778e !important}
   console.log('WROTE  ' + OUT + ' (' + Buffer.byteLength(css, 'utf8') + ' bytes)');
 })().catch(e => { console.error('FAIL ' + e.message); process.exit(1); });
 
-// time: real 2026-12-11T07:27:44.777Z  |  warped 2026-12-11T07:27:46.030Z (+00:00:00.622)  |  5.0x  |  saved 0.622s  |  real 00:00:00.310  |  modelled 00:00:00.932  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.925Z  |  warped 2026-12-16T04:04:30.112Z (+00:00:15.971)  |  5.0x  |  saved 15.971s  |  real 00:00:07.985  |  modelled 00:00:23.956  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

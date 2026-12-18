@@ -96,4 +96,4 @@ const ok = (label, cond, detail) => {
     process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error('crashed: ' + e.message); process.exit(2); });
 
-// time: real 2026-12-11T07:27:45.075Z  |  warped 2026-12-11T07:27:46.923Z (+00:00:01.217)  |  5.0x  |  saved 1.217s  |  real 00:00:00.608  |  modelled 00:00:01.825  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.614Z  |  warped 2026-12-16T04:04:32.177Z (+00:00:17.347)  |  5.0x  |  saved 17.347s  |  real 00:00:08.674  |  modelled 00:00:26.021  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

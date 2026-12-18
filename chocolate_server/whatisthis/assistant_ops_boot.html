@@ -1,0 +1,515 @@
+<script>
+/* Ops panel -- /assistant/ops (id 'ops', old id 'opscheck' kept as alias).
+ *
+ * UI/UX rebuild 2026-12-15: verdict banner, KPI strip, grouped rows with
+ * bars, staggered loads and per-card error states. The numbers are REAL and
+ * shared with /ops on purpose:
+ *   - GET /api/ops/status   -- the same single-flight collect /ops renders
+ *     (services, WSL units, host+WSL memory, disks, SMB, tunnel, DAG import
+ *     errors, verdict). This panel and /ops cannot disagree.
+ *   - GET /api/sara/doctor  -- assistant health, same as /ops Assistant zone.
+ *   - GET /api/sara/values?sources=assistant,duo -- live bot values.
+ *   - GET /api/control/overview -- Airflow summary, same as /ops Airflow zone.
+ * "Send errors to /shifts" POSTs /api/ops/shift-report (records the measured
+ * values as an ops-check note in today's shift). ASCII only.
+ */
+(function () {
+  'use strict';
+  if (window.__wtOpsBoot) return;
+  window.__wtOpsBoot = true;
+
+  var AUTO_MS = 60000;
+  var autoTimer = null;
+  var busy = false;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function stat(t) {
+    var e = document.getElementById('opsStat');
+    if (e) e.textContent = t || '';
+  }
+  function gb(mb) { return (mb / 1024).toFixed(1) + ' GB'; }
+
+  /* service id -> where its "open" link goes (same pages /ops links to) */
+  var SERVICE_HREF = {
+    chocolate: '/dashboard', whatisthis: '/assistant', mint: '/wtmint',
+    modechat: '/mode-chat', infapi: '/', airflow: '/control', ollama: null
+  };
+
+  function ensureCss() {
+    if (document.getElementById('opsCheckCss')) return;
+    var st = document.createElement('style');
+    st.id = 'opsCheckCss';
+    st.textContent = [
+      '#ops .opshead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:2px}',
+      '#ops .opshead h3{margin:0;font-size:17px}',
+      '#ops .opshead .spacer{flex:1}',
+      '#ops .opstat{color:var(--dim,#93a4bd);font-size:12px}',
+      '#ops .verdict{font:700 11px/1 ui-monospace,Consolas,monospace;padding:5px 9px;border-radius:999px;border:1px solid var(--line-hot,#2b3a4d);color:var(--dim,#93a4bd)}',
+      '#ops .verdict.ok{color:#4fd6c8;border-color:rgba(79,214,200,.45)}',
+      '#ops .verdict.bad{color:#ff7a9c;border-color:rgba(255,122,156,.5)}',
+      '#ops .verdict.warn{color:#ffc46b;border-color:rgba(255,196,107,.45)}',
+      '#ops .opsactions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
+      '#ops .opsactions button.primary{background:#4fd6c8;color:#06231f;border-color:#4fd6c8;font-weight:700}',
+      '#ops .opsactions a{font:600 13px/1 inherit;padding:9px 15px;border-radius:8px;border:1px solid var(--line-hot,#2b3a4d);background:var(--panel-2,#161f2c);color:var(--ink,#e6edf5);text-decoration:none}',
+      '#ops .okpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}',
+      '#ops .okpi{background:var(--panel-2,#161f2c);border:1px solid var(--line,#243147);border-radius:10px;padding:10px 12px;min-width:0}',
+      '#ops .okpi .k{display:block;font-size:11px;color:var(--faint,#6b7d92);margin-bottom:4px}',
+      '#ops .okpi .v{font:700 16px/1.2 ui-monospace,Consolas,monospace;color:var(--ink,#e6edf5);word-break:break-word}',
+      '#ops .okpi .v.good{color:#4fd6c8} #ops .okpi .v.bad{color:#ff7a9c} #ops .okpi .v.warn{color:#ffc46b}',
+      '#ops .okpi .s{display:block;font-size:10.5px;color:var(--faint,#6b7d92);margin-top:3px;line-height:1.4}',
+      '#ops .ogrp{font:700 11px/1 ui-monospace,Consolas,monospace;color:var(--faint,#6b7d92);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 2px}',
+      '#ops .orow{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line,#243147);font-size:13px}',
+      '#ops .orow .nm{font-weight:600;min-width:180px;flex:none}',
+      '#ops .orow .nt{color:var(--dim,#93a4bd);flex:1;word-break:break-word;min-width:120px}',
+      '#ops .orow .st{font:600 11px/1 ui-monospace,Consolas,monospace;white-space:nowrap;padding:4px 8px;border-radius:6px;border:1px solid var(--line-hot,#2b3a4d)}',
+      '#ops .st.good{color:#4fd6c8;border-color:rgba(79,214,200,.35)} #ops .st.bad{color:#ff7a9c;border-color:rgba(255,122,156,.45)} #ops .st.warn{color:#ffc46b;border-color:rgba(255,196,107,.35)}',
+      '#ops .orow a{font-size:12px;white-space:nowrap}',
+      '#ops .oempty{color:var(--dim,#93a4bd);font-size:12px;padding:8px 0}',
+      '#ops .obar{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line,#243147);font-size:13px}',
+      '#ops .obar .nm{font-weight:600;min-width:180px;flex:none}',
+      '#ops .obar .track{flex:1;height:9px;border-radius:6px;overflow:hidden;background:#0d1420;min-width:110px;max-width:340px}',
+      '#ops .obar .track i{display:block;height:100%}',
+      '#ops .obar .track i.used{background:#7aa2ff} #ops .obar .track i.ok{background:rgba(79,214,200,.75)} #ops .obar .track i.low{background:#ff7a9c} #ops .obar .track i.mid{background:#ffc46b}',
+      '#ops .obar .val{font:600 12px/1 ui-monospace,Consolas,monospace;color:var(--dim,#93a4bd);white-space:nowrap}',
+      '#ops .opsshift{border:1px solid var(--line,#243147);border-radius:10px;padding:10px 12px;margin:10px 0 4px;background:rgba(79,214,200,.04)}',
+      '#ops .opsshift .dsc{color:var(--dim,#93a4bd);font-size:12px;margin-top:8px}',
+      '#ops #opsShiftResult{font-size:12.5px;margin-top:8px;color:var(--dim,#93a4bd)}',
+      '#ops #opsShiftResult.ok{color:#4fd6c8} #ops #opsShiftResult.bad{color:#ff7a9c}',
+      '#ops .onote{color:var(--faint,#6b7d92);font-size:11.5px;margin-top:10px}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function ensureNav(nav) {
+    if (document.getElementById('navOps')) return;
+    var b = document.createElement('button');
+    b.id = 'navOps';
+    b.setAttribute('onclick', "show('ops')");
+    b.textContent = 'Ops';
+    b.title = 'Whole-box control: verdict, services, WSL units, memory, disks, SMB, tunnel, DAG errors + doctor/values. Same read as /ops (GET /api/ops/status).';
+    nav.appendChild(b);
+  }
+
+  function ensureSection(main) {
+    if (document.getElementById('ops')) return;
+    var s = document.createElement('section');
+    s.id = 'ops';
+    s.innerHTML =
+      '<div class="scroll">' +
+        '<div class="opshead"><h3>Ops</h3>' +
+          '<span id="opsVerdict" class="verdict">...</span>' +
+          '<span id="opsStat" class="opstat"></span>' +
+          '<span class="spacer"></span>' +
+          '<div class="opsactions">' +
+            '<button id="opsRefresh">Refresh now</button>' +
+            '<button id="opsToShift" class="primary">Send errors to /shifts</button>' +
+            '<a href="/ops" target="_blank" rel="noopener">Open /ops</a>' +
+            '<a href="/smbd" target="_blank" rel="noopener">Open /smbd</a>' +
+          '</div>' +
+        '</div>' +
+        '<div id="opsKpis" class="okpis"></div>' +
+        '<div class="opsshift">' +
+          '<div class="dsc">Send errors to /shifts records a full check snapshot - verdict problems, services down, units not active, memory, disks, SMB, tunnel, DAG import errors - as an ops-check note in today\'s shift (date/shift chosen automatically). When problems exist it also raises a shift notification. Every press is a new dated record.</div>' +
+          '<div id="opsShiftResult"></div>' +
+        '</div>' +
+        '<div id="opsOut"><div class="oempty">loading...</div></div>' +
+        '<div class="onote">Numbers on this panel and on /ops come from the same read (GET /api/ops/status, single-flight with a 60 s cache; Refresh now uses ?fresh=1). Doctor and bot values refresh on open and on manual refresh only.</div>' +
+      '</div>';
+    main.appendChild(s);
+    s.querySelector('#opsRefresh').addEventListener('click', function () { refresh(true); });
+    s.querySelector('#opsToShift').addEventListener('click', sendToShift);
+  }
+
+  function row(out, name, note, cls, st, href) {
+    var r = document.createElement('div');
+    r.className = 'orow';
+    var a = document.createElement('span'); a.className = 'nm'; a.textContent = name;
+    var b = document.createElement('span'); b.className = 'nt'; b.textContent = note;
+    r.appendChild(a); r.appendChild(b);
+    if (href) {
+      var link = document.createElement('a');
+      link.href = href; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'open';
+      r.appendChild(link);
+    }
+    if (st) {
+      var c = document.createElement('span'); c.className = 'st ' + (cls || ''); c.textContent = st;
+      r.appendChild(c);
+    }
+    out.appendChild(r);
+  }
+
+  function bar(out, name, usedTxt, pct, valTxt, tone) {
+    var r = document.createElement('div');
+    r.className = 'obar';
+    var w = Math.max(0, Math.min(100, Math.round(pct)));
+    r.innerHTML = '<span class="nm">' + esc(name) + '</span>' +
+      '<span class="track"><i class="' + (tone || 'used') + '" style="width:' + w + '%"></i></span>' +
+      '<span class="val">' + esc(valTxt) + '</span>';
+    out.appendChild(r);
+  }
+
+  function grp(out, text) {
+    var g = document.createElement('div');
+    g.className = 'ogrp';
+    g.textContent = text;
+    out.appendChild(g);
+  }
+
+  function kpi(host, k, v, cls, sub) {
+    var d = document.createElement('div');
+    d.className = 'okpi';
+    d.innerHTML = '<span class="k">' + esc(k) + '</span>' +
+      '<span class="v ' + (cls || '') + '">' + esc(v) + '</span>' +
+      (sub ? '<span class="s">' + esc(sub) + '</span>' : '');
+    host.appendChild(d);
+  }
+
+  function renderKpis(d) {
+    var host = document.getElementById('opsKpis');
+    if (!host) return;
+    host.textContent = '';
+    var svcs = d.services || [];
+    var up = svcs.filter(function (s) { return s.up; }).length;
+    kpi(host, 'services', up + '/' + svcs.length, up === svcs.length ? 'good' : 'bad',
+      up === svcs.length ? 'all answering' : (svcs.length - up) + ' down');
+    var units = d.units || [];
+    var act = units.filter(function (u) { return u.state === 'active'; }).length;
+    var unk = units.filter(function (u) { return u.state === 'unknown'; }).length;
+    kpi(host, 'wsl units', act + '/' + units.length,
+      unk ? 'warn' : (act === units.length ? 'good' : 'bad'),
+      unk ? unk + ' unread (not evidence of down)' : 'all active');
+    var hm = d.hostMem;
+    kpi(host, 'host ram', hm ? gb(hm.availMB) : '?', !hm ? 'warn' : (hm.availMB < 512 ? 'bad' : 'good'),
+      'free of ' + (hm ? gb(hm.totalMB) : '?'));
+    var wm = d.wsl && d.wsl.mem;
+    kpi(host, 'wsl ram', wm ? gb(wm.available) : '?', !wm ? 'warn' : (wm.available < 256 ? 'bad' : 'good'),
+      wm ? 'free of ' + gb(wm.total) : 'probe did not answer');
+    var tight = (d.disks || []).filter(function (dk) {
+      return dk.totalGB > 0 && dk.path && dk.path.toUpperCase() !== 'G:\\' &&
+        dk.freeGB < (dk.path.toUpperCase().indexOf('C:') === 0 ? 8 : 20);
+    });
+    kpi(host, 'disks tight', String(tight.length), tight.length ? 'bad' : 'good',
+      tight.length ? tight.map(function (x) { return x.path + ' ' + x.freeGB + 'GB'; }).join(' ') : 'all drives have room');
+    var ie = d.airflow ? d.airflow.importErrors : null;
+    kpi(host, 'dag import err', ie == null ? '?' : String(ie), ie == null ? 'warn' : (ie > 0 ? 'bad' : 'good'),
+      ie == null ? 'could not ask Airflow' : 'counted from Airflow');
+    var t = d.tunnel;
+    kpi(host, 'tunnel', t ? (t.ageMin + ' min') : 'no URL', !t ? 'bad' : (t.stale ? 'bad' : 'good'),
+      t ? (t.stale ? 'stale - publisher may be failing' : 'published') : 'airflow_url.json missing');
+  }
+
+  function render(d) {
+    var out = document.getElementById('opsOut');
+    if (!out) return;
+    out.textContent = '';
+    var v = d.verdict || { ok: false, problems: ['no verdict'] };
+    var when = d.at ? new Date(d.at).toLocaleTimeString() : '';
+    var badge = document.getElementById('opsVerdict');
+    var unknownUnits = (d.units || []).filter(function (u) { return u.state === 'unknown'; }).length;
+    if (badge) {
+      badge.className = 'verdict ' + (v.ok ? 'ok' : (unknownUnits && v.problems.length <= unknownUnits + 2 ? 'warn' : 'bad'));
+      badge.textContent = v.ok ? 'OK' : v.problems.length + ' problem(s)';
+    }
+    stat('read ' + when + ' . auto every 60s');
+    renderKpis(d);
+
+    grp(out, 'Summary');
+    row(out, 'Verdict', v.ok ? 'everything is answering' : v.problems.join(' | '),
+      v.ok ? 'good' : 'bad', v.ok ? 'OK' : String(v.problems.length));
+
+    grp(out, 'Services');
+    (d.services || []).forEach(function (s) {
+      row(out, s.label, ':' + s.port + ' . ' + (s.ms || 0) + ' ms' + (s.error ? ' . ' + s.error : ''),
+        s.up ? 'good' : 'bad', s.up ? 'up' : 'down', s.up ? (SERVICE_HREF[s.id] || null) : null);
+    });
+
+    grp(out, 'WSL units');
+    (d.units || []).forEach(function (u) {
+      var cls = u.state === 'active' ? 'good' : (u.state === 'unknown' ? 'warn' : 'bad');
+      row(out, u.name, u.user ? 'user unit (WSL)' : 'system unit (WSL)', cls, u.state || '?');
+    });
+    if (d.dags && d.dags.windows !== null && d.dags.windows !== undefined) {
+      var counted = d.dags.agree !== null && d.dags.agree !== undefined;
+      row(out, 'dags folder (both sides)',
+        'windows sees ' + d.dags.windows + ' . WSL sees ' +
+        (d.dags.wsl === null || d.dags.wsl === '' ? 'not counted' : d.dags.wsl),
+        counted ? (d.dags.agree ? 'good' : 'bad') : 'warn',
+        !counted ? 'WSL side unread' : (d.dags.agree ? 'agree' : 'MISMATCH - mount broken'));
+    }
+    if (d.orphanRunners && d.orphanRunners.length) {
+      row(out, 'Orphaned model runners', d.orphanRunners.join(', ') + ' GB - parent gone', 'bad', 'holding RAM');
+    }
+
+    grp(out, 'Memory');
+    if (d.hostMem) {
+      var hpct = d.hostMem.totalMB ? 100 * d.hostMem.usedMB / d.hostMem.totalMB : 0;
+      bar(out, 'Windows host', '', hpct, gb(d.hostMem.usedMB) + ' / ' + gb(d.hostMem.totalMB) + ' . ' + gb(d.hostMem.availMB) + ' free',
+        d.hostMem.availMB < 512 ? 'low' : (d.hostMem.availMB < 1024 ? 'mid' : 'ok'));
+    } else {
+      row(out, 'Windows host', 'PowerShell did not return two usable numbers', 'warn', 'unread');
+    }
+    if (d.wsl && d.wsl.mem) {
+      var wpct = d.wsl.mem.total ? 100 * d.wsl.mem.used / d.wsl.mem.total : 0;
+      bar(out, 'WSL2', '', wpct, gb(d.wsl.mem.used) + ' / ' + gb(d.wsl.mem.total) + ' . ' + gb(d.wsl.mem.available) + ' free',
+        d.wsl.mem.available < 256 ? 'low' : (d.wsl.mem.available < 512 ? 'mid' : 'ok'));
+    }
+    if (d.wsl && d.wsl.swap) {
+      var spct = d.wsl.swap.total ? 100 * d.wsl.swap.used / d.wsl.swap.total : 0;
+      bar(out, 'WSL2 swap', '', spct, gb(d.wsl.swap.used) + ' / ' + gb(d.wsl.swap.total), spct > 60 ? 'mid' : 'ok');
+    }
+
+    grp(out, 'Disks');
+    (d.disks || []).forEach(function (dk) {
+      if (!dk.totalGB) {
+        row(out, 'Disk ' + dk.path, 'no media (0 GB total) - not counted in the verdict', 'warn', 'empty');
+        return;
+      }
+      var pct = 100 * dk.usedGB / dk.totalGB;
+      var lim = dk.path.toUpperCase().indexOf('C:') === 0 ? 8 : 20;
+      var warn = dk.path.toUpperCase() !== 'G:\\' && dk.freeGB < lim;
+      bar(out, 'Disk ' + dk.path, '', pct, 'free ' + dk.freeGB + ' / ' + dk.totalGB + ' GB',
+        warn ? (dk.freeGB < lim / 2 ? 'low' : 'mid') : 'ok');
+    });
+
+    grp(out, 'SMB');
+    var smb = d.smb || {}, win = smb.windows || {}, ws = smb.wsl || {};
+    row(out, 'SMB - Windows', 'port 445 ' + (win.port445 ? 'answering' : 'no answer') +
+      ' . shares: ' + ((win.shares || []).join(', ') || '-'),
+      win.port445 === false ? 'bad' : 'good', win.port445 ? 'up' : 'down');
+    row(out, 'SMB - WSL (smbd)', 'state ' + (ws.state || '?') + ' . 139 listeners ' +
+      (ws.listening139 == null ? '?' : ws.listening139) + ' . shares: ' + ((ws.shares || []).join(', ') || '-'),
+      ws.listening139 > 0 ? 'good' : 'warn', ws.state || 'unknown', '/smbd');
+
+    grp(out, 'Tunnel + DAG import errors');
+    var t = d.tunnel;
+    if (!t) {
+      row(out, 'Airflow tunnel', 'no published URL (airflow_url.json missing)', 'bad', 'no URL');
+    } else {
+      var okUrl = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/.test(t.url);
+      row(out, 'Airflow tunnel', t.url + ' . age ' + (t.ageMin == null ? '?' : t.ageMin) + ' min',
+        t.stale ? 'bad' : 'good', t.stale ? 'stale' : 'published', okUrl && !t.stale ? t.url : null);
+    }
+    var ie = d.airflow ? d.airflow.importErrors : null;
+    row(out, 'DAG import errors', ie == null ? 'could not ask Airflow' : String(ie) + ' file(s)',
+      ie == null ? 'warn' : (ie > 0 ? 'bad' : 'good'), ie == null ? 'unknown' : String(ie), '/control');
+
+    grp(out, 'Airflow overview (same read as /ops)');
+    /* Own box per async section: rows land under their own header, and a read
+       that finishes after the next refresh appends to a detached box instead
+       of polluting the new render (the old #opsAfr guard referenced a missing
+       id, so this row never rendered at all until 2026-12-15). */
+    var afrBox = document.createElement('div');
+    afrBox.id = 'opsAfr';
+    out.appendChild(afrBox);
+    renderOverview(afrBox);
+    grp(out, 'Assistant (doctor + live bot values, same as /ops)');
+    var asstBox = document.createElement('div');
+    asstBox.id = 'opsAsst';
+    out.appendChild(asstBox);
+    renderAssistant(asstBox);
+  }
+
+  /* ---- /api/control/overview: the Airflow summary /ops shows ---- */
+  var auxLoaded = false;
+  function renderOverview(out) {
+    if (!out) return;
+    fetch('/api/control/overview', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (af) {
+        if (!out.isConnected) return;
+        if (af && af.ok) {
+          var s = af.summary || {};
+          row(out, 'Airflow', 'DAG ' + (s.total || 0) + ' . active ' + (s.active || 0) +
+            ' . paused ' + (s.paused || 0) + ' . running ' + (s.running_runs || 0) +
+            ' . import error ' + (s.import_errors || 0),
+            (s.import_errors || 0) > 0 ? 'bad' : 'good',
+            (s.import_errors || 0) > 0 ? String(s.import_errors) : 'clean', '/control');
+        } else {
+          row(out, 'Airflow', 'overview not answering: ' + ((af && af.error) || 'unknown'), 'bad', 'down');
+        }
+      })
+      .catch(function (e) { row(out, 'Airflow', 'overview read failed: ' + e.message, 'bad', 'error'); });
+  }
+
+  /* ---- doctor + bot values: read on open and manual refresh, like /ops ---- */
+  function renderAssistant(out) {
+    if (!out) return;
+    fetch('/api/sara/doctor', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var meas = (d.targets && d.targets.measured) || {};
+        row(out, 'Sara doctor', d.passed + '/' + d.total + ' checks . knowledge ' +
+          (meas.knowledgeFiles || 0) + ' . systems ' + (meas.systems || 0) + ' . hub ' +
+          (meas.groups || 0) + '/' + (meas.cards || 0) + ' . online ' + (meas.onlineSources || 0),
+          d.ok ? 'good' : 'bad', d.ok ? 'pass' : 'FAIL', '/assistant/sara');
+        var fails = (d.checks || []).filter(function (c) { return !c.ok; });
+        fails.slice(0, 6).forEach(function (c) { row(out, 'doctor: ' + c.name, c.detail || '', 'bad', 'fail'); });
+      })
+      .catch(function (e) { row(out, 'Sara doctor', 'read failed: ' + e.message, 'bad', 'error'); });
+
+    fetch('/api/sara/values?sources=assistant,duo', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var vals = d.values || {};
+        var flat = [];
+        Object.keys(vals).forEach(function (src) {
+          var o = vals[src] || {};
+          Object.keys(o).forEach(function (k) {
+            var v = o[k];
+            flat.push([src + '.' + k, (v && typeof v === 'object') ? JSON.stringify(v).slice(0, 90) : String(v == null ? '-' : v)]);
+          });
+        });
+        row(out, 'Bot values', flat.length + ' live values (assistant + duo) at ' +
+          String(d.at || '').slice(11, 19), flat.length ? 'good' : 'warn',
+          flat.length ? flat.length : 'empty');
+        flat.slice(0, 8).forEach(function (r2) { row(out, r2[0], r2[1], '', ''); });
+        if (flat.length > 8) row(out, '...', 'open /ops or the Sara workbench for the full list', 'warn', '+' + (flat.length - 8));
+      })
+      .catch(function (e) { row(out, 'Bot values', 'read failed: ' + e.message, 'bad', 'error'); });
+  }
+
+  function refresh(fresh) {
+    if (busy) return;
+    busy = true;
+    stat(fresh ? 'checking (fresh)...' : 'checking...');
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 120000);
+    fetch('/api/ops/status' + (fresh ? '?fresh=1' : ''), { credentials: 'same-origin', signal: ctrl.signal })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { render(d); })
+      .catch(function (e) {
+        stat('read failed');
+        var out = document.getElementById('opsOut');
+        if (out) { out.textContent = ''; row(out, 'System check', 'read /api/ops/status failed: ' + e.message, 'bad', 'error'); }
+      })
+      .finally(function () { clearTimeout(timer); busy = false; });
+  }
+
+  function shiftResult(html, cls) {
+    var e = document.getElementById('opsShiftResult');
+    if (!e) return;
+    e.className = cls || '';
+    e.innerHTML = html;
+  }
+  function sendToShift() {
+    var btn = document.getElementById('opsToShift');
+    if (btn) btn.disabled = true;
+    shiftResult('Sending a fresh full check to /shifts...', '');
+    fetch('/api/ops/shift-report', { method: 'POST', credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.ok) {
+          shiftResult('Saved to /shifts - ' + esc(j.date) + ', shift ' + esc(j.shift) + ' (' +
+            (j.problems && j.problems.length ? j.problems.length + ' problem(s) recorded' : 'no problems - clean check recorded') +
+            '). <a href="/shifts" target="_blank" rel="noopener">Open today\'s shift</a>', 'ok');
+        } else {
+          shiftResult('Save failed: ' + esc(j.error || 'unknown'), 'bad');
+        }
+        refresh(true);
+      })
+      .catch(function (e) { shiftResult('Save failed: ' + esc(e.message), 'bad'); })
+      .finally(function () { if (btn) btn.disabled = false; });
+  }
+
+  function wrapShow() {
+    if (window.__wtOpsShowWrapped) return;
+    var original = window.show;
+    if (typeof original !== 'function') return;
+    window.show = function (name) {
+      /* opscheck is the old id: both deep links land on the one panel. */
+      if (name === 'opscheck') name = 'ops';
+      var out = original.apply(this, arguments.length ? [name] : arguments);
+      if (name === 'ops') { try { refresh(); } catch (e) { stat('refresh failed'); } }
+      return out;
+    };
+    window.__wtOpsShowWrapped = true;
+  }
+
+  function guide() {
+    if (typeof PANEL_GUIDE === 'undefined' || !PANEL_GUIDE || PANEL_GUIDE.ops) return;
+    PANEL_GUIDE.ops = {
+      purpose: 'Whole-box control surface at /assistant/ops: verdict + KPI strip first, then services, WSL units, memory, disks, SMB, tunnel, DAG import errors, Airflow overview, Sara doctor and live bot values. Every number comes from the same reads /ops renders (GET /api/ops/status single-flight, /api/control/overview, /api/sara/doctor, /api/sara/values), so the two pages cannot disagree.',
+      usage: [
+        'Open Ops from the nav button, or deep-link /assistant/ops (old /assistant/opscheck still works). Loads on open, re-reads every 60 s while visible.',
+        'Refresh now re-reads with ?fresh=1 (bypasses the 60 s server cache) and also re-reads doctor/values.',
+        'Send errors to /shifts records the measured problem list as an ops-check note in today\'s shift and keeps the result visible with a link.',
+        'The KPI strip answers "how much trouble" before any row: services, wsl units, host/wsl RAM, tight disks, import errors, tunnel age.'
+      ],
+      api: ['GET /api/ops/status', 'POST /api/ops/shift-report', 'GET /api/control/overview', 'GET /api/sara/doctor', 'GET /api/sara/values', 'GET /ops']
+    };
+  }
+
+  function prompts() {
+    if (typeof PROMPTS === 'undefined' || !PROMPTS || PROMPTS.ops) return;
+    PROMPTS.ops = 'Ops: whole-box control. Ask what is down, low on memory/disk, failing to publish, or how the Airflow/WSL units are.';
+    if (!PROMPTS.opscheck) PROMPTS.opscheck = PROMPTS.ops;
+  }
+
+  function boot(retry) {
+    var nav = document.querySelector('main > nav');
+    var main = document.querySelector('main');
+    if (!nav || !main || typeof window.show !== 'function') {
+      if ((retry || 0) < 240) setTimeout(function () { boot((retry || 0) + 1); }, 250);
+      return;
+    }
+    ensureCss();
+    if (typeof PANELS !== 'undefined' && PANELS) {
+      if (!PANELS.some(function (p) { return p[0] === 'ops'; })) PANELS.push(['ops', 'Ops']);
+      if (!PANELS.some(function (p) { return p[0] === 'opscheck'; })) PANELS.push(['opscheck', 'Ops check']);
+    }
+    ensureNav(nav);
+    ensureSection(main);
+    wrapShow();
+    guide();
+    prompts();
+    autoTimer = setInterval(function () {
+      var s = document.getElementById('ops');
+      if (s && s.offsetParent !== null && !document.hidden) refresh();
+    }, AUTO_MS);
+    var want = String(location.pathname || '');
+    try {
+      var navEntry = (performance.getEntriesByType('navigation') || [])[0];
+      if (navEntry && navEntry.name) {
+        want = String(navEntry.name).replace(/^https?:\/\/[^/]+/, '').split('#')[0].split('?')[0];
+      }
+    } catch (e) { /* older engine: pathname is the only signal */ }
+    if (/\/assistant\/(ops|opscheck)\/?$/.test(want)) {
+      try { window.show('ops'); } catch (e) { /* shell still loading */ }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { boot(0); });
+  } else {
+    boot(0);
+  }
+})();
+</script>
+
+<!-- time: real 2026-12-14T23:48:08.280Z  |  warped 2026-12-14T23:48:09.756Z (+00:00:00.237)  |  5.0x  |  saved 0.237s  |  real 00:00:00.119  |  modelled 00:00:00.356  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:50:04.081Z  |  warped 2026-12-14T23:50:04.630Z (+00:00:00.263)  |  5.0x  |  saved 0.263s  |  real 00:00:00.131  |  modelled 00:00:00.394  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:52:47.440Z  |  warped 2026-12-14T23:52:48.230Z (+00:00:00.270)  |  5.0x  |  saved 0.270s  |  real 00:00:00.134  |  modelled 00:00:00.405  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:31:58.725Z  |  warped 2026-12-15T00:32:02.262Z (+00:00:00.245)  |  5.0x  |  saved 0.245s  |  real 00:00:00.122  |  modelled 00:00:00.367  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:35:44.084Z  |  warped 2026-12-15T00:35:45.321Z (+00:00:00.559)  |  5.0x  |  saved 0.559s  |  real 00:00:00.279  |  modelled 00:00:00.838  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:48:11.527Z  |  warped 2026-12-15T00:48:14.018Z (+00:00:00.314)  |  5.0x  |  saved 0.314s  |  real 00:00:00.157  |  modelled 00:00:00.471  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:55:43.747Z  |  warped 2026-12-15T00:55:49.773Z (+00:00:00.367)  |  5.0x  |  saved 0.367s  |  real 00:00:00.183  |  modelled 00:00:00.551  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T06:12:26.706Z  |  warped 2026-12-15T06:12:38.097Z (+00:00:00.284)  |  5.0x  |  saved 0.284s  |  real 00:00:00.142  |  modelled 00:00:00.426  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:32:01.552Z  |  warped 2026-12-16T02:32:04.494Z (+00:00:00.383)  |  5.0x  |  saved 0.383s  |  real 00:00:00.192  |  modelled 00:00:00.575  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:36:47.124Z  |  warped 2026-12-16T02:36:47.950Z (+00:00:00.376)  |  5.0x  |  saved 0.376s  |  real 00:00:00.187  |  modelled 00:00:00.563  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T03:25:07.654Z  |  warped 2026-12-16T03:25:10.173Z (+00:00:00.378)  |  5.0x  |  saved 0.378s  |  real 00:00:00.189  |  modelled 00:00:00.566  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T04:04:03.201Z  |  warped 2026-12-16T04:04:21.938Z (+00:00:10.522)  |  5.0x  |  saved 10.522s  |  real 00:00:05.261  |  modelled 00:00:15.783  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

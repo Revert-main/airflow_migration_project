@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OPS — servers · gs · run · skills</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--term:#1a1a1a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;min-height:100vh;display:flex;flex-direction:column}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--green);font-weight:400}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s;text-decoration:none;display:inline-block}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green);background:transparent}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow);background:transparent}
+.btn.danger:hover{color:var(--red);border-color:var(--red);background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.75}
+#tabs{display:flex;gap:4px;padding:10px 14px 0;flex-wrap:wrap;border-bottom:1px solid var(--border);background:var(--bg)}
+.tab{background:transparent;color:var(--dim);border:1px solid transparent;border-bottom:none;padding:7px 14px;font-size:12px;cursor:pointer;border-radius:5px 5px 0 0;font-family:inherit}
+.tab:hover{color:var(--text);background:var(--panel)}
+.tab.on{color:var(--green);background:var(--panel);border-color:var(--border);position:relative;top:1px}
+.wrap{max-width:1080px;width:100%;margin:0 auto;padding:16px 14px 40px;flex:1}
+.panel{display:none}
+.panel.on{display:block}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;margin-bottom:14px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);display:flex;gap:8px;align-items:center}
+.card h2 .right{margin-left:auto;font-weight:400;letter-spacing:0;text-transform:none}
+.card .body{padding:14px}
+.meta{display:grid;grid-template-columns:170px 1fr;gap:7px 12px;font-size:13px}
+.meta b{color:var(--dim);font-weight:400}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}.dim{color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.pill{font-size:10px;padding:2px 7px;border:1px solid var(--border);border-radius:10px;color:var(--dim)}
+.pill.g{color:var(--green);border-color:#2d4a3f}
+.pill.y{color:var(--yellow);border-color:#4a4a33}
+.chip{font-size:11px;padding:4px 9px;border:1px solid var(--border);border-radius:12px;color:var(--dim);background:var(--side)}
+.chip.on{color:var(--green);border-color:#2d4a3f}
+.term{max-height:300px;background:var(--term);border:1px solid var(--border);border-radius:6px;overflow:auto;padding:10px 12px;font-size:11.5px;line-height:1.5;white-space:pre-wrap}
+.term .ERROR{color:var(--red)}.term .WARN{color:var(--yellow)}.term .OK{color:var(--green)}.term .INFO{color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--border)}
+th{color:var(--dim);font-weight:400;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+tr:last-child td{border-bottom:none}
+input[type=text]{background:var(--side);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:8px 10px;font-size:13px;font-family:inherit}
+input[type=text]{flex:1;min-width:180px}
+input:focus,textarea:focus{outline:none;border-color:var(--accent2)}
+textarea{background:var(--side);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:8px 10px;font-size:13px;font-family:inherit;width:100%;min-height:120px;resize:vertical;font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;font-size:12px}
+.res{border:1px solid var(--border);border-radius:5px;background:var(--side);padding:10px 12px;margin-bottom:8px;font-size:12.5px}
+.res a{color:var(--accent2);text-decoration:none}
+.res .sn{font-size:11.5px;color:var(--dim);margin-top:4px}
+.empty{font-size:13px;color:var(--dim);padding:4px 2px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.dot.up{background:var(--green)}.dot.down{background:var(--red)}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body>
+<div id="toolbar">
+  <div class="title">OPS <span>servers · gs · run · skills</span></div>
+  <a class="btn" href="/guide">guide</a>
+  <button class="btn" onclick="location.href='/hub'">hub</button>
+  <button class="btn" onclick="location.href='/console'">console</button>
+  <button class="btn" onclick="refreshAll()">refresh</button>
+  <div id="status">…</div>
+</div>
+<div id="tabs">
+  <button class="tab on" data-p="servers">Servers</button>
+  <button class="tab" data-p="gs">GS</button>
+  <button class="tab" data-p="run">Run PS1 + JS</button>
+  <button class="tab" data-p="ms">MS</button>
+  <button class="tab" data-p="skills">Skills</button>
+  <button class="tab" data-p="mail">Mail gateway</button>
+</div>
+<div class="wrap">
+
+  <!-- ===== SERVERS ===== -->
+  <section class="panel on" id="p-servers">
+    <div class="card">
+      <h2>Service status <span class="right" id="svMeta"></span></h2>
+      <div class="body">
+        <div id="svList"><span class="empty">…</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Drives + counts <span class="right" id="svDrivesMeta"></span></h2>
+      <div class="body">
+        <div id="svDrives" class="meta">…</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Restart server</h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <button class="btn warn" onclick="restartServer()">restart main server</button>
+          <span class="dim" style="font-size:11px">data\restart_server.ps1 · 5–8 s outage</span>
+        </div>
+        <div id="svRestart" class="empty" style="margin-top:8px">never restarted this session</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GS ===== -->
+  <section class="panel" id="p-gs">
+    <div class="card">
+      <h2>GS pipeline <span class="right" id="gsClock"></span></h2>
+      <div class="body">
+        <div id="gsInfo" class="meta">…</div>
+        <div class="row">
+          <button class="btn" onclick="gsRun('status')">status</button>
+          <button class="btn warn" onclick="gsRun('check')">check</button>
+          <button class="btn green" onclick="gsRun('deploy')">deploy</button>
+          <button class="btn green" onclick="gsRun('all')">all</button>
+          <button class="btn warn" onclick="gsRun('all',true)">force deploy</button>
+        </div>
+        <div id="gsResult" class="empty" style="margin-top:10px">no run yet</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Pipeline log tail</h2>
+      <div class="body" style="padding:0"><div id="gsTerm" class="term">…</div></div>
+    </div>
+  </section>
+
+  <!-- ===== RUN ===== -->
+  <section class="panel" id="p-run">
+    <div class="card">
+      <h2>Run PowerShell <span class="right" id="psShell"></span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <input type="text" id="psCmd" placeholder="Get-Date; hostname" onkeydown="if(event.key==='Enter')runPs()">
+          <button class="btn green" onclick="runPs()">run ps1</button>
+        </div>
+        <div class="row" id="psSaved"></div>
+        <div id="psOut" class="term" style="margin-top:10px">no run yet</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Run Node JS <span class="right">node 18 · 0.5–8 s</span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <input type="text" id="jsCmd" placeholder="console.log(process.version)" onkeydown="if(event.key==='Enter')runJs()">
+          <button class="btn green" onclick="runJs()">run js</button>
+        </div>
+        <div id="jsOut" class="term" style="margin-top:10px">no run yet</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MS ===== -->
+  <section class="panel" id="p-ms">
+    <div class="card">
+      <h2>MS :8022 <span class="right" id="msMeta"></span></h2>
+      <div class="body">
+        <div id="msInfo" class="meta">…</div>
+        <div class="row" id="msModes"></div>
+        <div class="row" id="msSystems"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>System log <span class="right" id="msLogName"></span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <button class="btn" onclick="msLogs('chocolate')">logs chocolate</button>
+          <button class="btn" onclick="msLogs('ftp')">logs ftp</button>
+          <button class="btn" onclick="msLogs('ngrok')">logs ngrok</button>
+          <button class="btn" onclick="msLogs('absolute_core')">logs absolute_core</button>
+          <button class="btn" onclick="msLogs('guardian')">logs guardian</button>
+        </div>
+        <div id="msTerm" class="term" style="margin-top:10px;max-height:420px">pick a system</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SKILLS ===== -->
+  <section class="panel" id="p-skills">
+    <div class="card">
+      <h2>Gemini skills <span class="right" id="skMeta"></span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <button class="btn" onclick="loadSkills()">reload</button>
+          <button class="btn green" onclick="syncSkills()">sync gemini ↔ agents</button>
+          <span class="dim" id="skMsg" style="font-size:11px"></span>
+        </div>
+        <div id="skList" style="margin-top:10px"><span class="empty">…</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MAIL ===== -->
+  <section class="panel" id="p-mail">
+    <div class="card">
+      <h2>Mail gateway <span class="right" id="gwMeta"></span></h2>
+      <div class="body">
+        <div id="gwInfo" class="meta">…</div>
+        <div class="row">
+          <a class="btn" href="/mail">open /mail</a>
+          <a class="btn" href="/dashboard">dashboard</a>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Storage paths <span class="right" id="chMeta"></span></h2>
+      <div class="body">
+        <div id="chInfo" class="meta">…</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script>
+const $ = id => document.getElementById(id);
+(function initToken(){ const q = new URLSearchParams(location.search).get('token'); if (q) localStorage.setItem('opsToken', q); })();
+const TOKEN = localStorage.getItem('opsToken') || localStorage.getItem('consoleToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || localStorage.getItem('gsToken') || '';
+function apiUrl(p){ if (!TOKEN) return p; return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN); }
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"'); }
+function cls(v){ return (v === true || v === 'true' || v === 'OK' || v === 'UP') ? 'ok' : (v === false || v === 'false' || v === 'ERROR' || v === 'DOWN') ? 'bad' : 'warn'; }
+async function get(url){
+  const r = await fetch(apiUrl(url));
+  let d = null; try { d = await r.json(); } catch(e) {}
+  if (r.status === 401) throw new Error('token required — open as /ops?token=YOUR_TOKEN');
+  if (!r.ok) throw new Error((d && (d.error || d.message)) || ('HTTP ' + r.status));
+  return d;
+}
+async function post(url, body){
+  const r = await fetch(apiUrl(url), { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body || {}) });
+  let d = null; try { d = await r.json(); } catch(e) {}
+  if (r.status === 401) throw new Error('token required — open as /ops?token=YOUR_TOKEN');
+  if (!r.ok) throw new Error((d && (d.error || d.message)) || ('HTTP ' + r.status));
+  return d;
+}
+function setStatus(t){ $('status').textContent = '● ' + t; }
+function termOut(el, text, ok){
+  el.innerHTML = '<span class="' + (ok == null ? '' : ok ? 'OK' : 'ERROR') + '">' + esc(text) + '</span>';
+}
+
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  $('p-' + b.dataset.p).classList.add('on');
+}));
+
+/* ---------- SERVERS ---------- */
+async function loadServers(){
+  try{
+    const d = await get('/api/servers');
+    const s = d.sources || {};
+    $('svMeta').textContent = 'snapshot ' + d.ms + 'ms';
+    const row = (name, ok, detail, href) => {
+      const inner = '<b style="font-size:13px;flex:1">' + esc(name) + ' <span class="' + (ok ? 'ok' : 'bad') + '">● ' + (ok ? 'up' : 'down') + '</span></b>' +
+        '<span class="dim" style="font-size:11px">' + esc(detail) + '</span>';
+      return href ? '<a class="res" style="display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--text)" href="' + href + '">' + inner + '</a>'
+        : '<div class="res" style="display:flex;gap:8px;align-items:center">' + inner + '</div>';
+    };
+    $('svList').innerHTML =
+      row('chocolate :80', s.chocolate && s.chocolate.ok, (s.chocolate.hostname || '') + ' · up ' + (s.chocolate.uptime_h || 0) + 'h · ' + (s.chocolate.mem || ''), '/dashboard') +
+      row('ms :8022', s.ms && s.ms.ok, (s.ms.modes || 0) + ' modes · ' + (s.ms.systems || 0) + ' systems · ' + (s.ms.ms || 0) + 'ms' + (s.ms.error ? ' · ' + s.ms.error : ''), '/mode-chat') +
+      row('opencode :4096', s.opencode && s.opencode.ok, (s.opencode.healthy ? 'healthy' : 'down') + ' · ' + (s.opencode.version || '') + ' · ' + (s.opencode.ms || 0) + 'ms' + (s.opencode.error ? ' · ' + s.opencode.error : ''), '/assistant/opencode') +
+      row('ftp :2121', s.ftp && s.ftp.ok, (s.ftp.ms || 0) + 'ms' + (s.ftp.error ? ' · ' + s.ftp.error : ''), '/ftp') +
+      row('mail gateway', s.mail && s.mail.ok && s.mail.outbound_ready, 'relay ' + (s.mail.outbound_ready ? 'ready' : 'not ready') + ' · in ' + (s.mail.received || 0) + '/' + (s.mail.rejected || 0), '/mail');
+    const dr = d.drives || {};
+    const c = d.counts || {};
+    $('svDrivesMeta').textContent = c.pages + ' pages · ' + c.gemini_skills + ' skills';
+    $('svDrives').innerHTML = [
+      ['E: free', dr.e && dr.e.free_gb != null, ((dr.e || {}).free_gb || 0) + ' / ' + ((dr.e || {}).size_gb || 0) + ' GB'],
+      ['F: free', dr.f && dr.f.free_gb != null, ((dr.f || {}).free_gb || 0) + ' / ' + ((dr.f || {}).size_gb || 0) + ' GB'],
+      ['pages', true, String(c.pages || 0)],
+      ['gemini skills', true, String(c.gemini_skills || 0)],
+      ['F: mem files', true, String(c.fmem_files || 0)]
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="' + cls(r[1]) + '">' + esc(r[2]) + '</span>').join('');
+    setStatus('connected');
+  }catch(e){ $('svList').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; setStatus('servers: ' + e.message); }
+}
+function restartServer(){
+  $('svRestart').textContent = 'restarting… do not close this tab';
+  setStatus('restarting…');
+  setTimeout(async () => {
+    for (let i = 0; i < 30; i++){
+      await new Promise(r => setTimeout(r, 2000));
+      try{
+        await get('/api/servers');
+        $('svRestart').innerHTML = '<span class="ok">back up</span> — reload ok';
+        setStatus('restarted');
+        loadServers();
+        return;
+      }catch(e){ /* still down */ }
+    }
+    $('svRestart').innerHTML = '<span class="bad">not back after 60 s</span> — check manually';
+    setStatus('restart timeout');
+  }, 5000);
+}
+
+/* ---------- GS ---------- */
+function gsTerm(level, msg){
+  const d = document.createElement('div');
+  d.className = level;
+  d.textContent = '[' + level + '] ' + msg;
+  $('gsTerm').appendChild(d);
+  $('gsTerm').scrollTop = $('gsTerm').scrollHeight;
+}
+async function loadGs(){
+  try{
+    const d = await get('/gs/status');
+    const s = d.status || d;
+    $('gsInfo').innerHTML = [
+      ['deploy mode', s.deploy_mode === 'gcs' ? 'warn' : true, s.deploy_mode || 'gcs'],
+      ['gcloud', s.gcloud_found, s.gcloud_found ? 'found' : 'missing'],
+      ['local dags', s.local_exists, s.local_path],
+      ['deployed .py', (s.deployed_py_count||0) > 0, (s.deployed_py_count||0) + ' in deploy_out'],
+      ['effective target', true, s.effective_target || s.gcs_target]
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="' + cls(r[1]) + '">' + esc(r[2]) + '</span>').join('');
+    $('gsTerm').innerHTML = '';
+    (d.log || []).forEach(l => { const m = String(l).match(/\[(ERROR|WARN|OK|INFO)\]/); gsTerm(m ? m[1] : 'INFO', l); });
+    $('gsClock').textContent = 'ok';
+  }catch(e){ $('gsClock').textContent = 'error'; $('gsInfo').innerHTML = '<b>error</b><span class="bad">' + esc(e.message) + '</span>'; }
+}
+let gsBusy = false;
+async function gsRun(mode, force){
+  if (gsBusy) return;
+  gsBusy = true;
+  $('gsResult').textContent = 'running ' + mode + '…';
+  try{
+    const d = await post('/gs/run', { mode, force: !!force, target: 'auto' });
+    $('gsResult').innerHTML = '<span class="' + cls(!!d.ok) + '">' + (d.ok ? 'OK' : 'FAILED') + '</span> — mode=' + esc(d.mode) + ' exit=' + esc(d.exit_code);
+    (d.log || []).forEach(l => { const m = String(l).match(/\[(ERROR|WARN|OK|INFO)\]/); gsTerm(m ? m[1] : 'INFO', l); });
+    await loadGs();
+  }catch(e){ $('gsResult').innerHTML = '<span class="bad">error</span> ' + esc(e.message); }
+  finally{ gsBusy = false; }
+}
+
+/* ---------- RUN ---------- */
+const PS1_SAVED = [
+  'Get-Date; hostname',
+  'Get-ChildItem F:\\Users\\User\\airflow_migration_project\\pages | Measure-Object | Select-Object Count',
+  'Get-PSDrive -PSProvider FileSystem | Format-Table Name, Free, Used -AutoSize'
+];
+function loadPsSaved(){
+  $('psSaved').innerHTML = PS1_SAVED.map((c, i) => '<button class="btn" onclick="psFill(' + i + ')">' + esc(c.slice(0, 42)) + '…</button>').join('');
+  $('psShell').textContent = 'pwsh 7 → 5.1 · 0.5–20s';
+}
+function psFill(i){ $('psCmd').value = PS1_SAVED[i]; }
+async function runPs(){
+  const cmd = $('psCmd').value.trim();
+  if (!cmd) return;
+  $('psOut').textContent = 'running…';
+  try{
+    const d = await post('/api/run-ps', { cmd, timeout_ms: 12000 });
+    termOut($('psOut'), 'exit=' + d.exit + ' · ' + d.ms + 'ms · ' + d.shell + '\n' + (d.out || ''), d.ok);
+  }catch(e){ termOut($('psOut'), 'error: ' + e.message, false); }
+}
+async function runJs(){
+  const code = $('jsCmd').value.trim();
+  if (!code) return;
+  $('jsOut').textContent = 'running…';
+  try{
+    const d = await post('/api/run-js', { code, timeout_ms: 8000 });
+    termOut($('jsOut'), 'exit=' + d.exit + ' · ' + d.ms + 'ms\n' + (d.out || ''), d.ok);
+  }catch(e){ termOut($('jsOut'), 'error: ' + e.message, false); }
+}
+
+/* ---------- MS ---------- */
+async function loadMs(){
+  try{
+    const d = await get('/mode-chat-api/api/status');
+    $('msMeta').textContent = 'UP · :8022';
+    $('msInfo').innerHTML = [
+      ['status', true, 'UP · :8022'],
+      ['modes', true, (d.modes || []).join(' · ')],
+      ['systems', true, (d.systems || []).join(' · ')],
+      ['UTC+7', true, (d.time && d.time.utc_plus_7) || '-']
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="ok">' + esc(r[2]) + '</span>').join('');
+    $('msModes').innerHTML = (d.modes || []).map(m => '<span class="chip">' + esc(m) + '</span>').join('') || '<span class="empty">none</span>';
+    $('msSystems').innerHTML = (d.systems || []).map(s => '<span class="chip">' + esc(s) + '</span>').join('') || '<span class="empty">none</span>';
+  }catch(e){ $('msMeta').textContent = 'down'; $('msInfo').innerHTML = '<b>status</b><span class="bad">' + esc(e.message) + '</span>'; }
+}
+async function msLogs(sys){
+  try{
+    $('msLogName').textContent = sys;
+    const d = await get('/mode-chat-api/api/logs/' + encodeURIComponent(sys) + '?lines=40');
+    const lines = d.lines || d.log || d.content || d;
+    $('msTerm').textContent = Array.isArray(lines) ? lines.join('\n') : String(typeof lines === 'string' ? lines : JSON.stringify(lines, null, 2));
+  }catch(e){ $('msTerm').textContent = 'error: ' + e.message; }
+}
+
+/* ---------- SKILLS ---------- */
+async function loadSkills(){
+  try{
+    const d = await get('/api/skills');
+    const list = d.skills || [];
+    $('skMeta').textContent = d.count + ' skills · gemini ' + d.in_gemini + ' · agents ' + d.in_agents + ' · stale ' + d.stale;
+    $('skList').innerHTML = list.length ? list.map(s =>
+      '<div class="res"><b style="font-size:13px">' + esc(s.name) + '</b> ' +
+      (s.in_gemini ? '<span class="pill g">gemini</span>' : '') +
+      (s.in_agents ? '<span class="pill g">agents</span>' : '<span class="pill y">agents missing</span>') +
+      (s.stale ? '<span class="pill y">stale</span>' : '') +
+      '<div class="sn">' + esc(s.description || s.dir) + '</div></div>').join('')
+      : '<span class="empty">no skills</span>';
+    setStatus('connected');
+  }catch(e){ $('skList').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+async function syncSkills(){
+  $('skMsg').textContent = 'syncing…';
+  try{
+    const d = await post('/api/skills/sync', {});
+    $('skMsg').textContent = 'added ' + d.added.length + ' · updated ' + d.updated.length + ' · skipped ' + d.skipped;
+    loadSkills();
+  }catch(e){ $('skMsg').textContent = 'error: ' + e.message; }
+}
+
+/* ---------- MAIL ---------- */
+async function loadMail(){
+  try{
+    const g = await get('/mail/api/gw/status');
+    const o = g.outbound || {};
+    $('gwMeta').textContent = o.ready ? 'outbound ready' : 'not ready';
+    $('gwInfo').innerHTML = [
+      ['outbound', o.ready, (o.host || '') + ':' + (o.port || '')],
+      ['inbound', (g.inbound || {}).listening, 'SMTP :' + ((g.inbound || {}).port || '')],
+      ['public ip', true, g.public_ip || '-'],
+      ['domains', true, (g.local_domains || []).join(', ')]
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="' + cls(r[1]) + '">' + esc(r[2]) + '</span>').join('');
+  }catch(e){ $('gwInfo').innerHTML = '<b>error</b><span class="bad">' + esc(e.message) + '</span>'; }
+  try{
+    const d = await get('/api/storage-paths');
+    $('chMeta').textContent = d.machine + ' · ' + d.shell_version;
+    $('chInfo').innerHTML = [
+      ['server root', true, d.server_root],
+      ['shell', true, d.shell + ' (' + d.shell_version + ')'],
+      ['sound lab', true, d.files.sound_lab],
+      ['mail db', true, 'E:\\whoisthis_db\\portal\\mail.db'],
+      ['F: memory', true, 'F:\\sara_memory']
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="ok">' + esc(r[2]) + '</span>').join('');
+  }catch(e){ $('chInfo').innerHTML = '<b>error</b><span class="bad">' + esc(e.message) + '</span>'; }
+}
+
+function refreshAll(){
+  loadServers(); loadGs(); loadMs(); loadSkills(); loadMail();
+}
+loadPsSaved();
+refreshAll();
+</script>
+<script src="sara-side.js"></script>
+</body>
+</html>
+

@@ -45,4 +45,4 @@ if (installed) {
 
 console.log('  ' + pass + ' passed, 0 failed');
 
-// time: real 2026-12-11T07:27:44.811Z  |  warped 2026-12-11T07:27:46.131Z (+00:00:00.689)  |  5.0x  |  saved 0.689s  |  real 00:00:00.344  |  modelled 00:00:01.033  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.980Z  |  warped 2026-12-16T04:04:30.277Z (+00:00:16.081)  |  5.0x  |  saved 16.081s  |  real 00:00:08.040  |  modelled 00:00:24.121  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -24,4 +24,4 @@ foreach ($f in $fonts) {
 }
 $g.Dispose(); $bmp.Dispose()
 
-# time: real 2026-12-11T07:27:44.775Z  |  warped 2026-12-11T07:27:46.024Z (+00:00:00.618)  |  5.0x  |  saved 0.618s  |  real 00:00:00.308  |  modelled 00:00:00.926  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.920Z  |  warped 2026-12-16T04:04:30.095Z (+00:00:15.959)  |  5.0x  |  saved 15.959s  |  real 00:00:07.980  |  modelled 00:00:23.939  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

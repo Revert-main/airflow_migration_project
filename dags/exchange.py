@@ -134,6 +134,20 @@ def _atomic_write(dst: Path, data: bytes) -> None:
         raise ExchangeError(f"short write on {dst}: {dst.stat().st_size} != {len(data)}")
 
 
+def _win_path(path) -> str:
+    """A WSL path as Windows sees it: /mnt/<drive>/... -> <drive>:\\...
+
+    The old form was str(path).replace("/", "\\"), which turned
+    /mnt/c/... into \\mnt\\c\\... -- root-relative, no drive letter, so
+    powershell.exe reported "Cannot find path" (measured 2026-12-18) and
+    every G: write spilled to E:. Any drive, not just c.
+    """
+    text = str(path)
+    if len(text) > 6 and text[:5] == "/mnt/" and text[6] == "/" and text[5].isalpha():
+        return text[5].upper() + ":" + text[6:].replace("/", "\\")
+    return text
+
+
 def _win_quote(s: str) -> str:
     # PowerShell single-quoted string: double any embedded quote. Our paths are
     # built from sanitised relatives and fixed roots, so this is belt and braces.
@@ -144,7 +158,7 @@ def _win_write(rel: str, data: bytes) -> int:
     """Write onto G: from WSL through powershell.exe. Returns bytes written."""
     STAGE.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(STAGE), prefix="wt-ex-", suffix=".bin")
-    tmp_win = _win_quote(str(Path(tmp)).replace("/", "\\"))
+    tmp_win = _win_quote(_win_path(tmp))
     dst = _win_quote(str(G_ROOT / rel))
     dst_dir = _win_quote(str((G_ROOT / rel).parent))
     try:

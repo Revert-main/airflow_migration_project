@@ -45,4 +45,4 @@ for (const scope of ['Machine', 'User']) {
     }
 }
 
-// time: real 2026-12-11T07:27:44.768Z  |  warped 2026-12-11T07:27:46.002Z (+00:00:00.603)  |  5.0x  |  saved 0.603s  |  real 00:00:00.301  |  modelled 00:00:00.904  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.910Z  |  warped 2026-12-16T04:04:30.065Z (+00:00:15.939)  |  5.0x  |  saved 15.939s  |  real 00:00:07.970  |  modelled 00:00:23.909  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

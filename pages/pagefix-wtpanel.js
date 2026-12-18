@@ -269,10 +269,10 @@
     '<tr><td><code>http://localhost/</code> (port 80)</td>' +
     '<td>the same proxy once the port 80 service is installed — one copy of ' +
     'the code, nothing to keep in sync by hand</td></tr>' +
-    '<tr><td><code>http://192.168.1.37/</code> (the Windows host itself)</td>' +
+    '<tr><td><code>http://192.168.1.23/</code> (the Windows host itself)</td>' +
     '<td><b>no fixes at all</b> — those files cannot be written from here. If ' +
-    'two URLs disagree, compare against the table in ' +
-    '<code>~/whatisthis-knowledge/work.md</code></td></tr>' +
+    'two URLs disagree, compare against the standard IP table at ' +
+    '<code>/ipmap</code> (or <code>~/whatisthis-knowledge/work.md</code>)</td></tr>' +
     '</table>';
 
   function build() {

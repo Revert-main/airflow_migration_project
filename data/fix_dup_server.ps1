@@ -21,4 +21,4 @@ try {
   Write-Host ('statusERR=' + $_.Exception.Message)
 }
 
-# time: real 2026-12-11T07:27:44.758Z  |  warped 2026-12-11T07:27:45.972Z (+00:00:00.583)  |  5.0x  |  saved 0.583s  |  real 00:00:00.291  |  modelled 00:00:00.874  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.400Z  |  warped 2026-12-16T04:04:28.535Z (+00:00:14.919)  |  5.0x  |  saved 14.919s  |  real 00:00:07.460  |  modelled 00:00:22.379  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

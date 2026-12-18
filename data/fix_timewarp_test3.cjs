@@ -22,4 +22,4 @@ c = c.replace(from, to);
 fs.writeFileSync(P, c);
 console.log('  the interval assertion now measures ticks and registrations');
 
-// time: real 2026-12-11T07:27:44.771Z  |  warped 2026-12-11T07:27:46.010Z (+00:00:00.608)  |  5.0x  |  saved 0.608s  |  real 00:00:00.304  |  modelled 00:00:00.912  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.912Z  |  warped 2026-12-16T04:04:30.074Z (+00:00:15.945)  |  5.0x  |  saved 15.945s  |  real 00:00:07.973  |  modelled 00:00:23.918  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

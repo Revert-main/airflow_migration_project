@@ -209,4 +209,4 @@ module.exports = freezeDeep({
     VERSION, PAGE, LEGACY, SCOPES, ROUTES, describe, get, url
 });
 
-// time: real 2026-12-11T07:27:44.557Z  |  warped 2026-12-11T07:27:45.368Z (+00:00:00.180)  |  5.0x  |  saved 0.180s  |  real 00:00:00.090  |  modelled 00:00:00.270  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:03.159Z  |  warped 2026-12-16T04:04:21.812Z (+00:00:10.438)  |  5.0x  |  saved 10.438s  |  real 00:00:05.219  |  modelled 00:00:15.657  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

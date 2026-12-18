@@ -171,4 +171,4 @@ $verdict = if ($fail -gt 0) { 'FAIL' } else { 'PASS' }
 Write-Host ("SUMMARY : {0} ok, {1} down, {2} warn -> {3}" -f $ok, $fail, $warn, $verdict)
 if ($fail -gt 0) { exit 1 } else { exit 0 }
 
-# time: real 2026-12-14T23:52:47.840Z  |  warped 2026-12-14T23:52:49.429Z (+00:00:01.070)  |  5.0x  |  saved 1.070s  |  real 00:00:00.534  |  modelled 00:00:01.604  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.038Z  |  warped 2026-12-16T04:04:30.450Z (+00:00:16.196)  |  5.0x  |  saved 16.196s  |  real 00:00:08.098  |  modelled 00:00:24.294  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

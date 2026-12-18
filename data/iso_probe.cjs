@@ -87,4 +87,4 @@ for (let i = 0; i < 8; i++) {
         b.toString('hex', o, o + 8).match(/../g).join(' '));
 }
 
-// time: real 2026-12-11T07:27:44.801Z  |  warped 2026-12-11T07:27:46.102Z (+00:00:00.670)  |  5.0x  |  saved 0.670s  |  real 00:00:00.334  |  modelled 00:00:01.004  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.963Z  |  warped 2026-12-16T04:04:30.224Z (+00:00:16.045)  |  5.0x  |  saved 16.045s  |  real 00:00:08.023  |  modelled 00:00:24.068  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

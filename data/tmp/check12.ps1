@@ -35,4 +35,4 @@ Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Objec
   catch { "  http://$ip/vmmint FAIL: " + $_.Exception.Message.Substring(0, [Math]::Min(80, $_.Exception.Message.Length)) }
 }
 
-# time: real 2026-12-11T07:27:44.940Z  |  warped 2026-12-11T07:27:46.517Z (+00:00:00.946)  |  5.0x  |  saved 0.946s  |  real 00:00:00.473  |  modelled 00:00:01.419  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.338Z  |  warped 2026-12-16T04:04:31.350Z (+00:00:16.796)  |  5.0x  |  saved 16.796s  |  real 00:00:08.398  |  modelled 00:00:25.194  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

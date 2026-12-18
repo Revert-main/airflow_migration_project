@@ -153,4 +153,4 @@ async function main() {
 
 main().catch((e) => { console.error('probe crashed:', e); process.exit(1); });
 
-// time: real 2026-12-11T07:27:44.825Z  |  warped 2026-12-11T07:27:46.173Z (+00:00:00.717)  |  5.0x  |  saved 0.717s  |  real 00:00:00.358  |  modelled 00:00:01.075  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.003Z  |  warped 2026-12-16T04:04:30.346Z (+00:00:16.127)  |  5.0x  |  saved 16.127s  |  real 00:00:08.063  |  modelled 00:00:24.190  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

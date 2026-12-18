@@ -5,8 +5,8 @@
    "task": "choco-restart",
    "path": "\\",
    "state": "Ready",
-   "result": 267014,
-   "ran": "2026-12-12T03:51:05",
+   "result": 4294967295,
+   "ran": "2026-12-16T10:40:55",
    "next": {}
   },
   {
@@ -14,15 +14,15 @@
    "path": "\\",
    "state": "Ready",
    "result": 2147806724,
-   "ran": "2026-12-12T06:03:16",
-   "next": "2026-12-13T09:50:50"
+   "ran": "2026-12-18T16:39:52",
+   "next": "2026-12-19T18:31:28"
   },
   {
    "task": "SaraInfinity-FTP",
    "path": "\\",
-   "state": "Running",
-   "result": 267009,
-   "ran": "2026-12-12T05:55:31",
+   "state": "Ready",
+   "result": 1,
+   "ran": "2026-12-18T00:09:20",
    "next": {}
   },
   {
@@ -30,7 +30,7 @@
    "path": "\\",
    "state": "Ready",
    "result": 267014,
-   "ran": "2026-11-21T06:09:47",
+   "ran": "2026-12-15T13:15:25",
    "next": {}
   },
   {
@@ -38,7 +38,7 @@
    "path": "\\",
    "state": "Running",
    "result": 2147946720,
-   "ran": "2026-12-12T06:22:32",
+   "ran": "2026-12-18T18:22:21",
    "next": {}
   },
   {
@@ -46,7 +46,7 @@
    "path": "\\",
    "state": "Ready",
    "result": 1,
-   "ran": "2026-12-12T05:55:31",
+   "ran": "2026-12-18T00:09:20",
    "next": {}
   },
   {
@@ -62,7 +62,15 @@
    "path": "\\",
    "state": "Ready",
    "result": 1,
-   "ran": "2026-12-12T05:55:31",
+   "ran": "2026-12-18T00:09:20",
+   "next": {}
+  },
+  {
+   "task": "ThisDeke-FTP21",
+   "path": "\\",
+   "state": "Ready",
+   "result": 103,
+   "ran": "2026-12-18T00:09:20",
    "next": {}
   },
   {
@@ -70,15 +78,23 @@
    "path": "\\",
    "state": "Running",
    "result": 267009,
-   "ran": "2026-12-12T05:56:32",
+   "ran": "2026-12-18T00:10:21",
    "next": {}
   },
   {
-   "task": "whatisthis-localtunnel",
+   "task": "WhatIsThis-Cloudflared",
    "path": "\\",
-   "state": "Disabled",
-   "result": 267014,
-   "ran": "2026-11-23T12:33:01",
+   "state": "Running",
+   "result": 267009,
+   "ran": "2026-12-18T00:09:20",
+   "next": {}
+  },
+  {
+   "task": "WhatIsThis-LocalTunnel",
+   "path": "\\",
+   "state": "Running",
+   "result": 267009,
+   "ran": "2026-12-18T00:09:20",
    "next": {}
   },
   {
@@ -86,23 +102,39 @@
    "path": "\\",
    "state": "Ready",
    "result": 64,
-   "ran": "2026-12-12T05:55:31",
+   "ran": "2026-12-18T00:09:20",
    "next": {}
   },
   {
-   "task": "appuriverifierinstall",
-   "path": "\\Microsoft\\Windows\\ApplicationData\\",
+   "task": "VerifiedPublisherCertStoreCheck",
+   "path": "\\Microsoft\\Windows\\AppID\\",
    "state": "Ready",
-   "result": 267014,
-   "ran": "2026-12-03T22:30:44",
+   "result": 2147946720,
+   "ran": "2026-12-18T06:34:31",
+   "next": {}
+  },
+  {
+   "task": "BgTaskRegistrationMaintenanceTask",
+   "path": "\\Microsoft\\Windows\\BrokerInfrastructure\\",
+   "state": "Ready",
+   "result": 268435456,
+   "ran": "2026-12-13T22:24:46",
+   "next": {}
+  },
+  {
+   "task": "ScheduledDefrag",
+   "path": "\\Microsoft\\Windows\\Defrag\\",
+   "state": "Ready",
+   "result": 2147943467,
+   "ran": "2026-12-18T06:35:35",
    "next": {}
   },
   {
    "task": "SilentCleanup",
    "path": "\\Microsoft\\Windows\\DiskCleanup\\",
    "state": "Ready",
-   "result": 1073807364,
-   "ran": "2026-12-09T05:14:19",
+   "result": 2147943467,
+   "ran": "2026-12-18T06:36:05",
    "next": {}
   },
   {
@@ -110,7 +142,7 @@
    "path": "\\Microsoft\\Windows\\DiskFootprint\\",
    "state": "Ready",
    "result": 2147746132,
-   "ran": "2026-11-28T09:40:44",
+   "ran": "2026-12-18T06:35:35",
    "next": {}
   },
   {
@@ -118,7 +150,15 @@
    "path": "\\Microsoft\\Windows\\Location\\",
    "state": "Ready",
    "result": 2147942402,
-   "ran": "2026-12-12T06:19:52",
+   "ran": "2026-12-18T18:18:14",
+   "next": {}
+  },
+  {
+   "task": "WinSAT",
+   "path": "\\Microsoft\\Windows\\Maintenance\\",
+   "state": "Ready",
+   "result": 2147943467,
+   "ran": "2026-12-18T06:42:22",
    "next": {}
   },
   {
@@ -126,7 +166,7 @@
    "path": "\\Microsoft\\Windows\\MemoryDiagnostic\\",
    "state": "Ready",
    "result": 2147746065,
-   "ran": "2026-12-12T05:55:31",
+   "ran": "2026-12-18T00:09:21",
    "next": {}
   },
   {
@@ -134,7 +174,15 @@
    "path": "\\Microsoft\\Windows\\MemoryDiagnostic\\",
    "state": "Ready",
    "result": 2147946720,
-   "ran": "2026-11-28T09:38:18",
+   "ran": "2026-12-18T06:34:31",
+   "next": {}
+  },
+  {
+   "task": "LPRemove",
+   "path": "\\Microsoft\\Windows\\MUI\\",
+   "state": "Ready",
+   "result": 2147943467,
+   "ran": "2026-12-18T06:35:35",
    "next": {}
   },
   {
@@ -142,7 +190,7 @@
    "path": "\\Microsoft\\Windows\\Multimedia\\",
    "state": "Running",
    "result": 267009,
-   "ran": "2026-12-12T05:55:31",
+   "ran": "2026-12-18T00:09:20",
    "next": {}
   },
   {
@@ -150,31 +198,55 @@
    "path": "\\Microsoft\\Windows\\PI\\",
    "state": "Ready",
    "result": 2147942402,
-   "ran": "2026-12-01T12:00:02",
-   "next": "2026-12-15T12:00:00"
+   "ran": "2026-12-15T12:00:00",
+   "next": "2027-01-01T12:00:00"
+  },
+  {
+   "task": "AnalyzeSystem",
+   "path": "\\Microsoft\\Windows\\Power Efficiency Diagnostics\\",
+   "state": "Ready",
+   "result": 2147943467,
+   "ran": "2026-12-18T06:42:22",
+   "next": {}
   },
   {
    "task": "IntelligentPwdlessTask",
    "path": "\\Microsoft\\Windows\\Security\\Pwdless\\",
    "state": "Ready",
    "result": 2147746132,
-   "ran": "2026-11-27T15:04:57",
-   "next": "2026-12-13T03:00:00"
+   "ran": "2026-12-18T06:35:35",
+   "next": "2026-12-19T03:00:00"
+  },
+  {
+   "task": "StartComponentCleanup",
+   "path": "\\Microsoft\\Windows\\Servicing\\",
+   "state": "Ready",
+   "result": 2147943467,
+   "ran": "2026-12-18T06:34:36",
+   "next": {}
   },
   {
    "task": "ThemesSyncedImageDownload",
    "path": "\\Microsoft\\Windows\\Shell\\",
    "state": "Ready",
    "result": 2147942583,
-   "ran": "2026-11-28T09:40:44",
+   "ran": "2026-12-18T06:35:35",
+   "next": {}
+  },
+  {
+   "task": "Windows Defender Cleanup",
+   "path": "\\Microsoft\\Windows\\Windows Defender\\",
+   "state": "Ready",
+   "result": 2147943467,
+   "ran": "2026-12-18T06:42:22",
    "next": {}
   },
   {
    "task": "Windows Defender Scheduled Scan",
    "path": "\\Microsoft\\Windows\\Windows Defender\\",
    "state": "Ready",
-   "result": 2,
-   "ran": "2026-11-28T09:40:44",
+   "result": 2147943467,
+   "ran": "2026-12-18T06:35:35",
    "next": {}
   },
   {
@@ -182,15 +254,7 @@
    "path": "\\Microsoft\\Windows\\Wininet\\",
    "state": "Running",
    "result": 267009,
-   "ran": "2026-12-12T05:55:31",
-   "next": {}
-  },
-  {
-   "task": "CDSSync",
-   "path": "\\Microsoft\\Windows\\WlanSvc\\",
-   "state": "Running",
-   "result": 267009,
-   "ran": "2026-12-12T06:10:09",
+   "ran": "2026-12-18T00:09:21",
    "next": {}
   },
   {
@@ -198,10 +262,10 @@
    "path": "\\Mozilla\\",
    "state": "Ready",
    "result": 21,
-   "ran": "2026-12-12T00:38:01",
-   "next": "2026-12-12T07:37:59"
+   "ran": "2026-12-18T17:09:43",
+   "next": "2026-12-19T00:09:42"
   }
  ],
- "count": 25,
- "at": "2026-12-11T23:23:07.136047Z"
+ "count": 33,
+ "at": "2026-12-18T11:23:18.008787Z"
 }

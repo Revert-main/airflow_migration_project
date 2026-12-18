@@ -100,6 +100,11 @@
             document.body.appendChild(badge);
         }
         var sc = score(), col = sc >= 90 ? '#4ec9b0' : (sc >= 75 ? '#dcdcaa' : '#f48771');
+        /* Readable from outside this closure, so the report-to-bot block at the
+           end of this file can see what the badge sees (issues arrive late —
+           the link check finishes ~5s after load — so this is refreshed on
+           every render, not snapshotted once). */
+        window.__QK_STATE__ = { score: sc, issues: issues.slice(), jsErrors: jsErrors, path: location.pathname };
         badge.innerHTML = '<span class="dot" style="background:' + col + '"></span>' +
             '<span style="color:' + col + '">Q ' + sc + '</span>' +
             '<span style="color:#858585;font-weight:400">' + (issues.length ? issues.length + ' issue' + (issues.length > 1 ? 's' : '') : 'clean') + '</span>';
@@ -291,6 +296,98 @@
     plan.css.forEach(function (p) { chain = chain.then(function () { return addStyle(p[0], p[1]); }); });
     plan.js.forEach(function (p) { chain = chain.then(function () { return addScript(p[0], p[1]); }); });
     chain.then(function () { window.__PAGEFIX_DONE__ = true; });
+})();
+
+/* ---------------------------------------------------------------------------
+   report-to-bot (appended 2026-12-16)
+
+   The detector used to end at the badge: a page that could not run
+   thai-text.js, threw at runtime or carried broken links showed a number to
+   whoever happened to look, and nothing else happened. The repair channels
+   already existed -- localhost_sentry writes POST /api/truth/note (the shift
+   ledger every bot reads) and POST /api/our-chat, and a truth note also fans
+   out to the Windows/Mint/Web notifications -- so this closes the gap between
+   detector and dispatcher: one report per path per session, ~6s after load,
+   once the link check (load + 1.2s, 4s timeouts) has had time to finish.
+
+   What gets reported: thai-text.js not having run, runtime JS errors, broken
+   internal links -- actionable faults. Meta/a11y nits stay in the badge; a
+   ledger full of "missing alt" would drown the work a bot can actually act on.
+
+   fileAuth lets LAN callers straight through. From the internet the POST needs
+   the page's token, so the tokens these pages already keep in localStorage
+   ride along. A report that cannot be sent is swallowed: reporting must never
+   break the host page.
+   --------------------------------------------------------------------------- */
+(function () {
+    'use strict';
+    if (window.__QK_REPORT__) return;
+    window.__QK_REPORT__ = true;
+
+    var REPORTED = {};
+
+    function token() {
+        try {
+            return localStorage.getItem('opsToken') || localStorage.getItem('saraWebToken') ||
+                   localStorage.getItem('hubToken') || localStorage.getItem('consoleToken') ||
+                   localStorage.getItem('gsToken') || '';
+        } catch (e) { return ''; }
+    }
+
+    function post(url, body) {
+        var u = url, t = token();
+        if (t) u += (url.indexOf('?') >= 0 ? '&' : '?') + 'token=' + encodeURIComponent(t);
+        try {
+            fetch(u, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            }).catch(function () { /* offline, 401 or route gone: the badge already shows it */ });
+        } catch (e) { /* same */ }
+    }
+
+    function problems() {
+        var out = [], st = window.__QK_STATE__ || {}, i;
+        if (!document.documentElement.hasAttribute('data-thai-fixed')) {
+            out.push('thai-text.js did not run — Thai text keeps its Latin tracking/uppercase (banner is showing)');
+        }
+        var list = st.issues || [];
+        for (i = 0; i < list.length; i++) {
+            if (list[i].sev === 'js') out.push(list[i].msg + ' — see console');
+            if (list[i].sev === 'link') out.push(list[i].msg);
+        }
+        return out;
+    }
+
+    function report() {
+        try {
+            var path = location.pathname;
+            if (REPORTED[path]) return;
+            var p = problems();
+            if (!p.length) return;
+            REPORTED[path] = 1;
+            var st = window.__QK_STATE__ || {};
+            var id = 'quality:' + path;
+            var body = '[quality-kit] page problem on ' + path + ': ' + p.join(' · ') +
+                '\nBots: @what + @whatisthis · repair agent: what + whatisthis · id=' + id +
+                '\nVerify the fault is still real first, then make the minimal fix; answer FIXED <path> or SKIP <path> <reason>.';
+            post('/api/truth/note', {
+                text: body.slice(0, 4000),
+                kind: 'work',
+                source: 'quality-kit',
+                actor: 'quality-kit',
+                agent: 'what + whatisthis',
+                meta: { path: path, score: st.score == null ? null : st.score, problems: p.slice(0, 10) }
+            });
+            post('/api/our-chat', { role: 'user', content: body });
+        } catch (e) { /* a reporter that throws must not take the page with it */ }
+    }
+
+    function schedule() {
+        setTimeout(report, 6000);
+    }
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule);
 })();
 
 // time: real 2026-10-26T15:11:22.452Z  |  warped 2026-10-26T15:13:12.604Z (+00:01:50.152)  |  5.0x  |  saved 110.152s  |  real 00:00:55.076  |  modelled 00:02:45.228  |  timesession: saved by the session that wrote it

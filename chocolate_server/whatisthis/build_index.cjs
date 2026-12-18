@@ -78,4 +78,4 @@ if (missing) {
 console.log('');
 console.log('  done -> ' + saved.dir);
 
-// time: real 2026-12-11T07:27:44.573Z  |  warped 2026-12-11T07:27:45.416Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.106  |  modelled 00:00:00.318  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:03.224Z  |  warped 2026-12-16T04:04:22.009Z (+00:00:10.569)  |  5.0x  |  saved 10.569s  |  real 00:00:05.284  |  modelled 00:00:15.853  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

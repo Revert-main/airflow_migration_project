@@ -10,4 +10,4 @@ for (const s of scripts) {
 if (!i) { console.log('SCRIPT_FAIL none'); process.exit(1); }
 console.log('IDCHAT_SYNTAX_OK');
 
-// time: real 2026-12-11T07:27:44.707Z  |  warped 2026-12-11T07:27:45.819Z (+00:00:00.481)  |  5.0x  |  saved 0.481s  |  real 00:00:00.240  |  modelled 00:00:00.721  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.120Z  |  warped 2026-12-16T04:04:27.696Z (+00:00:14.361)  |  5.0x  |  saved 14.361s  |  real 00:00:07.180  |  modelled 00:00:21.541  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

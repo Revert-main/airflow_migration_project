@@ -85,4 +85,4 @@ for (const name of EXTRA) {
 module.exports = sources;
 module.exports.PROJECT_ROOT = PROJECT;
 
-// time: real 2026-12-11T07:27:44.615Z  |  warped 2026-12-11T07:27:45.543Z (+00:00:00.297)  |  5.0x  |  saved 0.297s  |  real 00:00:00.148  |  modelled 00:00:00.445  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:03.900Z  |  warped 2026-12-16T04:04:24.035Z (+00:00:11.919)  |  5.0x  |  saved 11.919s  |  real 00:00:05.960  |  modelled 00:00:17.879  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

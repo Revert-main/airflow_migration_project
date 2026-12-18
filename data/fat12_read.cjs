@@ -96,4 +96,4 @@ for (let i = 0; i < rootEntries; i++) {
 console.log('');
 console.log('  ' + live + ' live entries');
 
-// time: real 2026-12-11T07:27:44.749Z  |  warped 2026-12-11T07:27:45.946Z (+00:00:00.566)  |  5.0x  |  saved 0.566s  |  real 00:00:00.282  |  modelled 00:00:00.848  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.389Z  |  warped 2026-12-16T04:04:28.502Z (+00:00:14.898)  |  5.0x  |  saved 14.898s  |  real 00:00:07.449  |  modelled 00:00:22.347  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

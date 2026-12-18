@@ -420,4 +420,4 @@ module.exports = {
     WORKDIR, TERM_TIMEOUT_MS, MAX_PROMPT
 };
 
-// time: real 2026-12-11T07:27:44.622Z  |  warped 2026-12-11T07:27:45.566Z (+00:00:00.313)  |  5.0x  |  saved 0.313s  |  real 00:00:00.155  |  modelled 00:00:00.468  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.413Z  |  warped 2026-12-16T04:04:25.576Z (+00:00:12.947)  |  5.0x  |  saved 12.947s  |  real 00:00:06.473  |  modelled 00:00:19.420  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

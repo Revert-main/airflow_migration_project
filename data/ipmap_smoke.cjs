@@ -21,3 +21,5 @@ ipmap.report().then((r) => {
     console.log(ok ? 'IPMAP SMOKE PASS' : 'IPMAP SMOKE FAIL');
     process.exit(ok ? 0 : 1);
 }).catch((e) => { console.log('THREW: ' + e.message); process.exit(1); });
+
+// time: real 2026-12-16T04:04:05.952Z  |  warped 2026-12-16T04:04:30.193Z (+00:00:16.025)  |  5.0x  |  saved 16.025s  |  real 00:00:08.012  |  modelled 00:00:24.037  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

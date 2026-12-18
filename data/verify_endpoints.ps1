@@ -47,4 +47,4 @@ try {
     Write-Output ('POST rebuild -> ERR ' + $code + ' ' + $_.Exception.Message)
 }
 
-# time: real 2026-12-11T07:27:45.009Z  |  warped 2026-12-11T07:27:46.725Z (+00:00:01.085)  |  5.0x  |  saved 1.085s  |  real 00:00:00.542  |  modelled 00:00:01.627  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.489Z  |  warped 2026-12-16T04:04:31.802Z (+00:00:17.097)  |  5.0x  |  saved 17.097s  |  real 00:00:08.549  |  modelled 00:00:25.646  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

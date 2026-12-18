@@ -1,0 +1,312 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-18T21:05:34",
+  "host": "This-Deke",
+  "opencode_list": {
+    "ok": true,
+    "error": null,
+    "profile": "C:\\Users\\This-Project",
+    "exe": "C:\\Users\\This-Project\\AppData\\Roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe",
+    "returncode": 0,
+    "total": 34,
+    "connected": 19,
+    "disabled": 15,
+    "servers": [
+      {
+        "name": "GitKraken",
+        "status": "connected"
+      },
+      {
+        "name": "airflow-api",
+        "status": "connected"
+      },
+      {
+        "name": "box-state",
+        "status": "connected"
+      },
+      {
+        "name": "browse",
+        "status": "connected"
+      },
+      {
+        "name": "browser",
+        "status": "connected"
+      },
+      {
+        "name": "dag",
+        "status": "connected"
+      },
+      {
+        "name": "dak-alloydb",
+        "status": "disabled"
+      },
+      {
+        "name": "dak-bigquery",
+        "status": "disabled"
+      },
+      {
+        "name": "dak-bigtable",
+        "status": "disabled"
+      },
+      {
+        "name": "dak-bigtable-data",
+        "status": "disabled"
+      },
+      {
+        "name": "dak-cloudsql",
+        "status": "disabled"
+      },
+      {
+        "name": "dak-composer",
+        "status": "disabled"
+      },
+      {
+        "name": "dak-data-agent-kit",
+        "status": "disabled"
+      },
+      {
+        "name": "dak-dataflow",
+        "status": "disabled"
+      },
+      {
+        "name": "dak-dataform",
+        "status": "disabled"
+      },
+      {
+        "name": "dak-firestore",
+        "status": "disabled"
+      },
+      {
+        "name": "dak-gcs",
+        "status": "disabled"
+      },
+      {
+        "name": "dak-kc",
+        "status": "disabled"
+      },
+      {
+        "name": "dak-notebook",
+        "status": "disabled"
+      },
+      {
+        "name": "dak-spanner",
+        "status": "disabled"
+      },
+      {
+        "name": "dak-spark",
+        "status": "disabled"
+      },
+      {
+        "name": "disk-health",
+        "status": "connected"
+      },
+      {
+        "name": "dot-files",
+        "status": "connected"
+      },
+      {
+        "name": "duo",
+        "status": "connected"
+      },
+      {
+        "name": "firefox-launcher",
+        "status": "connected"
+      },
+      {
+        "name": "notify",
+        "status": "connected"
+      },
+      {
+        "name": "opencode_console",
+        "status": "connected"
+      },
+      {
+        "name": "thiscode",
+        "status": "connected"
+      },
+      {
+        "name": "vm-files",
+        "status": "connected"
+      },
+      {
+        "name": "win-code",
+        "status": "connected"
+      },
+      {
+        "name": "win-exec",
+        "status": "connected"
+      },
+      {
+        "name": "win-files",
+        "status": "connected"
+      },
+      {
+        "name": "work-find",
+        "status": "connected"
+      },
+      {
+        "name": "workfiles",
+        "status": "connected"
+      }
+    ]
+  },
+  "config_profiles": [
+    {
+      "path": "F:\\Users\\User\\.config\\opencode\\opencode.json",
+      "exists": true,
+      "mnt_c_refs": 0,
+      "servers": 32,
+      "disabled": 15,
+      "stray_enabled": 0
+    },
+    {
+      "path": "C:\\Users\\This-Project\\.config\\opencode\\opencode.json",
+      "exists": true,
+      "mnt_c_refs": 0,
+      "servers": 33,
+      "disabled": 15,
+      "stray_enabled": 0
+    }
+  ],
+  "processes": {
+    "free_gb": 0.4,
+    "total_procs": 815,
+    "python_procs": 219,
+    "node_procs": 25,
+    "conhost_procs": 209,
+    "dup_groups": [
+      {
+        "sig": "\"C:\\Program Files\\nodejs\\node.exe\" F:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/mcp.cjs",
+        "procs": 8,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe F:/Users/User/workfiles_mcp.py",
+        "procs": 16,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe F:/Users/User/win_mcp.py",
+        "procs": 16,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe F:/Users/User/win_exec_mcp.py",
+        "procs": 16,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe F:/Users/User/win_code_mcp.py",
+        "procs": 16,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe F:/Users/User/whatisthis/dot_mcp.py",
+        "procs": 16,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe F:/Users/User/vm_mcp.py",
+        "procs": 16,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe F:/Users/User/workfind_mcp.py",
+        "procs": 16,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe F:/Users/User/ops_mcp.py",
+        "procs": 16,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe F:/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py",
+        "procs": 16,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe F:/Users/User/airflow_mcp.py",
+        "procs": 16,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "F:\\Python314\\python.exe -u C:\\firefox-mcp\\firefox_mcp.py",
+        "procs": 8,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "F:\\Python314\\python.exe -u C:\\duo\\http_bridge.py",
+        "procs": 8,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "\"C:\\Program Files\\nodejs\\node.exe\" F:\\Users\\User\\AppData\\Roaming\\npm\\node_modules\\@playwright\\mcp\\cli.js --browser chrome --executable-path \"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --headless --isolated --timeout-action 20000 --timeout-navigation 30000",
+        "procs": 8,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe F:/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py",
+        "procs": 16,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe F:\\Users\\User\\airflow_migration_project\\data\\disk_health_mcp.py",
+        "procs": 16,
+        "roots": 8,
+        "dead_parent_roots": 0
+      },
+      {
+        "sig": "\"F:\\Python314\\python.exe\" C:\\duo\\http_server.py",
+        "procs": 2,
+        "roots": 2,
+        "dead_parent_roots": 2
+      }
+    ],
+    "ports_up": [
+      80,
+      4096,
+      8022,
+      8091,
+      8192,
+      8193,
+      8788
+    ],
+    "ports_down": [
+      5000
+    ],
+    "ok": true,
+    "key_ports": [
+      80,
+      4096,
+      5000,
+      8022,
+      8091,
+      8192,
+      8193,
+      8788
+    ]
+  },
+  "reaper": {
+    "log_path": "F:\\Users\\User\\airflow_migration_project\\logs\\reap_stuck.log",
+    "exists": true,
+    "last_summary": "SUMMARY orphans=38 reaped=1 freed=0MB mcpdupRoots=0 trimmed=0 ws=0MB freeRAM=0.51GB",
+    "mcp_dup_kills_24h": 0
+  },
+  "errors": []
+}

@@ -354,17 +354,44 @@ class SynthetixConfig:
                 thiscode_config_path=r'F:\Users\User\airflow_migration_project\chocolate_server\whatisthis\thiscode\config.json',
                 chocolate_server_path=r'F:\Users\User\airflow_migration_project\chocolate_server',
                 airflow_dags_path=r'F:\Users\User\airflow_migration_project\dags',
+                # Bot-facing listeners on this host. The first group was
+                # measured with Get-NetTCPConnection on 2026-12-13; 8191/8180
+                # are configured expectations that were down at that moment
+                # and stay named so a later scan can tell "down" from "unknown".
                 localhost_ports={
                     'chocolate': 80,
+                    'portal_https': 443,
                     'whatisthis': 8788,
                     'mode_chat': 8022,
                     'infinity_api': 5000,
+                    'control_panel': 8000,
                     'opencode': 4096,
+                    'opencode_alt': 4095,
+                    'opencode_dev': 4097,
+                    'opencode_dev2': 4098,
+                    'opencode_dev3': 4099,
                     'thiscode': 8191,
                     'amd_llm': 8180,
+                    'llama_cpp': 8181,
+                    'ollama': 11434,
+                    'duo_http': 8193,
+                    'duo_extra': 8194,
+                    'screensys': 8097,
+                    'code_relay': 8095,
+                    'public_bridge': 8096,
+                    'portal_relay': 4196,
+                    'portal_proxy': 8090,
+                    'wsl_forward': 8082,
+                    'ftp_control': 2121,
+                    'ftp_passive': 2122,
+                    'ftp_tls': 2123,
+                    'ftp_data': 2124,
                     'airflow': 8091,
+                    'localsync': 8092,
                     'postgres': 5433,
                     'redis': 6379,
+                    'airflow_logs_1': 8793,
+                    'airflow_logs_2': 8794,
                 },
                 is_primary=True
             )
@@ -396,6 +423,7 @@ class SynthetixConfig:
                             'airflow': 8091,
                             'postgres': 5433,
                             'redis': 6379,
+                            'localsync': 8092,
                             'portal_proxy': 8081,
                             'opencode': 4096,
                         },
@@ -403,6 +431,48 @@ class SynthetixConfig:
                     )
             except Exception:
                 pass
+
+            # The Mint VM is a separate Linux box reached over SSH from this
+            # host. It is listed even when it is down: the scan then answers
+            # reachable=false with the ssh reason instead of 404 'Machine not
+            # found', which would hide the difference between "not configured"
+            # and "not answering". Only ip/username/ports are used by the
+            # remote port scan; unknown paths stay empty rather than guessed.
+            # The address is DHCP (measured .131 on 2026-12-13) -- override
+            # with MINT_HOST when VMware hands out a different lease.
+            machines['mint'] = MachineConfig(
+                machine_id='mint',
+                machine_type=MachineType.MINT,
+                hostname='mint-virtual-machine',
+                ip_address=os.environ.get('MINT_HOST', '192.168.108.131'),
+                username=os.environ.get('MINT_USER', 'mint'),
+                home_dir='/home/mint',
+                temp_dirs=[],
+                hidden_dirs=[],
+                safe_mode_paths=[],
+                part1_root='',
+                part2_root='',
+                memory_root='',
+                api_keys_path='',
+                opencode_config_path='',
+                thiscode_config_path='',
+                chocolate_server_path='',
+                airflow_dags_path='',
+                # Measured on Mint 192.168.108.131 (ss -ltnp, 2026-12-13).
+                # /mnt/D and /mnt/K are CIFS mounts of the Windows D:/K: shares
+                # in fstab but were not mounted at measurement time.
+                localhost_ports={
+                    'ssh': 22, 'mail': 25, 'frontdoor': 80, 'samba': 139,
+                    'samba_smb': 445, 'cups': 631, 'opencode': 4096,
+                    'portal_relay': 4196, 'postgres': 5433, 'mode_chat': 8022,
+                    'thiscode': 8080, 'portal_proxy': 8081, 'service_8085': 8085,
+                    'service_8086': 8086, 'airflow': 8091, 'localsync': 8092,
+                    'service_8099': 8099, 'wtagent': 8192, 'service_8321': 8321,
+                    'localhtml_https': 8443, 'whatisthis': 8788,
+                    'airflow_logs_1': 8793, 'airflow_logs_2': 8794,
+                },
+                is_primary=False
+            )
                 
         elif self.is_linux:
             # Check if Mint
@@ -463,10 +533,20 @@ class SynthetixConfig:
                 thiscode_config_path=thiscode_config_path,
                 chocolate_server_path=chocolate_server_path,
                 airflow_dags_path=airflow_dags_path,
+                # Last measured on the Mint VM (192.168.108.128) before it went
+                # unreachable; re-check with GET /scan/ports/linux once it answers.
                 localhost_ports={
+                    'ssh': 22,
+                    'frontdoor': 80,
                     'airflow': 8091,
+                    'localsync': 8092,
                     'opencode': 4096,
                     'portal_proxy': 8081,
+                    'thiscode': 8080,
+                    'service_8085': 8085,
+                    'service_8099': 8099,
+                    'localhtml_https': 8443,
+                    'mode_chat': 8022,
                 },
                 is_primary=not machines.get('windows')
             )

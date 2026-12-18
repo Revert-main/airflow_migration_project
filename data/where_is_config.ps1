@@ -29,4 +29,4 @@ Get-CimInstance Win32_Process -Filter "ProcessId=7044" | ForEach-Object {
     '   pid=7044 ppid=' + $_.ParentProcessId + '  cl=' + $_.CommandLine
 }
 
-# time: real 2026-12-11T07:27:45.069Z  |  warped 2026-12-11T07:27:46.906Z (+00:00:01.206)  |  5.0x  |  saved 1.206s  |  real 00:00:00.602  |  modelled 00:00:01.808  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.606Z  |  warped 2026-12-16T04:04:32.155Z (+00:00:17.333)  |  5.0x  |  saved 17.333s  |  real 00:00:08.666  |  modelled 00:00:25.999  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

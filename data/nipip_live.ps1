@@ -38,7 +38,10 @@ $newBlock = @'
 # 10.153.59.212, measured from the default route, gateway 10.153.59.135). A
 # pinned literal is exactly what made 192.168.1.10.nip.io answer on a foreign
 # DHCP device, so the Windows side is read from the default route every time this
-# file is sourced; 192.168.1.23 is only the fallback when no route can be read.
+# file is sourced; 192.168.108.1 (VMnet8 NAT, answers :80/:445 measured
+# 2026-12-16) is only the fallback when no route can be read. 192.168.1.23 was
+# the old fallback but it is down since 2026-12-16 (network moved to
+# 10.221.57.231), so a route-less shell must not pin a dead address.
 function Get-LanIpForNip {
     try {
         $route = Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction Stop |
@@ -52,7 +55,7 @@ function Get-LanIpForNip {
     return $null
 }
 $__lanip = Get-LanIpForNip
-$env:NIPIP_WINDOWS = if ($__lanip) { $__lanip } else { '192.168.1.23' }
+$env:NIPIP_WINDOWS = if ($__lanip) { $__lanip } else { '192.168.108.1' }
 Remove-Variable __lanip -ErrorAction SilentlyContinue
 $env:NIPIP_MINT    = '192.168.108.1'
 '@ -split "`r`n|`n"
@@ -70,4 +73,4 @@ try {
 Log ("patched lines $startIdx..$endIdx; " + $lines.Count + " -> " + $result.Count + " lines")
 'patched'
 
-# time: real 2026-12-11T07:27:44.828Z  |  warped 2026-12-11T07:27:46.183Z (+00:00:00.724)  |  5.0x  |  saved 0.724s  |  real 00:00:00.361  |  modelled 00:00:01.085  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.012Z  |  warped 2026-12-16T04:04:30.372Z (+00:00:16.145)  |  5.0x  |  saved 16.145s  |  real 00:00:08.072  |  modelled 00:00:24.217  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

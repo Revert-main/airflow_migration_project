@@ -1,4 +1,15 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>document</title>
+</head>
+<body>
+
+</body>
+</html>
+<!DOCTYPE html>
 <html lang="en" data-lang="en" data-theme="dark">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
@@ -419,7 +430,7 @@ section.group.hide{display:none}
   <nav class="tnav" aria-label="hub">
     <button class="tb onlySmall" id="menuBtn" type="button">groups</button>
     <a class="tb" href="/">home</a>
-    <a class="tb" href="/guide">วิธีใช้งาน</a>
+    <a class="tb" href="/guide">guide</a>
     <a class="tb" href="/ops">ops</a>
     <a class="tb" href="/console">console</a>
   </nav>
@@ -428,12 +439,12 @@ section.group.hide{display:none}
 
 <div class="wrap">
   <div class="viewTabs" id="viewTabs">
-    <a class="vt on" href="#tools">เครื่องมือทั้งหมด</a>
+    <a class="vt on" href="#tools">All tools</a>
     <a class="vt" href="#viewAirflow">Airflow · 8091</a>
     <a class="vt" href="#viewDev">Dev · servers</a>
     <span class="sp"></span>
-    <button class="vt" onclick="location.href='/pages/mixed.html'" title="เปิดหน้ารวมทั้งหมด (Hub + Airflow Board + Airflow UI + Tools + Dev) ในหน้าเดียว">all-in-one</button>
-    <span class="vthint">ทุก section อยู่ในหน้าเดียวแล้ว · เลื่อนลงไปหรือกดปุ่มข้างนี้เพื่อกระโดด</span>
+    <button class="vt" onclick="location.href='/pages/mixed.html'" title="Open every section (Hub + Airflow Board + Airflow UI + Tools + Dev) on one page">all-in-one</button>
+    <span class="vthint">every section is on this page · scroll down or use the buttons beside it to jump</span>
   </div>
 
   <div class="view" id="viewTools">
@@ -443,12 +454,12 @@ section.group.hide{display:none}
       <!-- /hub#tool (singular) is a documented shorthand; keep it as an alias
            of #tools so the browser lands on the same heading for both forms. -->
       <span id="tool" aria-hidden="true"></span>
-      <div class="vtTitle" id="tools">เครื่องมือทั้งหมด</div>
-      <div class="vtSub">ทุกหน้าและทุกเครื่องมือของระบบในที่เดียว — ค้นหาได้ด้านล่าง · คลิกการ์ดเพื่อเปิด · หัวข้อนี้คือปลายทางของ <code>/hub#tools</code></div>
+      <div class="vtTitle" id="tools">All tools</div>
+      <div class="vtSub">every page and tool of the system in one place — search below · click a card to open · this heading is the target of <code>/hub#tools</code></div>
       <div class="vhchips">
-        <span class="vhchip"><b>3</b> มุมมอง</span>
-        <span class="vhchip">กด <b>/</b> เพื่อค้นหา</span>
-        <span class="vhchip">เปิดจาก LAN ได้ทันที · ไม่ต้องใช้ token</span>
+        <span class="vhchip"><b>3</b> views</span>
+        <span class="vhchip">press <b>/</b> to search</span>
+        <span class="vhchip">open from LAN instantly · no token needed</span>
       </div>
     </div>
   </div>
@@ -459,7 +470,7 @@ section.group.hide{display:none}
   <div id="findRow">
     <div class="fwrap">
       <span class="fico" aria-hidden="true">⌕</span>
-      <input id="findBox" type="text" placeholder="ค้นหาหน้า / search pages — name · path · description" autocomplete="off">
+      <input id="findBox" type="text" placeholder="search pages — name · path · description" autocomplete="off">
       <span id="findCount"></span>
       <span class="kbd">/</span>
     </div>
@@ -471,10 +482,10 @@ section.group.hide{display:none}
       <div id="navLinks"></div>
       <div class="sep"></div>
       <div class="cap">quick</div>
-      <a class="mini" href="/guide">guide · คู่มือ 16 บท</a>
-      <a class="mini" href="/docs-manual">docs · คู่มือ API</a>
-      <a class="mini" href="/pages/showcase-admin.html">showcase · จัดการหมวดด้วยคน</a>
-      <a class="mini" href="/#account" data-sara-account="1">account · login / token ของฉัน</a>
+      <a class="mini" href="/guide">guide · 16 chapters</a>
+      <a class="mini" href="/docs-manual">docs · API manual</a>
+      <a class="mini" href="/pages/showcase-admin.html">showcase · manage sections by hand</a>
+      <a class="mini" href="/#account" data-sara-account="1">account · login / my token</a>
     </aside>
     <div id="scrim"></div>
     <main id="groups"></main>
@@ -488,27 +499,27 @@ section.group.hide{display:none}
       <div>
         <div class="vhkick"><i></i>wsl · airflow-api</div>
         <div class="vtTitle" id="viewAirflowTitle">Airflow</div>
-        <div class="vtSub">portal<span data-host></span> เชื่อม Airflow ผ่าน <code>/airflow-api/*</code> → <code>127.0.0.1:8091</code> (WSL)</div>
+        <div class="vtSub">portal<span data-host></span> reaches Airflow through <code>/airflow-api/*</code> → <code>127.0.0.1:8091</code> (WSL)</div>
       </div>
       <span class="pill" id="afPill">checking…</span>
     </div>
     <div class="panelRow">
       <a class="panel" href="/airflow">
         <span class="pt">Airflow</span>
-        <span class="pd">UI · board · toolkit · control · showcase รวมใน tab เดียว</span>
+        <span class="pd">UI · board · toolkit · control · showcase — all in one tab</span>
       </a>
       <a class="panel" href="/airflow-showcase">
         <span class="pt">DAG Showcase</span>
-        <span class="pd">DAG จริงจาก dags/ · จำลองการรัน · มี Tools ซ่อม/รัน</span>
+        <span class="pd">real DAGs from dags/ · simulated runs · repair and run tools</span>
       </a>
       <a class="panel" href="/airflow-ui/" target="_blank" rel="noopener">
-        <span class="pt">เปิดตรง 8091</span>
-        <span class="pd">ข้าม portal ไปหน้า Airflow ตรง ๆ (ต้องรันอยู่)</span>
+        <span class="pt">Open 8091 direct</span>
+        <span class="pd">bypass the portal to Airflow itself (must be running)</span>
       </a>
     </div>
     <div class="noteBox">
-      <b>หมายเหตุเรื่องพอร์ต</b> — ตัวที่ portal ใช้จริงคือ <b>8091</b> (WSL)
-      ส่วน <b>8081</b> เป็น Airflow ฝั่ง Windows ที่ <code>airflow_migration_project\.venv</code> ซึ่งแยก AIRFLOW_HOME และมี 0 DAG — ไม่ต้องยิงไปที่นั่น
+      <b>Port note</b> — the one the portal really uses is <b>8091</b> (WSL)
+      while <b>8081</b> is the Windows-side Airflow at <code>airflow_migration_project\.venv</code>, which has its own AIRFLOW_HOME and 0 DAGs — do not send traffic there
     </div>
   </div>
 
@@ -517,15 +528,15 @@ section.group.hide{display:none}
       <div>
         <div class="vhkick"><i></i>server control</div>
         <div class="vtTitle" id="viewDevTitle">Dev · servers</div>
-        <div class="vtSub">คำสั่งและสถานะเซิร์ฟเวอร์ทั้งชุด — เปิดจาก LAN ได้เลย</div>
+        <div class="vtSub">commands and status for the whole server set — open straight from LAN</div>
       </div>
       <span class="pill" id="devPill">—</span>
     </div>
     <div class="panelRow">
       <a class="panel" href="/ops"><span class="pt">Ops</span><span class="pd">servers · restart · run PS1/JS · GS · MS · skills · mail</span></a>
-      <a class="panel" href="/console"><span class="pt">Console</span><span class="pd">8 แท็บ + log stream</span></a>
+      <a class="panel" href="/console"><span class="pt">Console</span><span class="pd">8 tabs + log stream</span></a>
       <a class="panel" href="/dev"><span class="pt">Dev Console</span><span class="pd">scan · certify · multi-dim · rebuild</span></a>
-      <a class="panel" href="/stack"><span class="pt">Stack</span><span class="pd">GS + MS + PS1 รวม · search · network</span></a>
+      <a class="panel" href="/stack"><span class="pt">Stack</span><span class="pd">GS + MS + PS1 combined · search · network</span></a>
       <a class="panel" href="/system"><span class="pt">System</span><span class="pd">health · skills · inventory · activity</span></a>
       <a class="panel" href="/tools"><span class="pt">Tools</span><span class="pd">ports · logs · security scan</span></a>
     </div>
@@ -559,7 +570,7 @@ function href(p){
 function icon(key){
   try { if (window.ICO && ICO[key]) return ICO[key]; } catch(e){}
   try { if (window.SI && SI[key]) return SI[key]; } catch(e){}
-  return 'ว·';
+  return '•';
 }
 function badge(access){
   /* every card is open now — the old lan/open/token labels are retired */
@@ -589,7 +600,7 @@ const HEADINGS = {
   "/ftp":"SARAX-FTP — Remote File Control",
   "/ide":"SARA IDE — Code Studio",
   "/codex":"SARAX-CODEX — Multi-Language Editor",
-  "/vscode":"VS Code — วัดจริง + GitKraken · extensions · workspace · API panel",
+  "/vscode":"VS Code — extensions + GitKraken · workspace · API panel",
   "/vscode#live":"VS Code LIVE - localhost loopback 127.0.0.1:8090 / real-machine storage",
   "/opencodemini":"whatisthismini — every tool, one screen (alias of /whatisthismini)",
   "/vpn":"VPN (Tailscale)",
@@ -616,8 +627,8 @@ const HEADINGS = {
   "/dashboard":"Dashboard",
   "/botflow":"BOTFLOW — Sara Infinity",
   "/visit":"VISIT PAGE — enter home",
-  "/guide":"GUIDE — วิธีใช้งาน / How to use",
-  "/docs-manual":"คู่มือ API",
+  "/guide":"GUIDE — how to use",
+  "/docs-manual":"API manual",
   "/bugs":"Bugs — Sara Local",
   "/portal":"Portal — User Data"
 };
@@ -631,19 +642,21 @@ function card(key, name, path, desc, access){
 }
 
 const SLIDES = [
-  { kick: 'server control', h: 'Ops Dashboard', p: 'Servers · restart · GS · run PS1/JS · MS · Skills · Mail gateway — ดูและสั่งทุกเซิร์ฟเวอร์จากหน้าเดียว', href: '/ops', go: 'open /ops' },
-  { kick: 'documentation', h: 'Guide วิธีใช้งาน', p: 'คู่มือ TH/EN 16 บท — access · tools · maintainer commands · endpoint table · ops dashboards', href: '/guide', go: 'open guide' },
-  { kick: 'ai agent', h: 'opencode gateway', p: 'Sessions · chat · bot 3-pane · tools · โมเดลฟรี space bunny (โควตาต่อช่วงเวลา ไม่ใช่ unlimited)', href: '/assistant/opencode', go: 'open opencode' },
+  { kick: 'server control', h: 'Ops Dashboard', p: 'Servers · restart · GS · run PS1/JS · MS · Skills · Mail gateway — see and command every server from one page', href: '/ops', go: 'open /ops' },
+  { kick: 'documentation', h: 'Guide', p: 'TH/EN manual, 16 chapters — access · tools · maintainer commands · endpoint table · ops dashboards', href: '/guide', go: 'open guide' },
+  { kick: 'ai agent', h: 'opencode gateway', p: 'Sessions · chat · bot 3-pane · tools · free space bunny model (quota per time window, not unlimited)', href: '/assistant/opencode', go: 'open opencode' },
   { kick: 'network', h: 'Mail gateway', p: 'Inbox · outbox · local accounts · outbound relay + inbound status + public IP', href: '/mail', go: 'open mail' }
 ];
 
 const GROUPS = [
   { id: 'status', title: 'Status & dashboards', icon: 'cpu', color: 'var(--cyan)', cards: [
     card('cpu','Ops Dashboard','/ops','servers · gs · run ps/js · skills · mail','token'),
+    card('layers','Work Atlas','/hub/showcase/work_atlas','work · tasks · systems · projects atlas','token'),
     card('terminal','Server Console','/console','gs · ps1 · ms · chocolate + skills + F: + stream','token'),
     card('target','Stack','/stack','GS + MS + PS1 · search · network · links','token'),
     card('cpu','System Dashboard','/system','health · skills · inventory · activity','token'),
     card('tools','Ops Toolbox','/tools','health · ports · scan · logs','token'),
+    card('wifi','SMB / smbd','/smbd','SMB circuit · live status · run system checks','open'),
     card('bug','Security Scan','/security-scan','malware + tracker sweep · auto-repair','token'),
     card('check','HTML Check','/htmlcheck','AI html check · auto-fix','token'),
     card('clock','Check History','/htmlcheck/history','auto-fix log · past runs','token'),
@@ -651,16 +664,16 @@ const GROUPS = [
     card('clock','Online Time','/time','triple TZ live · UTC-5 · UTC-4 · UTC+7','token')
   ]},
   { id: 'ai', title: 'AI & chat', icon: 'spark', color: 'var(--purple)', cards: [
-    card('spark','Assistant','/assistant','workbench · chat · models · airflow · 24 panels · เปิด /assistant/chat ได้ตรง ๆ','open'),
+    card('spark','Assistant','/assistant','workbench · chat · models · airflow · 24 panels · open /assistant/chat directly','open'),
     card('spark','WhoisThis AI','/whoisthis','token-free chat · avatar · skills memory','token'),
     card('code','opencode','/assistant/opencode','AI agent gateway · sessions · rename · delete','token'),
     card('spark','opencode Chat','/assistant/opencode?tab=chat','agent chat · space bunny free model','token'),
-    card('spark','opencode Bot','/assistant/opencode?tab=sessions','agent bot · 3-pane · tools ครบ · โมเดลฟรี (โควตาต่อช่วงเวลา)','token'),
+    card('spark','opencode Bot','/assistant/opencode?tab=sessions','agent bot · 3-pane · full tools · free model (quota per time window)','token'),
     card('msg','Full Bot Chat','/assistant/opencode?tab=memory','chat · tools · memory · history','token'),
     card('msg','Our Chat','/chat','persistent user ↔ sara log','token'),
     card('msg','ID Chat','/idchat','search ID · DM · image · camera · voice','token'),
     card('wand','Mode Code Chat','/mode-chat','system ops · generate · start · stop','token'),
-    card('msg','resume_chat','/resume-chat','resume opencode + whoisthis + bot + idchat','token'),
+    card('msg','Resume Chat','/resume-chat','resume opencode + whoisthis + bot + idchat','token'),
     card('code','Code Gallery','/codegallery','snippets · classify · flash · send to AI','token')
   ]},
   { id: 'aimodels', title: 'AI & Models', icon: 'spark', color: 'var(--accent2)', cards: [
@@ -691,8 +704,8 @@ const GROUPS = [
     card('debug','Dev Console','/dev','scan · certify · multi-dim · GS+PS1 rebuild','token'),
     card('layers','Bot Memory','/memory','bot key-value store','token'),
     card('layers','TodoData','/tododata','+1%/day progress · ~2 months · PC check','token'),
-    card('flow','Airflow','/airflow','UI · board · toolkit · control · showcase รวมใน tab เดียว · 127.0.0.1:8091','open'),
-    card('flow','DAG Showcase','/airflow-showcase','DAG จริงจาก dags/ · จำลองการรัน','token')
+    card('flow','Airflow','/airflow','UI · board · toolkit · control · showcase in one tab · 127.0.0.1:8091','open'),
+    card('flow','DAG Showcase','/airflow-showcase','real DAGs from dags/ · simulated runs','token')
   ]},
   { id: 'media', title: 'Mail & media', icon: 'mail', color: 'var(--pink)', cards: [
     card('mail','Mail','/mail','inbox · outbox · local accounts · gateway','token'),
@@ -704,10 +717,10 @@ const GROUPS = [
     card('globe','Visit','/visit','public entry gate','open')
   ]},
   { id: 'docs', title: 'Docs & links', icon: 'book', color: 'var(--accent2)', cards: [
-    card('book','Guide วิธีใช้งาน','/guide','manual TH/EN · 16 บท · maintainer','token'),
-    card('globe','API Manual','/docs-manual','คู่มืออ่านง่าย · 34 กลุ่ม','open'),
+    card('book','Guide','/guide','manual TH/EN · 16 chapters · maintainer','token'),
+    card('globe','API Manual','/docs-manual','easy-to-read manual · 34 groups','open'),
     card('info','whatisthis','/','home · clocks · modules · live board','open'),
-    card('key','My Account','/#account','login · token ของฉัน','mine'),
+    card('key','My Account','/#account','login · my tokens','mine'),
     card('key','Profile','/profile','account - tokens - providers','token')]},
   { id: 'system', title: 'System & Infra', icon: 'cpu', color: 'var(--cyan)', cards: [
     card('bug','Bugs Tracker','/bugs','view · filter · manage bugs','lan'),
@@ -720,21 +733,22 @@ const GROUPS = [
     card('lock','Create Token','/create-token','create web token','lan'),
     card('book','Docs Manual','/docs-manual','manual · 34 groups','open')
   ]},
-  /* ระบบ LAN — ทุกหน้าที่พูดถึงเครือข่ายของเครื่องนี้: ทางเข้าจาก LAN/อินเทอร์เน็ต,
-     tailnet, สแกนพอร์ต/ความปลอดภัย, VM ฝั่ง LAN และคู่มือที่เกี่ยวข้อง.
-     id ต้องไม่ซ้ำกับกลุ่มอื่น (ดู comment กลุ่ม mediatools) — /hub#g-lan ผูกกับ id นี้
-     และ /api/hub/run จะเดินทุกการ์ดในกลุ่มนี้ด้วย GET จริง จึงต้องชี้เฉพาะ path
-     ที่ตอบ 2xx และผ่าน safePath (ไม่มีจุด / query / เครื่องหมายวรรคตอน) */
-  { id: 'lan', title: 'ระบบ LAN · Network', icon: 'wifi', color: 'var(--cyan)', cards: [
-    card('wifi','ตาราง IP มาตรฐาน','/ipmap','ทุก IP จริงของเครื่อง · ping สด · ไฟล์อ้างอิง','open'),
-    card('wifi','VPN Tailscale','/vpn','tailnet · peers · เข้า portal จากที่ไหนก็ได้','token'),
+  /* LAN group — every page that talks about this machine's network: entries from
+     LAN/internet, tailnet, port/security scans, the LAN-side VM and the related
+     guides. The id must not collide with another group (see the mediatools
+     comment) — /hub#g-lan binds to this id and /api/hub/run walks every card in
+     it with a real GET, so it must point only at paths that answer 2xx and pass
+     safePath (no dot / query / punctuation) */
+  { id: 'lan', title: 'LAN · Network', icon: 'wifi', color: 'var(--cyan)', cards: [
+    card('wifi','Standard IP table','/ipmap','every real IP of the machine · live ping · reference files','open'),
+    card('wifi','VPN Tailscale','/vpn','tailnet · peers · reach the portal from anywhere','token'),
     card('target','Stack · network','/stack','GS + MS + PS1 · search · network · links','token'),
     card('tools','Ops Toolbox','/tools','health · ports · portscan · logs','token'),
     card('check','Security Scan','/security-scan','malware + tracker sweep · auto-repair','token'),
-    card('cpu','VM & Mint','/vmmint','Mint VM บน LAN · status · space · templates','token'),
-    card('lock','Create Token','/create-token','LAN ฟรี · จากอินเทอร์เน็ตต้องมี token','lan'),
-    card('book','คู่มือเข้าใช้ portal','/guide/access','บท 3 · LAN · Internet · token','open'),
-    card('book','คู่มือ VPN','/guide/vpn','บท 18 · Tailscale · tailnet','open')
+    card('cpu','VM & Mint','/vmmint','Mint VM on the LAN · status · space · templates','token'),
+    card('lock','Create Token','/create-token','free from LAN · internet access needs a token','lan'),
+    card('book','Portal access guide','/guide/access','chapter 3 · LAN · Internet · token','open'),
+    card('book','VPN guide','/guide/vpn','chapter 18 · Tailscale · tailnet','open')
   ]},
   /* Second media group: id must be unique. Two sections shared id=g-media, so
      a deep link always landed on the first one and the second was unreachable. */
@@ -743,11 +757,11 @@ const GROUPS = [
     card('msg','Resume Chat','/resume-chat','reopen the last session of opencode · whoisthis · bot · idchat','token'),
     card('spark','WhoisThis','/whatisthis','whoisthis AI page','token'),
     card('spark','whatisthismini','/whatisthismini','whatisthis mini page','token'),
-    card('layers','Work','/work','work files','token'),
-    card('layers','Workfiles','/workfiles','work files browser','token'),
-    card('clock','Shifts','/shifts','shifts','token'),
-    card('book','Truth','/truth','truth page','token'),
-    card('book','Wlog','/wlog','wlog page','token'),
+    card('layers','Work','/work','work activity · busiest days · by shift','token'),
+    card('layers','Workfiles','/workfiles','work files browser · folders + files','token'),
+    card('clock','Shifts','/shifts','daily log · four-shift records · bot entries','token'),
+    card('book','Truth','/truth','truth log · notes API · buckets + notifications','token'),
+    card('book','Wlog','/wlog','work log · day-by-day entries','token'),
     card('msg','MS Server','/ms','Mode Chat :8022','token'),
     card('terminal','PS1 Server','/ps1','PowerShell automation','token'),
     card('rocket','GS Server','/gs-server','GCS deploy pipeline','token')
@@ -756,14 +770,14 @@ const GROUPS = [
      Measured 2026-11-05: 77 single-segment GET routes answer on :80 — 72 with
      2xx and 5 with a 302 to a working target, 0 dead. This group is what makes
      that reachable from /hub#tools instead of only from the route table. */
-  { id: 'local80', title: 'Localhost:80 — หน้าที่เหลือบน portal', icon: 'globe', color: 'var(--green)', cards: [
-    card('spark','opencodemini','/opencodemini','whatisthismini อีกชื่อ · probe 6/6 measured','token'),
+  { id: 'local80', title: 'Localhost:80 — remaining portal pages', icon: 'globe', color: 'var(--green)', cards: [
+    card('spark','opencodemini','/opencodemini','another name for whatisthismini · probe 6/6 measured','token'),
     card('flow','Airflow Board','/airflow-board','status · DAGs · pools · import errors','token'),
     card('flow','Airflow Toolkit','/airflow-toolkit','version · migration scan · DagBag load','token'),
     card('book','API Docs','/api-docs','API index · Sara Local','open'),
     card('db','API DB (new)','/api-db','api-db route · db browser','token'),
     card('key','Providers','/providers','provider tokens · SARA-INFINITY','token'),
-    card('globe','VPN Tailscale','/vpn','VPN status','token'),
+    card('globe','VPN Tailscale','/vpn','tailnet · peers · reach the portal from anywhere','token'),
     card('msg','Stimming','/stimming','bot output streams display','token'),
     card('clock','Clock','/clock','time page alias · triple TZ','token'),
     card('clock','Daily Timestamp','/daily-timestamp','anchor 23:30 UTC+7 alias','token'),
@@ -777,7 +791,7 @@ const GROUPS = [
     card('folderPlus','E: (alt)','/e','estore alias · local drive','token'),
     card('hub','Hub (self)','/hub','this page · SARA hub','open'),
     card('hub','All-in-one','/mixed','302 → /hub · combined view','open'),
-    card('hub','All (alt)','/all','302 → /hub','open'),
+    card('hub','All (alt)','/all','all pages alias · 302 → /hub','open'),
     card('hub','Docs (alt)','/docs','302 → /guide','open'),
     card('hub','Hub Old','/hub-old','302 → /hub · retired','open')
   ]}
@@ -1083,7 +1097,7 @@ const GROUPS = [
     var host = document.getElementById('stats');
     if (!host) return;
     var b = document.createElement('button');
-    b.textContent = '▶ ไล่ทำงานทุก group';
+    b.textContent = '▶ walk every group';
     b.title = 'Walk every group and card on /hub with a real HTTP probe';
     b.style.cssText = 'margin-left:10px;padding:5px 10px;border:1px solid #3d4756;border-radius:6px;background:#1f6feb;color:#fff;cursor:pointer;font:inherit';
     b.onclick = function () { window.hubRun(); };

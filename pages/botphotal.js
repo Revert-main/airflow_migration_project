@@ -2688,7 +2688,7 @@ async function abortRun() {
             '<button type="button" data-t="memory">memory</button></div>' +
             '<div class="tlist" id="bjToolList"><div class="tnote">กำลังโหลด catalog จาก /assistant…</div></div>' +
             '<div class="tmem"><input id="bjMemIn" maxlength="220" placeholder="ให้หนูจำไว้ว่า…" />' +
-            '<button id="bjMemAdd" type="button">จำ</button>' +
+            '<button id="bjMemAdd" type="button">จำไว้</button>' +
             '<button id="bjMemClear" type="button" title="ล้างความจำที่เรียนรู้ไว้">ล้าง</button></div></div>' +
             '<div id="bjChatView" style="display:flex;flex-direction:column;flex:1;min-height:0">' +
             '<div id="bjBody"><div id="bjMsgs"></div>' +

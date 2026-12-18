@@ -57,4 +57,4 @@ const Q = process.argv[3] || 'worker_concurrency อยู่ไฟล์ไห�
     await browser.close();
 })().catch(e => { console.error('failed: ' + e.message); process.exit(2); });
 
-// time: real 2026-12-11T07:27:45.078Z  |  warped 2026-12-11T07:27:46.932Z (+00:00:01.223)  |  5.0x  |  saved 1.223s  |  real 00:00:00.611  |  modelled 00:00:01.834  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.617Z  |  warped 2026-12-16T04:04:32.187Z (+00:00:17.354)  |  5.0x  |  saved 17.354s  |  real 00:00:08.677  |  modelled 00:00:26.031  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

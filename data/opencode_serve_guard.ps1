@@ -65,4 +65,4 @@ if (Get-NetTCPConnection -State Listen -LocalPort 4096 -ErrorAction SilentlyCont
     Add-Content -Path $log -Value ("{0} started serve --port 4096" -f (Get-Date -Format o))
 }
 
-# time: real 2026-12-11T07:27:44.829Z  |  warped 2026-12-11T07:27:46.186Z (+00:00:00.726)  |  5.0x  |  saved 0.726s  |  real 00:00:00.362  |  modelled 00:00:01.088  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.016Z  |  warped 2026-12-16T04:04:30.384Z (+00:00:16.152)  |  5.0x  |  saved 16.152s  |  real 00:00:08.076  |  modelled 00:00:24.228  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -45,4 +45,4 @@ $sv = 'F:\Users\User\airflow_migration_project\chocolate_server\server.cjs'
 $ln2 = Select-String -LiteralPath $sv -Pattern 'OPENCODE_MODEL_ID|flint-40b|space-bunny' | Select-Object -First 6
 foreach ($l in $ln2) { '   server.cjs:{0}  {1}' -f $l.LineNumber, ($l.Line.Trim().Substring(0, [math]::Min(120, $l.Line.Trim().Length))) }
 
-# time: real 2026-12-11T07:27:44.696Z  |  warped 2026-12-11T07:27:45.786Z (+00:00:00.459)  |  5.0x  |  saved 0.459s  |  real 00:00:00.229  |  modelled 00:00:00.688  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:04.512Z  |  warped 2026-12-16T04:04:25.872Z (+00:00:13.144)  |  5.0x  |  saved 13.144s  |  real 00:00:06.572  |  modelled 00:00:19.716  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

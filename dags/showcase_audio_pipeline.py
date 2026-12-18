@@ -59,13 +59,14 @@ TONE_HZ = 440
 
 
 def _win(path: Path) -> str:
+    """A WSL path as a Windows exe sees it: /mnt/<drive>/... -> <drive>:\\...
+
+    Any drive, not a hardcoded c/f/e list -- the same generic form as
+    infinity_ps_opencode_schedule_dag._win.
+    """
     text = str(path)
-    if text.startswith("/mnt/c/"):
-        return "C:" + text[len("/mnt/c"):].replace("/", "\\")
-    if text.startswith("/mnt/f/"):
-        return "F:" + text[len("/mnt/f"):].replace("/", "\\")
-    if text.startswith("/mnt/e/"):
-        return "E:" + text[len("/mnt/e"):].replace("/", "\\")
+    if len(text) > 6 and text[:5] == "/mnt/" and text[6] == "/" and text[5].isalpha():
+        return text[5].upper() + ":" + text[6:].replace("/", "\\")
     return text
 
 

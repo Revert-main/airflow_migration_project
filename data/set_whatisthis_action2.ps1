@@ -4,4 +4,4 @@ Start-Sleep -Seconds 6
 "state: " + (Get-ScheduledTask -TaskName 'whatisthis').State
 "actions: " + ((Get-ScheduledTask -TaskName 'whatisthis').Actions | ForEach-Object { $_.Execute + ' ' + $_.Arguments }) | Out-String
 
-# time: real 2026-12-11T07:27:44.907Z  |  warped 2026-12-11T07:27:46.421Z (+00:00:00.883)  |  5.0x  |  saved 0.883s  |  real 00:00:00.440  |  modelled 00:00:01.323  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.140Z  |  warped 2026-12-16T04:04:30.757Z (+00:00:16.401)  |  5.0x  |  saved 16.401s  |  real 00:00:08.200  |  modelled 00:00:24.601  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -54,8 +54,29 @@ if (-not $DryRun -and -not $Status) {
 }
 
 $ErrorActionPreference = 'Continue'
-$Project = 'F:\Users\User\airflow_migration_project'
+# Roots are RESOLVED, not hardcoded: the project and the trio (screensys /
+# duo / firefox-mcp) have flip-flopped C: <-> F: repeatedly, and drive letters
+# differ per Windows install on this machine (measured 2026-12-18 evening:
+# project + Python314 live on C:, the trio only on F: -- the opposite of that
+# morning's note). A launcher with a fixed letter breaks every time the letters
+# move; resolving at start survives any layout.
+# History: 2026-12-17 the F: project had no .venv/start_all.ps1 and was not
+# writable by BUILTIN\Users while the C: copy held every source, and the
+# scheduled tasks (choco-restart, SaraInfinity-StartAll) invoke the C: copy.
+function Resolve-Dir([string[]]$candidates, [string]$probeFile) {
+    foreach ($c in $candidates) { if (Test-Path (Join-Path $c $probeFile)) { return $c } }
+    return $candidates[0]
+}
+function Resolve-File([string[]]$candidates) {
+    foreach ($c in $candidates) { if (Test-Path $c) { return $c } }
+    return $candidates[0]
+}
+$Project = Resolve-Dir @('C:\Users\User\airflow_migration_project', 'F:\Users\User\airflow_migration_project') 'chocolate_server\server.cjs'
 $VenvPy  = Join-Path $Project '.venv\Scripts\python.exe'
+$Py314   = Resolve-File @('C:\Python314\python.exe', 'F:\Python314\python.exe')
+$ScreensysDir = Resolve-Dir @('C:\screensys', 'F:\screensys') 'screensys.py'
+$DuoDir       = Resolve-Dir @('C:\duo', 'F:\duo') 'http_server.py'
+$FirefoxDir   = Resolve-Dir @('C:\firefox-mcp', 'F:\firefox-mcp') 'firefox_http.py'
 $NodeExe = 'C:\Program Files\nodejs\node.exe'
 $LogDir  = Join-Path $Project 'logs'
 New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
@@ -131,6 +152,18 @@ $Services = @(
         Note    = 'auto runner control panel, LAN bind since 2026-10-16'
     }
     @{
+        Name    = 'screensys'
+        Port    = 8097
+        Url     = 'http://127.0.0.1:8097/status'
+        Exe     = $Py314
+        # The trio screensys / duo / firefox-mcp flips C: <-> F: between boots
+        # (measured 2026-12-18 evening: only F:\screensys exists; that morning's
+        # note said the opposite). $ScreensysDir / $Py314 resolve at start above.
+        Args    = (Join-Path $ScreensysDir 'screensys.py')
+        Dir     = $ScreensysDir
+        Note    = 'duo eyes/hands transport; added 2026-12-12 after a port audit found it in neither this launcher nor the watchdog, so :8097 died silently. Interpreter $Py314 resolves C: then F: at start (measured 2026-12-18: C:\Python314 runs 3.14.7, F:\Python314 gone).'
+    }
+    @{
         Name    = 'vscode-page-8095'
         Port    = 8095
         Url     = 'http://127.0.0.1:8095/healthz'
@@ -145,7 +178,7 @@ $Services = @(
                 # never self-heal. Reclaim only when the health answer is absent.
                 $healthy = $false
                 try {
-                    $h = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 3 -ErrorAction Stop
+                    $h = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 15 -ErrorAction Stop
                     $healthy = ($h.StatusCode -eq 200)
                 } catch { $healthy = $false }
                 if ($healthy) {
@@ -184,12 +217,29 @@ $Services = @(
             $live = @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
                       Where-Object { $_.CommandLine -match 'uvicorn\s+api\.server:(app|create_app)' -and $_.CommandLine -match '8192' })
             if ($live.Count -gt 0) {
-                Say ("  wtagent: already running (pid {0}) -- not starting another" -f (($live | ForEach-Object { $_.ProcessId }) -join ','))
-                return
+                # Existence is not readiness (same lesson as vscode-page-8095
+                # above): measured 2026-12-14, a uvicorn copy held :8192 with
+                # 23 established connections queued and never answered
+                # /health, while this block kept returning "already running"
+                # on every pass, so the watchdog could never heal it. Probe
+                # the health URL; reclaim only when the answer is absent.
+                $healthy = $false
+                try {
+                    $h = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 30 -ErrorAction Stop
+                    $healthy = ($h.StatusCode -eq 200)
+                } catch { $healthy = $false }
+                if ($healthy) {
+                    Say ("  wtagent: already running (pid {0}) -- not starting another" -f (($live | ForEach-Object { $_.ProcessId }) -join ','))
+                    return
+                }
+                Say ("  wtagent: reclaiming non-answering pid(s) {0}" -f (($live | ForEach-Object { $_.ProcessId }) -join ','))
+                foreach ($proc in $live) { Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue }
+                $freeUntil = (Get-Date).AddSeconds(10)
+                while ((Get-Date) -lt $freeUntil -and (Port-InUse $svc.Port)) { Start-Sleep -Milliseconds 300 }
             }
-            $wd = 'D:\part2\thiscode_agent'
+            $wd = Join-Path $Project 'thiscode_agent'
             if (-not (Test-Path (Join-Path $wd 'api\server.py'))) {
-                Say '  wtagent: backend source missing at D:\part2\thiscode_agent'
+                Say ("  wtagent: backend source missing at {0}" -f $wd)
                 return
             }
             $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -204,28 +254,29 @@ $Services = @(
         Name    = 'duo-http'
         Port    = 8193
         Url     = 'http://127.0.0.1:8193/health'
-        # UP-0008: the 20 duo tools used to live only in a stdio child of
+        # UP-0008: the duo tools (20 then, 26 now) used to live only in a stdio child of
         # opencode serve, so they died with that session. This is a thin HTTP
         # front over the SAME HANDLERS table in C:\duo\mcp\server.py -- no tool
         # logic is copied here. System Python is enough: both files are pure
         # standard library, and the watchdog now owns recovery for both.
-        Exe     = 'F:\Python314\python.exe'
-        Args    = 'C:\duo\http_server.py'
-        Dir     = 'C:\duo'
-        Note    = 'long-lived HTTP front for the 20 duo MCP tools (loopback only)'
+        Exe     = $Py314
+        Args    = (Join-Path $DuoDir 'http_server.py')
+        Dir     = $DuoDir
+        Note    = 'long-lived HTTP front for the 26 duo MCP tools (loopback only)'
     }
     @{
         Name    = 'firefox-http'
         Port    = 8194
         Url     = 'http://127.0.0.1:8194/health'
         # Same pattern as duo-http above (UP-0008): thin HTTP front over the
-        # SAME HANDLERS table in C:\firefox-mcp\firefox_mcp.py, so the portal
-        # (Sara Modal) can call the firefox-launcher tools without owning an
-        # opencode session. paramiko lives in F:\Python314 and is imported
+        # SAME HANDLERS table in the live firefox-mcp dir (resolved $FirefoxDir,
+        # measured 2026-12-18 evening: F: side only), so the portal (Sara Modal)
+        # can call the firefox-launcher tools without owning an opencode
+        # session. paramiko lives in the $Py314 interpreter and is imported
         # lazily on the Mint path only.
-        Exe     = 'F:\Python314\python.exe'
-        Args    = 'C:\firefox-mcp\firefox_http.py'
-        Dir     = 'C:\firefox-mcp'
+        Exe     = $Py314
+        Args    = (Join-Path $FirefoxDir 'firefox_http.py')
+        Dir     = $FirefoxDir
         Note    = 'long-lived HTTP front for the 3 firefox-launcher MCP tools (loopback only)'
     }
     @{
@@ -239,7 +290,9 @@ $Services = @(
         # fixed it once; putting it in the one service table makes the watchdog
         # own recovery like every other dependency.
         Start   = {
-            $exe = 'C:\Users\This-Project\AppData\Roaming\npm\node_modules\@opencode\cli\bin\opencode.exe'
+            # The npm install moved with the account: This-Project no longer has
+            # a profile, so the running gateway (measured pid 772) is under User.
+            $exe = 'C:\Users\User\AppData\Roaming\npm\node_modules\@opencode\cli\bin\opencode.exe'
             if (-not (Test-Path $exe)) {
                 Say '  opencode-gateway: cannot start, opencode.exe is missing'
                 return
@@ -302,8 +355,23 @@ $Services = @(
             $live = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
                       Where-Object { $_.CommandLine -match 'https_443_proxy\.cjs' })
             if ($live.Count -gt 0) {
-                Say ("  https-443: proxy already running (pid {0}) -- not starting another" -f (($live | ForEach-Object { $_.ProcessId }) -join ','))
-                return
+                # Existence is not readiness (same lesson as vscode-page-8095
+                # and wtagent): measured 2026-12-14, a proxy copy held :443
+                # fully paged out and never answered __https_health while
+                # this block kept returning "already running" every pass.
+                $healthy = $false
+                try {
+                    $h = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 30 -SkipCertificateCheck -ErrorAction Stop
+                    $healthy = ($h.StatusCode -eq 200)
+                } catch { $healthy = $false }
+                if ($healthy) {
+                    Say ("  https-443: proxy already running (pid {0}) -- not starting another" -f (($live | ForEach-Object { $_.ProcessId }) -join ','))
+                    return
+                }
+                Say ("  https-443: reclaiming non-answering pid(s) {0}" -f (($live | ForEach-Object { $_.ProcessId }) -join ','))
+                foreach ($proc in $live) { Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue }
+                $freeUntil = (Get-Date).AddSeconds(10)
+                while ((Get-Date) -lt $freeUntil -and (Port-InUse $svc.Port)) { Start-Sleep -Milliseconds 300 }
             }
             $script = Join-Path $Project 'chocolate_server\https_443_proxy.cjs'
             $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -316,6 +384,10 @@ $Services = @(
     }
 )
 
+# Probe timeouts 30s (raised from 8s on 2026-12-14, same reason as the
+# watchdog's Test-Url): a slow-but-alive service must not read as not-ready,
+# or Start-ServiceProcess reclaims and kills it. Slowness under memory
+# pressure is not a hang; the boot grace below is the real hang guard.
 function Test-Ready($svc) {
     if ($svc.Name -eq 'cloudflared-tunnel') {
         $live = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
@@ -332,7 +404,16 @@ function Test-Ready($svc) {
     # The duplicate check is on the PROCESS for the same reason the start path uses
     # one: the port is the agent's, not the keeper's.
     if ($svc.Name -eq 'ngrok-tunnel') {
-        $lanOnly = Test-Path (Join-Path $Project 'infinity_memory\lan_only')
+        # LAN-only has two sources, and both must be honoured here or this
+        # service reports DOWN forever. ngrok_tunnel.py lan_only() accepts the
+        # SARA_LAN_ONLY env var OR the infinity_memory\lan_only file; the owner
+        # set the env var (User scope, 2026-10-22) without the file, so the
+        # keeper correctly never starts the agent and :4040 never listens --
+        # while this check, reading only the file, demanded a tunnel that is
+        # closed by design. Measured 2026-12-13: keeper logged "LAN only: the
+        # public tunnel stays closed" and -Status said DOWN in the same minute.
+        $lanOnly = (Test-Path (Join-Path $Project 'infinity_memory\lan_only')) -or
+                   [bool]$env:SARA_LAN_ONLY
         # The keeper process is the service; the agent on :4040 is only its
         # symptom. Judging by the port alone means a DEAD keeper with a still-
         # live agent (ngrok.exe outlives the python that spawned it) reports
@@ -345,7 +426,7 @@ function Test-Ready($svc) {
         if ($live.Count -eq 0) { return $false }
         if ($lanOnly) { return $true }
         try {
-            $r = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 8 -ErrorAction Stop
+            $r = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 30 -ErrorAction Stop
             if ($r.StatusCode -ne 200) { return $false }
             $j = $r.Content | ConvertFrom-Json
             # An agent with no tunnel registered is a tunnel that died: the
@@ -354,16 +435,43 @@ function Test-Ready($svc) {
             return (@($j.tunnels).Count -gt 0)
         } catch { return $false }
     }
+    if ($svc.Name -eq 'opencode-gateway') {
+        # `opencode serve --service` binds a DYNAMIC port, never the 4096 this
+        # service entry declares (measured 2026-12-17: service.json url
+        # http://127.0.0.1:28894, and 4096 had no socket at all). Judging this
+        # service by $svc.Url therefore reports DOWN forever -- and the Start
+        # block, which only runs when Test-Ready failed, then KILLS a perfectly
+        # healthy gateway as "reclaiming non-answering pid". So ask opencode's
+        # own registration file which port it really owns, exactly the way the
+        # chocolate entry already does (start_all.ps1 ~line 636).
+        $regUrl = $null
+        try {
+            $regFile = Join-Path $env:USERPROFILE '.local\state\opencode\service.json'
+            $reg = Get-Content $regFile -Raw -ErrorAction Stop | ConvertFrom-Json
+            if ($reg.url) { $regUrl = $reg.url }
+        } catch { $regUrl = $null }
+        if (-not $regUrl) { return $false }
+        # The pid in service.json must still be alive: a stale registration
+        # file outlives the gateway it describes.
+        try {
+            $regPid = [int]$reg.pid
+            if (-not (Get-Process -Id $regPid -ErrorAction SilentlyContinue)) { return $false }
+        } catch { return $false }
+        try {
+            $r = Invoke-WebRequest -Uri $regUrl -UseBasicParsing -TimeoutSec 15 -ErrorAction Stop
+            return ($r.StatusCode -eq 200)
+        } catch { return $false }
+    }
     if ($svc.Name -eq 'https-443') {
         # Self-signed cert by design (see the service entry): the check must
         # skip validation or every pass reports a healthy proxy as DOWN.
         try {
-            $r = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 8 -SkipCertificateCheck -ErrorAction Stop
+            $r = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 30 -SkipCertificateCheck -ErrorAction Stop
             return ($r.StatusCode -eq 200 -and $r.Content -match 'https-443')
         } catch { return $false }
     }
     try {
-        $r = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 8 -ErrorAction Stop
+        $r = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 30 -ErrorAction Stop
         return ($r.StatusCode -eq 200)
     } catch { return $false }
 }
@@ -486,15 +594,31 @@ function Start-ServiceProcess($svc) {
         $token = ($svc.Args -split '\s+')[0]
         $conn = Get-NetTCPConnection -State Listen -LocalPort $svc.Port -ErrorAction SilentlyContinue | Select-Object -First 1
         $targets = @()
-        if ($conn -and $conn.OwningProcess) {
+        # Reclaim grace 300s for whatisthis/chocolate (2026-12-14): under RAM
+        # thrash their first health answer takes minutes while the process is
+        # healthy-but-paged-out, and a 90s grace let every manager kill fresh
+        # copies mid-boot forever (measured: standalone launched 05:24:37,
+        # answering, then dead with no error log by 05:27).
+        $graceSec = if ($svc.Name -in 'whatisthis','chocolate') { [Math]::Max($ReadyTimeoutSec, 300) } else { $ReadyTimeoutSec }; if ($conn -and $conn.OwningProcess) {
             $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$($conn.OwningProcess)" -ErrorAction SilentlyContinue
             if ($owner -and $owner.CommandLine -and $owner.CommandLine -match [regex]::Escape($token)) {
+                # Boot grace (added 2026-12-13): a copy younger than the
+                # ready window is still booting (the portal needs ~110 s
+                # under load, whatisthis similar), not hung. Killing it on
+                # every watchdog pass made both flap forever - measured
+                # 2026-12-13: repeated STILL DOWN with death pid 0 while
+                # each fresh copy was murdered mid-boot by the next pass.
+                $ageSec = if ($owner.CreationDate) { ((Get-Date) - $owner.CreationDate).TotalSeconds } else { 9999 }
+                if ($ageSec -lt $graceSec) {
+                    Say ("  {0}: pid {1} still booting (age {2}s < {3}s grace) -- leaving it" -f $svc.Name, $owner.ProcessId, [int]$ageSec, $graceSec)
+                    return
+                }
                 $targets = @($owner)
             }
         }
         if (-not $targets.Count) {
             $targets = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
-                         Where-Object { $_.CommandLine -and $_.CommandLine -match [regex]::Escape($token) })
+                         Where-Object { $_.CommandLine -and $_.CommandLine -match [regex]::Escape($token) -and $_.CreationDate -and ((Get-Date) - $_.CreationDate).TotalSeconds -ge $graceSec })
         }
         foreach ($proc in $targets) {
             Say ("  {0}: reclaiming :{1} from hung pid {2}" -f $svc.Name, $svc.Port, $proc.ProcessId)
@@ -581,12 +705,21 @@ function Start-ServiceProcess($svc) {
     $savedDuoHost = $env:DUO_HTTP_HOST
     if ($svc.Name -eq 'whatisthis') { $env:WT_HOST = '0.0.0.0' }
     if ($svc.Name -eq 'duo-http') {
-        # Duo_map D-03/D-02: token first (owner-only file C:\duo\.duo_http_token,
-        # ACL-restricted, never committed), then the routable bind. If the
-        # token cannot be read the service stays on loopback -- http_server.py
-        # refuses a routable bind without DUO_HTTP_TOKEN (fail closed).
-        $tokFile = 'C:\duo\.duo_http_token'
-        $tok = if (Test-Path $tokFile) { (Get-Content $tokFile -Raw -ErrorAction SilentlyContinue).Trim() } else { '' }
+        # Duo_map D-03/D-02: token first (owner-only file .duo_http_token beside
+        # the live duo dir, ACL-restricted, never committed), then the routable
+        # bind. If the token cannot be read the service stays on loopback --
+        # http_server.py refuses a routable bind without DUO_HTTP_TOKEN (fail
+        # closed). $DuoDir resolves C:/F: at start (measured 2026-12-18: token
+        # only on F:\duo, C:\duo absent).
+        $tokFile = Join-Path $DuoDir '.duo_http_token'
+        # Get-Content returns $null when the owner-only token is unreadable from
+        # this account, and .Trim() on $null throws (measured 2026-12-17). Keep
+        # the fail-closed behaviour: no token -> loopback bind only.
+        $tok = ''
+        if (Test-Path $tokFile) {
+            $raw = Get-Content $tokFile -Raw -ErrorAction SilentlyContinue
+            if ($raw) { $tok = $raw.Trim() }
+        }
         if ($tok) {
             $env:DUO_HTTP_TOKEN = $tok
             $env:DUO_HTTP_HOST = '0.0.0.0'
@@ -686,6 +819,21 @@ if ($wslUp) {
     if ($state -eq 'active') {
         Say '  Ubuntu-26.04  running'
         Say '  airflow       active (http://localhost:8091)'
+        # Snapshot loop guard (added 2026-12-13): /airflow.json reads ONLY
+        # data/airflow_snapshot.json and refuses data older than 120s, so a
+        # dead loop makes the Airflow panel report unreachable while
+        # Airflow itself is healthy (measured: 6h stale, loop gone, no
+        # systemd unit owned it). Detached via wshell.sh run, the designed
+        # restart-safe path; -Status/-DryRun only report, never launch.
+        $snapState = [string](Invoke-Bounded { (& wsl -d Ubuntu-26.04 -e bash -lc "pgrep -f airflow_snapshot_loop.sh >/dev/null && echo RUNNING || echo STOPPED" 2>$null | Out-String) -replace [char]0, '' } 30)
+        if ($snapState.Trim() -eq 'RUNNING') {
+            Say '  snapshot loop running (/airflow.json fresh)'
+        } elseif ($Status -or $DryRun) {
+            Say '  snapshot loop STOPPED -- would relaunch detached (wshell.sh run)' -ForegroundColor Yellow
+        } else {
+            Say '  snapshot loop STOPPED -- relaunching detached (wshell.sh run)' -ForegroundColor Yellow
+            $null = Invoke-Bounded { (& wsl -d Ubuntu-26.04 -e bash -lc "/mnt/c/Users/User/airflow_migration_project/tools/wshell.sh run airflow-snapshot-loop 31536000 /mnt/c/Users/User/airflow_migration_project/tools/airflow_snapshot_loop.sh" 2>$null | Out-String) } 30
+        }
     } else {
         Say '  Ubuntu-26.04  running' 
         Say ("  airflow       unit is '{0}' -- start it with:" -f $(if ($state) { $state } else { 'not answering' })) -ForegroundColor Yellow
@@ -708,6 +856,18 @@ if ($Status) {
     Say '  setup    http://127.0.0.1:8788/setup'
     Say '  music    http://127.0.0.1/ytmusic'
     Say '  watch    .\start_all.ps1 -Status'
+}
+
+# Release the single-instance lock before exiting. The FileStream is only freed
+# by the kernel when the PROCESS exits, but the watchdog runs this script
+# in-process (`& start_all.ps1`), so without an explicit dispose the handle
+# stays alive inside the long-lived watchdog and every later run -- manual,
+# scheduled or watchdog -- fails with "another instance is already running".
+# Measured 2026-12-13: watchdog pid 28080 held the lock for hours while no run
+# was in progress, and the only way out was killing the watchdog.
+if ($LockStream) {
+    try { $LockStream.Dispose() } catch { /* already closed -- nothing to release */ }
+    $LockStream = $null
 }
 
 exit ($(if ($failed.Count) { 1 } else { 0 }))

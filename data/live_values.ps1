@@ -20,4 +20,4 @@ foreach ($p in @(80, 8788, 8022, 5000, 8000, 4040, 4096, 8091)) {
 '=== ngrok url on disk ==='
 (Get-Content 'F:\Users\User\airflow_migration_project\infinity_memory\ngrok_url.json' -Raw | ConvertFrom-Json).url
 
-# time: real 2026-12-11T07:27:44.808Z  |  warped 2026-12-11T07:27:46.122Z (+00:00:00.683)  |  5.0x  |  saved 0.683s  |  real 00:00:00.341  |  modelled 00:00:01.024  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.976Z  |  warped 2026-12-16T04:04:30.265Z (+00:00:16.073)  |  5.0x  |  saved 16.073s  |  real 00:00:08.036  |  modelled 00:00:24.109  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

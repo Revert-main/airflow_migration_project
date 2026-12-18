@@ -22,6 +22,7 @@
 
 const { execFile, exec } = require('child_process');
 const http = require('http');
+const net = require('net');
 const path = require('path');
 const fs = require('fs');
 
@@ -33,10 +34,11 @@ const PROJECT = path.resolve(__dirname, '..', '..');
 const SERVICES = [
     { id: 'chocolate', label: 'Portal', port: 80, url: 'http://127.0.0.1/tools/health', note: 'this page, /control, /hub' },
     { id: 'whatisthis', label: 'Assistant', port: 8788, url: 'http://127.0.0.1:8788/assistant', note: '/assistant and /setup' },
+    { id: 'mint', label: 'Mint VM', port: 8080, url: 'http://192.168.108.128.nip.io:8080/ops.json', note: 'mint whatisthis backend + sessions', timeout: 20000 },
     { id: 'modechat', label: 'Mode Chat', port: 8022, url: 'http://127.0.0.1:8022/api/status', note: 'dev/test/prod/build/staging' },
     { id: 'infapi', label: 'Infinity API', port: 5000, url: 'http://127.0.0.1:5000/status', note: 'the api system' },
     { id: 'ollama', label: 'Ollama', port: 11434, url: 'http://127.0.0.1:11434/api/tags', note: 'local model' },
-    { id: 'airflow', label: 'Airflow', port: 8091, url: 'http://127.0.0.1:8091/api/v2/monitor/health', note: 'WSL2, localhost relay' }
+    { id: 'airflow', label: 'Airflow', port: 8091, url: 'http://127.0.0.1:8091/api/v2/monitor/health', note: 'WSL2, localhost relay', timeout: 10000 }
 ];
 
 /* The boolean is "is this a user unit". Measured 2026-10-28, not assumed:
@@ -82,6 +84,20 @@ const TOOLS = [
     {
         id: 'restartairflow', label: 'Restart Airflow', hint: 'stops and starts all WSL units',
         script: 'restart_airflow_wsl.sh', args: [], timeout: 300000, kind: 'write', wsl: true
+    },
+    {
+        id: 'tunnel-restart', label: 'Restart Airflow tunnel', hint: 'cloudflared quick tunnel (user unit), then re-publishes its URL',
+        script: '', args: [], timeout: 60000, kind: 'write',
+        wslCmd: 'systemctl --user restart airflow-tunnel; sleep 2; systemctl --user is-active airflow-tunnel'
+    },
+    {
+        id: 'smb-doctor', label: 'WSL SMB doctor', hint: 'smbd state, 139/445 listeners, share list via smbclient',
+        script: '', args: [], timeout: 90000, kind: 'read',
+        wslCmd: 'echo "smbd: $(systemctl is-active smbd)"; ss -tln | grep -E ":139|:445" || echo "no 139/445 listener"; smbclient -L 127.0.0.1 -N -p 139 2>&1 | head -20'
+    },
+    {
+        id: 'ops-shift-report', label: 'Push errors / repair work into /shifts', hint: 'collects for real when pressed, then writes a note into today\'s shifts',
+        script: '', args: [], timeout: 120000, kind: 'write', shiftReport: true
     },
     /* ThisCode sync tools */
     {
@@ -157,6 +173,21 @@ const TOOLS = [
         script: 'wsl_restart.ps1', args: [], timeout: 180000, kind: 'write'
     },
     {
+        /* The wedge this panel actually hit on 2026-12-15: timed-out probes leave
+           wsl.exe clients behind, and once enough of them pile up a NEW session
+           cannot attach (WSAETIMEDOUT after ~35 s) while wsl --status and the
+           Airflow relay keep answering -- so every unit reads "unknown" on a box
+           that is actually healthy. Killing only clients older than 5 minutes
+           unwedged it here: probe 35.9 s timeout -> 1.1 s, units active again.
+           Operator button, never automatic: an owner shell younger than 5 min
+           is untouched. */
+        id: 'wsl-unwedge', label: 'Clear stuck wsl.exe (unwedge)', hint: 'kills wsl.exe clients older than 5 min — fixes units reading "unknown"',
+        script: 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe',
+        args: ['-NoProfile', '-Command',
+            "$c=(Get-Date).AddMinutes(-5); $k=0; Get-Process wsl -ErrorAction SilentlyContinue | Where-Object { $_.StartTime -lt $c } | ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue; $k++ }; Write-Output ('killed stale wsl.exe: '+$k)"],
+        timeout: 60000, kind: 'write'
+    },
+    {
         id: 'wsl-shell', label: 'Run command in WSL', hint: 'executes a fixed command in Ubuntu-26.04',
         script: 'wsl -d Ubuntu-26.04 -e bash -lc "uptime; df -h /; free -h"', args: [], timeout: 60000, kind: 'read', wsl: true
     },
@@ -217,9 +248,97 @@ function httpProbe(url, timeoutMs = 6000) {
     });
 }
 
+function httpJson(url, timeoutMs = 15000) {
+    return new Promise((resolve) => {
+        const req = http.get(url, { timeout: timeoutMs }, (res) => {
+            let body = '';
+            res.on('data', d => { body += d; });
+            res.on('end', () => {
+                try { resolve({ ok: res.statusCode === 200, status: res.statusCode, json: JSON.parse(body) }); }
+                catch (e) { resolve({ ok: false, status: res.statusCode, error: 'bad json' }); }
+            });
+        });
+        req.on('timeout', () => { req.destroy(); resolve({ ok: false, status: 0, error: 'timeout' }); });
+        req.on('error', e => resolve({ ok: false, status: 0, error: e.code || e.message }));
+    });
+}
+
+function tcpProbe(port, timeoutMs = 3000) {
+    return new Promise((resolve) => {
+        const sock = net.connect(port, '127.0.0.1');
+        const done = (ok) => { try { sock.destroy(); } catch (e) {} resolve(ok); };
+        sock.setTimeout(timeoutMs);
+        sock.once('connect', () => done(true));
+        sock.once('timeout', () => done(false));
+        sock.once('error', () => done(false));
+    });
+}
+
+function diskInfo(dir) {
+    /* Async with a per-drive timeout: a synchronous statfs on a streaming or
+       cloud mount (G: is Google Drive) blocks the whole portal event loop for
+       seconds (measured 2026-12-13: cold collect 10.7 s -> 67.8 s after the
+       drive list grew). A drive that cannot answer in 2.5 s is reported
+       absent, not waited on. */
+    return new Promise(resolve => {
+        let done = false;
+        const finish = v => { if (!done) { done = true; resolve(v); } };
+        const timer = setTimeout(() => finish(null), 2500);
+        try {
+            if (typeof fs.statfs !== 'function') { clearTimeout(timer); return finish(null); }
+            fs.statfs(dir, (err, s) => {
+                clearTimeout(timer);
+                if (err || !s) return finish(null);
+                const total = Number(s.blocks) * Number(s.bsize);
+                const free = Number(s.bavail) * Number(s.bsize);
+                if (!total) return finish(null);
+                finish({
+                    path: dir,
+                    totalGB: Math.round(total / 1073741824 * 10) / 10,
+                    freeGB: Math.round(free / 1073741824 * 10) / 10,
+                    usedGB: Math.round((total - free) / 1073741824 * 10) / 10
+                });
+            });
+        } catch (e) { clearTimeout(timer); finish(null); }
+    });
+}
+
+function readTunnel() {
+    const candidates = [
+        path.join(PROJECT, 'infinity_memory', 'airflow_url.json'),
+        'F:\\Users\\User\\airflow_migration_project\\infinity_memory\\airflow_url.json'
+    ];
+    for (const f of candidates) {
+        try {
+            const j = JSON.parse(fs.readFileSync(f, 'utf8'));
+            if (!j || !j.url) continue;
+            const ts = j.ts ? Date.parse(j.ts) : NaN;
+            const ageMin = isFinite(ts) ? Math.round((Date.now() - ts) / 60000) : null;
+            return { url: String(j.url), source: j.source || '', ts: j.ts || '', ageMin, stale: ageMin !== null && ageMin > 30, file: f };
+        } catch (e) { /* next candidate */ }
+    }
+    return null;
+}
+
 function sh(cmd, timeoutMs = 20000) {
     return new Promise((resolve) => {
         exec(cmd, { timeout: timeoutMs, windowsHide: true, maxBuffer: 4 * 1024 * 1024 },
+            (err, stdout, stderr) => resolve({
+                out: String(stdout || '').trim(),
+                err: String(stderr || '').trim(),
+                code: err ? (err.code === undefined ? 1 : err.code) : 0
+            }));
+    });
+}
+
+/* argv exec, no shell anywhere in between. The wslCmd tools carry their own
+   double quotes (echo "smbd: $(...)"), and a cmd.exe command string mangles
+   them into "filename syntax is incorrect" (exit 255, measured 2026-12-13 via
+   the smb-doctor button) before wsl.exe ever starts. execFile passes the bash
+   script as one argv element, so only bash parses it. */
+function shFile(file, argv, timeoutMs = 20000) {
+    return new Promise((resolve) => {
+        execFile(file, argv, { timeout: timeoutMs, windowsHide: true, maxBuffer: 4 * 1024 * 1024 },
             (err, stdout, stderr) => resolve({
                 out: String(stdout || '').trim(),
                 err: String(stderr || '').trim(),
@@ -239,7 +358,7 @@ async function wslDistro() {
 async function collect() {
     const services = await Promise.all(SERVICES.map(async (s) => {
         const t0 = Date.now();
-        const r = await httpProbe(s.url);
+        const r = await httpProbe(s.url, s.timeout || 6000);
         return { ...s, up: r.ok, status: r.status, error: r.error || '', ms: Date.now() - t0 };
     }));
 
@@ -249,11 +368,39 @@ async function collect() {
     let units = [];
     let wslFree = null, wslSwap = null;
     let dagsWin = null, dagsWsl = null;
+    let smbd139 = null, smbdState = null, wslSmbShares = null;
 
     if (hasWsl) {
-        const script = WSL_UNITS.map(([n, user]) =>
+        /* `; true` at the end: `systemctl is-active` exits 3 for an inactive unit,
+           so the script's exit code said "probe failed" whenever ANY unit was down,
+           and every unit then reported 'unknown'. 2026-12-13 measured exactly that:
+           airflow-tunnel was inactive and the whole list read unknown. The extra two
+           lines after the units are the WSL SMB doctor: listening sockets on 139
+           (smbd can never bind 445 here - Windows SMB is mirrored onto loopback by
+           VirtioProxy, measured) and smbd's own state. */
+        /* ONE wsl.exe client for every WSL question (2026-12-13): sequential calls
+           stacked their timeouts past 115 s, and four parallel clients wedged a
+           busy WSL outright - all probed 'unknown' while a single shell answered
+           in seconds (same failure measured 2026-10-28). One client, bash asks
+           sequentially inside, markers delimit the sections. */
+        const unitCmds = WSL_UNITS.map(([n, user]) =>
             `${user ? 'systemctl --user' : 'systemctl'} is-active ${n} 2>/dev/null`).join('; ');
-        const r = await sh(`wsl -d Ubuntu-26.04 -e bash -lc "${script.replace(/"/g, '\\"')}"`, 30000);
+        const script = 'echo ===UNITS===; ' + unitCmds +
+            '; echo ===FREE===; free -m' +
+            '; echo ===DAGS===; ls /mnt/f/Users/User/airflow_migration_project/dags/*.py 2>/dev/null | wc -l' +
+            '; echo ===SMBD139===; ss -tln 2>/dev/null | grep -c :139' +
+            '; echo ===SMBDSTATE===; systemctl is-active smbd 2>/dev/null' +
+            '; echo ===SHARES===; testparm -s 2>/dev/null | grep -E "^\\["' +
+            '; echo ===END===; true';
+        const r = await shFile('wsl', ['-d', 'Ubuntu-26.04', '-e', 'bash', '-lc', script], 45000);
+        const all = (r.out || '');
+        const sect = (name, next) => {
+            const i = all.indexOf('===' + name + '===');
+            if (i < 0) return null;
+            const start = i + name.length + 6;
+            const j = next ? all.indexOf('===' + next + '===', start) : all.length;
+            return all.slice(start, j < 0 ? all.length : j);
+        };
 
         /* An unanswered probe is not a list of dead services. sh() resolves with an
            empty out and a non-zero code when wsl.exe times out, and the old code mapped
@@ -262,13 +409,21 @@ async function collect() {
            slowed WSL enough to trip the 30s timeout, and this page showed seven red
            rows on a healthy box. 'unknown' is a third state, meaning "I could not ask",
            which the verdict reports separately from a unit that is actually down. */
-        const lines = (r.out || '').split(/\r?\n/).map(s => s.trim());
-        const probeOk = r.code === 0 && lines.filter(Boolean).length >= WSL_UNITS.length;
+        const lines = (sect('UNITS', 'FREE') || '').split(/\r?\n/).map(s => s.trim()).filter(s => s !== '');
+        const probeOk = lines.length >= WSL_UNITS.length;
         units = WSL_UNITS.map(([name, user], i) => ({
             name, user, state: probeOk ? (lines[i] || '') : 'unknown'
         }));
+        if (probeOk) {
+            const n139 = parseInt((sect('SMBD139', 'SMBDSTATE') || '').trim(), 10);
+            smbd139 = isFinite(n139) ? n139 : null;
+            smbdState = ((sect('SMBDSTATE', 'SHARES') || '').trim().split(/\r?\n/)[0] || '') || null;
+            const shLines = (sect('SHARES', 'END') || '').split(/\r?\n/)
+                .map(s => s.trim().replace(/^\[|\]$/g, '')).filter(Boolean);
+            wslSmbShares = shLines.length ? shLines : null;
+        }
 
-        const mem = await sh('wsl -d Ubuntu-26.04 -e bash -lc "free -m"', 20000);
+        const mem = { out: sect('FREE', 'DAGS') || '' };
         const m = /Mem:\s+(\d+)\s+(\d+)\s+(\d+).*?(\d+)/.exec(mem.out);
         const s2 = /Swap:\s+(\d+)\s+(\d+)/.exec(mem.out);
         if (m) wslFree = { total: +m[1], used: +m[2], free: +m[3], available: +m[4] };
@@ -283,9 +438,9 @@ async function collect() {
            at all is different: on a timeout this used to become an empty string, which
            compared unequal to every Windows count and lit the same alarm. Null means the
            question was not answered, and the verdict stays silent about the mount. */
-        const d = await sh('wsl -d Ubuntu-26.04 -e bash -lc "ls /mnt/f/Users/User/airflow_migration_project/dags/*.py 2>&1 | wc -l"', 20000);
+        const d = { out: sect('DAGS', 'SMBD139') || '' };
         const dOut = (d.out || '').trim();
-        dagsWsl = (d.code === 0 && /^\d+$/.test(dOut)) ? dOut : null;
+        dagsWsl = (d.out && /^\d+$/.test(dOut)) ? dOut : null;
     }
 
     try {
@@ -306,20 +461,42 @@ async function collect() {
 
        [char]32 instead of ' ' and no quotes at all in the expression survive the trip
        through cmd.exe; rounding happens in Node, where the locale is not in play. */
-    const mem = await sh(
-        'powershell -NoProfile -Command ' +
-        '"$o=Get-CimInstance Win32_OperatingSystem; ' +
-        '(@($o.FreePhysicalMemory, $o.TotalVisibleMemorySize)) -join [char]32"', 25000);
-
-    /* Anything holding memory whose parent process is gone. This is not a hypothetical:
+    /* Host memory, orphan runners and the Windows SMB share list in parallel: three
+       PowerShell spawns used to run back to back and the whole status endpoint took
+       30-90 s when WSL was busy. Parallel is safe - independent questions. */
+    const [mem, orphans, winSharesR] = await Promise.all([
+        sh(
+            'powershell -NoProfile -Command ' +
+            '"$o=Get-CimInstance Win32_OperatingSystem; ' +
+            '(@($o.FreePhysicalMemory, $o.TotalVisibleMemorySize)) -join [char]32"', 25000),
+        /* Anything holding memory whose parent process is gone. This is not a hypothetical:
            two of them held 12 GB on 2026-09-30 and every status page was green. */
-    const orphans = await sh('powershell -NoProfile -Command ' +
-        '"Get-CimInstance Win32_Process -Filter \\"Name LIKE \'%llama-server%\'\\" ' +
-        '| Where-Object { -not (Get-Process -Id $_.ParentProcessId -ErrorAction SilentlyContinue) } ' +
-        '| ForEach-Object { $p=Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue; ' +
-        '\"$($_.ProcessId):$([math]::Round($p.PrivateMemorySize64/1GB,2))\" }"', 25000);
+        sh('powershell -NoProfile -Command ' +
+            '"Get-CimInstance Win32_Process -Filter \\"Name LIKE \'%llama-server%\'\\" ' +
+            '| Where-Object { -not (Get-Process -Id $_.ParentProcessId -ErrorAction SilentlyContinue) } ' +
+            '| ForEach-Object { $p=Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue; ' +
+            '\"$($_.ProcessId):$([math]::Round($p.PrivateMemorySize64/1GB,2))\" }"', 25000),
+        sh('powershell -NoProfile -Command ' +
+            '"(Get-SmbShare | ForEach-Object { $_.Name }) -join \',\'"', 25000)
+            .catch(() => ({ out: '' }))
+    ]);
 
     const orphanIds = (orphans.out || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const winShares = (winSharesR.out || '').split(',').map(s => s.trim())
+        .filter(s => s && !s.endsWith('$'));
+    const smb445 = await tcpProbe(445, 3000);
+    /* Every drive letter that answers within the per-drive timeout, not a
+       hand-picked four: a full drive nobody listed (G: measured at 0 GB free
+       on 2026-12-13) failed writes while the panel showed only C/F/D/K. */
+    const disks = (await Promise.all('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l => diskInfo(l + ':\\')))).filter(Boolean);
+
+    /* DAG import errors, counted from Airflow itself. null = could not ask. */
+    let importErrors = null;
+    const ie = await httpJson('http://127.0.0.1:8091/api/v2/importErrors', 12000);
+    if (ie.ok && ie.json) {
+        if (typeof ie.json.total_entries === 'number') importErrors = ie.json.total_entries;
+        else if (Array.isArray(ie.json.import_errors)) importErrors = ie.json.import_errors.length;
+    }
 
     /* The two KB integers, or null when the answer was not two numbers. The page reads
        `hostMem`; `hostMemRaw` stays a two-number MB string because that is what every
@@ -349,8 +526,41 @@ async function collect() {
         hostMem,
         hostMemRaw: hostMem ? (hostMem.availMB + ' ' + hostMem.totalMB) : '',
         orphanRunners: orphanIds,
+        disks,
+        smb: {
+            windows: { port445: smb445, shares: winShares },
+            wsl: { state: smbdState, listening139: smbd139, shares: wslSmbShares }
+        },
+        tunnel: readTunnel(),
+        airflow: { importErrors },
         tools: TOOLS.map(t => ({ id: t.id, label: t.label, hint: t.hint, kind: t.kind }))
     };
+}
+
+/* Single-flight + short cache (2026-12-13): /ops polls every 20 s and collect()
+   spawns PowerShell and wsl.exe clients; overlapping collects pile those clients
+   up until WSL stops answering and every unit reads 'unknown' - measured while
+   fixing this panel (isolated collect: 7 s, all active; through the polling page:
+   51 s, all unknown). One flight at a time, reused for 60 s (?fresh=1 bypasses on
+   manual refresh): the page polls every 20 s, so a 15 s cache expired just before
+   each poll and every cycle paid a full collect anyway (measured 2026-12-13:
+   19-50 s per hit; a 25 s cache still paid a 34 s cold hit every other poll). */
+let _inflight = null, _cache = null, _cacheAt = 0;
+function collectShared(force) {
+    if (!force && _cache && Date.now() - _cacheAt < 60000) return Promise.resolve(_cache);
+    if (_inflight) return _inflight;
+    _inflight = collect().then(d => {
+        /* Never cache a collect in which every service failed, including the
+           portal's own self-probe: measured 2026-12-13 at boot, when the warm-up
+           collect ran against a still-loading event loop, all six probes timed
+           out together and the 60 s cache then served that fiction for a minute.
+           A partial answer caches normally; retry on the next hit instead. */
+        const allDown = d.services && d.services.length > 0 && d.services.every(s => !s.up);
+        if (!allDown) { _cache = d; _cacheAt = Date.now(); }
+        _inflight = null;
+        return d;
+    }).catch(e => { _inflight = null; throw e; });
+    return _inflight;
 }
 
 /* Verdict first, because a panel that lists twelve green rows and one red one in
@@ -373,6 +583,35 @@ function verdict(d) {
         problems.push(`dags folder disagrees: windows sees ${d.dags.windows}, WSL sees ${d.dags.wsl} — the /mnt/c mount is broken, Airflow cannot read any DAG`);
     }
     if (d.orphanRunners.length) problems.push(d.orphanRunners.length + ' orphaned model runner(s) holding memory');
+    /* Tunnel published URL going stale means cloudflared is up but the publisher is
+       not writing (measured 2026-12-13: Permission denied on the old /mnt/c path). */
+    if (!d.tunnel) problems.push('airflow tunnel URL not published (no airflow_url.json)');
+    else if (d.tunnel.stale) problems.push('airflow tunnel URL stale (' + d.tunnel.ageMin + ' min old) - publisher may be failing to write');
+    /* WSL smbd lives on 139 only (445 belongs to Windows via VirtioProxy loopback mirror). */
+    if (d.wsl && d.wsl.up && d.smb && d.smb.wsl && d.smb.wsl.listening139 === 0) {
+        problems.push('WSL smbd not listening on 139');
+    }
+    if (d.smb && d.smb.windows && d.smb.windows.port445 === false) {
+        problems.push('Windows SMB server (445) not answering');
+    }
+    if (d.airflow && typeof d.airflow.importErrors === 'number' && d.airflow.importErrors > 0) {
+        problems.push(d.airflow.importErrors + ' DAG import error(s)');
+    }
+    (d.disks || []).forEach(dk => {
+        /* G: is a Google Drive streaming mount, not a fixed disk: statfs reports
+           0 GB free by construction (measured 2026-12-13, root shows "My Drive").
+           It stays in the disk list for visibility but never verdicts. */
+        if (dk.path && dk.path.toUpperCase() === 'G:\\') return;
+        /* A drive with totalGB 0 has no media (an empty card reader / CD slot:
+           M:\ measured 0/0 on 2026-12-15 and verdicted "nearly full" every
+           cycle). No media is not a full disk -- skip it entirely. */
+        if (!dk.totalGB) return;
+        const lim = dk.path && dk.path.toUpperCase().startsWith('C:') ? 8 : 20;
+        if (dk.freeGB < lim) problems.push(dk.path + ' nearly full (' + dk.freeGB + ' GB free)');
+    });
+    if (d.hostMem && d.hostMem.availMB < 512) {
+        problems.push('Windows host memory critically low (' + d.hostMem.availMB + ' MB available)');
+    }
     return { ok: problems.length === 0, problems };
 }
 
@@ -380,11 +619,69 @@ function registerOps(o) {
     const app = o.app;
     const fileAuth = o.fileAuth;
     const prefix = o.prefix || '/api/ops';
+    const appendNote = (o && o.appendNote) || null;
+    const shiftOf = (o && o.shiftOf) || null;
+    const pushShiftNotification = (o && o.pushShiftNotification) || null;
+
+    /* The error values of a full check, written into today's shift so /shifts
+       carries what was wrong and what to repair - not just a green panel.
+       Dedupe is the caller's job (the button); each press is a dated record. */
+    async function reportToShift() {
+        if (!appendNote || !shiftOf) {
+            return { ok: false, error: 'shift writer not wired (registerOps needs appendNote + shiftOf from truth/index.cjs)' };
+        }
+        const data = await collect();
+        const v = verdict(data);
+        const bucket = shiftOf(Date.now());
+        const gb = (n) => (n === null || n === undefined ? '?' : Math.round(n * 10) / 10);
+        const lines = [];
+        lines.push('OPS check ' + new Date().toISOString() + ' - verdict: ' + (v.ok ? 'OK' : v.problems.length + ' problem(s)'));
+        v.problems.forEach(p => lines.push('- ' + p));
+        const downSvc = data.services.filter(s => !s.up).map(s => s.label + ':' + s.port);
+        if (downSvc.length) lines.push('services down: ' + downSvc.join(', '));
+        const badU = data.units.filter(u => u.state !== 'active' && u.state !== 'unknown').map(u => u.name + '=' + u.state);
+        if (badU.length) lines.push('units not active: ' + badU.join(', '));
+        lines.push('mem host avail ' + (data.hostMem ? gb(data.hostMem.availMB / 1024) : '?') + ' GB / total ' +
+            (data.hostMem ? gb(data.hostMem.totalMB / 1024) : '?') + ' GB; WSL avail ' +
+            (data.wsl && data.wsl.mem ? gb(data.wsl.mem.available / 1024) : '?') + ' GB');
+        (data.disks || []).forEach(dk => lines.push('disk ' + dk.path + ' free ' + dk.freeGB + ' GB / ' + dk.totalGB + ' GB'));
+        lines.push('smb windows445=' + (data.smb && data.smb.windows ? data.smb.windows.port445 : '?') +
+            ' shares=' + (data.smb && data.smb.windows ? data.smb.windows.shares.join(',') : '?') +
+            '; wsl smbd=' + ((data.smb && data.smb.wsl && data.smb.wsl.state) || '?') +
+            ' 139listeners=' + ((data.smb && data.smb.wsl && data.smb.wsl.listening139) ?? '?'));
+        lines.push('tunnel: ' + (data.tunnel ? data.tunnel.url + ' (age ' + data.tunnel.ageMin + ' min)' : 'NOT PUBLISHED'));
+        lines.push('airflow importErrors: ' + (data.airflow ? data.airflow.importErrors : '?'));
+        const text = lines.join('\n');
+        const entry = appendNote(bucket.date, bucket.shift, 'ops-check', text, {
+            source: 'ops', actor: 'portal-ops',
+            meta: { ok: v.ok, problems: v.problems, at: data.at }
+        });
+        if (!v.ok && pushShiftNotification) {
+            try {
+                pushShiftNotification({
+                    type: 'ops-check', kind: 'ops-check',
+                    title: 'OPS พบปัญหา ' + v.problems.length + ' จุด',
+                    body: v.problems.join(' | ').slice(0, 900),
+                    date: bucket.date, shift: bucket.shift, window: bucket.window || null, manual: true
+                });
+            } catch (e) { /* notification must not fail the report */ }
+        }
+        return { ok: true, date: bucket.date, shift: bucket.shift, problems: v.problems, entry: { t: entry.t, kind: entry.kind } };
+    }
 
     app.get(prefix + '/status', fileAuth, async (req, res) => {
         try {
-            const data = await collect();
+            const data = await collectShared(String((req.query && req.query.fresh) || '') === '1');
             res.json(Object.assign({ ok: true }, data, { verdict: verdict(data) }));
+        } catch (e) {
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+
+    app.post(prefix + '/shift-report', fileAuth, async (req, res) => {
+        try {
+            const r = await reportToShift();
+            res.status(r.ok ? 200 : 500).json(r);
         } catch (e) {
             res.status(500).json({ ok: false, error: e.message });
         }
@@ -396,6 +693,21 @@ function registerOps(o) {
         if (!tool) {
             return res.status(400).json({ ok: false, error: 'no such tool: ' + id });
         }
+        if (tool.shiftReport) {
+            const startedSR = Date.now();
+            return reportToShift().then(r => {
+                res.status(r.ok ? 200 : 500).json({
+                    ok: r.ok, tool: tool.id, label: tool.label, exitCode: r.ok ? 0 : 1,
+                    ms: Date.now() - startedSR,
+                    output: r.ok
+                        ? ('บันทึกเข้า /shifts แล้ว: date=' + r.date + ' shift=' + r.shift + '\n' +
+                           (r.problems.length ? r.problems.map(p => '- ' + p).join('\n') : 'ไม่พบปัญหา — ทุกอย่างทำงาน'))
+                        : '',
+                    error: r.ok ? null : (r.error || 'shift report failed'),
+                    note: r.ok ? 'ดูได้ที่ /shifts (วันนี้ กะ ' + r.shift + ')' : null
+                });
+            }).catch(e => res.status(500).json({ ok: false, tool: tool.id, error: e.message }));
+        }
         const started = Date.now();
         
         /* Build command: handle .ps1 scripts, direct executables, and PATH-resolved commands */
@@ -405,8 +717,13 @@ function registerOps(o) {
         const fullScript = isAbsoluteOrRelative ? path.join(PROJECT, scriptPath) : scriptPath;
         const args = tool.args || [];
         let cmd;
-        if (tool.wsl) {
-            cmd = `wsl -d Ubuntu-26.04 -e bash -lc "${WSL_RESTART}"`;
+        let runPromise = null;
+        if (tool.wslCmd) {
+            runPromise = shFile('wsl', ['-d', 'Ubuntu-26.04', '-e', 'bash', '-lc', String(tool.wslCmd)], tool.timeout);
+            cmd = 'wsl (argv, no shell)';
+        } else if (tool.wsl) {
+            runPromise = shFile('wsl', ['-d', 'Ubuntu-26.04', '-e', 'bash', '-lc', WSL_RESTART], tool.timeout);
+            cmd = 'wsl (argv, no shell)';
         } else if (isPs1) {
             cmd = `powershell -NoProfile -ExecutionPolicy Bypass -File "${fullScript}" ${args.join(' ')}`;
         } else if (isAbsoluteOrRelative) {
@@ -419,7 +736,7 @@ function registerOps(o) {
 
         console.log('[ops] Running tool:', tool.id, 'cmd:', cmd);
 
-        sh(cmd, tool.timeout).then((r) => {
+        (runPromise || sh(cmd, tool.timeout)).then((r) => {
             console.log('[ops] Tool result:', tool.id, 'exitCode:', r.code, 'ms:', Date.now() - started);
             res.json({
                 ok: r.code === 0, tool: tool.id, label: tool.label,
@@ -445,6 +762,40 @@ function registerOps(o) {
         res.status(404).send('ops.html not found at ' + f);
     });
     app.get('/api/ops', (req, res) => res.redirect(302, '/ops'));
+
+    /* SMB circuit page, served from next to this file like /ops above. */
+    app.get('/smbd', fileAuth, (req, res) => {
+        const f = path.join(__dirname, 'smbd.html');
+        if (fs.existsSync(f)) return res.sendFile(f);
+        res.status(404).send('smbd.html not found at ' + f);
+    });
+
+    /* Mint's whatisthis /ops.json, proxied server-side so the Windows /ops page
+       shows the Mint backend without a cross-origin browser fetch. The Mint
+       /ops page itself is retired after this zone is verified (owner request
+       2026-12-13); the JSON remains the data source. 5 s cache: the Mint page
+       polls at 5 s when open, this zone reads on open/refresh only. */
+    let mintOpsCache = null;
+    app.get('/api/ops/mint', fileAuth, async (req, res) => {
+        if (mintOpsCache && Date.now() - mintOpsCache.at < 5000) return res.json(mintOpsCache.data);
+        try {
+            const r = await fetch('http://192.168.108.128.nip.io:8080/ops.json', { signal: AbortSignal.timeout(30000) });
+            if (!r.ok) return res.status(502).json({ ok: false, error: 'mint ops.json HTTP ' + r.status });
+            const data = await r.json();
+            mintOpsCache = { at: Date.now(), data };
+            return res.json(data);
+        } catch (e) {
+            return res.status(502).json({ ok: false, error: e.message });
+        }
+    });
+
+    /* Pre-warm the status cache shortly after boot so the first page open is a
+       cache hit, not a 10-60 s cold collect (measured 2026-12-13). Delayed 40 s:
+       the portal needs ~40 s to load its indexes, and a collect started inside
+       that window probes against a saturated event loop and caches nonsense
+       (all services down). Fire-and-forget: failure leaves the lazy path. */
+    const warmTimer = setTimeout(() => { collectShared().catch(() => {}); }, 40000);
+    if (warmTimer.unref) warmTimer.unref();
 }
 
 module.exports = { registerOps, collect, verdict, SERVICES, TOOLS };

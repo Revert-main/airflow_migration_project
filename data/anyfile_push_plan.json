@@ -1,0 +1,34 @@
+{
+  "note": "Portal-only TEXT/CODE extensions to contribute back to api.anyfile-notepad.semaan.ca. Binary/media extensions are deliberately excluded: the upstream table is editor-oriented and carries no binary rows. Content type follows portal DAGFILE_MIME (source of truth for serving); ace mode is an ACE standard mode. Contributor identity: whatisthis@sara.com. Run tools/anyfile_push.py when write credentials exist.",
+  "identity": "whatisthis@sara.com",
+  "plan": {
+    ".bat":   { "content_type": "text/plain",                  "ace": "batch" },
+    ".cc":    { "content_type": "text/x-c",                    "ace": "c_cpp" },
+    ".cfg":   { "content_type": "text/plain",                  "ace": "ini" },
+    ".cjs":   { "content_type": "text/javascript",             "ace": "javascript" },
+    ".csv":   { "content_type": "text/csv",                    "ace": "plain_text" },
+    ".env":   { "content_type": "text/plain",                  "ace": "ini" },
+    ".jsonc": { "content_type": "text/plain",                  "ace": "json" },
+    ".jsx":   { "content_type": "text/jsx",                    "ace": "javascript" },
+    ".log":   { "content_type": "text/plain",                  "ace": "plain_text" },
+    ".mjs":   { "content_type": "text/javascript",             "ace": "javascript" },
+    ".pyi":   { "content_type": "text/x-python",               "ace": "python" },
+    ".rs":    { "content_type": "text/plain",                  "ace": "rust" },
+    ".toml":  { "content_type": "text/plain",                  "ace": "toml" },
+    ".ts":    { "content_type": "text/plain",                  "ace": "typescript" },
+    ".tsv":   { "content_type": "text/tab-separated-values",   "ace": "plain_text" },
+    ".tsx":   { "content_type": "text/plain",                  "ace": "typescript" },
+    ".vue":   { "content_type": "text/plain",                  "ace": "html" },
+    ".yml":   { "content_type": "application/yaml",            "ace": "yaml" }
+  },
+  "skip_binary": [".avro", ".gif", ".gz", ".jpeg", ".jpg", ".parquet", ".pdf", ".png", ".zip"],
+  "creates": {
+    "mime_types": ["text/jsx", "text/tab-separated-values", "application/yaml"],
+    "syntaxes": ["batch"]
+  },
+  "status": {
+    "state": "blocked",
+    "reason": "POST to api.anyfile-notepad.semaan.ca returns 401 (Www-Authenticate: Basic realm=\"restricted\") with admin:admin1234; reads are public so the credential was never validated by a write before. Waiting for correct write credentials.",
+    "measured_at": "2026-12-18"
+  }
+}

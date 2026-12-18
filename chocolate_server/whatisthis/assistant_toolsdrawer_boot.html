@@ -1,0 +1,121 @@
+<style>
+/* Grouped tools slide-over (2026-12-16). The headbar row carried seven flat
+   CODETASKS buttons (Editor..Search, built by buildTaskbar in index.html);
+   the owner asked to group the machine-work tools behind an "Open slide-over".
+   This styles the group markup the script below puts into the shell's drawer,
+   scoped to #wtDrawerBody so every other wtUI drawer is untouched. Theme
+   vars first, literal fallbacks last, like the design system pages. */
+#wtDrawerBody .wtd-grp{margin:0 0 16px}
+#wtDrawerBody .wtd-grp:last-child{margin-bottom:4px}
+#wtDrawerBody .wtd-lab{margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim,#8a94a6)}
+#wtDrawerBody .wtd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}
+#wtDrawerBody .wtd-grid button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line,#243044);border-radius:8px;background:var(--panel2,#101726);color:var(--txt,#dbe4f0);font-size:13px;line-height:1.3;text-align:left;cursor:pointer}
+#wtDrawerBody .wtd-grid button:hover{border-color:rgba(53,168,255,.35);background:rgba(53,168,255,.08)}
+#wtDrawerBody .wtd-hint{font-size:11px;color:var(--dim,#8a94a6)}
+</style>
+<script>
+/* Grouped tools slide-over boot -- appended to the coding workbench by
+ * index.cjs after assistant_shell_boot.html, which owns window.wtUI and the
+ * #wtDrawer slide-over (openDrawer at assistant_shell_boot.html:274).
+ *
+ * The owner asked (2026-12-16) to group the machine-work tools and open them
+ * as a slide-over instead of seven flat buttons on the headbar row. The page
+ * itself is installer-owned (index.cjs CODING_UI), so this replaces the
+ * buttons buildTaskbar() painted rather than editing index.html: the #tbItems
+ * box and every show()/palOpen() target keep their ids, so nothing else on the
+ * page has to know the row changed.
+ *
+ * Groups mirror conventions that already exist, they invent no new taxonomy:
+ * Workbench = the seven CODETASKS (index.html:4428), Machine = the g:'Machine'
+ * action-registry entries (index.html:5977), Go = g:'Go' (index.html:5962).
+ * Dialogs go through wtUI per the shell rule (assistant_shell_boot.html:574):
+ * no private overlay, no new z-index. All literals are ASCII; no Thai here. */
+(function () {
+  'use strict';
+  if (window.__wtToolsDrawerBoot) return;
+  window.__wtToolsDrawerBoot = true;
+
+  /* [label, hint, inline call] -- the call runs with the drawer closing first,
+     so the panel it opens is never buried under the slide-over. */
+  var GROUPS = [
+    ['Workbench', [
+      ['Editor',   'code surface',         "show('editor')"],
+      ['Terminal', 'shell',                "show('terminal')"],
+      ['Git',      'commits',              "show('git')"],
+      ['Diff',     'what changed',         "show('diff')"],
+      ['Test',     'run the suite',        "show('test')"],
+      ['Build',    'compile',              "show('build')"],
+      ['Search',   'command palette',      'palOpen()']
+    ]],
+    ['Machine', [
+      ['Scan this machine', 'POST /scan',       "show('tools');toolsScanNow()"],
+      ['List files',        'POST /files/list', "show('files');filesOpen()"],
+      ['Read resources',    'GET /resources',   "show('resources');resLoad()"],
+      ['Check health',      'GET /health',      'cmdHealth()']
+    ]],
+    ['Go', [
+      ['Chat',      'talk to the agent',        "show('chat')"],
+      ['Plan',      'canvas to DAG',            "show('plan')"],
+      ['Tools',     'scan, files, run',         "show('tools')"],
+      ['Skills',    'install, compose',         "show('skills')"],
+      ['Plugins',   'models, APIs',             "show('plugins')"],
+      ['Calc',      'formulas, binary, cron',   "show('calc')"],
+      ['Resources', 'where the RAM goes',       "show('resources')"],
+      ['Files',     'browse, upload, download', "show('files')"],
+      ['Settings',  'safe keys only',           "show('settings')"]
+    ]]
+  ];
+
+  function drawerHtml() {
+    return GROUPS.map(function (g) {
+      var btns = g[1].map(function (it) {
+        return '<button type="button" onclick="wtUI.closeTop();' + it[2] + '">' +
+          '<span>' + it[0] + '</span><span class="wtd-hint">' + it[1] + '</span></button>';
+      }).join('');
+      return '<div class="wtd-grp"><p class="wtd-lab">' + g[0] +
+        '</p><div class="wtd-grid">' + btns + '</div></div>';
+    }).join('');
+  }
+
+  function install(retry) {
+    var box = document.getElementById('tbItems');
+    if (!box) {
+      /* Shell still parsing: come back, same budget as the headbar boot. */
+      if ((retry || 0) < 240) setTimeout(function () { install((retry || 0) + 1); }, 250);
+      return;
+    }
+    if (box.querySelector('[data-wtd-tools]')) return;   /* idempotent */
+    /* buildTaskbar() (index.html:8287, called from init on DOMContentLoaded)
+       repaints this box with the seven flat buttons, so this installs from a
+       DOMContentLoaded listener registered after the page's own: by the time
+       it runs, init has already painted and this replacement wins. */
+    box.textContent = '';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('data-wtd-tools', '1');
+    b.textContent = 'Workbench';
+    b.title = 'Grouped tools: Workbench, Machine, Go (slide-over)';
+    b.onclick = function () {
+      /* The shell boot owns the only drawer; if it failed to load the button
+         stays inert rather than inventing a private overlay (shell rule). */
+      if (!window.wtUI || typeof window.wtUI.openDrawer !== 'function') return;
+      window.wtUI.openDrawer('Workbench', drawerHtml());
+    };
+    box.appendChild(b);
+    /* Re-assert for a few seconds: any later buildTaskbar() call would bring
+       the seven buttons back silently. Bounded, so a page that legitimately
+       rebuilds the row later is not fought forever. */
+    [1000, 3000, 8000].forEach(function (ms) {
+      setTimeout(function () {
+        var bx = document.getElementById('tbItems');
+        if (bx && !bx.querySelector('[data-wtd-tools]')) install(0);
+      }, ms);
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { install(0); });
+  else install(0);
+})();
+</script>
+
+<!-- time: real 2026-12-16T04:04:03.216Z  |  warped 2026-12-16T04:04:21.985Z (+00:00:10.554)  |  5.0x  |  saved 10.554s  |  real 00:00:05.276  |  modelled 00:00:15.830  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

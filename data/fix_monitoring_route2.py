@@ -153,4 +153,4 @@ text = text[:i] + new + '\n\n' + text[j:]
 path.write_text(text, encoding='utf-8', newline='\n')
 print('replaced', i, j)
 
-# time: real 2026-12-11T07:27:44.764Z  |  warped 2026-12-11T07:27:45.990Z (+00:00:00.595)  |  5.0x  |  saved 0.595s  |  real 00:00:00.297  |  modelled 00:00:00.892  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.866Z  |  warped 2026-12-16T04:04:29.934Z (+00:00:15.852)  |  5.0x  |  saved 15.852s  |  real 00:00:07.926  |  modelled 00:00:23.778  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

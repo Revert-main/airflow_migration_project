@@ -261,4 +261,4 @@ const sseEvents = (raw) => {
     process.exit(1);
 });
 
-// time: real 2026-12-11T07:27:44.918Z  |  warped 2026-12-11T07:27:46.452Z (+00:00:00.903)  |  5.0x  |  saved 0.903s  |  real 00:00:00.451  |  modelled 00:00:01.354  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.151Z  |  warped 2026-12-16T04:04:30.789Z (+00:00:16.422)  |  5.0x  |  saved 16.422s  |  real 00:00:08.211  |  modelled 00:00:24.633  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

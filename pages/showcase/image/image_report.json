@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T02:02:05+00:00",
+  "generated_at": "2026-12-16T02:03:43+00:00",
   "pipeline": "ffmpeg testsrc2 -> lanczos thumbs -> signalstats -> palettegen/paletteuse gif",
   "source": {
     "path": "/mnt/f/Users/User/airflow_migration_project/deploy_out/showcase/image/source.png",

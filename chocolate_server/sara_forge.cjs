@@ -148,6 +148,21 @@ async function forge(opts) {
     if (!name) return { ok: false, error: 'name must be 2-40 chars: letters, digits, - or _' };
     const spec = TEMPLATES[id];
     const abs = path.join(ROOT, spec.dir, name + spec.ext);
+    /* 2026-12-14: forge only ever CREATES. The home page lives at
+       pages/whatisthis.html (served at /), so a work-page named "whatisthis"
+       once overwrote it and the first page became a forged values page.
+       Refuse any name whose target file already exists -- the operator picks
+       a new name instead of losing a real page. */
+    if (fs.existsSync(abs)) {
+        return {
+            ok: false,
+            error: 'name already exists',
+            template: id,
+            name,
+            target: (spec.dir + '/' + name + spec.ext),
+            note: 'forge never overwrites an existing file -- pick a new name.'
+        };
+    }
     const content = spec.build(name);
     const saved = await guardedSave(abs, content);
     return {

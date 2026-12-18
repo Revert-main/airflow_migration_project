@@ -1,0 +1,332 @@
+<script>
+/* Chat live-status boot -- appended to the coding workbench by index.cjs.
+ *
+ * Measured defects in the /assistant/chat send path (engine file on D:):
+ * 1. send() only toggles the static #thinking row. The bottom #prompt
+ *    line -- the one always-visible status line next to the composer --
+ *    never goes busy during a /models/call that is allowed 600 s, so
+ *    the page looks ready/frozen while it waits.
+ * 2. The Send button stays labelled "Send" (only disabled), and no
+ *    elapsed time is shown anywhere, so a 3 s answer and a hung
+ *    10-minute wait look identical.
+ * 3. chatModeRun() (mode-chat commands in the same composer) shows no
+ *    busy/thinking state at all while its fetch is in flight.
+ *
+ * Fix at the boot layer (the installer-owned engine file stays
+ * untouched, same layering as the panels-fix boot): wrap window.send
+ * and window.chatModeRun, and tick every 250 ms -- elapsed time into
+ * the #thinking stat pill, the busy #prompt line and document.title,
+ * plus a working label on the send button, restored on completion.
+ * A MutationObserver on #thinking is the fallback if a caller ever
+ * bypasses the wrappers: it starts/stops the same ticker from the
+ * engine's own class toggle.
+ *
+ * Honest scope: /models/call returns one whole JSON answer (the
+ * `stream` flag is ignored by the opencode bridge and the other
+ * providers resp.json() whole), so this boot makes the WORKING
+ * STATUS realtime; it does not fake token streaming. The ticker
+ * labels only what is measured locally -- sending, waiting, still
+ * waiting -- with the real elapsed seconds.
+ *
+ * Thai labels are written as \u escapes so this file stays pure
+ * ASCII like the other boots; the browser renders them as Thai. */
+(function () {
+  'use strict';
+  if (window.__wtChatLiveBoot) return;
+  window.__wtChatLiveBoot = true;
+
+  var T_WORKING = '\u0e01\u0e33\u0e25\u0e31\u0e07\u0e17\u0e33\u0e07\u0e32\u0e19';
+  var T_SENDING = '\u0e01\u0e33\u0e25\u0e31\u0e07\u0e2a\u0e48\u0e07\u0e04\u0e33\u0e16\u0e32\u0e21';
+  var T_WAITING = '\u0e23\u0e2d\u0e04\u0e33\u0e15\u0e2d\u0e1a\u0e08\u0e32\u0e01\u0e42\u0e21\u0e14\u0e25';
+  var T_STILL = '\u0e22\u0e31\u0e07\u0e23\u0e2d\u0e04\u0e33\u0e15\u0e2d\u0e1a';
+  var T_DONE = '\u0e15\u0e2d\u0e1a\u0e41\u0e25\u0e49\u0e27';
+  var T_ERR = '\u0e40\u0e01\u0e34\u0e14\u0e02\u0e49\u0e2d\u0e1c\u0e34\u0e14\u0e1e\u0e25\u0e32\u0e14';
+  var T_SEC = '\u0e27\u0e34\u0e19\u0e32\u0e17\u0e35';
+
+  function $(id) { return document.getElementById(id); }
+
+  var state = {
+    running: false, refs: 0, t0: 0, timer: null, byObserver: false,
+    observed: false, source: '', obsBefore: 0,
+    savedPrompt: '', savedPromptClass: '', savedBtn: '', savedTitle: ''
+  };
+
+  function modelLabel() {
+    var sel = $('sendModel');
+    var v = sel ? String(sel.value || '') : '';
+    if (v) return v;
+    try { if (typeof modelId !== 'undefined' && modelId) return String(modelId); }
+    catch (e) { /* engine lexical not ready */ }
+    return '';
+  }
+
+  function elapsedText() {
+    return Math.floor((Date.now() - state.t0) / 1000) + ' ' + T_SEC;
+  }
+
+  function phaseText() {
+    var s = (Date.now() - state.t0) / 1000;
+    if (s < 2) return T_SENDING;
+    if (s >= 30) return T_STILL;
+    return T_WAITING;
+  }
+
+  function say(text, cls) {
+    if (typeof window.promptSay === 'function') {
+      try { window.promptSay(text, cls); return; } catch (e) { /* fall through to DOM */ }
+    }
+    var p = $('prompt');
+    var t = $('promptText');
+    if (p) p.className = cls || '';
+    if (t) t.textContent = text || 'Ready';
+  }
+
+  function ensureCss() {
+    if (document.getElementById('wtChatLiveCss')) return;
+    var st = document.createElement('style');
+    st.id = 'wtChatLiveCss';
+    st.textContent = '#thinking{align-items:center}' +
+      '#wtChatLiveStat{margin-left:10px;font-size:11px;color:var(--dim,#93a4bd)}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function ensurePill() {
+    var th = $('thinking');
+    if (!th) return null;
+    var pill = $('wtChatLiveStat');
+    if (pill) return pill;
+    pill = document.createElement('span');
+    pill.id = 'wtChatLiveStat';
+    pill.setAttribute('aria-live', 'polite');
+    th.appendChild(pill);
+    return pill;
+  }
+
+  function paint() {
+    var txt = phaseText() + ' \u00b7 ' + elapsedText();
+    var m = modelLabel();
+    if (m) txt += ' \u00b7 ' + m;
+    var pill = $('wtChatLiveStat');
+    if (pill) pill.textContent = txt;
+    say(txt, 'busy');
+    var btn = $('sendBtn');
+    if (btn) btn.textContent = T_WORKING + '...';
+    document.title = T_WORKING + ' (' + elapsedText() + ')';
+  }
+
+  function startLive(source) {
+    ensureCss();
+    ensurePill();
+    if (state.running) {
+      state.refs++;
+      if (source) state.source = source;
+      paint();
+      return;
+    }
+    var p = $('prompt');
+    var t = $('promptText');
+    var btn = $('sendBtn');
+    state.savedPrompt = t ? String(t.textContent || '') : '';
+    state.savedPromptClass = p ? String(p.className || '') : '';
+    state.savedBtn = btn ? String(btn.textContent || '') : '';
+    state.savedTitle = document.title || '';
+    if (p && !p.getAttribute('aria-live')) p.setAttribute('aria-live', 'polite');
+    state.running = true;
+    state.byObserver = (source === 'engine');
+    state.refs = 1;
+    state.t0 = Date.now();
+    state.source = source || 'chat';
+    state.obsBefore = msgCount();
+    var th = $('thinking');
+    if (th) th.classList.add('on');
+    paint();
+    state.timer = setInterval(paint, 250);
+  }
+
+  function msgCount() {
+    var b = $('msgs');
+    return b ? b.children.length : 0;
+  }
+
+  function stopLive(forced, before) {
+    if (!state.running) return;
+    state.refs--;
+    if (state.refs > 0) return;
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    state.running = false;
+    state.byObserver = false;
+    var el = elapsedText();
+    var th = $('thinking');
+    if (th) th.classList.remove('on');
+    var pill = $('wtChatLiveStat');
+    if (pill) pill.textContent = '';
+    var btn = $('sendBtn');
+    if (btn && state.savedBtn) btn.textContent = state.savedBtn;
+    if (state.savedTitle) document.title = state.savedTitle;
+    var outcome = forced || '';
+    if (!outcome) {
+      var box = $('msgs');
+      var last = box ? box.lastElementChild : null;
+      var count = box ? box.children.length : 0;
+      var base = (before == null ? state.obsBefore : before);
+      if (box && count > base && last) {
+        outcome = /(^|\s)error(\s|$)/.test(String(last.className || '')) ? 'error' : 'ok';
+      }
+    }
+    if (outcome === 'ok') {
+      say(T_DONE + ' \u00b7 ' + el, '');
+    } else if (outcome === 'error') {
+      say(T_ERR + ' \u00b7 ' + el, 'err');
+    } else {
+      /* Nothing answered (engine early return): put the previous
+         prompt line back instead of flashing a fake result. */
+      var p2 = $('prompt');
+      var t2 = $('promptText');
+      if (t2) t2.textContent = state.savedPrompt || 'Ready';
+      if (p2) p2.className = state.savedPromptClass || '';
+    }
+  }
+
+  function watchThinking() {
+    var th = $('thinking');
+    if (!th || state.observed || typeof MutationObserver === 'undefined') return;
+    state.observed = true;
+    var ob = new MutationObserver(function () {
+      var on = th.classList.contains('on');
+      if (on && !state.running) {
+        startLive('engine');
+      } else if (!on && state.running && state.byObserver) {
+        stopLive(null, state.obsBefore);
+      }
+    });
+    ob.observe(th, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  function wrap(name, source) {
+    var orig = window[name];
+    if (typeof orig !== 'function' || orig.__wtChatLive) return false;
+    /* Engine send() catches its own errors and resolves, and its
+       finally block re-enables the button; the ticker stop below
+       therefore runs after await settles on both paths, and the
+       outcome is read back from the transcript (see stopLive). */
+    var wrapped = async function () {
+      var inp = $('input');
+      var pre = inp ? String(inp.value || '').trim() : '';
+      /* Empty composer or a call already running: call the engine
+         as-is (it early-returns itself) with no status flash. */
+      if (!pre || state.running) return orig.apply(this, arguments);
+      var before = msgCount();
+      startLive(source);
+      var out;
+      try {
+        out = await orig.apply(this, arguments);
+      } catch (e) {
+        stopLive('error', before);
+        throw e;
+      }
+      stopLive(null, before);
+      return out;
+    };
+    wrapped.__wtChatLive = true;
+    try { window[name] = wrapped; } catch (e) { return false; }
+    return window[name] === wrapped;
+  }
+
+  function ready() {
+    return !!($('thinking') && $('msgs') && $('prompt') && $('input') && $('sendBtn'));
+  }
+
+  function boot(retry) {
+    if (!ready()) {
+      /* Engine still parsing under load: retry up to ~60 s like the
+         other boots instead of silently skipping the status. */
+      if ((retry || 0) < 240) setTimeout(function () { boot((retry || 0) + 1); }, 250);
+      return;
+    }
+    ensureCss();
+    ensurePill();
+    watchThinking();
+    wrap('send', 'chat');
+    wrap('chatModeRun', 'mode-chat');
+    setTimeout(function () {
+      if (ready()) {
+        wrap('send', 'chat');
+        wrap('chatModeRun', 'mode-chat');
+        watchThinking();
+      }
+    }, 3000);
+  }
+
+  /* Exposed for live probes (console/CDP): the same start/stop the
+     wrappers use, plus the ticker state. */
+  window.__wtChatLive = { start: startLive, stop: stopLive, state: state };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { boot(0); });
+  } else {
+    boot(0);
+  }
+})();
+</script>
+
+<!-- time: real 2026-12-13T01:44:42.963Z  |  warped 2026-12-13T01:44:45.223Z (+00:00:00.175)  |  5.0x  |  saved 0.175s  |  real 00:00:00.087  |  modelled 00:00:00.262  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:47:10.797Z  |  warped 2026-12-13T01:47:11.451Z (+00:00:00.173)  |  5.0x  |  saved 0.173s  |  real 00:00:00.087  |  modelled 00:00:00.260  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:56:27.548Z  |  warped 2026-12-13T01:56:28.974Z (+00:00:00.184)  |  5.0x  |  saved 0.184s  |  real 00:00:00.092  |  modelled 00:00:00.276  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:00:32.358Z  |  warped 2026-12-13T02:00:32.638Z (+00:00:00.237)  |  5.0x  |  saved 0.237s  |  real 00:00:00.118  |  modelled 00:00:00.355  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:02:04.822Z  |  warped 2026-12-13T02:02:05.577Z (+00:00:00.224)  |  5.0x  |  saved 0.224s  |  real 00:00:00.112  |  modelled 00:00:00.336  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:47:35.661Z  |  warped 2026-12-13T02:47:37.434Z (+00:00:00.167)  |  5.0x  |  saved 0.167s  |  real 00:00:00.084  |  modelled 00:00:00.252  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:51:55.053Z  |  warped 2026-12-13T02:51:56.712Z (+00:00:00.397)  |  5.0x  |  saved 0.397s  |  real 00:00:00.198  |  modelled 00:00:00.595  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:53:52.633Z  |  warped 2026-12-13T02:53:53.245Z (+00:00:00.180)  |  5.0x  |  saved 0.180s  |  real 00:00:00.089  |  modelled 00:00:00.269  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:56:47.477Z  |  warped 2026-12-13T02:56:48.246Z (+00:00:00.214)  |  5.0x  |  saved 0.214s  |  real 00:00:00.107  |  modelled 00:00:00.321  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:01:26.769Z  |  warped 2026-12-13T03:01:28.484Z (+00:00:00.229)  |  5.0x  |  saved 0.229s  |  real 00:00:00.116  |  modelled 00:00:00.345  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:36:29.162Z  |  warped 2026-12-13T03:36:31.614Z (+00:00:00.314)  |  5.0x  |  saved 0.314s  |  real 00:00:00.157  |  modelled 00:00:00.471  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:54:53.286Z  |  warped 2026-12-13T21:54:54.203Z (+00:00:00.185)  |  5.0x  |  saved 0.185s  |  real 00:00:00.093  |  modelled 00:00:00.278  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:56:45.590Z  |  warped 2026-12-13T21:56:46.177Z (+00:00:00.170)  |  5.0x  |  saved 0.170s  |  real 00:00:00.085  |  modelled 00:00:00.255  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:00:02.759Z  |  warped 2026-12-13T22:00:03.394Z (+00:00:00.177)  |  5.0x  |  saved 0.177s  |  real 00:00:00.088  |  modelled 00:00:00.265  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:02:37.955Z  |  warped 2026-12-13T22:02:38.769Z (+00:00:00.380)  |  5.0x  |  saved 0.380s  |  real 00:00:00.190  |  modelled 00:00:00.570  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:04:40.318Z  |  warped 2026-12-13T22:04:40.781Z (+00:00:00.183)  |  5.0x  |  saved 0.183s  |  real 00:00:00.092  |  modelled 00:00:00.275  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:10:30.889Z  |  warped 2026-12-13T22:10:35.821Z (+00:00:00.211)  |  5.0x  |  saved 0.211s  |  real 00:00:00.105  |  modelled 00:00:00.316  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:13:08.864Z  |  warped 2026-12-13T22:13:10.701Z (+00:00:00.516)  |  5.0x  |  saved 0.516s  |  real 00:00:00.257  |  modelled 00:00:00.773  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:14:59.654Z  |  warped 2026-12-13T22:15:00.226Z (+00:00:00.174)  |  5.0x  |  saved 0.174s  |  real 00:00:00.088  |  modelled 00:00:00.262  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:48:08.261Z  |  warped 2026-12-14T23:48:09.698Z (+00:00:00.198)  |  5.0x  |  saved 0.198s  |  real 00:00:00.100  |  modelled 00:00:00.298  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:50:04.057Z  |  warped 2026-12-14T23:50:04.559Z (+00:00:00.217)  |  5.0x  |  saved 0.217s  |  real 00:00:00.107  |  modelled 00:00:00.324  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:52:47.410Z  |  warped 2026-12-14T23:52:48.140Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.104  |  modelled 00:00:00.314  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:31:58.699Z  |  warped 2026-12-15T00:32:02.183Z (+00:00:00.192)  |  5.0x  |  saved 0.192s  |  real 00:00:00.096  |  modelled 00:00:00.289  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:35:43.964Z  |  warped 2026-12-15T00:35:44.960Z (+00:00:00.317)  |  5.0x  |  saved 0.317s  |  real 00:00:00.159  |  modelled 00:00:00.477  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:48:11.489Z  |  warped 2026-12-15T00:48:13.904Z (+00:00:00.238)  |  5.0x  |  saved 0.238s  |  real 00:00:00.119  |  modelled 00:00:00.357  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:55:43.700Z  |  warped 2026-12-15T00:55:49.631Z (+00:00:00.273)  |  5.0x  |  saved 0.273s  |  real 00:00:00.136  |  modelled 00:00:00.409  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T06:12:26.660Z  |  warped 2026-12-15T06:12:37.958Z (+00:00:00.191)  |  5.0x  |  saved 0.191s  |  real 00:00:00.096  |  modelled 00:00:00.287  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:32:01.476Z  |  warped 2026-12-16T02:32:04.267Z (+00:00:00.232)  |  5.0x  |  saved 0.232s  |  real 00:00:00.116  |  modelled 00:00:00.348  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:36:47.069Z  |  warped 2026-12-16T02:36:47.783Z (+00:00:00.264)  |  5.0x  |  saved 0.264s  |  real 00:00:00.132  |  modelled 00:00:00.396  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T03:25:07.586Z  |  warped 2026-12-16T03:25:09.967Z (+00:00:00.240)  |  5.0x  |  saved 0.240s  |  real 00:00:00.120  |  modelled 00:00:00.360  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T04:04:02.906Z  |  warped 2026-12-16T04:04:21.055Z (+00:00:09.933)  |  5.0x  |  saved 9.933s  |  real 00:00:04.966  |  modelled 00:00:14.899  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

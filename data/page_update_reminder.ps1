@@ -25,4 +25,4 @@ Rules:
 
 [System.Windows.Forms.MessageBox]::Show($text, 'WhoisThis - page update reminder', 'OK', 'Information') | Out-Null
 
-# time: real 2026-12-11T07:27:44.833Z  |  warped 2026-12-11T07:27:46.196Z (+00:00:00.732)  |  5.0x  |  saved 0.732s  |  real 00:00:00.366  |  modelled 00:00:01.098  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.022Z  |  warped 2026-12-16T04:04:30.404Z (+00:00:16.166)  |  5.0x  |  saved 16.166s  |  real 00:00:08.082  |  modelled 00:00:24.248  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

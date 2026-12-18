@@ -412,4 +412,4 @@ module.exports = {
     EXTENSIONS, INDEX_FILES
 };
 
-// time: real 2026-12-11T07:27:44.575Z  |  warped 2026-12-11T07:27:45.422Z (+00:00:00.216)  |  5.0x  |  saved 0.216s  |  real 00:00:00.108  |  modelled 00:00:00.324  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:03.230Z  |  warped 2026-12-16T04:04:22.026Z (+00:00:10.580)  |  5.0x  |  saved 10.580s  |  real 00:00:05.290  |  modelled 00:00:15.870  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

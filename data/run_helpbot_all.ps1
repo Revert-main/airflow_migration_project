@@ -57,4 +57,4 @@ if ($fail -eq 0) {
   exit 1
 }
 
-# time: real 2026-12-11T07:27:44.878Z  |  warped 2026-12-11T07:27:46.332Z (+00:00:00.823)  |  5.0x  |  saved 0.823s  |  real 00:00:00.411  |  modelled 00:00:01.234  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.105Z  |  warped 2026-12-16T04:04:30.650Z (+00:00:16.329)  |  5.0x  |  saved 16.329s  |  real 00:00:08.165  |  modelled 00:00:24.494  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

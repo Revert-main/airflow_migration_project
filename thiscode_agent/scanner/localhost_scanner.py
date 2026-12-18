@@ -13,6 +13,7 @@ Deep scanning capabilities:
 """
 
 import os
+import re
 import sys
 import json
 import subprocess
@@ -47,11 +48,53 @@ class PortInfo:
     """Port scan result"""
     port: int
     protocol: str  # tcp, udp
-    state: str  # open, closed, filtered
+    state: str  # open, closed, filtered, listening
     service: str = ""
     version: str = ""
     process_id: int = 0
     process_name: str = ""
+    address: str = ""
+    # False on a port-first listing: the port is known, its owner is not.
+    # True once the caller selected this port and the pid was looked up.
+    pid_resolved: bool = False
+    note: str = ""
+
+
+def parse_port_selection(value) -> List[int]:
+    """Normalize a multi-port selection to sorted unique valid ports.
+
+    Accepts an int, a list/tuple/set of ints or strings, or one string such as
+    '80,8788 8091' or '8000-8010'. Anything that is not a real port number is
+    dropped rather than guessed: a typo must not silently become port 0.
+    """
+    if value is None:
+        return []
+    if isinstance(value, int):
+        items = [str(value)]
+    elif isinstance(value, str):
+        items = [value]
+    else:
+        items = [str(v) for v in value]
+    out = set()
+    for chunk in items:
+        for part in chunk.replace(';', ',').split(','):
+            for token in part.split():
+                token = token.strip()
+                if not token:
+                    continue
+                if '-' in token:
+                    lo_s, _, hi_s = token.partition('-')
+                    if lo_s.isdigit() and hi_s.isdigit():
+                        lo, hi = int(lo_s), int(hi_s)
+                        if lo > hi:
+                            lo, hi = hi, lo
+                        out.update(range(max(1, lo), min(65535, hi) + 1))
+                    continue
+                if token.isdigit():
+                    port = int(token)
+                    if 1 <= port <= 65535:
+                        out.add(port)
+    return sorted(out)
 
 
 @dataclass
@@ -217,148 +260,286 @@ class SynthetixScanner:
         
         return info
     
-    def scan_ports(self, machine_config) -> List[Dict[str, Any]]:
-        """Public port scan for API callers
+    # ---- port-first scanning -------------------------------------------------
+    # The cheap half is enumerating listeners (one netstat/ss pass). The
+    # expensive half is resolving a pid to a process name -- tasklist on
+    # Windows, `ss -p` on Linux -- so it runs only for ports the caller
+    # selected, never for the whole listing.
 
-        GET /scan/ports/{machine_id} called scanner.scan_ports(), which
-        only ever existed as the private _scan_ports() returning PortInfo
-        dataclasses -- AttributeError first, then a 500. Serialization
-        matches the ScanResult path in core/agent.py (_scan_to_dict uses
-        asdict) so the response is JSON-safe rather than a dataclass.
+    def list_ports(self, machine_config) -> Dict[str, Any]:
+        """Every listener on the target, port-first: pids are NOT resolved."""
+        rows, _pid_by_port, note = self._listeners_for(machine_config, with_pid=False)
+        return self._port_payload(machine_config, rows, [], note, pid_resolved=False)
+
+    def select_pids(self, machine_config, ports) -> Dict[str, Any]:
+        """Resolve pid + process name for the selected ports only.
+
+        Multi-select: `ports` may be '80,8788,8091', a list, or a range.
+        A selected port that is not listening comes back as state=closed
+        with a note instead of being silently dropped.
         """
+        selected = parse_port_selection(ports)
+        if not selected:
+            return self.list_ports(machine_config)
+        rows, pid_by_port, note = self._listeners_for(machine_config, with_pid=True)
+        by_port: Dict[int, PortInfo] = {}
+        for row in rows:
+            by_port.setdefault(row.port, row)
+        names: Dict[int, str] = {}
+        if _mt(self.machine_type) == 'windows' and pid_by_port:
+            wanted = {pid_by_port[p] for p in selected if p in pid_by_port}
+            names = self._tasklist_names(wanted)
+        out: List[PortInfo] = []
+        for port in selected:
+            row = by_port.get(port)
+            if row is None:
+                # An unreachable side is not the same as a closed port: say
+                # which one it is instead of calling an unmeasured port dead.
+                out.append(PortInfo(port=port, protocol='tcp',
+                                    state='unreachable' if note else 'closed',
+                                    pid_resolved=True,
+                                    note=note or 'not listening'))
+                continue
+            pid = row.process_id or pid_by_port.get(port, 0)
+            # pid 0 means "owner not visible" (ss -p hides other users'
+            # processes), never a real owner: tasklist calls pid 0 the
+            # System Idle Process, and mapping a hidden redis to that was
+            # a false attribution measured live on port 6379.
+            proc = row.process_name or (names.get(pid, '') if pid else '')
+            out.append(PortInfo(
+                port=port, protocol=row.protocol, state=row.state,
+                service=row.service, address=row.address,
+                process_id=pid, process_name=proc, pid_resolved=True,
+                note='' if pid else 'owner pid not visible to this user'))
+        return self._port_payload(machine_config, out, selected, note, pid_resolved=True)
+
+    def scan_ports(self, machine_config) -> List[Dict[str, Any]]:
+        """Backward-compatible list shape for older callers.
+
+        Port-first now: every listener is returned but process_id stays 0
+        unless the caller used select_pids() with an explicit selection.
+        """
+        return self.list_ports(machine_config)['ports']
+
+    def _service_name(self, machine_config, port: int) -> str:
+        """Cheap name for a port: the machine's own map first, then the table.
+
+        No probing and no pid lookup -- this only labels a port that is
+        already in the listener table.
+        """
+        lp = getattr(machine_config, 'localhost_ports', None) or {}
+        for name, value in lp.items():
+            try:
+                if int(value) == port:
+                    return str(name)
+            except (TypeError, ValueError):
+                continue
+        known = self.KNOWN_SERVICES.get(port)
+        return known[1] if known else ''
+
+    def _port_payload(self, machine_config, rows, selected, note,
+                      pid_resolved: bool) -> Dict[str, Any]:
         from dataclasses import asdict
-        return [asdict(p) for p in self._scan_ports(machine_config)]
+        for row in rows:
+            if not row.service:
+                row.service = self._service_name(machine_config, row.port)
+        return {
+            'ok': not note,
+            'machine_id': getattr(machine_config, 'machine_id', ''),
+            'machine_type': _mt(getattr(machine_config, 'machine_type', '')),
+            'hostname': getattr(machine_config, 'hostname', ''),
+            'ip_address': getattr(machine_config, 'ip_address', ''),
+            'reachable': not note,
+            'pid_resolved': pid_resolved,
+            'selected': list(selected or []),
+            'count': len(rows),
+            'ports': [asdict(r) for r in rows],
+            'note': note,
+            'scanned_at': datetime.utcnow().isoformat() + 'Z',
+        }
+
+    def _listeners_for(self, machine_config, with_pid: bool):
+        """Dispatch to the right OS reader. Returns (rows, pid_by_port, note)."""
+        here = _mt(self.machine_type)
+        target = _mt(getattr(machine_config, 'machine_type', ''))
+        if here == 'windows':
+            if target in ('linux', 'mint', 'wsl'):
+                if target == 'wsl':
+                    return self._wsl_listeners(with_pid)
+                return self._ssh_linux_listeners(machine_config, with_pid)
+            return self._windows_listeners(with_pid)
+        if target in ('linux', 'mint', 'wsl', ''):
+            return self._linux_listeners(with_pid)
+        return [], {}, 'cannot scan %s from %s' % (target or '?', here)
 
     def _scan_ports(self, machine_config) -> List[PortInfo]:
-        """Scan ports on target machine"""
-        ports = []
-        target_ports = machine_config.localhost_ports
-        
-        if _mt(self.machine_type) == 'windows' and _mt(machine_config.machine_type) == 'windows':
-            # Local Windows scan
-            ports = self._scan_windows_ports(target_ports)
-        elif _mt(self.machine_type) in ('linux', 'wsl', 'mint') and \
-                _mt(machine_config.machine_type) in ('linux', 'wsl', 'mint'):
-            # Local Linux scan
-            ports = self._scan_linux_ports(target_ports)
-        else:
-            # Remote scan via SSH/WinRM
-            ports = self._scan_remote_ports(machine_config, target_ports)
-        
-        return ports
+        """Internal list used by scan(): port-first, pids not resolved."""
+        rows, _pid_by_port, _note = self._listeners_for(machine_config, with_pid=False)
+        return rows
     
-    def _scan_windows_ports(self, target_ports: Dict[str, int]) -> List[PortInfo]:
-        """Scan ports on Windows"""
-        ports = []
-        
-        # Use netstat for Windows
+    # ---- OS readers ----------------------------------------------------------
+    # Each returns (rows, pid_by_port, note). pid_by_port is always filled
+    # because the OS table already carries it, but a row's process_id is only
+    # exposed when with_pid is True -- that is what keeps a listing cheap.
+
+    def _windows_listeners(self, with_pid: bool):
+        rows: List[PortInfo] = []
+        pid_by_port: Dict[int, int] = {}
         try:
-            result = subprocess.run(['netstat', '-ano'], capture_output=True, text=True, timeout=10)
-            lines = result.stdout.split('\n')
-            
-            for line in lines:
-                if 'TCP' in line or 'UDP' in line:
-                    parts = line.split()
-                    if len(parts) >= 5:
-                        proto = parts[0]
-                        local_addr = parts[1]
-                        state = parts[3] if proto == 'TCP' else 'LISTENING'
-                        pid = int(parts[-1]) if parts[-1].isdigit() else 0
-                        
-                        # Parse port
-                        if ':' in local_addr:
-                            port = int(local_addr.split(':')[-1])
-                            
-                            # Check if in target ports
-                            service_name = ''
-                            for name, p in target_ports.items():
-                                if p == port:
-                                    service_name = name
-                                    break
-                            
-                            # Get process name
-                            proc_name = ''
-                            if pid > 0:
-                                try:
-                                    proc = psutil.Process(pid)
-                                    proc_name = proc.name()
-                                except Exception:
-                                    pass
-                            
-                            ports.append(PortInfo(
-                                port=port,
-                                protocol=proto.lower(),
-                                state=state.lower(),
-                                service=service_name,
-                                process_id=pid,
-                                process_name=proc_name,
-                            ))
-        except Exception as e:
-            pass
-        
-        return ports
-    
-    def _scan_linux_ports(self, target_ports: Dict[str, int]) -> List[PortInfo]:
-        """Scan ports on Linux"""
-        ports = []
-        
+            result = subprocess.run(['netstat', '-ano', '-p', 'tcp'],
+                                    capture_output=True, text=True, timeout=15,
+                                    encoding='utf-8', errors='replace')
+        except Exception as exc:
+            return rows, pid_by_port, 'netstat failed: %s' % str(exc)[:160]
+        for line in (result.stdout or '').splitlines():
+            parts = line.split()
+            if len(parts) < 5 or parts[0].upper() not in ('TCP', 'TCPV6'):
+                continue
+            if parts[3].upper() != 'LISTENING':
+                continue
+            local = parts[1]
+            cut = local.rfind(':')
+            if cut < 0:
+                continue
+            try:
+                port = int(local[cut + 1:])
+            except ValueError:
+                continue
+            if port in pid_by_port:
+                continue
+            try:
+                pid = int(parts[-1])
+            except ValueError:
+                pid = 0
+            pid_by_port[port] = pid
+            rows.append(PortInfo(port=port, protocol='tcp', state='listening',
+                                 address=local[:cut],
+                                 process_id=pid if with_pid else 0,
+                                 pid_resolved=with_pid))
+        if not rows:
+            return rows, pid_by_port, 'netstat produced no LISTENING rows'
+        return rows, pid_by_port, ''
+
+    def _tasklist_names(self, pids) -> Dict[int, str]:
+        """pid -> process name, one tasklist call for the whole selection."""
+        names: Dict[int, str] = {}
+        if not pids:
+            return names
         try:
-            # Use ss command
-            result = subprocess.run(['ss', '-tulpn'], capture_output=True, text=True, timeout=10)
-            lines = result.stdout.split('\n')
-            
-            for line in lines[1:]:  # Skip header
-                parts = line.split()
-                if len(parts) >= 5:
-                    proto = parts[0]
-                    local_addr = parts[4]
-                    state = parts[1]
-                    
-                    # Parse port
-                    if ':' in local_addr:
-                        port = int(local_addr.split(':')[-1])
-                        
-                        # Extract PID
-                        pid = 0
-                        proc_name = ''
-                        if 'pid=' in line:
-                            try:
-                                pid_part = line.split('pid=')[1].split(',')[0]
-                                pid = int(pid_part)
-                                try:
-                                    proc = psutil.Process(pid)
-                                    proc_name = proc.name()
-                                except Exception:
-                                    pass
-                            except Exception:
-                                pass
-                        
-                        service_name = ''
-                        for name, p in target_ports.items():
-                            if p == port:
-                                service_name = name
-                                break
-                        
-                        ports.append(PortInfo(
-                            port=port,
-                            protocol=proto.lower(),
-                            state=state.lower(),
-                            service=service_name,
-                            process_id=pid,
-                            process_name=proc_name,
-                        ))
-        except Exception as e:
-            pass
-        
-        return ports
-    
-    def _scan_remote_ports(self, machine_config, target_ports: Dict[str, int]) -> List[PortInfo]:
-        """Scan ports on remote machine via SSH/WinRM"""
-        ports = []
-        
-        # This would use SSH for Linux or WinRM for Windows
-        # For now, return empty
-        return ports
+            result = subprocess.run(['tasklist', '/fo', 'csv', '/nh'],
+                                    capture_output=True, text=True, timeout=15,
+                                    encoding='utf-8', errors='replace')
+        except Exception:
+            return names
+        for line in (result.stdout or '').splitlines():
+            parts = [x.strip('"') for x in line.split('","')]
+            if len(parts) >= 2 and parts[1].isdigit():
+                pid = int(parts[1])
+                if pid in pids:
+                    names[pid] = parts[0].replace('.exe', '')
+        return names
+
+    def _linux_listeners(self, with_pid: bool):
+        try:
+            result = subprocess.run(['ss', '-ltnp' if with_pid else '-ltn'],
+                                    capture_output=True, text=True, timeout=10,
+                                    encoding='utf-8', errors='replace')
+        except Exception as exc:
+            return [], {}, 'ss failed: %s' % str(exc)[:160]
+        return self._parse_ss_output(result.stdout, with_pid)
+
+    def _parse_ss_output(self, text: str, with_pid: bool):
+        """Parse `ss -ltn[p]` on Linux/WSL into port-first rows."""
+        rows: List[PortInfo] = []
+        pid_by_port: Dict[int, int] = {}
+        for line in (text or '').replace('\x00', '').splitlines():
+            parts = line.split()
+            if len(parts) < 4 or parts[0].upper() != 'LISTEN':
+                continue
+            local = parts[3]
+            cut = local.rfind(':')
+            if cut < 0:
+                continue
+            try:
+                port = int(local[cut + 1:])
+            except ValueError:
+                continue
+            if port in pid_by_port:
+                continue
+            pid, name = 0, ''
+            if with_pid:
+                m = re.search(r'pid=(\d+)', line)
+                if m:
+                    pid = int(m.group(1))
+                nm = re.search(r'\(\("([^"]+)"', line)
+                if nm:
+                    name = nm.group(1)
+            pid_by_port[port] = pid
+            rows.append(PortInfo(port=port, protocol='tcp',
+                                 state='listening', address=local[:cut],
+                                 process_id=pid if with_pid else 0,
+                                 process_name=name, pid_resolved=with_pid))
+        if not rows:
+            return rows, pid_by_port, 'ss produced no LISTENING rows'
+        return rows, pid_by_port, ''
+
+    def _wsl_distro(self) -> str:
+        return os.environ.get('WSL_DISTRO', 'Ubuntu-26.04')
+
+    def _wsl_listeners(self, with_pid: bool):
+        distro = self._wsl_distro()
+        cmd = ['wsl', '-d', distro, '-e', 'bash', '-lc',
+               'ss -ltnp' if with_pid else 'ss -ltn']
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=25,
+                                    encoding='utf-8', errors='replace')
+        except Exception as exc:
+            return [], {}, 'wsl %s failed: %s' % (distro, str(exc)[:160])
+        out = (result.stdout or '').replace('\x00', '')
+        err = (result.stderr or '').replace('\x00', '').strip()
+        if result.returncode != 0 or not out.strip():
+            reason = err.splitlines()[-1] if err else 'no output'
+            return [], {}, 'wsl %s: %s' % (distro, reason[:160])
+        return self._parse_ss_output(out, with_pid)
+
+    def _ssh_target(self, machine_config):
+        host = str(getattr(machine_config, 'ip_address', '') or '')
+        user = str(getattr(machine_config, 'username', '') or '')
+        if not host or host in ('127.0.0.1', 'localhost'):
+            return None
+        return (user + '@' + host) if user and user != 'unknown' else host
+
+    def _ssh_linux_listeners(self, machine_config, with_pid: bool):
+        """Reach a remote Linux/Mint box over ssh, fully offline-safe.
+
+        BatchMode=yes means it never prompts: with no key it fails fast and
+        the caller gets reachable=false + the ssh reason instead of a hang.
+        """
+        target = self._ssh_target(machine_config)
+        if not target:
+            return [], {}, 'no ssh target in machine config'
+        key = os.environ.get('MINT_SSH_KEY') or os.environ.get('LINUX_SSH_KEY') or ''
+        if not key:
+            # Measured default on this box: this key authenticates mint@
+            # (192.168.108.131, 2026-12-13). A path is not a secret; the key
+            # itself stays in .ssh and is never copied into the project.
+            cand = os.path.join(os.path.expanduser('~'), '.ssh', 'id_ed25519_mint')
+            if os.path.exists(cand):
+                key = cand
+        cmd = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8',
+               '-o', 'StrictHostKeyChecking=no']
+        if key:
+            cmd += ['-i', key]
+        cmd += [target, 'ss -ltnp' if with_pid else 'ss -ltn']
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=25,
+                                    encoding='utf-8', errors='replace')
+        except Exception as exc:
+            return [], {}, 'ssh %s failed: %s' % (target, str(exc)[:160])
+        if result.returncode != 0:
+            err = (result.stderr or '').strip().splitlines()
+            return [], {}, 'ssh %s: %s' % (target, err[-1] if err else 'exit %d' % result.returncode)
+        return self._parse_ss_output(result.stdout, with_pid)
     
     # Static fallback map. Ports this box actually uses (postgres 5433 not
     # 5432, opencode gateway on 4097 when 4096 is held by an orphan socket)
@@ -367,21 +548,46 @@ class SynthetixScanner:
         80: ('http', 'HTTP Web Server'),
         443: ('https', 'HTTPS Web Server'),
         22: ('ssh', 'SSH'),
+        25: ('smtp', 'SMTP (portal mail gateway)'),
         3389: ('rdp', 'Remote Desktop'),
         5432: ('postgresql', 'PostgreSQL'),
         5433: ('postgresql', 'PostgreSQL (WSL)'),
         3306: ('mysql', 'MySQL'),
         6379: ('redis', 'Redis'),
         27017: ('mongodb', 'MongoDB'),
-        8080: ('http-alt', 'Alternate HTTP'),
+        2121: ('ftp', 'FTP control'),
+        2122: ('ftp', 'FTP passive'),
+        2123: ('ftp', 'FTP TLS'),
+        2124: ('ftp', 'FTP data'),
+        4196: ('portal-relay', 'Portal proxy relay'),
+        8000: ('control-panel', 'Airflow control panel'),
+        8080: ('http-alt', 'Alternate HTTP (Mint front door)'),
         8081: ('http-proxy', 'HTTP Proxy'),
+        8082: ('wsl-forward', 'WSL localhost forward'),
+        8085: ('mint-service', 'Mint service :8085'),
+        8090: ('portal-proxy', 'Portal proxy :8090'),
         8091: ('airflow', 'Airflow API'),
+        8092: ('localsync', 'LocalSync'),
+        8095: ('code-relay', 'Code server relay'),
+        8096: ('public-bridge', 'Public bridge (allowlist)'),
+        8097: ('screensys', 'Screensys (eyes/hands)'),
+        8098: ('vscode0', 'VSCODE0 localhost UI'),
+        8099: ('mint-service', 'Mint service :8099'),
+        4095: ('opencode', 'OpenCode Gateway (alt)'),
         4096: ('opencode', 'OpenCode Gateway'),
         4097: ('opencode', 'OpenCode Gateway (alt)'),
+        4098: ('opencode', 'OpenCode Gateway (alt)'),
+        4099: ('opencode', 'OpenCode Gateway (alt)'),
         8180: ('llama-cpp', 'Llama.cpp Server'),
+        8181: ('llama-cpp', 'Llama.cpp Server :8181'),
         8191: ('thiscode', 'ThisCode API'),
         8192: ('synthetix', 'Synthetix API'),
+        8193: ('duo-http', 'Duo HTTP (MCP bridge)'),
+        8194: ('duo-extra', 'Duo extra service'),
+        8443: ('https', 'HTTPS localhtml (Mint)'),
         8788: ('whatisthis', 'WhatIsThis Assistant'),
+        8793: ('airflow-logs', 'Airflow serve-logs'),
+        8794: ('airflow-logs', 'Airflow serve-logs'),
         8022: ('mode-chat', 'Mode Chat'),
         5000: ('infinity-api', 'Infinity API'),
         11434: ('ollama', 'Ollama'),

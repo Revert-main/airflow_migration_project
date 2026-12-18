@@ -293,4 +293,4 @@ function stats () {
 
 module.exports = { init, add, list, clear, search, chunks, stats, safeRel, goodId, drop, sweep, MAX_FILES, MAX_FILE_BYTES, TTL_SESSION_MS };
 
-// time: real 2026-12-11T07:27:44.569Z  |  warped 2026-12-11T07:27:45.404Z (+00:00:00.204)  |  5.0x  |  saved 0.204s  |  real 00:00:00.102  |  modelled 00:00:00.306  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:03.221Z  |  warped 2026-12-16T04:04:21.998Z (+00:00:10.561)  |  5.0x  |  saved 10.561s  |  real 00:00:05.281  |  modelled 00:00:15.842  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

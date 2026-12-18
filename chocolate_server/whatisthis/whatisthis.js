@@ -1762,4 +1762,4 @@ var state = {
     setTimeout(loadRegistry, 1200);
 })();
 
-// time: real 2026-12-11T07:27:44.648Z  |  warped 2026-12-11T07:27:45.643Z (+00:00:00.364)  |  5.0x  |  saved 0.364s  |  real 00:00:00.181  |  modelled 00:00:00.545  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.436Z  |  warped 2026-12-16T04:04:25.644Z (+00:00:12.993)  |  5.0x  |  saved 12.993s  |  real 00:00:06.496  |  modelled 00:00:19.489  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

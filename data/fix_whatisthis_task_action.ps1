@@ -17,4 +17,4 @@ for ($i = 0; $i -lt 8; $i++) {
 "listeners: " + (((@(Get-NetTCPConnection -LocalPort 8788 -State Listen -ErrorAction SilentlyContinue)) | ForEach-Object { $_.OwningProcess }) -join ',')
 "procs: " + ((@(Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*standalone.cjs*' }) | ForEach-Object { $_.ProcessId }) -join ',')
 
-# time: real 2026-12-11T07:27:44.772Z  |  warped 2026-12-11T07:27:46.014Z (+00:00:00.611)  |  5.0x  |  saved 0.611s  |  real 00:00:00.305  |  modelled 00:00:00.916  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.914Z  |  warped 2026-12-16T04:04:30.078Z (+00:00:15.948)  |  5.0x  |  saved 15.948s  |  real 00:00:07.974  |  modelled 00:00:23.922  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

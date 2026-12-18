@@ -181,4 +181,4 @@ hash.then(r => {
     console.log('PASS ' + pass);
 }).catch(e => { console.error('HASH TEST ERROR ' + e.message); process.exitCode = 1; });
 
-// time: real 2026-12-11T07:27:44.888Z  |  warped 2026-12-11T07:27:46.362Z (+00:00:00.843)  |  5.0x  |  saved 0.843s  |  real 00:00:00.421  |  modelled 00:00:01.264  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.112Z  |  warped 2026-12-16T04:04:30.672Z (+00:00:16.345)  |  5.0x  |  saved 16.345s  |  real 00:00:08.172  |  modelled 00:00:24.517  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

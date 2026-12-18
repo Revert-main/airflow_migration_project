@@ -1,19 +1,10 @@
-/* lineglyph (ลายเส้นงานแบบ) -- computed wave field, infinity ribbon,
-   cross currents and quiet drafting frame. Bulk variant: layer sits
-   at z-index -1 so no page layout is touched. */
+/* lineglyph background -- OFF since 2026-12-16 (owner request: remove the
+   pattern, including the infinity ribbon, and use a plain aurora backdrop).
 
-/* Line art (lineglyph): computed wave field, infinity ribbon, drafting
-   frame -- one spectral gradient shared across the whole width. */
-.lineart-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.lineart-bg svg{width:100%;height:100%;display:block}
-.lineart-bg .la-waves{stroke:url(#laGrad);stroke-width:.8;opacity:.34;mix-blend-mode:screen}
-.lineart-bg .la-cross{stroke:#7dd3d8;stroke-width:.6;opacity:.15;mix-blend-mode:screen}
-.lineart-bg .la-ribbon{stroke:url(#laGrad);stroke-width:2.2;opacity:.55;mix-blend-mode:screen}
-.lineart-bg .la-frame{stroke:url(#laGrad);stroke-width:.9;opacity:.6}
-html[data-theme="light"] .lineart-bg .la-waves{stroke:url(#laGrad);opacity:.30;mix-blend-mode:normal}
-html[data-theme="light"] .lineart-bg .la-cross{stroke:#2f7f8f;opacity:.16;mix-blend-mode:normal}
-html[data-theme="light"] .lineart-bg .la-ribbon{opacity:.5}
-html[data-theme="light"] .lineart-bg .la-frame{opacity:.55}
+   lineart.js no longer injects the drawing. This file stays because ~77 pages
+   still link it, and it now only guarantees that no copy of the art can show:
+   any .lineart-bg an older cached lineart.js manages to insert is hidden.
+   The page colour comes from sara-theme.css (base) + responsive.css (aurora
+   glows), with portal-fx.js painting the constellation between them. */
 
-
-@media (prefers-reduced-motion:reduce){.lineart-bg{opacity:.85}}
+.lineart-bg{display:none !important}

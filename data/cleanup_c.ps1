@@ -53,4 +53,4 @@ foreach ($t in $targets) {
 $after = (Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'").FreeSpace
 Write-Output ("C: free {0:N2} GB -> {1:N2} GB   (freed {2:N2} GB)" -f ($before / 1GB), ($after / 1GB), ($freed / 1GB))
 
-# time: real 2026-12-11T07:27:44.719Z  |  warped 2026-12-11T07:27:45.855Z (+00:00:00.505)  |  5.0x  |  saved 0.505s  |  real 00:00:00.252  |  modelled 00:00:00.758  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.179Z  |  warped 2026-12-16T04:04:27.872Z (+00:00:14.477)  |  5.0x  |  saved 14.477s  |  real 00:00:07.239  |  modelled 00:00:21.716  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

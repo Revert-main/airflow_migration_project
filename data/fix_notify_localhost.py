@@ -101,4 +101,4 @@ for p in TARGETS:
         print("nochange", p, "PORTAL_BASES=", "PORTAL_BASES" in s)
 print("patched_count", patched)
 
-# time: real 2026-12-11T07:27:44.765Z  |  warped 2026-12-11T07:27:45.994Z (+00:00:00.598)  |  5.0x  |  saved 0.598s  |  real 00:00:00.298  |  modelled 00:00:00.896  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.906Z  |  warped 2026-12-16T04:04:30.055Z (+00:00:15.933)  |  5.0x  |  saved 15.933s  |  real 00:00:07.966  |  modelled 00:00:23.899  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

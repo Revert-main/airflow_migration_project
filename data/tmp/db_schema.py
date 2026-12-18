@@ -12,4 +12,4 @@ for p in [r'E:\whoisthis_db\music_skills.db', r'E:\whoisthis_db\music_history.db
     except Exception as e:
         print('ERR', p, e)
 
-# time: real 2026-12-11T07:27:44.954Z  |  warped 2026-12-11T07:27:46.561Z (+00:00:00.976)  |  5.0x  |  saved 0.976s  |  real 00:00:00.487  |  modelled 00:00:01.463  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.364Z  |  warped 2026-12-16T04:04:31.429Z (+00:00:16.849)  |  5.0x  |  saved 16.849s  |  real 00:00:08.424  |  modelled 00:00:25.273  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -479,76 +479,26 @@ table.tbl tr:hover td{background:var(--panel2)}
 }
 .ver.known{color:var(--status-ok); border-color:#1E5C4C}
 
-/* ---------------- Infinity AI block (owner spec, 2026-12-15) ----------------
-   Three requests, one block:
-     1. เงาด้านหลัง   a shadow cast BEHIND the block plus a shadow under every
-                      line, so the text lifts off the header instead of sitting flat.
-     2. ค่าสีทรูโทน    a true-tone ramp: warm neutrals only -- --tt-ink is #f3ede4
-                      and never #fff, --tt-0 is #0d0b09 and never #000. Warm
-                      greys keep Thai diacritics legible where a cold grey
-                      against this navy panel makes them disappear.
-     3. +fx สะท้อนเงา  a reflective sheet: one layer tracks the pointer, one
-                      sweeps on its own so the fx is alive with no pointer on it.
+/* ---------------- Infinity AI block (standard format, 2026-12-16) ----------------
+   Plain text block under the <h1>: no card background, no shadow, no fx layers.
+   Colours use the page theme vars above (--panel2/--line/--dim/--heading) like
+   #stateChip and .ver, so the block follows skin changes for free.
    -------------------------------------------------------------------------- */
-.aiCard{
-  --tt-0:#0d0b09;   /* deepest warm -- the shadow floor */
-  --tt-1:#161310;   /* block base */
-  --tt-2:#221d18;   /* raised edge */
-  --tt-ink:#f3ede4;  /* true-tone warm white */
-  --tt-dim:#a2968a;  /* true-tone warm grey */
-  --tt-gold:#e8cfa4; /* one step warmer than the panel accent */
-  --tt-mint:#8fe7c8; /* the page's own accent, kept for the tag */
-  position:relative; max-width:980px; margin-top:10px; padding:14px 16px 15px;
-  border:1px solid rgba(255,255,255,.09); border-radius:12px; overflow:hidden;
-  background:
-    radial-gradient(130% 150% at 6% -10%, rgba(255,255,255,.075), transparent 58%),
-    linear-gradient(180deg, var(--tt-2) 0%, var(--tt-1) 55%, var(--tt-0) 100%);
-  box-shadow:
-    0 22px 46px -20px rgba(0,0,0,.9),        /* เงาด้านหลัง: cast behind the block */
-    0 1px 0 rgba(255,255,255,.06) inset,     /* lit edge on top */
-    0 -1px 0 rgba(0,0,0,.55) inset;          /* weight at the bottom */
-}
-/* +fx layer 1 -- the highlight follows the pointer (set --fx-x/--fx-y in JS). */
-.aiCard::before{
-  content:''; position:absolute; inset:-40%; pointer-events:none;
-  background:radial-gradient(340px 190px at var(--fx-x,26%) var(--fx-y,18%),
-    rgba(255,255,255,.20), rgba(255,255,255,0) 62%);
-  mix-blend-mode:screen; opacity:.85;
-  transition:background .14s linear;
-}
-/* +fx layer 2 -- a sheen that sweeps across on its own, no pointer needed. */
-.aiCard::after{
-  content:''; position:absolute; top:0; bottom:0; width:38%; pointer-events:none;
-  background:linear-gradient(100deg, transparent, rgba(255,255,255,.13) 48%, transparent);
-  transform:translateX(-140%);
-  animation:aiSweep 7.5s ease-in-out infinite;
-}
-@keyframes aiSweep{
-  0%,62%{transform:translateX(-140%)}
-  100%{transform:translateX(420%)}
-}
-.aiCard>*{position:relative; z-index:1}
+.aiCard{max-width:980px; margin-top:8px}
 .aiTag{
-  display:inline-flex; align-items:center; gap:7px; padding:3px 11px; border-radius:999px;
-  background:rgba(0,0,0,.42); border:1px solid rgba(143,231,200,.35);
-  color:var(--tt-mint); font-size:11px; font-weight:650; letter-spacing:1.4px;
-  text-transform:uppercase;
-  text-shadow:0 1px 8px rgba(0,0,0,.95);
+  display:inline-flex; align-items:center; gap:7px; padding:1px 9px; border-radius:999px;
+  background:var(--panel2); border:1px solid var(--line); color:var(--dim);
+  font-size:11px; font-weight:650; letter-spacing:1.4px; text-transform:uppercase;
 }
-.aiTag .inf{font-size:14px; line-height:1; text-shadow:0 0 12px rgba(143,231,200,.75)}
+.aiTag .inf{font-size:12px; line-height:1}
 .aiCard h3{
-  margin:11px 0 8px; font-size:clamp(15px,1.6vw,20px); font-weight:700; letter-spacing:.4px;
-  color:var(--tt-ink);
-  text-shadow:0 2px 14px rgba(0,0,0,.95), 0 1px 0 rgba(0,0,0,.8);
+  margin:8px 0 4px; font-size:15px; font-weight:700; letter-spacing:.3px;
+  color:var(--heading);
 }
-.aiCard p{margin:0 0 8px; max-width:92ch; font-size:12.5px; line-height:1.75;
-  color:var(--tt-dim); text-shadow:0 1px 10px rgba(0,0,0,.92)}
-.aiCard p b{color:var(--tt-gold); font-weight:700; letter-spacing:.6px;
-  text-shadow:0 1px 10px rgba(0,0,0,.95)}
+.aiCard p{margin:0 0 6px; max-width:92ch; font-size:12.5px; line-height:1.7;
+  color:var(--dim)}
+.aiCard p b{color:var(--txt); font-weight:700}
 .aiCard p:last-child{margin-bottom:0}
-@media (prefers-reduced-motion: reduce){
-  .aiCard::after{animation:none; opacity:.5; transform:translateX(60%)}
-}
 
 /* ---------------- files: this program's answer to FTP ---------------- */
 .filesbar{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
@@ -10852,25 +10802,7 @@ async function utlCopy(){
   }
 }
 </script>
-<script>
-/* +fx สะท้อนเงา -- feed the pointer into .aiCard's --fx-x / --fx-y so the
-   reflective sheet follows the cursor. When the pointer leaves, it returns to
-   the resting angle and the CSS sweep (aiSweep) keeps the fx alive on its own. */
-(function () {
-  var card = document.querySelector('.aiCard');
-  if (!card) return;
-  card.addEventListener('pointermove', function (e) {
-    var r = card.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    card.style.setProperty('--fx-x', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
-    card.style.setProperty('--fx-y', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
-  });
-  card.addEventListener('pointerleave', function () {
-    card.style.setProperty('--fx-x', '26%');
-    card.style.setProperty('--fx-y', '18%');
-  });
-})();
-</script>
+<!-- Infinity AI pointer fx removed 2026-12-16 together with the .aiCard background -->
 </body>
 
 </html>

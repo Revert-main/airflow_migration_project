@@ -1,0 +1,159 @@
+<script>
+/* Chat chrome density boot -- appended to the coding workbench by index.cjs.
+ *
+ * Why this exists: at 1920x1080 the chat column spent 246.9 px on chrome before the
+ * first message (measured 2026-12-13 with chocolate_server/measure_composer.cjs):
+ * panel bar 41 + tool strip 57 + chat tools 55 + session bar 46 + session chips 32,
+ * plus a 79.9 px composer under it. At 1280 the same stack was 328.9 px because the
+ * tool strip and the session bar each wrapped onto a second line. The message scroll
+ * box was the leftover.
+ *
+ * What it changes: padding, gap and control size on those rows, and the two long
+ * label/hint texts that were the actual reason the rows wrapped. Every label span
+ * stays in the DOM -- it is hidden from the eye with the standard visually-hidden
+ * pattern, so the accessible name of each select and the plan guide (which reads the
+ * live DOM) both still see it. No control is added, removed or moved, so the
+ * inventory TOOL_PLAN.md describes still matches the page.
+ *
+ * What it deliberately does NOT touch: the .wt-panel-head page bar (shared by every
+ * /assistant panel -- that is the shell's density, not this room's), the fold states
+ * (#chat starts upper-folded, and this boot keeps it that way), and the installer-owned
+ * D: workbench file. Scoped to #chat so no other panel changes.
+ *
+ * ASCII only, same rule as the other boots. */
+(function () {
+  'use strict';
+  if (window.__wtCompactBoot) return;
+  window.__wtCompactBoot = true;
+
+  function injectCss() {
+    if (document.getElementById('wtCompactCss')) return;
+    var st = document.createElement('style');
+    st.id = 'wtCompactCss';
+    st.textContent = [
+      /* ---- tool strip (chat tools: PowerShell / WSL / SMB) ---- */
+      '#chat .wt-chat-tools{margin:4px 10px 0;padding:6px 8px}',
+      '#chat .wt-toolrow{gap:5px}',
+      '#chat .wt-toolrow b{font-size:11.5px}',
+      '#chat .wt-toolrow button{padding:3px 9px;font-size:11.5px}',
+      /* The hint is a full sentence with flex:1;min-width:180px, so it forced the strip
+         to two lines under about 900px of column. One line with an ellipsis instead;
+         the whole sentence is on the strip's title and each open panel repeats it in
+         its own .wt-tool-note. */
+      '#chat .wt-toolrow .hint{position:absolute;width:1px;height:1px;overflow:hidden;' +
+        'clip:rect(0 0 0 0);white-space:nowrap}',
+      '#chat .wt-tool-panel{margin-top:7px;padding-top:7px}',
+      /* ---- chat tool strip ---- */
+      '#chat > .toolbar{padding:5px 10px;gap:6px}',
+      '#chat > .toolbar button{padding:3px 9px;font-size:11.5px}',
+      '#chat > .toolbar .hint{font-size:10.5px}',
+      '#chat > .toolbar .rtchip{font-size:10.5px;padding:3px 8px}',
+      /* ---- session bar ---- */
+      '#chat > .sessionbar{padding:4px 10px;gap:6px}',
+      '#chat > .sessionbar label{gap:4px;font-size:10.5px;position:relative}',
+      '#chat > .sessionbar label > span{position:absolute;width:1px;height:1px;' +
+        'overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
+      '#chat > .sessionbar select{font-size:11.5px;padding:2px 6px}',
+      '#chat > .sessionbar button{padding:3px 9px;font-size:11.5px}',
+      /* ---- session chips ---- */
+      '#chat > .sessionchips{padding:4px 10px 2px;gap:5px}',
+      '#chat > .sessionchips .chip{font-size:10.5px;padding:2px 8px}',
+      /* ---- chat status strip (realtime), shown when the status fold is open ---- */
+      '#chat > .chatstat{padding:5px 10px;gap:5px}',
+      '#chat > .chatstat .cs{padding:4px 8px;gap:5px;font-size:11px}',
+      '#chat > .chatstat .cs .k{font-size:9.5px}',
+      /* ---- runtime row (model / reply / mode / agent / server), upper fold ---- */
+      '#chat > .composer-setup{padding:5px 10px;gap:6px 10px}',
+      '#chat > .composer-setup label{gap:5px;position:relative}',
+      '#chat > .composer-setup label > span{position:absolute;width:1px;height:1px;' +
+        'overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
+      '#chat > .composer-setup select{font-size:11px;padding:3px 6px;max-width:160px}',
+      '#chat > .composer-setup .ghost{padding:3px 9px;font-size:11.5px}',
+      /* The scan note is a status line, not a paragraph: one line, and it collapses
+         to nothing when the text is empty instead of holding an empty 15 px band. */
+      '#chat > .composer-scan{padding:2px 10px 0;font-size:10px;min-height:0}',
+      '#chat > .composer-scan:empty{display:none}',
+      /* ---- composer ---- */
+      '#chat > .composer{padding:6px 10px 8px;gap:6px}',
+      '#chat > .composer textarea#input{min-height:44px;padding:8px 10px}',
+      '#chat > .composer button.primary{padding:0 16px}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function boot() {
+    if (!document.getElementById('chat')) return;
+    injectCss();
+    /* The strip's hint is hidden from the eye but must stay reachable, so the strip
+       itself carries the sentence as its tooltip. */
+    var row = document.querySelector('#wtChatTools .wt-toolrow');
+    var hint = row && row.querySelector('.hint');
+    if (row && hint && !row.title) row.title = hint.textContent;
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<!-- time: real 2026-12-13T01:44:42.971Z  |  warped 2026-12-13T01:44:45.245Z (+00:00:00.189)  |  5.0x  |  saved 0.189s  |  real 00:00:00.095  |  modelled 00:00:00.284  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:47:10.803Z  |  warped 2026-12-13T01:47:11.468Z (+00:00:00.185)  |  5.0x  |  saved 0.185s  |  real 00:00:00.093  |  modelled 00:00:00.278  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:56:27.556Z  |  warped 2026-12-13T01:56:28.996Z (+00:00:00.198)  |  5.0x  |  saved 0.198s  |  real 00:00:00.100  |  modelled 00:00:00.298  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:00:32.365Z  |  warped 2026-12-13T02:00:32.661Z (+00:00:00.252)  |  5.0x  |  saved 0.252s  |  real 00:00:00.125  |  modelled 00:00:00.377  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:02:04.832Z  |  warped 2026-12-13T02:02:05.607Z (+00:00:00.244)  |  5.0x  |  saved 0.244s  |  real 00:00:00.122  |  modelled 00:00:00.366  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:47:35.667Z  |  warped 2026-12-13T02:47:37.451Z (+00:00:00.179)  |  5.0x  |  saved 0.179s  |  real 00:00:00.090  |  modelled 00:00:00.269  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:51:55.059Z  |  warped 2026-12-13T02:51:56.731Z (+00:00:00.410)  |  5.0x  |  saved 0.410s  |  real 00:00:00.204  |  modelled 00:00:00.614  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:53:52.638Z  |  warped 2026-12-13T02:53:53.257Z (+00:00:00.188)  |  5.0x  |  saved 0.188s  |  real 00:00:00.094  |  modelled 00:00:00.282  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:56:47.483Z  |  warped 2026-12-13T02:56:48.266Z (+00:00:00.227)  |  5.0x  |  saved 0.227s  |  real 00:00:00.113  |  modelled 00:00:00.340  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:01:26.774Z  |  warped 2026-12-13T03:01:28.501Z (+00:00:00.241)  |  5.0x  |  saved 0.241s  |  real 00:00:00.121  |  modelled 00:00:00.362  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:36:29.171Z  |  warped 2026-12-13T03:36:31.640Z (+00:00:00.330)  |  5.0x  |  saved 0.330s  |  real 00:00:00.166  |  modelled 00:00:00.496  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:54:53.292Z  |  warped 2026-12-13T21:54:54.221Z (+00:00:00.197)  |  5.0x  |  saved 0.197s  |  real 00:00:00.099  |  modelled 00:00:00.296  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:56:45.594Z  |  warped 2026-12-13T21:56:46.190Z (+00:00:00.179)  |  5.0x  |  saved 0.179s  |  real 00:00:00.089  |  modelled 00:00:00.268  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:00:02.769Z  |  warped 2026-12-13T22:00:03.425Z (+00:00:00.198)  |  5.0x  |  saved 0.198s  |  real 00:00:00.098  |  modelled 00:00:00.296  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:02:37.961Z  |  warped 2026-12-13T22:02:38.784Z (+00:00:00.390)  |  5.0x  |  saved 0.390s  |  real 00:00:00.196  |  modelled 00:00:00.586  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:04:40.324Z  |  warped 2026-12-13T22:04:40.799Z (+00:00:00.194)  |  5.0x  |  saved 0.194s  |  real 00:00:00.098  |  modelled 00:00:00.292  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:10:30.896Z  |  warped 2026-12-13T22:10:35.841Z (+00:00:00.224)  |  5.0x  |  saved 0.224s  |  real 00:00:00.112  |  modelled 00:00:00.337  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:13:08.873Z  |  warped 2026-12-13T22:13:10.728Z (+00:00:00.534)  |  5.0x  |  saved 0.534s  |  real 00:00:00.266  |  modelled 00:00:00.800  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:14:59.658Z  |  warped 2026-12-13T22:15:00.240Z (+00:00:00.184)  |  5.0x  |  saved 0.184s  |  real 00:00:00.092  |  modelled 00:00:00.276  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:48:08.264Z  |  warped 2026-12-14T23:48:09.708Z (+00:00:00.205)  |  5.0x  |  saved 0.205s  |  real 00:00:00.103  |  modelled 00:00:00.308  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:50:04.062Z  |  warped 2026-12-14T23:50:04.573Z (+00:00:00.225)  |  5.0x  |  saved 0.225s  |  real 00:00:00.112  |  modelled 00:00:00.338  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:52:47.419Z  |  warped 2026-12-14T23:52:48.165Z (+00:00:00.227)  |  5.0x  |  saved 0.227s  |  real 00:00:00.113  |  modelled 00:00:00.340  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:31:58.704Z  |  warped 2026-12-15T00:32:02.198Z (+00:00:00.202)  |  5.0x  |  saved 0.202s  |  real 00:00:00.101  |  modelled 00:00:00.304  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:35:44.048Z  |  warped 2026-12-15T00:35:45.211Z (+00:00:00.485)  |  5.0x  |  saved 0.485s  |  real 00:00:00.243  |  modelled 00:00:00.728  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:48:11.495Z  |  warped 2026-12-15T00:48:13.923Z (+00:00:00.251)  |  5.0x  |  saved 0.251s  |  real 00:00:00.125  |  modelled 00:00:00.376  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:55:43.707Z  |  warped 2026-12-15T00:55:49.653Z (+00:00:00.288)  |  5.0x  |  saved 0.288s  |  real 00:00:00.143  |  modelled 00:00:00.431  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T06:12:26.664Z  |  warped 2026-12-15T06:12:37.972Z (+00:00:00.201)  |  5.0x  |  saved 0.201s  |  real 00:00:00.100  |  modelled 00:00:00.301  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:32:01.495Z  |  warped 2026-12-16T02:32:04.325Z (+00:00:00.270)  |  5.0x  |  saved 0.270s  |  real 00:00:00.135  |  modelled 00:00:00.405  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:36:47.079Z  |  warped 2026-12-16T02:36:47.815Z (+00:00:00.285)  |  5.0x  |  saved 0.285s  |  real 00:00:00.143  |  modelled 00:00:00.428  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T03:25:07.613Z  |  warped 2026-12-16T03:25:10.049Z (+00:00:00.294)  |  5.0x  |  saved 0.294s  |  real 00:00:00.147  |  modelled 00:00:00.441  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T04:04:02.955Z  |  warped 2026-12-16T04:04:21.201Z (+00:00:10.031)  |  5.0x  |  saved 10.031s  |  real 00:00:05.015  |  modelled 00:00:15.046  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

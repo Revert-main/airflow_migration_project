@@ -367,4 +367,4 @@ function headsOf(card) {
     process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-12-11T07:27:44.624Z  |  warped 2026-12-11T07:27:45.571Z (+00:00:00.316)  |  5.0x  |  saved 0.316s  |  real 00:00:00.157  |  modelled 00:00:00.474  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.415Z  |  warped 2026-12-16T04:04:25.582Z (+00:00:12.951)  |  5.0x  |  saved 12.951s  |  real 00:00:06.475  |  modelled 00:00:19.426  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -75,4 +75,4 @@ for (const f of files) {
 
 process.exit(bad ? 1 : 0);
 
-// time: real 2026-12-11T07:27:44.709Z  |  warped 2026-12-11T07:27:45.824Z (+00:00:00.484)  |  5.0x  |  saved 0.484s  |  real 00:00:00.242  |  modelled 00:00:00.726  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.123Z  |  warped 2026-12-16T04:04:27.706Z (+00:00:14.367)  |  5.0x  |  saved 14.367s  |  real 00:00:07.183  |  modelled 00:00:21.550  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

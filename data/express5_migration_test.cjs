@@ -122,4 +122,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-12-11T07:27:44.747Z  |  warped 2026-12-11T07:27:45.940Z (+00:00:00.562)  |  5.0x  |  saved 0.562s  |  real 00:00:00.280  |  modelled 00:00:00.842  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.386Z  |  warped 2026-12-16T04:04:28.494Z (+00:00:14.893)  |  5.0x  |  saved 14.893s  |  real 00:00:07.446  |  modelled 00:00:22.339  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,0 +1,270 @@
+<script>
+/* Firefox boot -- appended to the coding workbench by index.cjs.
+ *
+ * /assistant/firefox used to answer {"error":"unknown panel"} because no
+ * section existed (measured 2026-12-13). This panel is deliberately the
+ * lightest useful surface: bounded status values only (Sara firefox
+ * status, the host Firefox window from screensys program list, the
+ * browser DAG status line) plus the existing guarded open routes.
+ * No screenshots, no streams, no agent BiDi control from the page -
+ * driving tabs stays with the agent browse tools; this panel opens
+ * URLs and reports state. All reads are relative same-origin routes,
+ * so the identical answer serves on 192.168.1.23, 192.168.108.1 and
+ * localhost. The deep link is registered in PANEL_PATHS in index.cjs.
+ *
+ * All literals are ASCII; no Thai in this file. */
+(function () {
+  'use strict';
+  if (window.__wtFirefoxBoot) return;
+  window.__wtFirefoxBoot = true;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function stat(t) { var e = $('ffStat'); if (e) e.textContent = t; }
+
+  /* Per-read 15 s abort, same rule as the other boots: one hung upstream
+     must cost one card line, never the whole panel. */
+  function reqJson(url, body) {
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = null;
+    if (ctrl) timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 15000);
+    var opt = { cache: 'no-store', credentials: 'same-origin' };
+    if (body !== undefined) {
+      opt.method = 'POST';
+      opt.headers = { 'Content-Type': 'application/json' };
+      opt.body = JSON.stringify(body);
+    }
+    if (ctrl) opt.signal = ctrl.signal;
+    return fetch(url, opt).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) { /* keep raw text below */ }
+        if (timer) clearTimeout(timer);
+        return { status: r.status, json: j, text: t };
+      });
+    }, function (e) {
+      if (timer) clearTimeout(timer);
+      throw new Error((e && e.name === 'AbortError') ? 'timeout 15s' : (e && e.message ? e.message : String(e)));
+    });
+  }
+
+  function refresh() {
+    var el = $('ffValues');
+    if (!el) return;
+    stat('loading…');
+    el.textContent = 'loading…';
+    reqJson('/api/wt/duo/program/list', {}).then(function (r) {
+      var progs = (r.json && (r.json.programs || r.json.result)) || [];
+      var ff = null;
+      (Array.isArray(progs) ? progs : []).forEach(function (p) {
+        if (p && /firefox/i.test(String(p.name || p.id || '')) && !ff) ff = p;
+      });
+      el.textContent = ff
+        ? ('host Firefox program: running=' + !!ff.running + ' title="' + (ff.title || '') + '"')
+        : 'host Firefox program: not tracked (open it once from here or screensys)';
+      stat('updated ' + new Date().toISOString().slice(11, 19) + ' UTC');
+    }, function (e) {
+      el.textContent = 'status unavailable: ' + e.message;
+      stat('error');
+    });
+    reqJson('/api/sara/firefox', { action: 'status', machine: 'all' }).then(function (r) {
+      var line = document.createElement('div');
+      line.className = 'ffline';
+      line.textContent = 'firefox-launcher: ' + JSON.stringify(r.json || r.text).slice(0, 220);
+      el.appendChild(line);
+    }, function () { /* courtesy line only */ });
+    reqJson('/api/page/browser/status').then(function (r) {
+      var line = document.createElement('div');
+      line.className = 'ffline';
+      line.textContent = 'browser DAG: ' + (($rtext(r)).slice(0, 220) || 'no status yet');
+      el.appendChild(line);
+    }, function () { /* courtesy line only */ });
+    function $rtext(r) { return (r && (typeof r.text === 'string' ? r.text : '')) || ''; }
+  }
+
+  function openWith(target) {
+    var u = ($('ffUrl').value || '').trim();
+    var out = $('ffOut');
+    if (out) out.textContent = 'opening ' + target + ' ' + u + ' ...';
+    reqJson('/api/page/browser/open', { target: target, url: u }).then(function (r) {
+      if (out) out.textContent = 'browser/open target=' + target + ' HTTP ' + r.status + '\n' + JSON.stringify(r.json || r.text, null, 1).slice(0, 600);
+    }, function (e) {
+      if (out) out.textContent = 'browser/open target=' + target + ' FAILED: ' + e.message;
+    });
+  }
+
+  function viaAirflow() {
+    var u = ($('ffUrl').value || '').trim();
+    var out = $('ffOut');
+    if (out) out.textContent = 'triggering Airflow DAG browser_launch for ' + u + ' ...';
+    reqJson('/api/page/browser/airflow', { target: 'wsl', url: u }).then(function (r) {
+      if (out) out.textContent = 'browser/airflow HTTP ' + r.status + '\n' + JSON.stringify(r.json || r.text, null, 1).slice(0, 600);
+      return reqJson('/api/page/browser/status');
+    }).then(function (r2) {
+      if (out && r2) out.textContent += '\nstatus: ' + ((typeof r2.text === 'string' ? r2.text : JSON.stringify(r2.json || '')).slice(0, 300));
+    }, function () { /* status is a courtesy, the trigger already reported */ }).catch(function (e) {
+      if (out) out.textContent = 'browser/airflow FAILED: ' + e.message;
+    });
+  }
+
+  /* ---- shell wiring ---------------------------------------------------- */
+
+  function ensureCss() {
+    if (document.getElementById('wtFirefoxCss')) return;
+    var st = document.createElement('style');
+    st.id = 'wtFirefoxCss';
+    st.textContent = [
+      '#firefox .ffbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}',
+      '#firefox .ffbar h3{margin:0;font-size:14px}',
+      '#firefox .ffstat{font-size:12px;color:var(--dim,#93a4bd)}',
+      '#firefox .ffline{font-size:12px;padding:3px 0;border-bottom:1px solid var(--line,#1e293b);word-break:break-word}',
+      '#firefox #ffUrl{flex:1;min-width:240px}',
+      '#firefox #ffValues{font-size:12.5px;line-height:1.6}',
+      '#firefox pre#ffOut{white-space:pre-wrap;word-break:break-word;font-size:12px;border:1px solid var(--line,#1e293b);border-radius:7px;padding:10px;margin:8px 0 0;max-height:30vh;overflow:auto}',
+      '#firefox .ffhint{font-size:12px;color:var(--dim,#93a4bd);margin-top:8px;line-height:1.6}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function ensureNav(nav) {
+    if (document.getElementById('navFirefox')) return;
+    var b = document.createElement('button');
+    b.id = 'navFirefox';
+    b.setAttribute('onclick', "show('firefox')");
+    b.textContent = 'Firefox';
+    b.title = 'Firefox: launcher status on this host, Mint and WSL, plus open-by-URL through the guarded browser routes';
+    nav.appendChild(b);
+  }
+
+  function ensureSection(main) {
+    if (document.getElementById('firefox')) return;
+    var s = document.createElement('section');
+    s.id = 'firefox';
+    s.innerHTML =
+      '<div class="scroll">' +
+        '<div class="ffbar"><h3>Firefox -- launcher status and open by URL</h3>' +
+          '<span id="ffStat" class="ffstat">loading…</span>' +
+          '<button id="ffRefresh">Refresh</button></div>' +
+        '<div id="ffValues">loading…</div>' +
+        '<div class="ffbar" style="margin-top:10px">' +
+          '<input id="ffUrl" value="http://192.168.1.23/" aria-label="URL to open">' +
+          '<select id="ffTarget" aria-label="target"><option value="host">Firefox (Windows)</option><option value="wsl">Firefox (WSL / Alacritty)</option><option value="mint">Firefox (Mint Linux)</option></select>' +
+          '<button id="ffOpen">Open</button>' +
+          '<button id="ffDag">Via Airflow DAG</button></div>' +
+        '<pre id="ffOut">idle</pre>' +
+        '<div class="ffhint">Lightest surface by design: bounded status values and the existing guarded open routes only - no screenshots, no streams, no tab driving from this page. Driving tabs (navigate, click, screenshot) stays with the agent browse tools over Firefox BiDi. All reads are relative same-origin routes, identical on 192.168.1.23, 192.168.108.1 and localhost.</div>' +
+      '</div>';
+    main.appendChild(s);
+    s.querySelector('#ffRefresh').addEventListener('click', refresh);
+    s.querySelector('#ffOpen').addEventListener('click', function () { openWith(($('ffTarget').value || 'host')); });
+    s.querySelector('#ffDag').addEventListener('click', viaAirflow);
+  }
+
+  function wrapShow() {
+    if (window.__wtFirefoxShowWrapped) return;
+    var original = window.show;
+    if (typeof original !== 'function') return;
+    window.show = function (name) {
+      var out = original.apply(this, arguments);
+      if (name === 'firefox') { try { refresh(); } catch (e) { stat('refresh failed'); } }
+      return out;
+    };
+    window.__wtFirefoxShowWrapped = true;
+  }
+
+  function guide() {
+    if (typeof PANEL_GUIDE === 'undefined' || !PANEL_GUIDE || PANEL_GUIDE.firefox) return;
+    PANEL_GUIDE.firefox = {
+      purpose: 'Firefox support surface: launcher status (host/Mint/WSL), the host Firefox window state from screensys, the browser DAG status line, and open-by-URL through the guarded browser routes.',
+      usage: [
+        'Open Firefox from the nav button, or deep-link /assistant/firefox; status loads on open.',
+        'Press Refresh to re-read the three bounded status lines.',
+        'Pick a target (Windows host, WSL/Alacritty, or Mint guest), type a URL, and Open - or send it through the browser_launch Airflow DAG.',
+        'Driving tabs (click, type, screenshot) is agent browse tooling over Firefox BiDi, not this page.'
+      ],
+      api: ['POST /api/sara/firefox {action:status, machine:all}', 'POST /api/wt/duo/program/list', 'GET /api/page/browser/status', 'POST /api/page/browser/open {target,url}', 'POST /api/page/browser/airflow {target:wsl,url}']
+    };
+  }
+
+  function prompts() {
+    if (typeof PROMPTS === 'undefined' || !PROMPTS || PROMPTS.firefox) return;
+    PROMPTS.firefox = 'Firefox: launcher status and open-by-URL (host/wsl/mint or via the browser_launch DAG). Tab driving stays with agent browse tools.';
+  }
+
+  function boot(retry) {
+    var nav = document.querySelector('main > nav');
+    var main = document.querySelector('main');
+    if (!nav || !main || typeof window.show !== 'function') {
+      if ((retry || 0) < 240) setTimeout(function () { boot((retry || 0) + 1); }, 250);
+      return;
+    }
+    ensureCss();
+    if (typeof PANELS !== 'undefined' && PANELS &&
+        !PANELS.some(function (p) { return p[0] === 'firefox'; })) {
+      PANELS.push(['firefox', 'Firefox']);
+    }
+    ensureNav(nav);
+    ensureSection(main);
+    wrapShow();
+    guide();
+    prompts();
+    var want = String(location.pathname || '');
+    try {
+      var navEntry = (performance.getEntriesByType('navigation') || [])[0];
+      if (navEntry && navEntry.name) {
+        want = String(navEntry.name).replace(/^https?:\/\/[^/]+/, '').split('#')[0].split('?')[0];
+      }
+    } catch (e) { /* older engine: pathname is the only signal */ }
+    if (/\/assistant\/firefox\/?$/.test(want)) {
+      try { window.show('firefox'); } catch (e) { /* shell still loading */ }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); });
+  else boot(0);
+})();
+</script>
+
+<!-- time: real 2026-12-13T21:54:53.307Z  |  warped 2026-12-13T21:54:54.265Z (+00:00:00.227)  |  5.0x  |  saved 0.227s  |  real 00:00:00.114  |  modelled 00:00:00.341  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:56:45.603Z  |  warped 2026-12-13T21:56:46.218Z (+00:00:00.198)  |  5.0x  |  saved 0.198s  |  real 00:00:00.099  |  modelled 00:00:00.296  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:00:02.784Z  |  warped 2026-12-13T22:00:03.470Z (+00:00:00.228)  |  5.0x  |  saved 0.228s  |  real 00:00:00.113  |  modelled 00:00:00.341  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:02:37.971Z  |  warped 2026-12-13T22:02:38.816Z (+00:00:00.412)  |  5.0x  |  saved 0.412s  |  real 00:00:00.206  |  modelled 00:00:00.618  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:04:40.337Z  |  warped 2026-12-13T22:04:40.840Z (+00:00:00.223)  |  5.0x  |  saved 0.223s  |  real 00:00:00.111  |  modelled 00:00:00.334  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:10:30.910Z  |  warped 2026-12-13T22:10:35.885Z (+00:00:00.255)  |  5.0x  |  saved 0.255s  |  real 00:00:00.126  |  modelled 00:00:00.381  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:13:08.902Z  |  warped 2026-12-13T22:13:10.816Z (+00:00:00.593)  |  5.0x  |  saved 0.593s  |  real 00:00:00.295  |  modelled 00:00:00.888  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:14:59.668Z  |  warped 2026-12-13T22:15:00.270Z (+00:00:00.204)  |  5.0x  |  saved 0.204s  |  real 00:00:00.102  |  modelled 00:00:00.306  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:48:08.273Z  |  warped 2026-12-14T23:48:09.734Z (+00:00:00.222)  |  5.0x  |  saved 0.222s  |  real 00:00:00.112  |  modelled 00:00:00.334  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:50:04.070Z  |  warped 2026-12-14T23:50:04.598Z (+00:00:00.242)  |  5.0x  |  saved 0.242s  |  real 00:00:00.121  |  modelled 00:00:00.363  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:52:47.430Z  |  warped 2026-12-14T23:52:48.200Z (+00:00:00.250)  |  5.0x  |  saved 0.250s  |  real 00:00:00.124  |  modelled 00:00:00.374  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:31:58.716Z  |  warped 2026-12-15T00:32:02.236Z (+00:00:00.228)  |  5.0x  |  saved 0.228s  |  real 00:00:00.113  |  modelled 00:00:00.341  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:35:44.064Z  |  warped 2026-12-15T00:35:45.259Z (+00:00:00.517)  |  5.0x  |  saved 0.517s  |  real 00:00:00.259  |  modelled 00:00:00.776  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:48:11.509Z  |  warped 2026-12-15T00:48:13.966Z (+00:00:00.280)  |  5.0x  |  saved 0.280s  |  real 00:00:00.139  |  modelled 00:00:00.419  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:55:43.732Z  |  warped 2026-12-15T00:55:49.729Z (+00:00:00.339)  |  5.0x  |  saved 0.339s  |  real 00:00:00.168  |  modelled 00:00:00.507  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T06:12:26.674Z  |  warped 2026-12-15T06:12:38.001Z (+00:00:00.221)  |  5.0x  |  saved 0.221s  |  real 00:00:00.110  |  modelled 00:00:00.331  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:32:01.533Z  |  warped 2026-12-16T02:32:04.437Z (+00:00:00.344)  |  5.0x  |  saved 0.344s  |  real 00:00:00.173  |  modelled 00:00:00.517  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:36:47.099Z  |  warped 2026-12-16T02:36:47.874Z (+00:00:00.325)  |  5.0x  |  saved 0.325s  |  real 00:00:00.162  |  modelled 00:00:00.487  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T03:25:07.630Z  |  warped 2026-12-16T03:25:10.101Z (+00:00:00.329)  |  5.0x  |  saved 0.329s  |  real 00:00:00.165  |  modelled 00:00:00.494  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T04:04:03.183Z  |  warped 2026-12-16T04:04:21.884Z (+00:00:10.486)  |  5.0x  |  saved 10.486s  |  real 00:00:05.243  |  modelled 00:00:15.729  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

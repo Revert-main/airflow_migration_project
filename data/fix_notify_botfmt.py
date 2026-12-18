@@ -11,4 +11,4 @@ if old not in s:
 else:
     s=s.replace(old,new); p.write_text(s,encoding='utf-8'); print('ok')
 
-# time: real 2026-12-11T07:27:44.765Z  |  warped 2026-12-11T07:27:45.993Z (+00:00:00.597)  |  5.0x  |  saved 0.597s  |  real 00:00:00.298  |  modelled 00:00:00.895  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.905Z  |  warped 2026-12-16T04:04:30.052Z (+00:00:15.931)  |  5.0x  |  saved 15.931s  |  real 00:00:07.965  |  modelled 00:00:23.896  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

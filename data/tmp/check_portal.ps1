@@ -15,4 +15,4 @@ if (Test-Path "$proj\logs\direct-restart.out.log") {
   Get-Content "$proj\logs\direct-restart.out.log" -Tail 20 | Out-String
 } else { 'no out log' }
 
-# time: real 2026-12-11T07:27:44.953Z  |  warped 2026-12-11T07:27:46.556Z (+00:00:00.972)  |  5.0x  |  saved 0.972s  |  real 00:00:00.486  |  modelled 00:00:01.458  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.361Z  |  warped 2026-12-16T04:04:31.418Z (+00:00:16.841)  |  5.0x  |  saved 16.841s  |  real 00:00:08.421  |  modelled 00:00:25.262  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

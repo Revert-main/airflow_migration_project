@@ -74,4 +74,4 @@ function smtp(host, port, steps) {
   console.log('\nwhy=' + r.why);
 })();
 
-// time: real 2026-12-11T07:27:44.736Z  |  warped 2026-12-11T07:27:45.906Z (+00:00:00.539)  |  5.0x  |  saved 0.539s  |  real 00:00:00.269  |  modelled 00:00:00.808  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.198Z  |  warped 2026-12-16T04:04:27.930Z (+00:00:14.516)  |  5.0x  |  saved 14.516s  |  real 00:00:07.258  |  modelled 00:00:21.774  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -271,4 +271,4 @@ module.exports = {
     buildCatalog, buildFloppyImage
 };
 
-// time: real 2026-12-11T07:27:44.745Z  |  warped 2026-12-11T07:27:45.934Z (+00:00:00.558)  |  5.0x  |  saved 0.558s  |  real 00:00:00.278  |  modelled 00:00:00.836  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.383Z  |  warped 2026-12-16T04:04:28.487Z (+00:00:14.888)  |  5.0x  |  saved 14.888s  |  real 00:00:07.443  |  modelled 00:00:22.331  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

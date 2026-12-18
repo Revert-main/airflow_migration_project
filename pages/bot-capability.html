@@ -180,7 +180,7 @@ curl -s -X POST http://127.0.0.1:8192/models/call -H 'Content-Type: application/
   <div class="card">
     <h3>Machines / cross-machine</h3>
     <p class="expl"><code>GET /machines</code>, <code>GET /machines/{machine_id}/status</code>; 3 machines; <code>can_cross_machine</code>; Windows + WSL + VMs.
-       <span class="warn">Known staleness: the Windows row carries the address read at agent start-up, so it lags a DHCP move until the agent restarts (measured 2026-12-04: registry said 192.168.1.23 while the live default route was 10.153.59.212).</span></p>
+       <span class="warn">Known staleness: the Windows row carries the address read at agent start-up, so it lags a DHCP move until the agent restarts (measured 2026-12-04: registry said 192.168.1.23 while the live default route was 10.153.59.212). See the standard IP table at <a href="/ipmap">/ipmap</a>.</span></p>
     <code class="cmd">curl -s http://127.0.0.1:8192/machines | jq .
 curl -s http://127.0.0.1:8192/machines/windows/status | jq .</code>
   </div>

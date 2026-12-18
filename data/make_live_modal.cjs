@@ -101,4 +101,4 @@ try {
   process.exitCode = 1;
 }
 
-// time: real 2026-12-11T07:27:44.820Z  |  warped 2026-12-11T07:27:46.158Z (+00:00:00.707)  |  5.0x  |  saved 0.707s  |  real 00:00:00.353  |  modelled 00:00:01.060  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.987Z  |  warped 2026-12-16T04:04:30.296Z (+00:00:16.093)  |  5.0x  |  saved 16.093s  |  real 00:00:08.047  |  modelled 00:00:24.140  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

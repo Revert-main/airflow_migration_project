@@ -49,4 +49,4 @@ const p = http.get({ host: '127.0.0.1', port: 80, path: '/pages/skills-panel.htm
 });
 p.on('error', (e) => { say('skills panel request failed: ' + e.message); fs.writeFileSync('data/diag_fails.out.txt', out.join('\n') + '\n'); });
 
-// time: real 2026-12-11T07:27:44.734Z  |  warped 2026-12-11T07:27:45.900Z (+00:00:00.535)  |  5.0x  |  saved 0.535s  |  real 00:00:00.267  |  modelled 00:00:00.802  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.194Z  |  warped 2026-12-16T04:04:27.919Z (+00:00:14.510)  |  5.0x  |  saved 14.510s  |  real 00:00:07.254  |  modelled 00:00:21.764  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

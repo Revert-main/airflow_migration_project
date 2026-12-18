@@ -774,7 +774,7 @@ what changed after 2026-11-22 and what LOCALHOST_MAP previously stated as up.
 - Section 12 reported `/wtagent/*` ready 12/12; current `/health` is URLError.
 - Section 13 Live Statistics was a 2026-11-22 snapshot; refreshed with current measured values and added `wtagent-8192` to health calculation because `/assistant` depends on it.
 - `:5000` may be listening but not serving `/status` (connection refused observed earlier) — treat as DOWN until endpoint responds.
-- `:8788` standalone whatisthis is DOWN; check installed `F:\Program Files\whatisthispp\whatisthis\standalone.cjs` vs watchdog/start task ownership before restart.
+- `:8788` standalone whatisthis is DOWN; check installed `F:\Program Files\whatisthis\app\whatisthis\standalone.cjs` vs watchdog/start task ownership before restart. (2026-12-15: the scheduled task `whatisthis` no longer exists at all -- measured via Get-ScheduledTask; `start_all.ps1` is now the only launcher. To restart: kill the node on 8788, re-run `start_all.ps1`, verify `/api/botphotal/health` 200 and `/assistant?token=` carries the `askstream` panel. The original line also carried a BEL byte where the `\a` of `\app` was interpreted at write time.)
 
 ---
 
@@ -852,7 +852,7 @@ Measured before change: Synthetix config had five stale paths; scheduled task `w
 
 **Fixed and verified:**
 - `C:\Users\This-Project\AppData\Roaming\Synthetix\config.json` (backup `config.json.bak-20261123-pathfix`): `part2_root` -> `D:\part2`; `api_keys_path`, `thiscode_config_path`, `chocolate_server_path`, `airflow_dags_path` -> the live `F:\Users\User\...` tree. All eight path fields now resolve on disk. `airflow.cfg` confirms `dags_folder = /mnt/f/Users/User/airflow_migration_project/dags`, so the old `C:\Users\User\...` dags stub (37 bytes) was not authoritative.
-- Recreated scheduled task `whatisthis` for the installed copy `F:\Program Files\whatisthis\app\node.exe` + `standalone.cjs`. A direct node action left a 23 MB process with no listener under Task Scheduler; the working action is a `cmd.exe /c` wrapper redirecting to `C:\ProgramData\whatisthis\logs\standalone-task.log`. Verified: task Running, :8788 listener pid 32992, `/assistant` 200, `/api/wt/health` 200. `start_all.ps1 -Status` now reports `whatisthis :8788 up`.
+- Recreated scheduled task `whatisthis` for the installed copy `F:\Program Files\whatisthis\app\node.exe` + `standalone.cjs`. A direct node action left a 23 MB process with no listener under Task Scheduler; the working action is a `cmd.exe /c` wrapper redirecting to `C:\ProgramData\whatisthis\logs\standalone-task.log`. Verified: task Running, :8788 listener pid 32992, `/assistant` 200, `/api/wt/health` 200. `start_all.ps1 -Status` now reports `whatisthis :8788 up`. **(Superseded 2026-12-15: the task no longer exists -- Get-ScheduledTask finds no `whatisthis`, and `start_all.ps1`'s own comment records that the task-launched node stalled before main() on 2026-11-26, so the launcher launches directly and owns recovery. The installed copy under `F:\Program Files\whatisthis` is deploy output, not what serves :8788 -- the project copy does.)**
 - Pruned dead duplicates, keeping each service's real listener plus its parent: infinity-api 10->2, auto-runner 6->2, mode-chat 2->2, uvicorn 2->2, relay 2->2. All ports still answer.
 - Restored gateway :4096 with `data/opencode_serve_guard.ps1` (pid 8296). Portal `/api/servers` 200.
 - Airflow API :8091 restarted; `/api/v2/monitor/health` 200, `/health` is 404 by design in Airflow 3. All four system units active.
@@ -1069,7 +1069,7 @@ snapshots above; those are kept as history, not as current state.
 | Port | Bind | Process | Probe | Result |
 |---|---|---|---|---|
 | 80 | `::` | node (portal, `chocolate_server/server.cjs`) | `/tools/health` | 200 |
-| 8788 | 127.0.0.1 | node (`standalone.cjs`, scheduled task `whatisthis`) | `/api/botphotal/health` | 200 |
+| 8788 | 127.0.0.1 | node (`standalone.cjs`, project copy, launched directly by `start_all.ps1` -- the old scheduled task `whatisthis` no longer exists, measured 2026-12-15) | `/api/botphotal/health` | 200 |
 | 5000 | 0.0.0.0 | python (`infinity_api/api_server.py`) | `/status` | 200 |
 | 8000 | LAN | python (`auto_runner_server.py`) | `/` | 200 |
 | 8022 | 0.0.0.0 | python (mode-chat) | `/api/status` | 200 |

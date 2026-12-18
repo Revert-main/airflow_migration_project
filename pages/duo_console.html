@@ -119,7 +119,7 @@ const $ = (s) => document.querySelector(s);
 const FALLBACK_TARGETS = [
   { id: "windows", label: "Windows", base: "", hint: "This portal origin" },
   { id: "mint", label: "Mint", base: "http://192.168.108.1.nip.io",
-    hint: "Mint portal on port 80" }
+    hint: "Mint portal on port 80 (standard IPs: /ipmap)" }
 ];
 let targets = FALLBACK_TARGETS.slice();
 let selected = "windows";

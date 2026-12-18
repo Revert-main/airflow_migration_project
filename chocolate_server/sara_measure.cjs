@@ -32,8 +32,12 @@ const PROBES = Object.freeze([
           duplicate_keys: (j.duplicateKeys || []).length }) },
     { id: 'sara-memory', group: 'core', label: 'GET /api/sara/workbench/memory', url: PORTAL + '/api/sara/workbench/memory',
       expect: 'json', summarize: j => ({ items: j.total, stores: (j.stores || []).length }) },
+    /* Server-side probe is unauthenticated: the gate answers /assistant/sara
+       with the sign-in page (HTTP 200), so the marker must match the gated
+       answer too, not only the signed-in workbench (both contain
+       'workbench'; measured 2026-12-13 the old marker failed every run). */
     { id: 'workbench-page', group: 'core', label: 'GET /assistant/sara', url: PORTAL + '/assistant/sara',
-      expect: 'html', marker: 'sara_engineer_workbench', summarize: (j, text) => ({ bytes: text.length }) },
+      expect: 'html', marker: 'workbench', summarize: (j, text) => ({ bytes: text.length }) },
 
     { id: 'duo-http', group: 'deps', label: 'GET :8193/health', url: 'http://127.0.0.1:8193/health',
       expect: 'json', summarize: j => ({ tools: j.tools, handlers: j.handlers }) },

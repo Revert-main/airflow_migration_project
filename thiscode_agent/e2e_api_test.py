@@ -159,6 +159,8 @@ TESTS = [
     ('POST', '/stimming/e2e-stream',      {'message': {'type': 'ping'}},      200),
     ('POST', '/scan/all',                 {'deep': False},                   200),
     ('GET',  '/scan/ports/%s' % (machine_id or 'missing'), None,             200),
+    ('GET',  '/scan/ports/%s?ports=80,8788' % (machine_id or 'missing'), None, 200),
+    ('GET',  '/scan/ports/%s?ports=80,8788&resolve=0' % (machine_id or 'missing'), None, 200),
 ]
 
 ok = 0

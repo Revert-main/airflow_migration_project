@@ -15,4 +15,4 @@ const T = require('../chocolate_server/whatisthis/terminal.cjs');
   }, null, 2));
 })();
 
-// time: real 2026-12-11T07:27:44.720Z  |  warped 2026-12-11T07:27:45.858Z (+00:00:00.507)  |  5.0x  |  saved 0.507s  |  real 00:00:00.253  |  modelled 00:00:00.760  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.179Z  |  warped 2026-12-16T04:04:27.874Z (+00:00:14.480)  |  5.0x  |  saved 14.480s  |  real 00:00:07.239  |  modelled 00:00:21.719  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -20,4 +20,4 @@ for (const input of bad) {
 assert.throws(() => parse('99999999999999999999d'), /safe|large|overflow/i, 'overflow throws');
 console.log('hard ok');
 
-// time: real 2026-12-11T07:27:44.652Z  |  warped 2026-12-11T07:27:45.653Z (+00:00:00.370)  |  5.0x  |  saved 0.370s  |  real 00:00:00.185  |  modelled 00:00:00.555  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.443Z  |  warped 2026-12-16T04:04:25.666Z (+00:00:13.007)  |  5.0x  |  saved 13.007s  |  real 00:00:06.503  |  modelled 00:00:19.510  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

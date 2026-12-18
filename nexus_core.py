@@ -19,7 +19,28 @@ if hasattr(sys.stdout, "reconfigure"):
         pass
 
 # Resolve relative to this file so NexusCore works from any CWD on Windows and WSL.
-ROOT = Path(__file__).resolve().parent
+# Under Nuitka --onefile (build_dll.py) __file__ points inside the temp
+# extraction dir, so whoiswho.json would be looked for there and nowhere else.
+# Measured on this box: sys.executable is the inner temp python.exe in that
+# mode, but sys.argv[0] and NUITKA_ONEFILE_DIRECTORY both name the outer
+# exe's directory (the project root). First existing candidate wins.
+def _resolve_root():
+    here = Path(__file__).resolve().parent
+    candidates = [here]
+    onefile_dir = os.environ.get("NUITKA_ONEFILE_DIRECTORY")
+    if onefile_dir:
+        candidates.append(Path(onefile_dir))
+    if sys.argv and sys.argv[0]:
+        candidates.append(Path(sys.argv[0]).resolve().parent)
+    candidates.append(Path(sys.executable).resolve().parent)
+    candidates.append(Path.cwd())
+    for candidate in candidates:
+        if (candidate / "whoiswho.json").exists():
+            return candidate
+    return here
+
+
+ROOT = _resolve_root()
 
 # whoiswho values are written as "path (description)", e.g. ".venv/" or
 # "mep_logic_engine.py". Only the first token is ever a real path.

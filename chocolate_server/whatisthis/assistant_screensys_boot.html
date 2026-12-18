@@ -1,0 +1,547 @@
+<script>
+/* Screensys boot -- appended to the coding workbench by index.cjs.
+ *
+ * /assistant/screensys: the whole-computer hands/eyes surface inside the
+ * portal. Everything is called same-origin through the existing duo
+ * proxy (/api/wt/duo/* -> 127.0.0.1:8097, prefix stripped by the mount),
+ * so the panel works identically on 192.168.1.23, 192.168.108.1 and
+ * localhost, and needs no CORS and no new portal route. The full
+ * screensys console stays at http://<this-host>:8097/ (linked below).
+ *
+ * Panels: connection/self-test + session gate, live view (MJPEG via the
+ * proxy, shot polling fallback), programmatic seeing (/see, /see/all --
+ * structured text, no screenshot, no focus), window manager, shortcuts
+ * (built-in catalogue + user bindings via /shortcuts), VMware guests
+ * (list + one-key GRUB Enter), virtual desktops. Shared-hand acts stay
+ * owner-guarded server-side (409 = owner busy / session required).
+ *
+ * All literals are ASCII; no Thai in this file. */
+(function () {
+  'use strict';
+  if (window.__wtScreensysBoot) return;
+  window.__wtScreensysBoot = true;
+
+  var AP = '/api/wt/duo';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>\"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toast(t, kind) {
+    var box = $('ssOut');
+    if (box) box.textContent = t + '';
+    if (window.wtUI && window.wtUI.toast) {
+      try { window.wtUI.toast(t, kind === 'err' ? 'bad' : 'ok'); } catch (e) { /* shell not up */ }
+    }
+  }
+  function stat(t) { var e = $('ssStat'); if (e) e.textContent = t; }
+
+  /* Per-read 45 s abort: measured through the portal proxy under load a
+     plain status read took ~29 s in the browser (connection contention
+     with the live stream + heavy probes), so 20 s aborted healthy reads. */
+  function reqJson(path, body) {
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = null;
+    if (ctrl) timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 45000);
+    var opt = { cache: 'no-store', credentials: 'same-origin' };
+    if (body !== undefined) {
+      opt.method = 'POST';
+      opt.headers = { 'Content-Type': 'application/json' };
+      opt.body = JSON.stringify(body);
+    }
+    if (ctrl) opt.signal = ctrl.signal;
+    return fetch(AP + path, opt).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) { /* keep raw */ }
+        if (timer) clearTimeout(timer);
+        return { status: r.status, json: j, text: t };
+      });
+    }, function (e) {
+      if (timer) clearTimeout(timer);
+      throw new Error((e && e.name === 'AbortError') ? 'timeout 45s' : (e && e.message ? e.message : String(e)));
+    });
+  }
+
+  /* ---- connection / session ---- */
+  function pollConn() {
+    reqJson('/connection/status').then(function (r) {
+      var j = r.json || {};
+      stat(j.frame_fresh ? ('live · frame ' + j.frame_age_s + 's · ' + j.windows + ' windows') : 'transport stale');
+      var el = $('ssConnOut');
+      if (el) el.textContent =
+        'frame ' + j.frame_age_s + 's · windows ' + j.windows +
+        ' · deadman ' + (j.watchdog_deadman_age_s != null ? Math.round(j.watchdog_deadman_age_s) + 's' : '?') +
+        ' · session ' + (j.session && j.session.in_use ? ('IN USE ' + j.session.who) : 'idle') +
+        ' · require_session ' + (j.require_session ? 'ON' : 'off');
+      var chk = $('ssReqSess');
+      if (chk && document.activeElement !== chk) chk.checked = !!j.require_session;
+      var sb = $('ssSessBtn');
+      if (sb) sb.textContent = (j.session && j.session.in_use) ? 'Return hands' : 'Borrow hands';
+    }, function (e) {
+      stat('screensys unreachable');
+      var el = $('ssConnOut');
+      if (el) el.textContent = 'connection/status failed: ' + e.message;
+    });
+  }
+  function selftest() {
+    var el = $('ssConnOut');
+    if (el) el.textContent = 'running self-test…';
+    reqJson('/connection/selftest').then(function (r) {
+      var j = r.json || {}; var lines = [];
+      var c = j.checks || {};
+      Object.keys(c).forEach(function (k) {
+        lines.push(k + ': ' + (c[k].ok ? 'OK' : 'FAIL') + ' ' + JSON.stringify(c[k]));
+      });
+      if (el) el.textContent = lines.join('\n') || r.text.slice(0, 400);
+      toast(j.ok ? 'self-test passed' : 'self-test has failures', j.ok ? 'ok' : 'err');
+    }, function (e) { if (el) el.textContent = 'self-test failed: ' + e.message; });
+  }
+  function sessionToggle() {
+    var on = ($('ssSessBtn').textContent || '').indexOf('Borrow') === 0;
+    if (on) {
+      reqJson('/session/start', { who: ($('ssWho').value || 'portal'), reason: 'portal screensys panel' })
+        .then(function () { pollConn(); toast('hands borrowed'); });
+    } else {
+      reqJson('/session/stop', {}).then(function () { pollConn(); toast('hands returned'); });
+    }
+  }
+
+  /* ---- seeing ---- */
+  function seeOne() {
+    var el = $('ssSeeOut'); if (el) el.textContent = 'seeing focused window…';
+    reqJson('/see').then(function (r) {
+      var j = r.json || {};
+      if (el) el.textContent = (j.title || '(none)') +
+        '\ntexts: ' + ((j.texts || []).join(' | ') || '(none)') +
+        '\nuia: ' + ((j.uia_texts || []).join(' | ') || '(none)') +
+        '\ncontrols ' + j.controls + ' · uia nodes ' + j.uia_nodes;
+    }, function (e) { if (el) el.textContent = 'see failed: ' + e.message; });
+  }
+  function seeAll() {
+    var el = $('ssSeeOut'); if (el) el.textContent = 'seeing all windows…';
+    reqJson('/see/all').then(function (r) {
+      var ws = (r.json && r.json.windows) || [];
+      if (el) el.textContent = ws.map(function (w) {
+        return '#' + w.hwnd + ' ' + w.title + (w.focused ? ' ★' : '') + '\n  ' + ((w.texts || []).join(' | ') || '(no texts)');
+      }).join('\n\n') || 'none';
+    }, function (e) { if (el) el.textContent = 'see/all failed: ' + e.message; });
+  }
+
+  /* ---- windows ---- */
+  function pollWindows() {
+    reqJson('/screen/windows').then(function (r) {
+      var wins = (r.json && r.json.windows) || [];
+      var box = $('ssWinRows'); if (!box) return;
+      box.innerHTML = '';
+      var st = $('scTarget');
+      var keep = st ? st.value : '';
+      if (st) {
+        st.innerHTML = '<option value="">focused window</option>';
+        wins.filter(function (w) { return w.title; }).slice(0, 60).forEach(function (w) {
+          var o = document.createElement('option'); o.value = w.title; o.textContent = w.title; st.appendChild(o);
+        });
+        st.value = keep;
+      }
+      wins.filter(function (w) { return w.title; }).slice(0, 40).forEach(function (w) {
+        var row = document.createElement('div'); row.className = 'ssrow';
+        row.innerHTML = '<span class="sst" title="' + esc(w.title) + '">' + esc(w.title) + '</span>' +
+          '<span class="ssm">#' + w.hwnd + ' ' + (w.rect ? (w.rect.w + 'x' + w.rect.h) : '') + (w.focused ? ' ★' : '') + '</span>';
+        [['Focus', 'focus'], ['Min', 'minimize'], ['Restore', 'restore'], ['Close', 'close']].forEach(function (pair) {
+          var b = document.createElement('button'); b.textContent = pair[0];
+          b.onclick = function () {
+            reqJson('/window/op', { hwnd: w.hwnd, op: pair[1] }).then(function (rr) {
+              var j = rr.json || {};
+              if (pair[1] === 'focus') toast(j.focused ? 'focused' : 'focus denied (owner active?)', j.focused ? 'ok' : 'err');
+              pollWindows();
+            });
+          };
+          row.appendChild(b);
+        });
+        box.appendChild(row);
+      });
+      if (!box.children.length) box.innerHTML = '<div class="ssdim">no titled windows</div>';
+    }, function () { /* courtesy refresh */ });
+  }
+
+  /* ---- shortcuts ---- */
+  var myShortcuts = [];
+  function parseKeys(s) {
+    return String(s || '').split('+').map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
+  }
+  function pollShortcuts() {
+    reqJson('/shortcuts').then(function (r) {
+      var j = r.json || {};
+      myShortcuts = j.shortcuts || [];
+      renderShortcuts(j.builtins || []);
+    }, function () { /* courtesy */ });
+  }
+  function renderShortcuts(builtins) {
+    var box = $('ssScRows'); if (!box) return;
+    box.innerHTML = '';
+    function addRow(sc, mine) {
+      var row = document.createElement('div'); row.className = 'ssrow';
+      var meta = sc.kind === 'type' ? ('type ' + ((sc.text || '').length) + 'ch')
+        : sc.kind === 'launch' ? sc.cmd
+        : sc.kind === 'vmware-enter' ? 'console Enter'
+        : ((sc.keys || []).join('+') || '(none)');
+      row.innerHTML = '<span class="sst">' + esc(sc.name) + '</span><span class="ssm">' + esc(meta) +
+        ((sc.target && sc.target.title) ? (' → ' + esc(sc.target.title)) : '') + '</span>';
+      var br = document.createElement('button'); br.textContent = 'Run';
+      br.onclick = function () { runShortcut(sc.id); };
+      row.appendChild(br);
+      if (mine) {
+        var bd = document.createElement('button'); bd.textContent = 'Delete'; bd.className = 'ssdanger';
+        bd.onclick = function () {
+          myShortcuts = myShortcuts.filter(function (x) { return x.id !== sc.id; });
+          saveShortcuts();
+        };
+        row.appendChild(bd);
+      }
+      box.appendChild(row);
+    }
+    (builtins || []).forEach(function (sc) { addRow(sc, false); });
+    myShortcuts.forEach(function (sc) { addRow(sc, true); });
+    if (!box.children.length) box.innerHTML = '<div class="ssdim">none</div>';
+  }
+  function runShortcut(id) {
+    reqJson('/shortcuts/run', { id: id }).then(function (r) {
+      if (r.status === 409) { toast('owner active / session required — retry', 'err'); return; }
+      var j = r.json || {};
+      toast(j.ok ? ('ran ' + id) : ('failed: ' + (j.error || r.text.slice(0, 120))), j.ok ? 'ok' : 'err');
+    }, function (e) { toast('run failed: ' + e.message, 'err'); });
+  }
+  function saveShortcuts() {
+    reqJson('/shortcuts/save', { shortcuts: myShortcuts }).then(function (r) {
+      if (r.json && r.json.ok) {
+        myShortcuts = r.json.shortcuts;
+        pollShortcuts();
+        toast('shortcuts saved (' + myShortcuts.length + ')', 'ok');
+      } else {
+        toast('save failed: ' + ((r.json && r.json.error) || r.text.slice(0, 120)), 'err');
+      }
+    }, function (e) { toast('save failed: ' + e.message, 'err'); });
+  }
+
+  /* ---- vmware ---- */
+  function pollVMs() {
+    reqJson('/vmware/list').then(function (r) {
+      var vms = (r.json && r.json.vms) || [];
+      var box = $('ssVmRows'); if (!box) return;
+      box.innerHTML = '';
+      vms.forEach(function (v) {
+        var row = document.createElement('div'); row.className = 'ssrow';
+        row.innerHTML = '<span class="ssdot ' + (v.running ? 'up' : 'down') + '"></span>' +
+          '<span class="sst"><b>' + esc(v.name) + '</b> <span class="ssdim mono">' + esc(v.path) + '</span></span>' +
+          '<span class="ssm">' + (v.memsize_mb ? v.memsize_mb + 'MB ' : '') + (v.guest_ip || 'no-ip') + '</span>';
+        var be = document.createElement('button'); be.textContent = 'Send Enter (boot)';
+        be.onclick = function () {
+          be.disabled = true;
+          reqJson('/vmware/enter', { title: 'VMware Workstation' }).then(function (rr) {
+            var j = rr.json || {};
+            be.disabled = false;
+            if (rr.status === 409) toast('owner is active — Enter refused (retry)', 'err');
+            else toast(j.ok ? ('Enter sent · focused=' + j.focused + ' captured=' + j.captured) : ('enter failed: ' + (j.error || '')), j.ok ? 'ok' : 'err');
+          }, function (e) { be.disabled = false; toast('enter failed: ' + e.message, 'err'); });
+        };
+        row.appendChild(be);
+        var bg = document.createElement('button'); bg.textContent = 'Guest screen';
+        bg.onclick = function () {
+          var im = $('ssVmShot');
+          if (im) { im.src = AP + '/vmware/shot?vmx=' + encodeURIComponent(v.path) + '&t=' + Date.now(); im.style.display = 'block'; }
+        };
+        var bk = document.createElement('button'); bk.textContent = 'Guest Enter';
+        bk.onclick = function () {
+          reqJson('/vmware/guest-key', { vmx: v.path, keys: ['enter'] }).then(function (rr) {
+            var j = rr.json || {};
+            toast(j.ok ? ('guest Enter delivered (' + (j.context || '?') + ')') : ('guest key failed: ' + (j.error || '')), j.ok ? 'ok' : 'err');
+          });
+        };
+        row.appendChild(bg);
+        row.appendChild(bk);
+        box.appendChild(row);
+      });
+      if (!box.children.length) box.innerHTML = '<div class="ssdim">none found</div>';
+    }, function () { /* courtesy */ });
+  }
+
+  /* ---- desktop ---- */
+  function desk(path, body, label) {
+    reqJson(path, body || {}).then(function (r) {
+      if (r.status === 409) toast('owner is active — refused (retry)', 'err');
+      else toast('desktop ' + label + ' ok', 'ok');
+    }, function (e) { toast('desktop failed: ' + e.message, 'err'); });
+  }
+
+  /* ---- shell wiring ---- */
+  function ensureCss() {
+    if (document.getElementById('wtScreensysCss')) return;
+    var st = document.createElement('style');
+    st.id = 'wtScreensysCss';
+    st.textContent = [
+      '#screensys .ssbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}',
+      '#screensys .ssstat{font-size:12px;color:var(--dim,#93a4bd)}',
+      '#screensys .ssgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px;margin-top:12px}',
+      '#screensys .sscard{background:var(--panel,#0b1120);border:1px solid var(--line,#1e293b);border-radius:var(--wt-radius,10px);padding:12px 14px}',
+      '#screensys .sscard h4{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan,#4dc3ff)}',
+      '#screensys .ssrow{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line,#1e293b);border-radius:8px;margin-bottom:6px;font-size:12.5px;background:var(--panel2,rgba(15,24,48,.7))}',
+      '#screensys .ssrow .sst{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '#screensys .ssrow .ssm{color:var(--dim,#93a4bd);font-family:ui-monospace,Consolas,monospace;font-size:11px;white-space:nowrap}',
+      '#screensys button{appearance:none;-webkit-appearance:none;background:linear-gradient(180deg,#24365e,#16233e);border:1px solid #2b3f66;border-radius:8px;color:var(--txt,#e6eefc);padding:5px 11px;cursor:pointer;font-size:12.5px;box-shadow:0 2px 7px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.07);transition:transform .12s ease,border-color .15s ease,box-shadow .15s ease}',
+      '#screensys button:hover{border-color:var(--cyan,#4dc3ff);transform:translateY(-1px);box-shadow:0 0 0 1px rgba(77,195,255,.3),0 4px 12px rgba(77,195,255,.15)}',
+      '#screensys button:active{transform:translateY(1px) scale(.98)}',
+      '#screensys input,#screensys select{appearance:none;-webkit-appearance:none;background-color:#0d1422;border:1px solid var(--line,#1e293b);border-radius:8px;color:var(--txt,#e6eefc)}',
+      '#screensys .ssrow button{font-size:11.5px;padding:3px 9px}',
+      '#screensys .ssdot{width:9px;height:9px;border-radius:50%;flex:none}',
+      '#screensys .ssdot.up{background:var(--status-ok,#3ff5a7)}',
+      '#screensys .ssdot.down{background:var(--status-bad,#ff5f6d)}',
+      '#screensys .ssdim{color:var(--dim,#93a4bd)}',
+      '#screensys .mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}',
+      '#screensys pre.ssout{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Consolas,monospace;font-size:12px;border:1px solid var(--line,#1e293b);border-radius:7px;padding:10px;margin:8px 0 0;max-height:240px;overflow:auto}',
+      '#screensys #ssLive{width:100%;border:1px solid var(--line,#1e293b);border-radius:10px;background:#000;display:block}',
+      '#screensys input,#screensys select{font-size:12.5px;max-width:100%}',
+      '#screensys .ssdanger:hover{border-color:var(--red,#f48771)}',
+      '#screensys .ssrows{max-height:260px;overflow:auto}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function ensureNav(nav) {
+    if (document.getElementById('navScreensys')) return;
+    var b = document.createElement('button');
+    b.id = 'navScreensys';
+    b.setAttribute('onclick', "show('screensys')");
+    b.textContent = 'Screensys';
+    b.title = 'Whole-computer eyes/hands via :8097: programmatic seeing, windows, shortcuts, VMware, virtual desktops';
+    nav.appendChild(b);
+  }
+
+  function ensureSection(main) {
+    if (document.getElementById('screensys')) return;
+    var s = document.createElement('section');
+    s.id = 'screensys';
+    s.innerHTML =
+      '<div class="scroll">' +
+        '<div class="ssbar"><h3 style="margin:0;font-size:14px">Screensys — whole-computer eyes &amp; hands</h3>' +
+          '<span id="ssStat" class="ssstat">loading…</span><span style="flex:1"></span>' +
+          '<input id="ssWho" value="portal" style="width:110px" aria-label="borrow as who">' +
+          '<button id="ssSessBtn">Borrow hands</button>' +
+          '<a id="ssFullLink" href="#" target="_blank" rel="noopener">full console :8097 ↗</a></div>' +
+        '<div style="margin-top:10px"><img id="ssLive" alt="live screen via screensys"></div>' +
+        '<div class="ssbar" style="margin-top:8px"><button id="ssSaveFrame">Save frame to shots</button><span class="ssdim" id="ssSaveInfo" style="font-size:12px"></span></div>' +
+        '<div class="ssgrid">' +
+          '<div class="sscard"><h4>Connection &amp; self-test</h4>' +
+            '<div id="ssConnOut" class="mono">loading…</div>' +
+            '<div class="ssbar" style="margin-top:8px"><button id="ssConnBtn">Refresh</button><button id="ssSelfBtn">Run self-test</button>' +
+            '<label class="ssdim" style="font-size:12px"><input type="checkbox" id="ssReqSess"> require session for shared hands</label></div></div>' +
+          '<div class="sscard"><h4>See — programmatic (no screenshot)</h4>' +
+            '<div class="ssbar"><button id="ssSeeOne">See focused window</button><button id="ssSeeAll">See all windows</button></div>' +
+            '<pre class="ssout" id="ssSeeOut">window texts + UI Automation names, collected without focus.</pre></div>' +
+          '<div class="sscard"><h4>Windows</h4><div class="ssrows" id="ssWinRows"><div class="ssdim">loading…</div></div>' +
+            '<div class="ssbar" style="margin-top:8px"><button id="ssWinBtn">Refresh windows</button></div></div>' +
+          '<div class="sscard"><h4>Shortcuts</h4><div class="ssrows" id="ssScRows"><div class="ssdim">loading…</div></div>' +
+            '<div class="ssbar" style="margin-top:8px">' +
+            '<input id="scName" placeholder="name" style="width:120px">' +
+            '<select id="scKind"><option value="hotkey">Hotkey (shared)</option><option value="virtual">Virtual key → window</option><option value="type">Type text</option><option value="desktop">Desktop switch</option><option value="vmware-enter">VMware Enter</option><option value="launch">Launch command</option></select></div>' +
+            '<div class="ssbar" style="margin-top:6px"><input id="scKeys" placeholder="keys e.g. ctrl+shift+t" style="flex:1;min-width:140px"><button id="scRecord">Record keys</button></div>' +
+            '<div class="ssbar" style="margin-top:6px"><input id="scText" placeholder="text (type) or command (launch)" style="flex:1;min-width:140px">' +
+            '<select id="scTarget" style="max-width:180px"><option value="">focused window</option></select><button id="scAddBtn">Add</button></div></div>' +
+          '<div class="sscard"><h4>VMware guests</h4><div id="ssVmRows"><div class="ssdim">loading…</div></div>' +
+            '<img id="ssVmShot" alt="guest screen" style="display:none;width:100%;border:1px solid var(--line,#1e293b);border-radius:8px;margin-top:8px;background:#000">' +
+            '<div class="ssbar" style="margin-top:8px"><button id="ssVmBtn">Refresh VMs</button></div></div>' +
+          '<div class="sscard"><h4>Virtual desktops</h4>' +
+            '<div class="ssbar"><button id="ssDeskNew">New desktop (Win+Ctrl+D)</button><button id="ssDeskPrev">◀ Prev</button><button id="ssDeskNext">Next ▶</button></div>' +
+            '<div class="ssdim" style="font-size:12px;margin-top:8px">A second desktop to work on without covering the owner. Activating a window on another desktop switches the view to it.</div></div>' +
+        '</div>' +
+        '<pre class="ssout" id="ssOut">idle</pre>' +
+      '</div>';
+    main.appendChild(s);
+    var fl = s.querySelector('#ssFullLink');
+    if (fl) fl.href = 'http://' + (location.hostname || '127.0.0.1') + ':8097/';
+    var live = s.querySelector('#ssLive');
+    var shotTimer = null;
+    live.onerror = function () {
+      if (shotTimer) return;
+      shotTimer = setInterval(function () { live.src = AP + '/shot.jpg?t=' + Date.now(); }, 900);
+    };
+    live.onload = function () {
+      if (shotTimer) { clearInterval(shotTimer); shotTimer = null; live.src = AP + '/stream.mjpg'; }
+    };
+    live.src = AP + '/stream.mjpg';
+    live.style.cursor = 'crosshair';
+    live.addEventListener('click', function (e) {
+      var r = live.getBoundingClientRect();
+      if (!r.width) return;
+      reqJson('/status').then(function (sr) {
+        var scr = (sr.json && sr.json.screen) || { w: 1920, h: 1080, x: 0, y: 0 };
+        var x = Math.round(scr.x + (e.clientX - r.left) / r.width * scr.w);
+        var y = Math.round(scr.y + (e.clientY - r.top) / r.height * scr.h);
+        reqJson('/virtual/mouse', { x: x, y: y, button: 'left' }).then(function (rr) {
+          var j = rr.json || {};
+          if (!j.ok) toast('virtual click failed: ' + (j.error || ''), 'err');
+        });
+      });
+    });
+    s.querySelector('#ssSaveFrame').addEventListener('click', function () {
+      reqJson('/shots/save', {}).then(function (r) {
+        var j = r.json || {};
+        var info = $('ssSaveInfo');
+        if (info) info.textContent = j.ok ? ('saved ' + j.name + ' (' + j.w + 'x' + j.h + ')') : ('save failed: ' + (j.error || r.text.slice(0, 120)));
+        toast(j.ok ? 'frame saved to shots' : 'save failed', j.ok ? 'ok' : 'err');
+      }, function (e) { toast('save failed: ' + e.message, 'err'); });
+    });
+    s.querySelector('#ssSessBtn').addEventListener('click', sessionToggle);
+    s.querySelector('#ssConnBtn').addEventListener('click', pollConn);
+    s.querySelector('#ssSelfBtn').addEventListener('click', selftest);
+    s.querySelector('#ssSeeOne').addEventListener('click', seeOne);
+    s.querySelector('#ssSeeAll').addEventListener('click', seeAll);
+    s.querySelector('#ssWinBtn').addEventListener('click', pollWindows);
+    s.querySelector('#ssVmBtn').addEventListener('click', pollVMs);
+    s.querySelector('#ssDeskNew').addEventListener('click', function () { desk('/desktop/new', {}, 'new'); });
+    s.querySelector('#ssDeskPrev').addEventListener('click', function () { desk('/desktop/switch', { dir: 'left' }, 'prev'); });
+    s.querySelector('#ssDeskNext').addEventListener('click', function () { desk('/desktop/switch', { dir: 'right' }, 'next'); });
+    s.querySelector('#ssReqSess').addEventListener('change', function (e) {
+      reqJson('/config', { require_session: !!e.target.checked }).then(function () {
+        toast(e.target.checked ? 'enforcement ON — shared hands need a borrow' : 'enforcement OFF', 'ok');
+        pollConn();
+      });
+    });
+    s.querySelector('#scAddBtn').addEventListener('click', function () {
+      var name = ($('scName').value || '').trim();
+      if (!name) { toast('name required', 'err'); return; }
+      var tv = $('scTarget').value;
+      myShortcuts.push({
+        name: name, kind: $('scKind').value,
+        keys: parseKeys($('scKeys').value),
+        text: $('scText').value, cmd: $('scText').value,
+        target: tv ? { title: tv } : {}
+      });
+      $('scName').value = ''; $('scKeys').value = ''; $('scText').value = '';
+      saveShortcuts();
+    });
+    var recording = false;
+    s.querySelector('#scRecord').addEventListener('click', function () {
+      recording = true;
+      $('scKeys').value = 'listening… (Esc cancels)';
+      this.classList.add('on');
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!recording) return;
+      e.preventDefault(); e.stopPropagation();
+      var k = e.key.toLowerCase();
+      var recBtn = $('scRecord');
+      if (k === 'escape') { recording = false; $('scKeys').value = ''; if (recBtn) recBtn.classList.remove('on'); return; }
+      if (k === 'control' || k === 'alt' || k === 'shift' || k === 'meta') return;
+      var ks = [];
+      if (e.ctrlKey) ks.push('ctrl');
+      if (e.altKey) ks.push('alt');
+      if (e.shiftKey) ks.push('shift');
+      if (e.metaKey) ks.push('win');
+      var map = { arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right', ' ': 'space' };
+      ks.push(map[k] || k);
+      $('scKeys').value = ks.join('+');
+      recording = false;
+      if (recBtn) recBtn.classList.remove('on');
+    }, true);
+  }
+
+  function wrapShow() {
+    if (window.__wtScreensysShowWrapped) return;
+    var original = window.show;
+    if (typeof original !== 'function') return;
+    window.show = function (name) {
+      var out = original.apply(this, arguments);
+      if (name === 'screensys') {
+        /* Stagger the first reads: connection first, then one heavy probe
+           at a time -- firing all of them plus the MJPEG stream at once
+           queues every fetch behind a running vmware list. */
+        try {
+          pollConn();
+          setTimeout(pollWindows, 700);
+          setTimeout(pollShortcuts, 1400);
+          setTimeout(pollVMs, 2100);
+        } catch (e) { stat('refresh failed'); }
+      }
+      return out;
+    };
+    window.__wtScreensysShowWrapped = true;
+  }
+
+  function guide() {
+    if (typeof PANEL_GUIDE === 'undefined' || !PANEL_GUIDE || PANEL_GUIDE.screensys) return;
+    PANEL_GUIDE.screensys = {
+      purpose: 'Whole-computer eyes and hands via screensys (:8097) through the /api/wt/duo proxy: live view, programmatic seeing (window/control texts + UI Automation, no screenshot), window manager, shortcuts, VMware guests and virtual desktops.',
+      usage: [
+        'Open Screensys from the nav or deep-link /assistant/screensys; status, windows, VMs and shortcuts load on open.',
+        'Borrow hands before shared mouse/keyboard work; virtual (posted) acts need no borrow. Enforcement (require session) can be toggled in the Connection card.',
+        'See reads the desktop as structured text without focus or screenshots; Use the live view + virtual/shared clicks for hands-on work.',
+        'VMware card: Send Enter boots a guest stuck at GRUB. Desktop card creates/switches Windows virtual desktops so bot work does not cover the owner.'
+      ],
+      api: ['GET /api/wt/duo/connection/status', 'GET /api/wt/duo/connection/selftest', 'GET /api/wt/duo/see', 'GET /api/wt/duo/see/all', 'GET /api/wt/duo/screen/windows', 'POST /api/wt/duo/window/op', 'POST /api/wt/duo/virtual/key', 'GET /api/wt/duo/shortcuts', 'POST /api/wt/duo/shortcuts/save', 'POST /api/wt/duo/shortcuts/run', 'GET /api/wt/duo/vmware/list', 'POST /api/wt/duo/vmware/enter', 'POST /api/wt/duo/desktop/new', 'POST /api/wt/duo/desktop/switch', 'GET /api/wt/duo/stream.mjpg']
+    };
+  }
+
+  function prompts() {
+    if (typeof PROMPTS === 'undefined' || !PROMPTS || PROMPTS.screensys) return;
+    PROMPTS.screensys = 'Screensys: whole-computer live view, programmatic seeing, windows, shortcuts, VMware guests and virtual desktops via :8097.';
+  }
+
+  function boot(retry) {
+    var nav = document.querySelector('main > nav');
+    var main = document.querySelector('main');
+    if (!nav || !main || typeof window.show !== 'function') {
+      if ((retry || 0) < 240) setTimeout(function () { boot((retry || 0) + 1); }, 250);
+      return;
+    }
+    ensureCss();
+    if (typeof PANELS !== 'undefined' && PANELS &&
+        !PANELS.some(function (p) { return p[0] === 'screensys'; })) {
+      PANELS.push(['screensys', 'Screensys']);
+    }
+    ensureNav(nav);
+    ensureSection(main);
+    wrapShow();
+    guide();
+    prompts();
+    var want = String(location.pathname || '');
+    try {
+      var navEntry = (performance.getEntriesByType('navigation') || [])[0];
+      if (navEntry && navEntry.name) {
+        want = String(navEntry.name).replace(/^https?:\/\/[^/]+/, '').split('#')[0].split('?')[0];
+      }
+    } catch (e) { /* older engine: pathname is the only signal */ }
+    if (/\/assistant\/screensys\/?$/.test(want)) {
+      try { window.show('screensys'); } catch (e) { /* shell still loading */ }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); });
+  else boot(0);
+})();
+</script>
+
+<!-- time: real 2026-12-14T23:48:08.284Z  |  warped 2026-12-14T23:48:09.767Z (+00:00:00.244)  |  5.0x  |  saved 0.244s  |  real 00:00:00.123  |  modelled 00:00:00.367  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:50:04.087Z  |  warped 2026-12-14T23:50:04.648Z (+00:00:00.276)  |  5.0x  |  saved 0.276s  |  real 00:00:00.137  |  modelled 00:00:00.413  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:52:47.447Z  |  warped 2026-12-14T23:52:48.249Z (+00:00:00.282)  |  5.0x  |  saved 0.282s  |  real 00:00:00.141  |  modelled 00:00:00.423  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:31:58.731Z  |  warped 2026-12-15T00:32:02.280Z (+00:00:00.257)  |  5.0x  |  saved 0.257s  |  real 00:00:00.128  |  modelled 00:00:00.385  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:35:44.093Z  |  warped 2026-12-15T00:35:45.346Z (+00:00:00.575)  |  5.0x  |  saved 0.575s  |  real 00:00:00.288  |  modelled 00:00:00.863  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:48:11.535Z  |  warped 2026-12-15T00:48:14.042Z (+00:00:00.330)  |  5.0x  |  saved 0.330s  |  real 00:00:00.165  |  modelled 00:00:00.495  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:55:43.753Z  |  warped 2026-12-15T00:55:49.792Z (+00:00:00.381)  |  5.0x  |  saved 0.381s  |  real 00:00:00.189  |  modelled 00:00:00.570  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T06:12:26.714Z  |  warped 2026-12-15T06:12:38.120Z (+00:00:00.299)  |  5.0x  |  saved 0.299s  |  real 00:00:00.150  |  modelled 00:00:00.449  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:32:01.566Z  |  warped 2026-12-16T02:32:04.537Z (+00:00:00.411)  |  5.0x  |  saved 0.411s  |  real 00:00:00.206  |  modelled 00:00:00.617  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:36:47.138Z  |  warped 2026-12-16T02:36:47.990Z (+00:00:00.402)  |  5.0x  |  saved 0.402s  |  real 00:00:00.201  |  modelled 00:00:00.603  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T03:25:07.669Z  |  warped 2026-12-16T03:25:10.218Z (+00:00:00.408)  |  5.0x  |  saved 0.408s  |  real 00:00:00.203  |  modelled 00:00:00.611  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T04:04:03.214Z  |  warped 2026-12-16T04:04:21.978Z (+00:00:10.549)  |  5.0x  |  saved 10.549s  |  real 00:00:05.274  |  modelled 00:00:15.823  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ops · Sara Infinity</title>
+<style>
+:root{
+  --bg:#0b0f16; --panel:#111823; --panel-2:#161f2c; --line:#1f2b3a; --line-hot:#2b3a4d;
+  --ink:#e6edf5; --dim:#9fb0c4; --faint:#6b7d92;
+  --accent:#4fd6c8; --accent-2:#7aa2ff; --warm:#ffc46b; --hot:#ff7a9c; --good:#5fd98a;
+  --sans:"Chakra Petch","Leelawadee UI","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Share Tech Mono",Consolas,"Leelawadee UI",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;padding:26px 20px 80px}
+a{color:var(--accent-2);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* Thai needs no tracking and no uppercase; these are Latin display faces and applying
+   either to Thai detaches its tone marks. Verified by verify_thai_fonts_all.cjs. */
+h1,h2,h3,.num,.mono,.mono *{letter-spacing:normal;text-transform:none}
+.num,.mono{font-family:var(--mono)}
+
+.wrap{max-width:1180px;margin:0 auto}
+
+header{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:24px;font-weight:800}
+h1 small{display:block;font-size:13px;color:var(--faint);font-weight:500;margin-top:2px}
+.spacer{flex:1}
+#verdict{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;border-radius:11px;font-weight:700;font-size:14px;
+  border:1px solid var(--line-hot);background:var(--panel);
+}
+#verdict.ok{color:var(--good);border-color:rgba(95,217,138,.4);background:rgba(95,217,138,.07)}
+#verdict.bad{color:var(--hot);border-color:rgba(255,122,156,.45);background:rgba(255,122,156,.08)}
+#verdict .dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+
+#problems{margin:0 0 20px;padding:12px 16px;border-radius:11px;
+  background:rgba(255,122,156,.07);border:1px solid rgba(255,122,156,.35);color:var(--hot);font-size:14px}
+#problems:empty{display:none}
+#problems li{margin-left:20px}
+
+button{font:600 13.5px/1 var(--sans);padding:9px 15px;border-radius:9px;cursor:pointer;
+  background:var(--panel-2);color:var(--ink);border:1px solid var(--line-hot)}
+button:hover:not(:disabled){border-color:var(--accent-2)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);color:#06231f;border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+
+.zone{margin:26px 0 0}
+.zone > h2{font-size:12px;color:var(--faint);margin-bottom:10px;
+  padding-bottom:7px;border-bottom:1px solid var(--line)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.pill{width:9px;height:9px;border-radius:50%;flex:none;background:var(--faint)}
+.pill.up{background:var(--good);box-shadow:0 0 8px rgba(95,217,138,.5)}
+.pill.down{background:var(--hot);box-shadow:0 0 8px rgba(255,122,156,.5)}
+.name{font-weight:600;font-size:14.5px;min-width:150px}
+.note{color:var(--faint);font-size:12.5px}
+.spacer{flex:1}
+.tag{font:600 11.5px/1 var(--mono);padding:4px 8px;border-radius:6px;
+  background:var(--panel-2);border:1px solid var(--line-hot);color:var(--dim)}
+.tag.good{color:var(--good);border-color:rgba(95,217,138,.35)}
+.tag.bad{color:var(--hot);border-color:rgba(255,122,156,.4)}
+.tag.warn{color:var(--warm);border-color:rgba(255,196,107,.35)}
+
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.tool{text-align:left;padding:12px 14px;border-radius:11px;background:var(--panel);border:1px solid var(--line)}
+.tool b{display:block;font-size:14px;margin-bottom:3px}
+.tool span{display:block;font-size:12px;color:var(--faint);font-weight:500;line-height:1.45}
+.tool.write{border-left:3px solid var(--warm)}
+.tool.read{border-left:3px solid var(--accent-2)}
+
+.bar{display:flex;height:9px;border-radius:6px;overflow:hidden;background:var(--panel-2);margin:5px 0}
+.bar i{display:block;height:100%}
+.bar .used{background:var(--accent-2)}
+.bar .avail{background:rgba(95,217,138,.55)}
+.metric{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.metric .label{font-weight:600;min-width:170px;font-size:14px}
+.metric .val{font-family:var(--mono);font-size:13.5px;color:var(--dim)}
+.metric .bar{flex:1;margin:0;max-width:340px}
+
+pre{background:#070a10;border:1px solid var(--line);border-radius:10px;padding:13px;
+  font:12.5px/1.55 var(--mono);color:var(--dim);max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+pre:empty{display:none}
+#out{margin-top:12px}
+.stamp{color:var(--faint);font-size:12.5px;font-family:var(--mono)}
+nav a{margin-left:16px;font-size:13.5px}
+.note{margin:0 0 9px;color:var(--faint);font-size:12.5px}
+.dag{display:grid;grid-template-columns:minmax(190px,1fr) 84px minmax(0,1fr) auto;gap:12px;align-items:center;
+  padding:10px 16px;border-bottom:1px solid var(--line)}
+.dag:last-child{border-bottom:0}
+.dag .id{font:600 13.5px/1.35 var(--mono);word-break:break-all}
+.dag .id a{color:var(--ink)}
+.dag .id a:hover{color:var(--accent)}
+.dag .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.dag .acts button{padding:6px 11px;font-size:12.5px}
+.st{font:600 11.5px/1 var(--mono);padding:4px 8px;border-radius:6px;background:var(--panel-2);
+  border:1px solid var(--line-hot);color:var(--dim);white-space:nowrap}
+.st.success{color:var(--good);border-color:rgba(95,217,138,.35)}
+.st.failed{color:var(--hot);border-color:rgba(255,122,156,.4)}
+.st.running{color:var(--accent-2);border-color:rgba(122,162,255,.4)}
+.last{font:12px/1.4 var(--mono);color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pool{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.pool .nm{font-weight:600;min-width:170px;font-size:14px}
+.pool input{width:96px;font:500 13.5px/1 var(--mono);padding:8px 10px;text-align:right;
+  color:var(--ink);background:var(--panel-2);border:1px solid var(--line-hot);border-radius:8px}
+.pool input:focus{outline:none;border-color:var(--accent)}
+.ep{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px}
+.ep:last-child{border-bottom:0}
+.ep .m{font:700 10.5px/1 var(--mono);padding:4px 7px;border-radius:5px;min-width:52px;text-align:center;
+  background:var(--panel-2);border:1px solid var(--line-hot);color:var(--accent-2)}
+.ep .m.POST{color:var(--warm);border-color:rgba(255,196,107,.35)}
+.ep .m.PATCH{color:var(--good);border-color:rgba(95,217,138,.35)}
+.ep .u{font:12.5px/1.4 var(--mono);color:var(--dim);word-break:break-all;flex:1}
+.ep .copy{cursor:pointer;color:var(--faint);font-size:12px;white-space:nowrap}
+.ep .copy:hover{color:var(--accent)}
+@media (max-width:760px){
+  .dag{grid-template-columns:1fr auto;gap:8px}
+  .dag .st,.dag .last{grid-column:1 / -1}
+}
+@media (max-width:700px){
+  .name{min-width:0}.metric{flex-wrap:wrap}.metric .bar{max-width:100%;flex-basis:100%}
+  .metric .label{min-width:0;flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Ops<small>ควบคุมทั้งเครื่อง · Sara Infinity</small></h1>
+  <div class="spacer"></div>
+  <nav>
+    <a href="/">portal</a><a href="/control">Airflow control</a>
+    <a href="/assistant">assistant</a><a href="/shifts">shifts</a><a href="/hub">hub</a><a href="/api-docs">API index</a>
+  </nav>
+  <div id="verdict" class=""><span class="dot"></span><span id="verdict-text">กำลังตรวจ…</span></div>
+  <button class="primary" id="refresh">รีเฟรช</button>
+</header>
+
+<ul id="problems"></ul>
+
+<section class="zone">
+  <h2>เครื่องมือ — กดเพื่อรันจริง</h2>
+  <div class="tools" id="tools"></div>
+  <div id="out"><pre id="out-text"></pre></div>
+</section>
+
+<section class="zone">
+  <h2>บริการ (Windows)</h2>
+  <div class="card" id="services"><p class="row note">กำลังโหลด…</p></div>
+</section>
+
+<section class="zone">
+  <h2>Airflow / WSL2</h2>
+  <div class="card" id="wsl"></div>
+</section>
+
+<section class="zone">
+  <h2>Airflow — เครื่องมือจริงผ่าน API</h2>
+  <p class="note" id="af-summary">กำลังโหลด…</p>
+  <div class="card" id="dags"></div>
+
+  <div class="zone">
+    <h2>โหลด (pool slots)</h2>
+    <div class="card" id="pools"></div>
+  </div>
+
+  <div class="zone">
+    <h2>REST API — ดูรายการทั้งหมดที่ <a href="/api-docs">/api-docs</a> · <a href="/api">/api</a></h2>
+    <div class="card" id="endpoints"></div>
+  </div>
+</section>
+
+<section class="zone">
+  <h2>ดิสก์ · SMB · Tunnel (เช็คระบบจริง)</h2>
+  <div class="card" id="sysextra"><p class="row note">กำลังโหลด…</p></div>
+</section>
+
+<section class="zone">
+  <h2>หน่วยความจำ</h2>
+  <div class="card" id="mem"></div>
+</section>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var gb = function (mb) { return (mb / 1024).toFixed(1) + ' GB'; };
+
+  var running = false;
+
+  function setVerdict(v) {
+    var box = $('verdict');
+    box.className = v.ok ? 'ok' : 'bad';
+    $('verdict-text').textContent = v.ok ? 'ทุกอย่างทำงาน' : v.problems.length + ' ปัญหา';
+    var ul = $('problems');
+    ul.textContent = '';
+    v.problems.forEach(function (p) {
+      var li = document.createElement('li');
+      li.textContent = p;
+      ul.appendChild(li);
+    });
+  }
+
+  function renderTools(tools) {
+    var host = $('tools');
+    if (!tools || !tools.length) { host.textContent = ''; return; }
+    host.textContent = '';
+    tools.forEach(function (t) {
+      var b = document.createElement('button');
+      b.className = 'tool ' + t.kind;
+      b.innerHTML = '<b>' + esc(t.label) + '</b><span>' + esc(t.hint || '') + '</span>';
+      b.addEventListener('click', function () { runTool(t); });
+      host.appendChild(b);
+    });
+  }
+
+  function runTool(t) {
+    if (running) return;
+    running = true;
+    $('out-text').textContent = 'กำลังรัน ' + t.label + '…\n';
+    document.querySelectorAll('#tools button').forEach(function (b) { b.disabled = true; });
+    fetch('/api/ops/run', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ tool: t.id })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      var head = j.ok
+        ? j.label + '  สำเร็จ  (' + j.ms + ' ms)'
+        : j.label + '  ไม่สำเร็จ  exit=' + j.exitCode + '  (' + j.ms + ' ms)';
+      var body = (j.output || '') + (j.error ? '\n\n[stderr]\n' + j.error : '') +
+        (j.note ? '\n\n' + j.note : '');
+      $('out-text').textContent = head + '\n' + (body.trim() || '(ไม่มีผลลัพธ์)');
+      /* Refreshed after the tool, because a tool that starts something is only useful
+         if you can then see it up. The delay is for the portal, which takes about
+         twenty seconds to answer after a restart — measured, not guessed. */
+      setTimeout(load, t.id === 'restartportal' ? 22000 : 1500);
+    }).catch(function (e) {
+      $('out-text').textContent = 'เรียกไม่สำเร็จ: ' + e.message;
+    }).finally(function () {
+      running = false;
+      document.querySelectorAll('#tools button').forEach(function (b) { b.disabled = false; });
+    });
+  }
+
+  function renderServices(list) {
+    var host = $('services');
+    host.textContent = '';
+    list.forEach(function (s) {
+      var r = document.createElement('div');
+      r.className = 'row';
+      r.innerHTML =
+        '<span class="pill ' + (s.up ? 'up' : 'down') + '"></span>' +
+        '<span class="name">' + esc(s.label) + '</span>' +
+        '<span class="note">' + esc(s.note || '') + '</span>' +
+        '<span class="spacer"></span>' +
+        '<span class="tag ' + (s.up ? 'good' : 'bad') + '">:' + s.port + ' ' + (s.up ? 'up' : 'down') + '</span>' +
+        '<span class="tag">' + (s.ms || 0) + ' ms</span>' +
+        '<a class="tag" href="' + esc(s.url) + '" target="_blank" rel="noopener">เปิด</a>';
+      host.appendChild(r);
+    });
+  }
+
+  function renderWsl(d) {
+    var host = $('wsl');
+    host.textContent = '';
+
+    function line(html) {
+      var r = document.createElement('div');
+      r.className = 'row';
+      r.innerHTML = html;
+      host.appendChild(r);
+    }
+
+    d.units.forEach(function (u) {
+      var ok = u.state === 'active';
+      /* 'unknown' means the WSL probe did not answer. It gets the neutral pill and a
+         warn tag, not red: a red dot on this page means the unit is confirmed down,
+         and blurring the two is how a panel gets ignored. */
+      var unk = u.state === 'unknown';
+      var pill = ok ? 'up' : (unk ? '' : 'down');
+      var tag = ok ? 'good' : (unk ? 'warn' : 'bad');
+      line('<span class="pill ' + pill + '"></span>' +
+        '<span class="name">' + esc(u.name) + '</span>' +
+        '<span class="note">' + (u.user ? 'user unit' : 'system unit') + '</span>' +
+        '<span class="spacer"></span>' +
+        '<span class="tag ' + tag + '">' + esc(u.state || '?') +
+        (unk ? ' (อ่านค่าไม่ได้)' : '') + '</span>');
+    });
+
+    if (d.dags.windows !== null) {
+      /* agree is null when either side could not be counted. That is "unknown", not
+         "disagree", and only a real disagreement is evidence of a broken mount. */
+      var agreed = d.dags.agree;
+      var counted = agreed !== null && agreed !== undefined;
+      line('<span class="pill ' + (counted ? (agreed ? 'up' : 'down') : '') + '"></span>' +
+        '<span class="name">dags\\ โฟลเดอร์</span>' +
+        '<span class="note">Windows เห็น ' + d.dags.windows + ' · WSL เห็น ' +
+        (d.dags.wsl === null ? 'นับไม่ได้' : esc(String(d.dags.wsl))) + ' ไฟล์</span>' +
+        '<span class="spacer"></span>' +
+        '<span class="tag ' + (counted ? (agreed ? 'good' : 'bad') : 'warn') + '">' +
+        (!counted ? 'นับฝั่ง WSL ไม่ได้' : (agreed ? 'สองฝั่งตรงกัน' : 'ไม่ตรงกัน — /mnt/c เสีย')) +
+        '</span>');
+    }
+
+    if (d.orphanRunners && d.orphanRunners.length) {
+      line('<span class="pill down"></span>' +
+        '<span class="name">model runner ค้าง</span>' +
+        '<span class="note">พ่นแม่ตายแล้ว ยังถือ RAM อยู่ · ' + esc(d.orphanRunners.join(', ')) + ' GB</span>' +
+        '<span class="spacer"></span>' +
+        '<span class="tag bad">กดปุ่ม "Free orphaned model memory" ด้านบน</span>');
+    }
+  }
+
+  /* ---- Airflow: the tools are the real API calls, not a copy of the state ---- */
+
+  var lastDags = [];
+
+  function api(method, url, body) {
+    return fetch(url, {
+      method: method, credentials: 'same-origin',
+      headers: body ? { 'content-type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) { return r.json().then(function (j) { return { status: r.status, json: j }; }); });
+  }
+
+  function act(btn, url, body, after) {
+    var old = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '…';
+    api(btn.dataset.m || 'POST', url, body || {}).then(function (r) {
+      /* The reason is printed, not just "failed". Every one of these goes through the
+         portal's retry and reconnection layer, so a 500 here can mean a WSL relay blip
+         rather than anything being wrong with the request. */
+      var j = r.json || {};
+      $('out-text').textContent = (j.ok ? 'สำเร็จ: ' : 'ไม่สำเร็จ (' + r.status + '): ') +
+        (j.error || j.message || url) + (j.needs ? '\n' + j.needs.join('\n') : '');
+      btn.disabled = false;
+      btn.textContent = old;
+      if (after) after(j);
+    }).catch(function (e) {
+      $('out-text').textContent = 'เรียกไม่สำเร็จ: ' + e.message;
+      btn.disabled = false;
+      btn.textContent = old;
+    });
+  }
+
+  function renderDags(d) {
+    var host = $('dags');
+    host.textContent = '';
+    lastDags = d.dags || [];
+    lastDags.forEach(function (g) {
+      var last = (d.last_run || {})[g.dag_id] || {};
+      var r = document.createElement('div');
+      r.className = 'dag';
+      r.innerHTML =
+        '<span class="id"><a href="/dags/' + encodeURIComponent(g.dag_id) + '/grid" target="_blank" rel="noopener">' +
+        esc(g.dag_id) + '</a></span>' +
+        '<span class="st ' + esc(last.state || '') + '">' + (last.state ? esc(last.state) : 'no run') + '</span>' +
+        '<span class="last">' + (last.dag_run_id ? esc(last.dag_run_id) : '—') + '</span>' +
+        '<span class="acts">' +
+        '<button data-m="POST" data-u="/api/control/dag/' + encodeURIComponent(g.dag_id) + '/pause" data-paused="' +
+        (g.is_paused ? '1' : '0') + '">' + (g.is_paused ? '▶ unpause' : '⏸ pause') + '</button>' +
+        '<button data-m="POST" data-u="/api/control/dag/' + encodeURIComponent(g.dag_id) + '/trigger">▶ trigger</button>' +
+        '</span>';
+      host.appendChild(r);
+    });
+    host.querySelectorAll('button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var u = btn.dataset.u;
+        if (btn.dataset.paused) {
+          act(btn, u, { paused: btn.dataset.paused === '1' ? false : true }, load);
+        } else {
+          act(btn, u, {}, function () { setTimeout(load, 2500); });
+        }
+      });
+    });
+
+    var s = d.summary || {};
+    $('af-summary').textContent =
+      'DAG ' + (s.total || 0) + ' ตัว · active ' + (s.active || 0) + ' · paused ' + (s.paused || 0) +
+      ' · กำลังรัน ' + (s.running_runs || 0) + ' · import error ' + (s.import_errors || 0) +
+      (d.import_errors && d.import_errors.length ? ' — ' + d.import_errors.length + ' รายการ' : '');
+  }
+
+  function renderPools(pools) {
+    var host = $('pools');
+    host.textContent = '';
+    (pools || []).forEach(function (p) {
+      var r = document.createElement('div');
+      r.className = 'pool';
+      r.innerHTML =
+        '<span class="nm">' + esc(p.name) + '</span>' +
+        '<span class="note">ใช้ไป ' + (p.occupied_slots || 0) + ' · คิว ' + (p.queued_slots || 0) + '</span>' +
+        '<span class="spacer"></span>' +
+        '<label class="note">slots</label>' +
+        '<input type="number" value="' + (p.slots === -1 ? -1 : p.slots) + '" min="-1" step="1">' +
+        '<button>บันทึก</button>';
+      var input = r.querySelector('input');
+      var btn = r.querySelector('button');
+      btn.addEventListener('click', function () {
+        act(btn, '/api/control/pools/' + encodeURIComponent(p.name), { slots: Number(input.value) }, load);
+      });
+      host.appendChild(r);
+    });
+    if (!host.children.length) {
+      host.innerHTML = '<p class="row note">ไม่มี pool</p>';
+    }
+  }
+
+  var ENDPOINTS = [
+    ['GET', '/api/ops/status', 'สถานะทั้งเครื่อง (หน้านี้ใช้ตัวนี้)'],
+    ['POST', '/api/ops/run', 'รันเครื่องมือที่อนุญาต'],
+    ['POST', '/api/ops/shift-report', 'ส่งค่า error ทั้งหมดเข้า /shifts วันนี้'],
+    ['GET', '/shifts', 'บันทึกงานรายกะ (ops-check อยู่ที่นี่)'],
+    ['GET', '/api/control/overview', 'ภาพรวม Airflow'],
+    ['GET', '/api/control/dags', 'รายชื่อ DAG'],
+    ['POST', '/api/control/dag/{dag_id}/trigger', 'สั่งรัน DAG'],
+    ['POST', '/api/control/dag/{dag_id}/pause', 'หยุด/เดิน DAG'],
+    ['POST', '/api/control/dags/bulk', 'ทำกับทั้งชุด'],
+    ['GET', '/api/control/dag/{dag_id}/runs', 'ประวัติการรัน'],
+    ['GET', '/api/control/dag/{dag_id}/source', 'ดูซอร์ส DAG'],
+    ['POST', '/api/control/pools/{pool}', 'แก้จำนวน slot'],
+    ['GET', '/api', 'ดัชนี endpoint ทั้งหมด'],
+    ['GET', '/tools/health', 'สุขภาพเครื่อง'],
+    ['GET', '/airflow-api/dags', 'proxy ตรงไป Airflow'],
+    ['GET', '/mode-chat-api/api/status', 'proxy ไป Mode Chat']
+  ];
+
+  function renderEndpoints() {
+    var host = $('endpoints');
+    host.textContent = '';
+    ENDPOINTS.forEach(function (e) {
+      var r = document.createElement('div');
+      r.className = 'ep';
+      r.innerHTML = '<span class="m ' + e[0] + '">' + e[0] + '</span>' +
+        '<span class="u">' + esc(e[1]) + ' <span class="note">— ' + esc(e[2]) + '</span></span>' +
+        '<span class="copy">คัดลอก</span>';
+      var c = r.querySelector('.copy');
+      c.addEventListener('click', function () {
+        var text = location.origin + e[1];
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(function () {
+            c.textContent = 'คัดลอกแล้ว';
+            setTimeout(function () { c.textContent = 'คัดลอก'; }, 1400);
+          }, function () { c.textContent = 'คัดลอกไม่ได้'; });
+        } else {
+          c.textContent = 'ใช้ Ctrl+C เอง';
+        }
+      });
+      host.appendChild(r);
+    });
+  }
+
+  function renderMem(d) {
+    var host = $('mem');
+    host.textContent = '';
+
+    function bar(label, used, total, avail) {
+      var r = document.createElement('div');
+      r.className = 'metric';
+      var uPct = total ? Math.round(100 * used / total) : 0;
+      r.innerHTML = '<span class="label">' + esc(label) + '</span>' +
+        '<span class="bar"><i class="used" style="width:' + uPct + '%"></i>' +
+        '<i class="avail" style="width:' + (100 - uPct) + '%"></i></span>' +
+        '<span class="val">' + gb(used) + ' / ' + gb(total) + '</span>' +
+        (avail != null ? '<span class="tag">' + gb(avail) + ' ใช้ได้</span>' : '');
+      host.appendChild(r);
+    }
+
+    if (d.wsl && d.wsl.mem) bar('WSL2', d.wsl.mem.used, d.wsl.mem.total, d.wsl.mem.available);
+    if (d.wsl && d.wsl.swap) bar('WSL2 swap (ดิสก์)', d.wsl.swap.used, d.wsl.swap.total, null);
+
+    /* hostMem is the parsed form and is what the bar uses; hostMemRaw is kept only as a
+       fallback for a server that predates it. Before 2026-10-28 the server sent a single
+       number (PowerShell added the parts instead of joining them), the regex matched
+       nothing, and this row silently vanished -- the page showed WSL memory and implied
+       the host was fine. A bar that cannot be drawn now says so instead. */
+    var hm = d.hostMem;
+    if (!hm || !isFinite(hm.totalMB) || hm.totalMB <= 0) {
+      var m = /([\d.]+)\s+([\d.]+)/.exec(d.hostMemRaw || '');
+      if (m) hm = {
+        availMB: parseFloat(m[1]), totalMB: parseFloat(m[2]),
+        usedMB: parseFloat(m[2]) - parseFloat(m[1])
+      };
+    }
+    if (hm && isFinite(hm.totalMB) && hm.totalMB > 0) {
+      bar('Windows host', hm.usedMB, hm.totalMB, hm.availMB);
+    } else {
+      var note = document.createElement('div');
+      note.className = 'row note';
+      note.textContent = 'อ่านหน่วยความจำของ Windows host ไม่ได้ — PowerShell ไม่ตอบค่าที่ใช้ได้';
+      host.appendChild(note);
+    }
+
+    /* Disk free space, measured server-side with statfs. A full C: kills the
+       portal's temp/log writes while every service above still answers 200. */
+    (d.disks || []).forEach(function (dk) {
+      var freeMB = dk.freeGB * 1024, totalMB = dk.totalGB * 1024;
+      bar('ดิสก์ ' + dk.path, totalMB - freeMB, totalMB, freeMB);
+    });
+
+    var r = document.createElement('div');
+    r.className = 'row';
+    r.innerHTML = '<span class="note">หน่วยความจำที่ค้างอยู่คือปัญหาที่ไม่มีหน้าไหนรายงาน — ' +
+      'ทุกอย่างตอบ 200 หมด แต่เครื่องช้ากว่าเดิม 4 เท่า ดูคอลัมน์ model runner ค้างด้านบน</span>';
+    host.appendChild(r);
+  }
+
+  /* ---- disks, SMB both sides, tunnel, import errors: the checks that used to
+     require asking four different pages ---- */
+  function renderSysExtra(d) {
+    var host = $('sysextra');
+    host.textContent = '';
+
+    function line(pill, name, note, tagCls, tagText, href) {
+      var r = document.createElement('div');
+      r.className = 'row';
+      r.innerHTML = '<span class="pill ' + pill + '"></span>' +
+        '<span class="name">' + esc(name) + '</span>' +
+        '<span class="note">' + esc(note) + '</span>' +
+        '<span class="spacer"></span>' +
+        (href ? '<a class="tag" href="' + esc(href) + '" target="_blank" rel="noopener">เปิด</a>' : '') +
+        '<span class="tag ' + tagCls + '">' + esc(tagText) + '</span>';
+      host.appendChild(r);
+    }
+
+    var smb = d.smb || {};
+    var win = smb.windows || {};
+    line(win.port445 === false ? 'down' : 'up', 'SMB · Windows',
+      'พอร์ต 445 ' + (win.port445 ? 'ตอบ' : 'ไม่ตอบ') + ' · shares: ' + ((win.shares || []).join(', ') || 'อ่านไม่ได้'),
+      win.port445 === false ? 'bad' : 'good', win.port445 ? '445 up' : '445 down');
+
+    var ws = smb.wsl || {};
+    var wOk = ws.listening139 > 0;
+    line(wOk ? 'up' : (ws.listening139 === 0 ? 'down' : ''), 'SMB · WSL (smbd)',
+      'state: ' + (ws.state || '?') + ' · ฟังบน 139: ' + (ws.listening139 == null ? '?' : ws.listening139) +
+      ' listener (445 เป็นของ Windows ผ่าน VirtioProxy) · shares: ' + ((ws.shares || []).join(', ') || '-'),
+      wOk ? 'good' : (ws.listening139 === 0 ? 'bad' : 'warn'),
+      ws.state === 'active' ? 'active' : (ws.state || 'unknown'));
+
+    var t = d.tunnel;
+    if (!t) {
+      line('down', 'Airflow tunnel', 'ยังไม่มี URL ที่ publish (airflow_url.json หาย) — cloudflared อาจเชื่อมไม่ได้ หรือ publisher เขียนไฟล์ไม่ได้',
+        'bad', 'no URL');
+    } else {
+      line(t.stale ? 'down' : 'up', 'Airflow tunnel',
+        t.url + ' · อายุ ' + (t.ageMin == null ? '?' : t.ageMin) + ' นาที' + (t.stale ? ' — เก่าเกินไป publisher อาจเขียนไฟล์ไม่ได้' : ''),
+        t.stale ? 'bad' : 'good', t.stale ? 'stale' : 'published', t.stale ? null : t.url);
+    }
+
+    var ie = d.airflow ? d.airflow.importErrors : null;
+    line(ie === null || ie === undefined ? '' : (ie > 0 ? 'down' : 'up'), 'DAG import errors',
+      ie === null || ie === undefined ? 'อ่านจาก Airflow ไม่ได้ (ไม่ยืนยันว่าสะอาด)' : (ie + ' ตัว'),
+      ie === null || ie === undefined ? 'warn' : (ie > 0 ? 'bad' : 'good'),
+      ie === null || ie === undefined ? 'unknown' : String(ie));
+  }
+
+  var loading = false;
+  function load() {
+    /* One flight at a time: the 20 s timer below fired while the previous status
+       read was still running, and the overlapping collects piled wsl.exe clients
+       up until WSL stopped answering (measured 2026-12-13). */
+    if (loading) return;
+    loading = true;
+    /* Two calls, in parallel and separately. The ops status answers for the machine and
+       the control overview answers for Airflow, and asking one to stand in for the other
+       is how a page shows a green Airflow row while Airflow is down. */
+    var a = fetch('/api/ops/status', { credentials: 'same-origin' }).then(function (r) { return r.json(); });
+    var b = fetch('/api/control/overview', { credentials: 'same-origin' }).then(function (r) { return r.json(); });
+    Promise.all([a, b]).then(function (both) {
+      var d = both[0], af = both[1];
+      setVerdict(d.verdict || { ok: false, problems: ['no verdict'] });
+      renderServices(d.services || []);
+      renderWsl(d);
+      renderSysExtra(d);
+      renderMem(d);
+      renderTools(d.tools);
+      if (af && af.ok) {
+        renderDags(af);
+        renderPools(af.pools);
+      } else {
+        $('af-summary').textContent = 'Airflow ไม่ตอบ — ' + ((af && af.error) || 'ไม่ทราบสาเหตุ');
+        $('dags').innerHTML = '<p class="row note">Airflow ไม่ตอบ จึงไม่มีรายการ DAG</p>';
+        $('pools').innerHTML = '<p class="row note">Airflow ไม่ตอบ</p>';
+      }
+      renderEndpoints();
+    }).catch(function (e) {
+      setVerdict({ ok: false, problems: ['โหลดข้อมูลไม่สำเร็จ: ' + e.message] });
+    }).finally(function () { loading = false; });
+  }
+
+  $('refresh').addEventListener('click', load);
+  load();
+  /* Re-read on its own, because the whole value of this page is knowing without asking.
+     Slow enough not to matter, fast enough that a service which just died is visible
+     while the person is still looking at the page. */
+  setInterval(function () { if (!running) load(); }, 20000);
+})();
+</script>
+</body>
+</html>
+

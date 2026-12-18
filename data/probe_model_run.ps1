@@ -11,4 +11,4 @@ $o = (& $b run $p -m 'opencode/big-pickle' --format json 2>&1 | Out-String)
 $o.Substring(0, [Math]::Min(2800, $o.Length))
 Pop-Location
 
-# time: real 2026-12-11T07:27:44.855Z  |  warped 2026-12-11T07:27:46.265Z (+00:00:00.779)  |  5.0x  |  saved 0.779s  |  real 00:00:00.388  |  modelled 00:00:01.167  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.062Z  |  warped 2026-12-16T04:04:30.523Z (+00:00:16.245)  |  5.0x  |  saved 16.245s  |  real 00:00:08.122  |  modelled 00:00:24.367  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

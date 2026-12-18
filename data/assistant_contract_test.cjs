@@ -283,4 +283,4 @@ const MODELS = {
     process.exit(1);
 });
 
-// time: real 2026-12-11T07:27:44.664Z  |  warped 2026-12-11T07:27:45.692Z (+00:00:00.397)  |  5.0x  |  saved 0.397s  |  real 00:00:00.197  |  modelled 00:00:00.594  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.467Z  |  warped 2026-12-16T04:04:25.738Z (+00:00:13.055)  |  5.0x  |  saved 13.055s  |  real 00:00:06.527  |  modelled 00:00:19.582  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

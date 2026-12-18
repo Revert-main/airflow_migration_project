@@ -143,7 +143,14 @@ function makeRes(res) {
            writes text/html, so this only records the intent for send()/json(). */
         type(contentType) {
             const ct = String(contentType || '');
-            const known = MIME[ct.replace(/^\./, '').toLowerCase()];
+            /* MIME is keyed WITH a leading dot ('.html') but Express' type()
+               is called WITHOUT one ("res.type('html')"). The old lookup
+               stripped the dot from the argument and then missed every key,
+               so type('html') produced the malformed 'html; charset=utf-8'
+               (measured 2026-12-15: :8788 answered with that header and
+               PowerShell treated the body as byte[]). Try both spellings. */
+            const bare = ct.replace(/^\./, '').toLowerCase();
+            const known = MIME['.' + bare] || MIME[bare];
             r._contentType = known || (/[/;]/.test(ct) ? ct : ct + '; charset=utf-8');
             return r;
         },
@@ -480,7 +487,19 @@ function lanHost() {
  * there is one copy of a file and it cannot drift from the one the portal
  * serves. The portal address is the one the hub cards already use. */
 const PORTAL_ASSETS = ['/pages/font-guard.css', '/pages/tool-layout.css',
-    '/pages/sara-theme.css', '/pages/botphotal.js', '/responsive.css'];
+    '/pages/sara-theme.css', '/pages/botphotal.js', '/responsive.css',
+    /* 2026-12-16 measured: index.cjs injects these five into /assistant but they
+     * were never added here, so the standalone origin served the page with NO
+     * skin at all (assistant-skin.css 404 while the portal answered 200 with
+     * 78,673 bytes) -- the whole design system silently missing on :8788. */
+    '/pages/assistant-skin.css', '/pages/mint_profile_block.js',
+    '/pages/sara-settings-widget.js', '/pages/sara-smart-input.js',
+    '/pages/sara-tool-status.js',
+    /* Portable design-system kit (pages/design-system/): same files the portal
+     * serves from disk; listed here one by one because this matcher has no
+     * pattern routes. README.md stays local -- the browser never asks for it. */
+    '/pages/design-system/tokens.css', '/pages/design-system/tokens.json',
+    '/pages/design-system/components.html'];
 
 /* The response is copied chunk by chunk and not piped.
  *
@@ -577,6 +596,39 @@ function registerPortalAssets(app, base) {
         if (method === 'GET') app.get(asset, proxyCall(asset));
         else app.post(asset, proxyCall(asset));
     }
+
+    /* The extensions hub's portal-only routes, on the portal.
+     *
+     * assistant_extensions_boot.html is served by index.cjs on BOTH surfaces,
+     * but the data it reads lives only in server.cjs: the gateway roster
+     * (/opencode-api/api/mcp, /opencode-api/api/agent), the MCP summary and
+     * its gated update (/api/mcp-status, POST /api/mcp/update), the skills
+     * catalog and its panel (/api/skills, /pages/skills-panel.html), and the
+     * VS Code inventory (/api/vscode/extensions). Measured 2026-12-15: on
+     * this service every one of them answered 404, so the MCP card rendered
+     * "MCP list failed: HTTP 404" and never reached renderMcp -- the Update
+     * buttons added this season could not appear here at all.
+     *
+     * They proxy to the portal exactly like the widget routes above instead
+     * of being reimplemented: the portal keeps its fileAuth, its OPENCODE_RULES
+     * read-only gate on /opencode-api, and the live-roster validation that
+     * makes /api/mcp/update a 404 for an unknown name. The proxy connects
+     * from loopback, which fileAuth trusts before it ever looks at a token
+     * (server.cjs isLanCaller), so no gateway credential is copied here. */
+    const EXT_ROUTES = [
+        ['GET', '/opencode-api/api/mcp'],
+        ['GET', '/opencode-api/api/agent'],
+        ['GET', '/api/mcp-status'],
+        ['POST', '/api/mcp/update'],
+        ['GET', '/api/skills'],
+        ['GET', '/api/vscode/extensions'],
+        ['GET', '/pages/skills-panel.html']
+    ];
+    for (const [method, asset] of EXT_ROUTES) {
+        if (method === 'GET') app.get(asset, proxyCall(asset));
+        else app.post(asset, proxyCall(asset));
+    }
+
     /* The fonts, and the reason they are a route and not another list entry.
      *
      * The portal's own stylesheet asks for them by URL, and the browser resolves that
@@ -731,4 +783,4 @@ const server = http.createServer((req, res) => {
 if (require.main === module) main();
 module.exports = { makeApp, makeRes, match, registerPortalAssets, PORTAL_ASSETS };
 
-// time: real 2026-12-11T07:27:44.616Z  |  warped 2026-12-11T07:27:45.546Z (+00:00:00.299)  |  5.0x  |  saved 0.299s  |  real 00:00:00.149  |  modelled 00:00:00.448  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:03.900Z  |  warped 2026-12-16T04:04:24.037Z (+00:00:11.922)  |  5.0x  |  saved 11.922s  |  real 00:00:05.960  |  modelled 00:00:17.882  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

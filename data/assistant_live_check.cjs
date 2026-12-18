@@ -146,4 +146,4 @@ const ok = (label, condition, detail) => {
     process.exit(1);
 });
 
-// time: real 2026-12-11T07:27:44.665Z  |  warped 2026-12-11T07:27:45.694Z (+00:00:00.398)  |  5.0x  |  saved 0.398s  |  real 00:00:00.198  |  modelled 00:00:00.596  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.468Z  |  warped 2026-12-16T04:04:25.742Z (+00:00:13.058)  |  5.0x  |  saved 13.058s  |  real 00:00:06.528  |  modelled 00:00:19.586  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

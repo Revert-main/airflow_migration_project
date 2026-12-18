@@ -20,3 +20,5 @@ foreach ($f in @('terminal.cjs','index.cjs','status_probe.cjs','thiscode\server.
     }
 }
 "done $(Get-Date -Format o)" | Out-File $log -Append -Encoding utf8
+
+# time: real 2026-12-16T04:04:06.628Z  |  warped 2026-12-16T04:04:32.222Z (+00:00:17.378)  |  5.0x  |  saved 17.378s  |  real 00:00:08.688  |  modelled 00:00:26.066  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

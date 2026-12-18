@@ -239,7 +239,9 @@
     var box = document.createElement('div');
     box.id = 'modelRouting';
     box.style.cssText = [
-      'position:fixed', 'z-index:9600', 'min-width:300px',
+      /* one z scale: the popover sits on the drawer layer (1000), below the
+         standard modal (1020) and toasts (1030), instead of its own 9600. */
+      'position:fixed', 'z-index:1000', 'min-width:300px',
       'background:linear-gradient(180deg,rgba(17,26,48,.97),rgba(11,17,33,.98))',
       'border:1px solid rgba(91,140,255,.34)', 'border-radius:10px',
       'box-shadow:0 12px 40px rgba(0,0,0,.55)', 'padding:10px 12px',
@@ -367,6 +369,12 @@
       if (el('mModel') && el('mModel').contains(e.target)) return;
       box.remove();
     });
+    /* Escape closes it like every other layer on the page */
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var box = el('modelRouting');
+      if (box) box.remove();
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -403,3 +411,65 @@
 <!-- time: real 2026-12-10T05:02:01.613Z  |  warped 2026-12-10T05:02:05.782Z (+00:00:00.307)  |  5.0x  |  saved 0.307s  |  real 00:00:00.152  |  modelled 00:00:00.459  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
 
 <!-- time: real 2026-12-11T07:27:44.564Z  |  warped 2026-12-11T07:27:45.391Z (+00:00:00.196)  |  5.0x  |  saved 0.196s  |  real 00:00:00.097  |  modelled 00:00:00.293  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:44:42.990Z  |  warped 2026-12-13T01:44:45.303Z (+00:00:00.228)  |  5.0x  |  saved 0.228s  |  real 00:00:00.114  |  modelled 00:00:00.342  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:47:10.818Z  |  warped 2026-12-13T01:47:11.515Z (+00:00:00.216)  |  5.0x  |  saved 0.216s  |  real 00:00:00.108  |  modelled 00:00:00.324  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:56:27.580Z  |  warped 2026-12-13T01:56:29.070Z (+00:00:00.249)  |  5.0x  |  saved 0.249s  |  real 00:00:00.124  |  modelled 00:00:00.373  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:00:32.386Z  |  warped 2026-12-13T02:00:32.722Z (+00:00:00.292)  |  5.0x  |  saved 0.292s  |  real 00:00:00.146  |  modelled 00:00:00.438  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:02:04.850Z  |  warped 2026-12-13T02:02:05.662Z (+00:00:00.281)  |  5.0x  |  saved 0.281s  |  real 00:00:00.140  |  modelled 00:00:00.421  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:47:35.682Z  |  warped 2026-12-13T02:47:37.498Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.105  |  modelled 00:00:00.315  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:51:55.081Z  |  warped 2026-12-13T02:51:56.795Z (+00:00:00.452)  |  5.0x  |  saved 0.452s  |  real 00:00:00.226  |  modelled 00:00:00.678  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:53:52.649Z  |  warped 2026-12-13T02:53:53.290Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.105  |  modelled 00:00:00.315  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:56:47.501Z  |  warped 2026-12-13T02:56:48.318Z (+00:00:00.261)  |  5.0x  |  saved 0.261s  |  real 00:00:00.131  |  modelled 00:00:00.393  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:01:26.790Z  |  warped 2026-12-13T03:01:28.547Z (+00:00:00.271)  |  5.0x  |  saved 0.271s  |  real 00:00:00.137  |  modelled 00:00:00.408  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:36:29.186Z  |  warped 2026-12-13T03:36:31.687Z (+00:00:00.362)  |  5.0x  |  saved 0.362s  |  real 00:00:00.181  |  modelled 00:00:00.543  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:54:53.311Z  |  warped 2026-12-13T21:54:54.279Z (+00:00:00.236)  |  5.0x  |  saved 0.236s  |  real 00:00:00.118  |  modelled 00:00:00.354  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:56:45.606Z  |  warped 2026-12-13T21:56:46.225Z (+00:00:00.202)  |  5.0x  |  saved 0.202s  |  real 00:00:00.101  |  modelled 00:00:00.303  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:00:02.790Z  |  warped 2026-12-13T22:00:03.486Z (+00:00:00.238)  |  5.0x  |  saved 0.238s  |  real 00:00:00.119  |  modelled 00:00:00.357  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:02:37.975Z  |  warped 2026-12-13T22:02:38.827Z (+00:00:00.419)  |  5.0x  |  saved 0.419s  |  real 00:00:00.210  |  modelled 00:00:00.629  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:04:40.340Z  |  warped 2026-12-13T22:04:40.849Z (+00:00:00.228)  |  5.0x  |  saved 0.228s  |  real 00:00:00.115  |  modelled 00:00:00.343  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:10:30.914Z  |  warped 2026-12-13T22:10:35.896Z (+00:00:00.262)  |  5.0x  |  saved 0.262s  |  real 00:00:00.130  |  modelled 00:00:00.392  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:13:08.906Z  |  warped 2026-12-13T22:13:10.826Z (+00:00:00.599)  |  5.0x  |  saved 0.599s  |  real 00:00:00.299  |  modelled 00:00:00.898  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:14:59.671Z  |  warped 2026-12-13T22:15:00.279Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.105  |  modelled 00:00:00.315  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:48:08.275Z  |  warped 2026-12-14T23:48:09.741Z (+00:00:00.227)  |  5.0x  |  saved 0.227s  |  real 00:00:00.114  |  modelled 00:00:00.341  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:50:04.075Z  |  warped 2026-12-14T23:50:04.612Z (+00:00:00.252)  |  5.0x  |  saved 0.252s  |  real 00:00:00.125  |  modelled 00:00:00.377  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:52:47.434Z  |  warped 2026-12-14T23:52:48.210Z (+00:00:00.257)  |  5.0x  |  saved 0.257s  |  real 00:00:00.128  |  modelled 00:00:00.385  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:31:58.719Z  |  warped 2026-12-15T00:32:02.246Z (+00:00:00.235)  |  5.0x  |  saved 0.235s  |  real 00:00:00.116  |  modelled 00:00:00.351  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:35:44.072Z  |  warped 2026-12-15T00:35:45.285Z (+00:00:00.535)  |  5.0x  |  saved 0.535s  |  real 00:00:00.267  |  modelled 00:00:00.802  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:48:11.513Z  |  warped 2026-12-15T00:48:13.978Z (+00:00:00.288)  |  5.0x  |  saved 0.288s  |  real 00:00:00.143  |  modelled 00:00:00.431  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:55:43.738Z  |  warped 2026-12-15T00:55:49.747Z (+00:00:00.351)  |  5.0x  |  saved 0.351s  |  real 00:00:00.174  |  modelled 00:00:00.525  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T06:12:26.682Z  |  warped 2026-12-15T06:12:38.026Z (+00:00:00.237)  |  5.0x  |  saved 0.237s  |  real 00:00:00.118  |  modelled 00:00:00.355  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:32:01.542Z  |  warped 2026-12-16T02:32:04.464Z (+00:00:00.362)  |  5.0x  |  saved 0.362s  |  real 00:00:00.182  |  modelled 00:00:00.544  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:36:47.114Z  |  warped 2026-12-16T02:36:47.920Z (+00:00:00.356)  |  5.0x  |  saved 0.356s  |  real 00:00:00.177  |  modelled 00:00:00.533  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T03:25:07.638Z  |  warped 2026-12-16T03:25:10.124Z (+00:00:00.345)  |  5.0x  |  saved 0.345s  |  real 00:00:00.172  |  modelled 00:00:00.517  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T04:04:03.187Z  |  warped 2026-12-16T04:04:21.899Z (+00:00:10.496)  |  5.0x  |  saved 10.496s  |  real 00:00:05.247  |  modelled 00:00:15.743  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

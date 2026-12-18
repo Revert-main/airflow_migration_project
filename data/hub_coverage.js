@@ -32,4 +32,4 @@ console.log('cards=' + cards.length + '  pages=' + pages.length);
 console.log('NOT IN HUB (' + missing.length + '):');
 missing.forEach(x => console.log('  ' + x));
 
-// time: real 2026-12-11T07:27:44.790Z  |  warped 2026-12-11T07:27:46.067Z (+00:00:00.646)  |  5.0x  |  saved 0.646s  |  real 00:00:00.323  |  modelled 00:00:00.969  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.943Z  |  warped 2026-12-16T04:04:30.166Z (+00:00:16.007)  |  5.0x  |  saved 16.007s  |  real 00:00:08.003  |  modelled 00:00:24.010  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

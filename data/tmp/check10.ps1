@@ -33,4 +33,4 @@ foreach ($f in $files) {
   }
 }
 
-# time: real 2026-12-11T07:27:44.938Z  |  warped 2026-12-11T07:27:46.513Z (+00:00:00.944)  |  5.0x  |  saved 0.944s  |  real 00:00:00.471  |  modelled 00:00:01.415  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.285Z  |  warped 2026-12-16T04:04:31.192Z (+00:00:16.691)  |  5.0x  |  saved 16.691s  |  real 00:00:08.345  |  modelled 00:00:25.036  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

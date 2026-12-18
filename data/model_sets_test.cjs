@@ -458,7 +458,7 @@ ok('and gives a context-dropped model its own group, not "keyed"',
  * registry and are resolved to real ids client-side, because the agent backend
  * validates model_id against its own catalogue and knows no aliases. The path is the
  * CODING_UI constant in whatisthis/index.cjs -- the same file the portal serves. */
-const uiSrc = fs.readFileSync('D:\\part2\\thiscode_agent\\web_ui\\index.html', 'utf8');
+const uiSrc = fs.readFileSync(path.join(__dirname, '..', 'thiscode_agent', 'web_ui', 'index.html'), 'utf8');
 ok('the assistant picker asks the portal for the project names',
     /fetch\('\/api\/page\/opencode\/models'/.test(uiSrc) &&
     /async function loadPortalNames\(\)/.test(uiSrc),
@@ -481,4 +481,4 @@ console.log(fail === 0
     : `  ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);
 
-// time: real 2026-12-11T07:27:44.825Z  |  warped 2026-12-11T07:27:46.174Z (+00:00:00.718)  |  5.0x  |  saved 0.718s  |  real 00:00:00.358  |  modelled 00:00:01.076  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.004Z  |  warped 2026-12-16T04:04:30.348Z (+00:00:16.128)  |  5.0x  |  saved 16.128s  |  real 00:00:08.064  |  modelled 00:00:24.192  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

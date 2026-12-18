@@ -1,0 +1,441 @@
+{
+  "url": "http://127.0.0.1:8788/assistant",
+  "viewports": {
+    "1920x1080": {
+      "rows": {
+        "toolbar": {
+          "h": 57,
+          "w": 1442,
+          "top": 161.1,
+          "display": "flex",
+          "visible": true
+        },
+        "wtChatTools": {
+          "h": 55,
+          "w": 1414,
+          "top": 224.1,
+          "display": "block",
+          "visible": true
+        },
+        "sessionbar": {
+          "h": 46,
+          "w": 1442,
+          "top": 279,
+          "display": "flex",
+          "visible": true
+        },
+        "sessionchips": {
+          "h": 32,
+          "w": 1442,
+          "top": 325,
+          "display": "flex",
+          "visible": true
+        },
+        "chatstat": {
+          "h": 0,
+          "w": 0,
+          "top": 0,
+          "display": "none",
+          "visible": false
+        },
+        "composer-setup": {
+          "h": 0,
+          "w": 0,
+          "top": 0,
+          "display": "none",
+          "visible": false
+        },
+        "composer-scan": {
+          "h": 0,
+          "w": 0,
+          "top": 0,
+          "display": "none",
+          "visible": false
+        },
+        "composer-head": {
+          "h": 33.8,
+          "w": 714,
+          "top": 807.4,
+          "display": "flex",
+          "visible": true
+        },
+        "composer": {
+          "h": 79.9,
+          "w": 1442,
+          "top": 385,
+          "display": "flex",
+          "visible": true
+        }
+      },
+      "order": [
+        {
+          "name": "toolbar",
+          "top": 161.1,
+          "h": 57
+        },
+        {
+          "name": "wtChatTools",
+          "top": 224.1,
+          "h": 55
+        },
+        {
+          "name": "sessionbar",
+          "top": 279,
+          "h": 46
+        },
+        {
+          "name": "sessionchips",
+          "top": 325,
+          "h": 32
+        },
+        {
+          "name": "composer",
+          "top": 385,
+          "h": 79.9
+        },
+        {
+          "name": "composer-head",
+          "top": 807.4,
+          "h": 33.8
+        }
+      ],
+      "chromeHeightAboveMsgs": 246.9,
+      "controls": {
+        "buttons": 46,
+        "selects": 10,
+        "inputs": 5
+      },
+      "overflowX": 0,
+      "pageScrollH": 1080,
+      "errors": [
+        "goto: page.goto: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:8788/assistant\", waiting until \"domcontentloaded\"\u001b[22m\n"
+      ]
+    },
+    "1280x900": {
+      "rows": {
+        "toolbar": {
+          "h": 98,
+          "w": 802,
+          "top": -73.9,
+          "display": "flex",
+          "visible": true
+        },
+        "wtChatTools": {
+          "h": 55,
+          "w": 774,
+          "top": 30,
+          "display": "block",
+          "visible": true
+        },
+        "sessionbar": {
+          "h": 86.9,
+          "w": 802,
+          "top": 85,
+          "display": "flex",
+          "visible": true
+        },
+        "sessionchips": {
+          "h": 32,
+          "w": 802,
+          "top": 171.9,
+          "display": "flex",
+          "visible": true
+        },
+        "chatstat": {
+          "h": 0,
+          "w": 0,
+          "top": 0,
+          "display": "none",
+          "visible": false
+        },
+        "composer-setup": {
+          "h": 0,
+          "w": 0,
+          "top": 0,
+          "display": "none",
+          "visible": false
+        },
+        "composer-scan": {
+          "h": 0,
+          "w": 0,
+          "top": 0,
+          "display": "none",
+          "visible": false
+        },
+        "composer-head": {
+          "h": 33.8,
+          "w": 714,
+          "top": 627.4,
+          "display": "flex",
+          "visible": true
+        },
+        "composer": {
+          "h": 79.9,
+          "w": 802,
+          "top": 231.9,
+          "display": "flex",
+          "visible": true
+        }
+      },
+      "order": [
+        {
+          "name": "toolbar",
+          "top": -73.9,
+          "h": 98
+        },
+        {
+          "name": "wtChatTools",
+          "top": 30,
+          "h": 55
+        },
+        {
+          "name": "sessionbar",
+          "top": 85,
+          "h": 86.9
+        },
+        {
+          "name": "sessionchips",
+          "top": 171.9,
+          "h": 32
+        },
+        {
+          "name": "composer",
+          "top": 231.9,
+          "h": 79.9
+        },
+        {
+          "name": "composer-head",
+          "top": 627.4,
+          "h": 33.8
+        }
+      ],
+      "chromeHeightAboveMsgs": 328.9,
+      "controls": {
+        "buttons": 46,
+        "selects": 10,
+        "inputs": 5
+      },
+      "overflowX": 0,
+      "pageScrollH": 900,
+      "errors": []
+    },
+    "820x1100": {
+      "rows": {
+        "toolbar": {
+          "h": 140.9,
+          "w": 554,
+          "top": 14,
+          "display": "flex",
+          "visible": true
+        },
+        "wtChatTools": {
+          "h": 76,
+          "w": 526,
+          "top": 161,
+          "display": "block",
+          "visible": true
+        },
+        "sessionbar": {
+          "h": 86.9,
+          "w": 554,
+          "top": 236.9,
+          "display": "flex",
+          "visible": true
+        },
+        "sessionchips": {
+          "h": 32,
+          "w": 554,
+          "top": 323.9,
+          "display": "flex",
+          "visible": true
+        },
+        "chatstat": {
+          "h": 0,
+          "w": 0,
+          "top": 0,
+          "display": "none",
+          "visible": false
+        },
+        "composer-setup": {
+          "h": 0,
+          "w": 0,
+          "top": 0,
+          "display": "none",
+          "visible": false
+        },
+        "composer-scan": {
+          "h": 0,
+          "w": 0,
+          "top": 0,
+          "display": "none",
+          "visible": false
+        },
+        "composer-head": {
+          "h": 33.8,
+          "w": 714,
+          "top": 827.4,
+          "display": "flex",
+          "visible": true
+        },
+        "composer": {
+          "h": 79.9,
+          "w": 554,
+          "top": 383.9,
+          "display": "flex",
+          "visible": true
+        }
+      },
+      "order": [
+        {
+          "name": "toolbar",
+          "top": 14,
+          "h": 140.9
+        },
+        {
+          "name": "wtChatTools",
+          "top": 161,
+          "h": 76
+        },
+        {
+          "name": "sessionbar",
+          "top": 236.9,
+          "h": 86.9
+        },
+        {
+          "name": "sessionchips",
+          "top": 323.9,
+          "h": 32
+        },
+        {
+          "name": "composer",
+          "top": 383.9,
+          "h": 79.9
+        },
+        {
+          "name": "composer-head",
+          "top": 827.4,
+          "h": 33.8
+        }
+      ],
+      "chromeHeightAboveMsgs": 392.8,
+      "controls": {
+        "buttons": 46,
+        "selects": 10,
+        "inputs": 5
+      },
+      "overflowX": 73,
+      "pageScrollH": 1100,
+      "errors": []
+    },
+    "390x844": {
+      "rows": {
+        "toolbar": {
+          "h": 515.7,
+          "w": 124,
+          "top": -934,
+          "display": "flex",
+          "visible": true
+        },
+        "wtChatTools": {
+          "h": 266.8,
+          "w": 96,
+          "top": -412.3,
+          "display": "block",
+          "visible": true
+        },
+        "sessionbar": {
+          "h": 391,
+          "w": 124,
+          "top": -145.5,
+          "display": "flex",
+          "visible": true
+        },
+        "sessionchips": {
+          "h": 32,
+          "w": 124,
+          "top": 245.5,
+          "display": "flex",
+          "visible": true
+        },
+        "chatstat": {
+          "h": 0,
+          "w": 0,
+          "top": 0,
+          "display": "none",
+          "visible": false
+        },
+        "composer-setup": {
+          "h": 0,
+          "w": 0,
+          "top": 0,
+          "display": "none",
+          "visible": false
+        },
+        "composer-scan": {
+          "h": 0,
+          "w": 0,
+          "top": 0,
+          "display": "none",
+          "visible": false
+        },
+        "composer-head": {
+          "h": 75.6,
+          "w": 312,
+          "top": 793.6,
+          "display": "flex",
+          "visible": true
+        },
+        "composer": {
+          "h": 79.9,
+          "w": 124,
+          "top": 305.5,
+          "display": "flex",
+          "visible": true
+        }
+      },
+      "order": [
+        {
+          "name": "toolbar",
+          "top": -934,
+          "h": 515.7
+        },
+        {
+          "name": "wtChatTools",
+          "top": -412.3,
+          "h": 266.8
+        },
+        {
+          "name": "sessionbar",
+          "top": -145.5,
+          "h": 391
+        },
+        {
+          "name": "sessionchips",
+          "top": 245.5,
+          "h": 32
+        },
+        {
+          "name": "composer",
+          "top": 305.5,
+          "h": 79.9
+        },
+        {
+          "name": "composer-head",
+          "top": 793.6,
+          "h": 75.6
+        }
+      ],
+      "chromeHeightAboveMsgs": 1262.5,
+      "controls": {
+        "buttons": 46,
+        "selects": 10,
+        "inputs": 5
+      },
+      "overflowX": 338,
+      "pageScrollH": 1196,
+      "errors": [
+        "waitFor #chat: page.waitForSelector: Timeout 45000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#chat') to be visible\u001b[22m\n\u001b[2m    91 ├ù locator resolved to hidden <section id=\"chat\" class=\"on upper-folded stat-open\">ΓÇª</section>\u001b[22m\n"
+      ]
+    }
+  }
+}

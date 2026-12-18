@@ -31,4 +31,4 @@ Start-Sleep 10
 $owner = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -eq 80 } | ForEach-Object { $_.OwningProcess })
 Set-Content -Path $stamp -Value ("killed=" + ($ids -join ",") + " new=" + $p.Id + " port80owner=" + ($owner -join ","))
 
-# time: real 2026-12-11T07:27:44.837Z  |  warped 2026-12-11T07:27:46.211Z (+00:00:00.743)  |  5.0x  |  saved 0.743s  |  real 00:00:00.370  |  modelled 00:00:01.113  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.031Z  |  warped 2026-12-16T04:04:30.429Z (+00:00:16.183)  |  5.0x  |  saved 16.183s  |  real 00:00:08.091  |  modelled 00:00:24.274  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

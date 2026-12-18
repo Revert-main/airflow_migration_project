@@ -30,10 +30,14 @@ function save(state) {
 }
 
 async function launch() {
+  /* This box has a bogus PAC at AutoConfigURL=9.9.9.9 (HKCU Internet
+   * Settings), so Chromium hangs on navigation unless the proxy is bypassed.
+   * Measured 2026-12-12: goto timed out at 60s without these flags. */
+  const NOPROXY = ["--no-proxy-server", "--proxy-bypass-list=*"];
   const tries = [
-    function () { return pw.chromium.launch({ channel: "msedge", headless: true }); },
-    function () { return pw.chromium.launch({ channel: "chrome", headless: true }); },
-    function () { return pw.chromium.launch({ headless: true }); }
+    function () { return pw.chromium.launch({ channel: "msedge", headless: true, args: NOPROXY }); },
+    function () { return pw.chromium.launch({ channel: "chrome", headless: true, args: NOPROXY }); },
+    function () { return pw.chromium.launch({ headless: true, args: NOPROXY }); }
   ];
   let err = null;
   for (const t of tries) { try { return await t(); } catch (e) { err = e; } }
@@ -151,8 +155,11 @@ function withTimeout(promise, ms, what) {
     var errs = [];
     page.on("pageerror", function (e) { errs.push(e.message); });
     try {
-      await page.goto(URL_, { waitUntil: "load", timeout: 40000 });
-      await page.waitForTimeout(1800);
+      /* waitUntil "load" never fires on this page: it has 404 subresources
+       * (assistant-skin.css, fonts) that keep readyState at "interactive"
+       * (measured 2026-12-12). domcontentloaded + settle is the honest point. */
+      await page.goto(URL_, { waitUntil: "domcontentloaded", timeout: 40000 });
+      await page.waitForTimeout(3000);
       await page.evaluate(function () {
         Array.prototype.forEach.call(document.querySelectorAll("#welcome"), function (e) {
           e.classList.remove("on");

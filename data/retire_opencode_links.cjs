@@ -54,4 +54,4 @@ for (const dir of DIRS) {
 }
 console.log('updated', files, 'files,', hits, 'links');
 
-// time: real 2026-12-11T07:27:44.877Z  |  warped 2026-12-11T07:27:46.331Z (+00:00:00.823)  |  5.0x  |  saved 0.823s  |  real 00:00:00.410  |  modelled 00:00:01.233  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.103Z  |  warped 2026-12-16T04:04:30.644Z (+00:00:16.325)  |  5.0x  |  saved 16.325s  |  real 00:00:08.163  |  modelled 00:00:24.488  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

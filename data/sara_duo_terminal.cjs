@@ -81,4 +81,4 @@ console.log('waiting for actions (poll ' + POLL + ' ms)...');
 tick();
 setInterval(tick, POLL);
 
-// time: real 2026-12-11T07:27:44.884Z  |  warped 2026-12-11T07:27:46.351Z (+00:00:00.836)  |  5.0x  |  saved 0.836s  |  real 00:00:00.417  |  modelled 00:00:01.253  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.108Z  |  warped 2026-12-16T04:04:30.661Z (+00:00:16.337)  |  5.0x  |  saved 16.337s  |  real 00:00:08.168  |  modelled 00:00:24.505  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

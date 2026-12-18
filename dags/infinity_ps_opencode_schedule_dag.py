@@ -77,10 +77,16 @@ DEFAULT_MODEL = "opencode/iceman-free"
 # Same working pattern as ubuntu_ps_schedule (fixed 2026-10-24).
 GATEWAY_BASE = "http://127.0.0.1:4096/api"
 GATEWAY_USER = "opencode"
-# v2.3.2 gateway generates a fresh password per start and prints it to its
-# startup log; gateway_start_capture.ps1 captures it into the .current file
-# (first, updated on every restart). Legacy pw files stay as fallbacks.
+GATEWAY_PORT = 4096
+# The gateway (opencode serve --service) mints a fresh random password on every
+# boot and keeps it in its own registration JSON -- that file is the only live
+# source. Measured 2026-12-18: service.json -> HTTP 200, while
+# opencode-gateway.current (43 B, stale from 11-Dec) -> HTTP 401 and
+# opencode-gateway.pw holds the literal string "4096". Legacy files stay as
+# ordered fallbacks, never as the first pick.
 GATEWAY_TOKEN_FILES = (
+    Path("/mnt/c/Users/This-Project/.local/state/opencode/service.json"),
+    Path("/mnt/f/Users/User/.local/state/opencode/service.json"),
     Path("/mnt/f/Users/User/airflow_migration_project/data/opencode-gateway.current"),
     Path("/mnt/f/Users/User/airflow_migration_project/data/opencode-gateway.pw"),
     Path("/mnt/f/ProgramData/whatisthis/opencode-gateway.pw"),
@@ -88,22 +94,45 @@ GATEWAY_TOKEN_FILES = (
 )
 
 
+def _token_from(path: Path) -> str:
+    """The password held by one source file, or '' when it cannot be used."""
+    try:
+        raw = path.read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return ""
+    if not raw:
+        return ""
+    if raw[:1] in ("{", "["):
+        try:
+            doc = json.loads(raw)
+        except ValueError:
+            return ""
+        url = str(doc.get("url") or "")
+        if url and ":" in url:
+            try:
+                if int(url.rsplit(":", 1)[1]) != GATEWAY_PORT:
+                    return ""  # a password for some other port
+            except ValueError:
+                return ""
+        return str(doc.get("password") or "").strip()
+    return raw
+
+
 def _gateway_auth() -> str:
-    """The gateway password: env var first, then the serve-guard's file."""
+    """The gateway password: env var first, then the first source that works."""
     token = os.environ.get("OPENCODE_GATEWAY_TOKEN", "").strip()
     if token:
         return token
     tried = []
-    for _f in GATEWAY_TOKEN_FILES:
-        try:
-            token = _f.read_text(encoding="ascii").strip()
-        except OSError as exc:
-            tried.append(str(_f) + " (" + str(exc.strerror) + ")")
-            continue
+    for src in GATEWAY_TOKEN_FILES:
+        token = _token_from(src)
         if token:
             return token
-        tried.append(str(_f) + " (empty)")
-    raise RuntimeError("gateway token missing: set OPENCODE_GATEWAY_TOKEN or make one readable: " + "; ".join(tried))
+        tried.append(str(src))
+    raise RuntimeError(
+        "gateway token missing: no readable credential for "
+        f"{GATEWAY_BASE} (tried {', '.join(tried)}). Set OPENCODE_GATEWAY_TOKEN "
+        "or refresh data/opencode-gateway.current.")
 
 
 def _gateway_call(path: str, payload: dict | None = None, timeout: int = 30) -> dict:
@@ -218,10 +247,17 @@ def _run(cmd: list[str], cwd: Path, timeout: int) -> subprocess.CompletedProcess
 
 
 def _win(path: Path) -> str:
-    """A /mnt/c path as Windows sees it, for handing to a Windows exe."""
+    """A WSL path as a Windows exe sees it: /mnt/<drive>/... -> <drive>:\\...
+
+    This used to translate only /mnt/c/, so every /mnt/f/ argument reached
+    pwsh.exe unchanged and Windows resolved it against the current drive as
+    F:\\mnt\\f\\... . probe_before.json was written there while Python read it
+    from F:\\Users\\... and raised FileNotFoundError -- measured 2026-12-18,
+    with a whole tree of misplaced reports dating back to 19-Nov.
+    """
     text = str(path)
-    if text.startswith("/mnt/c/"):
-        return "C:" + text[len("/mnt/c"):].replace("/", "\\")
+    if len(text) > 6 and text[:5] == "/mnt/" and text[6] == "/" and text[5].isalpha():
+        return text[5].upper() + ":" + text[6:].replace("/", "\\")
     return text
 
 
@@ -359,7 +395,10 @@ def infinity_ps_opencode_schedule() -> None:
                        "-OutFile", _win(out_dir / f"{job['id']}.json"),
                        "-Label", job["id"]]
             elif script.endswith(".py"):
-                cmd = ["python3", _win(target)] + [str(a) for a in job.get("args", [])]
+                # str(), not _win(): python3 runs INSIDE WSL and cannot read a
+                # Windows-style path. _win() is only for the Windows exes above
+                # and below (PWSH, NODE).
+                cmd = ["python3", str(target)] + [str(a) for a in job.get("args", [])]
             else:
                 cmd = [PWSH, "-NoProfile", "-File", _win(target)] + [str(a) for a in job.get("args", [])]
             started = time.monotonic()

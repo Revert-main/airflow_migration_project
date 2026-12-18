@@ -177,4 +177,4 @@ out = s.replace(MARK, BLOCK + '\n' + MARK)
 P.write_text(out, encoding='utf-8')
 print('inserted', len(out))
 
-# time: real 2026-12-11T07:27:44.657Z  |  warped 2026-12-11T07:27:45.668Z (+00:00:00.380)  |  5.0x  |  saved 0.380s  |  real 00:00:00.190  |  modelled 00:00:00.570  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:04.453Z  |  warped 2026-12-16T04:04:25.695Z (+00:00:13.026)  |  5.0x  |  saved 13.026s  |  real 00:00:06.513  |  modelled 00:00:19.539  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

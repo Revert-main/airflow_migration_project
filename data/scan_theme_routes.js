@@ -34,4 +34,4 @@ const base = process.env.PORTAL_BASE || "http://127.0.0.1";
   await b.close();
 })().catch(e => { console.error("FAIL " + e.message); process.exit(1); });
 
-// time: real 2026-12-11T07:27:44.893Z  |  warped 2026-12-11T07:27:46.376Z (+00:00:00.852)  |  5.0x  |  saved 0.852s  |  real 00:00:00.426  |  modelled 00:00:01.278  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.118Z  |  warped 2026-12-16T04:04:30.691Z (+00:00:16.358)  |  5.0x  |  saved 16.358s  |  real 00:00:08.178  |  modelled 00:00:24.536  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -17117,3 +17117,3850 @@ Notes: vmrun creds mint/Mint1234, each op ~22s; elevated PS needs UAC Yes, parse
 [2026-12-12 06:41:22] [WARN] mint_unit_guard: mint available memory 404MB (<700MB)
 [2026-12-12 06:41:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
 [2026-12-12 06:46:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 06:51:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-12 06:51:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 06:51:27] [WARN] mint_unit_guard: mint available memory 361MB (<700MB)
+[2026-12-12 06:51:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T23:54:33.684Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T23:54:33.739Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T23:54:33.742Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-11T23:54:33.750Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-12 06:55:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 07:02:01] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-12 07:02:47] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 07:03:09] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, watchdog-heartbeat.service, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-12 07:03:09] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 07:03:09] [WARN] mint_unit_guard: mint available memory 365MB (<700MB)
+[2026-12-12 07:03:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 07:07:07] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12T00:07:11.442Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-12T00:07:12.211Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T00:07:12.217Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-12T00:09:04.141Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-12T00:09:08.526Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T00:09:08.530Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-12 07:11:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, watchdog-heartbeat.service, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-12 07:11:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 07:11:23] [WARN] mint_unit_guard: mint available memory 318MB (<700MB)
+[2026-12-12 07:11:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 07:16:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 07:20:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-12 07:20:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 07:20:42] [WARN] mint_unit_guard: mint available memory 255MB (<700MB)
+[2026-12-12 07:20:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12T00:23:51.486Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-12 07:25:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12T00:26:22.778Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T00:26:22.783Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-12 07:30:58] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-12 07:31:02] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 07:31:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-12 07:31:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 07:31:30] [WARN] mint_unit_guard: mint available memory 385MB (<700MB)
+[2026-12-12 07:31:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 07:35:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12T00:38:51.877Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T00:38:51.884Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-12 07:40:51] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-12 07:40:51] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 07:40:51] [WARN] mint_unit_guard: mint available memory 480MB (<700MB)
+[2026-12-12 07:40:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 07:46:04] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 07:51:28] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-12 07:51:28] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 07:51:28] [WARN] mint_unit_guard: mint available memory 369MB (<700MB)
+[2026-12-12 07:51:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12T00:54:10.981Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-12T00:54:11.032Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-12 07:56:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12T00:58:00.998Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T00:58:01.065Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-12 08:02:49] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 08:02:51] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 08:03:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 08:07:06] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=False ensure_action=ran-actuator
+[2026-12-12 08:10:40] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, watchdog-heartbeat.service
+[2026-12-12 08:10:40] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 08:10:40] [WARN] mint_unit_guard: mint available memory 505MB (<700MB)
+[2026-12-12 08:11:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=False ensure_action=None
+[2026-12-12T01:12:51.579Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-12 08:16:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 08:21:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-12 08:21:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 08:21:42] [WARN] mint_unit_guard: mint available memory 403MB (<700MB)
+[2026-12-12 08:21:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 08:25:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12T01:27:56.072Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-12 08:31:33] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-12 08:31:35] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 08:31:40] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-12 08:31:49] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-12 08:31:49] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 08:31:49] [WARN] mint_unit_guard: mint available memory 596MB (<700MB)
+[2026-12-12 08:32:02] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 08:35:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 08:40:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, whatisthis-tunnel-keeper.service
+[2026-12-12 08:40:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 08:40:30] [WARN] mint_unit_guard: mint available memory 567MB (<700MB)
+[2026-12-12T01:43:11.078Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T01:43:11.438Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-12T01:47:46.536Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-12T01:47:46.761Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T01:47:46.762Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-12T02:02:07.650Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-12 09:06:30] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-12 09:11:41] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-tunnel-keeper.service
+[2026-12-12 09:11:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 09:11:41] [WARN] mint_unit_guard: mint available memory 517MB (<700MB)
+[2026-12-12T02:17:53.802Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T02:17:53.809Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-12T02:17:54.144Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-12 09:20:47] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-12 09:20:47] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 09:20:47] [WARN] mint_unit_guard: mint available memory 671MB (<700MB)
+[2026-12-12 09:31:27] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 09:31:31] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-12 09:31:50] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-12 09:31:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 09:31:50] [WARN] mint_unit_guard: mint available memory 566MB (<700MB)
+[2026-12-12T02:32:46.415Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-12 09:40:53] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 09:40:53] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 09:40:53] [WARN] mint_unit_guard: mint available memory 677MB (<700MB)
+[2026-12-12T02:47:47.175Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-12 09:50:29] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 09:50:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 09:50:29] [WARN] mint_unit_guard: mint available memory 585MB (<700MB)
+[2026-12-12 10:00:13] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-12 10:00:15] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 10:00:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 10:00:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 10:00:26] [WARN] mint_unit_guard: mint available memory 687MB (<700MB)
+[2026-12-12T03:02:46.824Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T03:02:46.830Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-12 10:10:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 10:10:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 10:10:22] [WARN] mint_unit_guard: mint available memory 260MB (<700MB)
+[2026-12-12 10:15:19] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-12T03:17:48.216Z] [WARN] [notify-dispatcher] memory_high:88.6%
+[2026-12-12 10:20:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 10:20:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 10:20:14] [WARN] mint_unit_guard: mint available memory 476MB (<700MB)
+[2026-12-12 10:31:42] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-12 10:31:48] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12T03:32:47.997Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T03:32:48.052Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-12 10:40:08] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service
+[2026-12-12 10:40:08] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 10:40:08] [WARN] mint_unit_guard: mint available memory 486MB (<700MB)
+[2026-12-12T03:47:48.002Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-12 10:50:07] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 10:50:07] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 10:50:07] [WARN] mint_unit_guard: mint available memory 560MB (<700MB)
+[2026-12-12 11:00:18] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 11:00:20] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-12 11:00:25] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 11:00:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 11:00:25] [WARN] mint_unit_guard: mint available memory 546MB (<700MB)
+[2026-12-12T04:02:48.001Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T04:02:48.008Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-12 11:10:08] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 11:10:08] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 11:10:08] [WARN] mint_unit_guard: mint available memory 603MB (<700MB)
+[2026-12-12T04:17:48.042Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-12 11:20:06] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 11:20:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 11:20:06] [WARN] mint_unit_guard: mint available memory 373MB (<700MB)
+[2026-12-12 11:30:06] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 11:30:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-12 11:30:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 11:30:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 11:30:14] [WARN] mint_unit_guard: mint available memory 407MB (<700MB)
+[2026-12-12T04:32:48.021Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T04:32:48.026Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-12 11:40:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 11:40:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 11:40:22] [WARN] mint_unit_guard: mint available memory 590MB (<700MB)
+[2026-12-12T04:47:48.020Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-12 11:50:06] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 11:50:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 11:50:06] [WARN] mint_unit_guard: mint available memory 405MB (<700MB)
+[2026-12-12 12:00:07] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 12:00:19] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-12 12:00:45] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 12:00:45] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 12:00:45] [WARN] mint_unit_guard: mint available memory 282MB (<700MB)
+[2026-12-12T05:02:48.034Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T05:02:48.040Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-12 12:10:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 12:10:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 12:10:17] [WARN] mint_unit_guard: mint available memory 321MB (<700MB)
+[2026-12-12T05:17:48.084Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-12 12:20:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 12:20:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 12:20:26] [WARN] mint_unit_guard: mint available memory 439MB (<700MB)
+[2026-12-12 12:23:06] [WARN] win_task_guard: 30 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(267009), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1), VSCODE0_LOCALHOST_UI(267009)
+[2026-12-12 12:30:16] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-12 12:30:16] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 12:30:29] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 12:30:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 12:30:29] [WARN] mint_unit_guard: mint available memory 274MB (<700MB)
+[2026-12-12T05:32:48.080Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T05:32:48.087Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-12 12:40:39] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 12:40:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 12:40:39] [WARN] mint_unit_guard: mint available memory 407MB (<700MB)
+[2026-12-12T05:47:48.095Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-12 12:50:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 12:50:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 12:50:37] [WARN] mint_unit_guard: mint available memory 447MB (<700MB)
+[2026-12-12 13:00:12] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-12 13:00:21] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 13:00:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 13:00:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 13:00:37] [WARN] mint_unit_guard: mint available memory 331MB (<700MB)
+[2026-12-12 13:10:18] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 13:10:18] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 13:10:18] [WARN] mint_unit_guard: mint available memory 657MB (<700MB)
+[2026-12-12T06:17:48.066Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T06:17:48.078Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-12 13:30:07] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-12 13:30:08] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 13:30:19] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 13:30:19] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 13:30:19] [WARN] mint_unit_guard: mint available memory 519MB (<700MB)
+[2026-12-12T06:32:48.120Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-12 13:40:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 13:40:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 13:40:16] [WARN] mint_unit_guard: mint available memory 528MB (<700MB)
+[2026-12-12T06:47:48.329Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T06:47:48.340Z] [WARN] [notify-dispatcher] memory_high:99.8%
+[2026-12-12 13:50:34] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 13:50:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 13:50:34] [WARN] mint_unit_guard: mint available memory 613MB (<700MB)
+[2026-12-12 14:01:20] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-12 14:01:23] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12T07:02:48.102Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-12 14:10:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, user@113.service, whatisthis-verify.service
+[2026-12-12 14:10:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 14:10:15] [WARN] mint_unit_guard: mint available memory 517MB (<700MB)
+[2026-12-12 14:16:28] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-12 14:20:39] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service
+[2026-12-12 14:20:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12T07:22:59.666Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T07:22:59.780Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-12 14:31:38] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error [Errno -3] Temporary failure in name resolution>'}
+[2026-12-12 14:31:47] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 14:32:43] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-12 14:32:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 14:32:43] [WARN] mint_unit_guard: mint available memory 606MB (<700MB)
+[2026-12-12 14:35:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '10.210.185.94', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-12T07:37:44.714Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-12 14:40:54] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service
+[2026-12-12 14:40:54] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 14:40:54] [WARN] mint_unit_guard: mint available memory 637MB (<700MB)
+[2026-12-12T07:43:04.964Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T07:43:05.171Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-12T07:43:05.175Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-12 14:51:12] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service
+[2026-12-12 14:51:12] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 14:51:12] [WARN] mint_unit_guard: mint available memory 550MB (<700MB)
+[2026-12-12 14:56:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '10.210.185.94', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-12T07:58:02.652Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-12 15:00:49] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-12 15:00:57] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 15:02:06] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-12 15:02:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 15:02:06] [WARN] mint_unit_guard: mint available memory 674MB (<700MB)
+[2026-12-12 15:02:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.210.185.167 gateways=[{'next_hop': '10.210.185.94', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 15:10:51] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, xdg-desktop-portal-gtk.service
+[2026-12-12 15:10:51] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12T08:13:00.992Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-12T08:18:46.135Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T08:18:46.147Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-12 15:21:00] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service
+[2026-12-12 15:21:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 15:21:00] [WARN] mint_unit_guard: mint available memory 667MB (<700MB)
+[2026-12-12 15:30:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-12 15:30:24] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12T08:33:40.132Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-12 15:36:23] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-12 15:41:06] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-12 15:41:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 15:41:06] [WARN] mint_unit_guard: mint available memory 639MB (<700MB)
+[2026-12-12 15:41:21] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-12 15:47:47] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-12T08:48:39.437Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-12T08:56:20.977Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-12T08:56:21.009Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T08:56:21.011Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-12 16:00:42] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 16:01:14] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-12 16:01:16] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, router-mac-watch.service
+[2026-12-12 16:01:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 16:10:24] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service
+[2026-12-12 16:10:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 16:10:24] [WARN] mint_unit_guard: mint available memory 657MB (<700MB)
+[2026-12-12T09:14:08.153Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-12T09:14:38.276Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T09:14:38.892Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-12T09:14:40.194Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-12 16:15:46] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-12 16:20:58] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, watchdog-heartbeat.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 16:20:58] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 16:20:58] [WARN] mint_unit_guard: mint available memory 667MB (<700MB)
+[2026-12-12 16:21:09] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-12T09:22:45.068Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T09:22:45.084Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-12 16:32:30] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 16:32:35] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 16:32:50] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-12 16:35:37] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-12T09:37:37.124Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-12 16:41:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 16:41:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 16:41:15] [WARN] mint_unit_guard: mint available memory 457MB (<700MB)
+[2026-12-12 16:50:08] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 16:50:08] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 16:50:08] [WARN] mint_unit_guard: mint available memory 534MB (<700MB)
+[2026-12-12 17:00:24] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 17:00:25] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 17:00:39] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 17:00:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 17:00:39] [WARN] mint_unit_guard: mint available memory 585MB (<700MB)
+[2026-12-12T10:07:37.027Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T10:07:37.050Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-12 17:10:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 17:10:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 17:10:16] [WARN] mint_unit_guard: mint available memory 571MB (<700MB)
+[2026-12-12 17:20:13] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 17:20:13] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 17:20:13] [WARN] mint_unit_guard: mint available memory 450MB (<700MB)
+[2026-12-12T10:22:36.985Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-12 17:25:39] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-12 17:30:21] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 17:30:25] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 17:30:33] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 17:30:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 17:30:33] [WARN] mint_unit_guard: mint available memory 517MB (<700MB)
+[2026-12-12T10:37:39.707Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T10:37:40.545Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-12 17:40:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 17:40:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 17:40:14] [WARN] mint_unit_guard: mint available memory 420MB (<700MB)
+[2026-12-12 17:50:32] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 17:50:32] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 17:50:32] [WARN] mint_unit_guard: mint available memory 447MB (<700MB)
+[2026-12-12T10:52:37.058Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-12 17:55:38] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-12 18:00:29] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 18:00:30] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 18:00:34] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-12 18:01:10] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 18:01:10] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 18:01:10] [WARN] mint_unit_guard: mint available memory 479MB (<700MB)
+[2026-12-12 18:01:38] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-12T11:07:36.985Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-12 18:10:28] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 18:10:28] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 18:10:28] [WARN] mint_unit_guard: mint available memory 548MB (<700MB)
+[2026-12-12 18:20:43] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 18:20:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 18:20:43] [WARN] mint_unit_guard: mint available memory 449MB (<700MB)
+[2026-12-12T11:22:37.075Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T11:22:37.079Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-12 18:23:16] [WARN] win_task_guard: 29 scheduled task(s) failing: SaraInfinity-FTP(3221225786), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1), VSCODE0_LOCALHOST_UI(3221225786), whatisthis-localtunnel(267014)
+[2026-12-12 18:30:16] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 18:30:20] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 18:30:32] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 18:30:32] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 18:30:32] [WARN] mint_unit_guard: mint available memory 434MB (<700MB)
+[2026-12-12T11:37:36.979Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-12 18:40:19] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 18:40:19] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 18:40:19] [WARN] mint_unit_guard: mint available memory 532MB (<700MB)
+[2026-12-12 18:50:11] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 18:50:11] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 18:50:11] [WARN] mint_unit_guard: mint available memory 549MB (<700MB)
+[2026-12-12T11:52:37.008Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-12 19:00:17] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 19:00:28] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 19:01:02] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 19:01:02] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 19:01:02] [WARN] mint_unit_guard: mint available memory 556MB (<700MB)
+[2026-12-12T12:07:37.010Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T12:07:37.018Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-12 19:10:09] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 19:10:09] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 19:10:09] [WARN] mint_unit_guard: mint available memory 465MB (<700MB)
+[2026-12-12 19:20:09] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 19:20:09] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 19:20:09] [WARN] mint_unit_guard: mint available memory 546MB (<700MB)
+[2026-12-12T12:22:36.999Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-12 19:30:04] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-12 19:30:09] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 19:30:11] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 19:30:21] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 19:30:21] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 19:30:21] [WARN] mint_unit_guard: mint available memory 490MB (<700MB)
+[2026-12-12 19:40:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 19:40:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 19:40:15] [WARN] mint_unit_guard: mint available memory 640MB (<700MB)
+[2026-12-12 19:50:07] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 19:50:07] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 19:50:07] [WARN] mint_unit_guard: mint available memory 574MB (<700MB)
+[2026-12-12T12:52:37.008Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T12:52:37.016Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-12 20:00:18] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 20:00:23] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 20:00:28] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 20:00:28] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 20:00:28] [WARN] mint_unit_guard: mint available memory 576MB (<700MB)
+[2026-12-12T13:07:37.008Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-12 20:10:17] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 20:10:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 20:10:17] [WARN] mint_unit_guard: mint available memory 456MB (<700MB)
+[2026-12-12 20:20:10] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 20:20:10] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 20:20:10] [WARN] mint_unit_guard: mint available memory 564MB (<700MB)
+[2026-12-12T13:22:37.014Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T13:22:37.018Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-12 20:30:08] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 20:30:13] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 20:30:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 20:30:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 20:30:15] [WARN] mint_unit_guard: mint available memory 330MB (<700MB)
+[2026-12-12T13:37:37.054Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-12 20:40:11] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 20:40:11] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 20:40:11] [WARN] mint_unit_guard: mint available memory 371MB (<700MB)
+[2026-12-12 20:50:11] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 20:50:11] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 20:50:11] [WARN] mint_unit_guard: mint available memory 522MB (<700MB)
+[2026-12-12T13:52:37.022Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T13:52:37.027Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-12 21:00:06] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 21:00:10] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 21:00:25] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 21:00:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 21:00:25] [WARN] mint_unit_guard: mint available memory 585MB (<700MB)
+[2026-12-12T14:07:37.039Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-12 21:10:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 21:10:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 21:10:15] [WARN] mint_unit_guard: mint available memory 492MB (<700MB)
+[2026-12-12 21:20:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 21:20:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 21:20:15] [WARN] mint_unit_guard: mint available memory 642MB (<700MB)
+[2026-12-12T14:22:37.034Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T14:22:37.040Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-12 21:30:07] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 21:30:19] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 21:30:19] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 21:30:19] [WARN] mint_unit_guard: mint available memory 516MB (<700MB)
+[2026-12-12T14:37:37.069Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-12 21:40:24] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 21:40:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 21:40:24] [WARN] mint_unit_guard: mint available memory 483MB (<700MB)
+[2026-12-12 21:50:53] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 21:50:53] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 21:50:53] [WARN] mint_unit_guard: mint available memory 499MB (<700MB)
+[2026-12-12T14:52:37.125Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T14:52:37.130Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-12 22:01:53] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 22:02:29] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 22:02:33] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 22:02:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 22:02:33] [WARN] mint_unit_guard: mint available memory 602MB (<700MB)
+[2026-12-12 22:03:09] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-12T15:07:38.063Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-12 22:10:50] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 22:10:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 22:10:50] [WARN] mint_unit_guard: mint available memory 591MB (<700MB)
+[2026-12-12 22:11:03] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-12 22:18:27] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-12T15:22:37.148Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T15:22:37.163Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-12 22:24:25] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 22:24:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 22:24:25] [WARN] mint_unit_guard: mint available memory 585MB (<700MB)
+[2026-12-12 22:25:55] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-12 22:30:14] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 22:30:16] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 22:30:45] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 22:30:45] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 22:30:45] [WARN] mint_unit_guard: mint available memory 602MB (<700MB)
+[2026-12-12T15:37:37.347Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-12 22:40:38] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 22:40:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 22:40:38] [WARN] mint_unit_guard: mint available memory 527MB (<700MB)
+[2026-12-12 22:51:04] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 22:51:04] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 22:51:04] [WARN] mint_unit_guard: mint available memory 442MB (<700MB)
+[2026-12-12T15:52:37.259Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T15:52:37.301Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-12 23:00:42] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 23:01:02] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 23:01:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 23:01:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 23:01:16] [WARN] mint_unit_guard: mint available memory 472MB (<700MB)
+[2026-12-12T16:07:37.587Z] [WARN] [notify-dispatcher] memory_high:91.0%
+[2026-12-12 23:11:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 23:11:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 23:20:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 23:20:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 23:20:22] [WARN] mint_unit_guard: mint available memory 377MB (<700MB)
+[2026-12-12T16:22:37.707Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T16:22:38.116Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-12 23:30:13] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 23:30:21] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 23:30:28] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 23:30:28] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 23:30:28] [WARN] mint_unit_guard: mint available memory 520MB (<700MB)
+[2026-12-12T16:37:37.367Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-12 23:40:52] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 23:40:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 23:40:52] [WARN] mint_unit_guard: mint available memory 373MB (<700MB)
+[2026-12-12 23:50:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-12 23:50:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 23:50:22] [WARN] mint_unit_guard: mint available memory 412MB (<700MB)
+[2026-12-12T16:52:37.219Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-13 00:00:18] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 00:00:24] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 00:00:40] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 00:00:40] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 00:00:40] [WARN] mint_unit_guard: mint available memory 383MB (<700MB)
+[2026-12-12T17:07:37.249Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T17:07:37.259Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-13 00:10:11] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, nmbd.service, win-memory.service
+[2026-12-13 00:10:11] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 00:10:11] [WARN] mint_unit_guard: mint available memory 563MB (<700MB)
+[2026-12-13 00:21:31] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 00:21:32] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 00:21:32] [WARN] mint_unit_guard: mint available memory 627MB (<700MB)
+[2026-12-12T17:22:37.279Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-13 00:23:12] [WARN] win_task_guard: 29 scheduled task(s) failing: SaraInfinity-FTP(3221225786), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1), VSCODE0_LOCALHOST_UI(3221225786), whatisthis-localtunnel(267014)
+[2026-12-12T17:24:35.655Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T17:24:35.714Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-13 00:32:21] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 00:32:24] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 00:33:01] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-12T17:33:33.919Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T17:33:34.209Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-13 00:36:43] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-13 00:51:31] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 00:51:31] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 00:51:31] [WARN] mint_unit_guard: mint available memory 430MB (<700MB)
+[2026-12-12T17:51:48.372Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-12T17:51:48.397Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T17:51:48.399Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-13 01:00:46] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 01:00:51] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 01:01:28] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, watchdog-heartbeat.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 01:01:28] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 01:01:28] [WARN] mint_unit_guard: mint available memory 406MB (<700MB)
+[2026-12-12T18:04:39.349Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-12T18:08:57.613Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T18:08:57.622Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-13 01:10:45] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, nmbd.service, win-memory.service
+[2026-12-13 01:10:45] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 01:10:45] [WARN] mint_unit_guard: mint available memory 666MB (<700MB)
+[2026-12-13 01:21:57] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 01:21:57] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 01:21:57] [WARN] mint_unit_guard: mint available memory 272MB (<700MB)
+[2026-12-12T18:23:49.499Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-12T18:30:22.620Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T18:30:22.643Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-13 01:30:23] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 01:31:34] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 01:31:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 01:31:34] [WARN] mint_unit_guard: mint available memory 570MB (<700MB)
+[2026-12-13 01:31:48] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-13 01:40:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 01:40:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 01:40:42] [WARN] mint_unit_guard: mint available memory 411MB (<700MB)
+[2026-12-12T18:42:23.959Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T18:42:23.971Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-13 01:50:49] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 01:50:49] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 01:50:49] [WARN] mint_unit_guard: mint available memory 477MB (<700MB)
+[2026-12-12T18:57:13.826Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-13 02:00:18] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 02:00:19] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 02:01:17] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 02:01:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 02:01:17] [WARN] mint_unit_guard: mint available memory 549MB (<700MB)
+[2026-12-13 02:11:09] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 02:11:09] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 02:11:09] [WARN] mint_unit_guard: mint available memory 600MB (<700MB)
+[2026-12-12T19:12:15.387Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-13 02:20:47] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 02:20:47] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 02:20:47] [WARN] mint_unit_guard: mint available memory 697MB (<700MB)
+[2026-12-12T19:27:15.321Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T19:27:15.333Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-13 02:31:35] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 02:31:37] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 02:32:00] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 02:32:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 02:32:00] [WARN] mint_unit_guard: mint available memory 506MB (<700MB)
+[2026-12-13 02:40:49] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 02:40:49] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 02:40:49] [WARN] mint_unit_guard: mint available memory 500MB (<700MB)
+[2026-12-12T19:42:31.262Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-12T19:42:31.281Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-13 02:50:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 02:50:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 02:50:14] [WARN] mint_unit_guard: mint available memory 482MB (<700MB)
+[2026-12-12T19:57:16.518Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T19:57:16.573Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-13 03:00:14] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 03:01:00] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 03:01:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 03:01:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 03:01:26] [WARN] mint_unit_guard: mint available memory 604MB (<700MB)
+[2026-12-13 03:10:27] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 03:10:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 03:10:28] [WARN] mint_unit_guard: mint available memory 428MB (<700MB)
+[2026-12-12T20:13:04.363Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-12T20:13:04.377Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-13 03:20:39] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 03:20:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 03:20:39] [WARN] mint_unit_guard: mint available memory 499MB (<700MB)
+[2026-12-12T20:28:18.515Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T20:28:18.527Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-13 03:30:34] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 03:30:38] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13 03:30:39] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 03:31:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 03:31:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 03:31:23] [WARN] mint_unit_guard: mint available memory 499MB (<700MB)
+[2026-12-13 03:40:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 03:40:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 03:40:14] [WARN] mint_unit_guard: mint available memory 506MB (<700MB)
+[2026-12-12T20:43:01.254Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-13 03:51:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 03:51:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 03:51:15] [WARN] mint_unit_guard: mint available memory 540MB (<700MB)
+[2026-12-13 03:51:25] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-12T20:58:01.299Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-13 04:00:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 04:00:13] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 04:10:17] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 04:10:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 04:10:17] [WARN] mint_unit_guard: mint available memory 313MB (<700MB)
+[2026-12-12T21:13:01.270Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T21:13:01.278Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-13 04:20:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 04:20:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 04:20:15] [WARN] mint_unit_guard: mint available memory 362MB (<700MB)
+[2026-12-12T21:28:01.259Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-13 04:30:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 04:30:13] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 04:30:31] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 04:30:31] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 04:30:31] [WARN] mint_unit_guard: mint available memory 343MB (<700MB)
+[2026-12-13 04:40:36] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 04:40:36] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 04:40:36] [WARN] mint_unit_guard: mint available memory 379MB (<700MB)
+[2026-12-12T21:41:22.136Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T21:41:22.141Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-13 04:45:53] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-13 04:50:35] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 04:50:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 04:50:35] [WARN] mint_unit_guard: mint available memory 326MB (<700MB)
+[2026-12-12T21:56:13.897Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-13 05:00:17] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 05:00:19] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 05:00:41] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 05:00:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 05:00:41] [WARN] mint_unit_guard: mint available memory 412MB (<700MB)
+[2026-12-13 05:10:13] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 05:10:13] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 05:10:13] [WARN] mint_unit_guard: mint available memory 416MB (<700MB)
+[2026-12-12T22:11:13.896Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-13 05:20:25] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 05:20:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 05:20:25] [WARN] mint_unit_guard: mint available memory 416MB (<700MB)
+[2026-12-12T22:26:13.908Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T22:26:13.917Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-13 05:30:29] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13 05:30:31] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 05:30:34] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 05:30:50] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 05:30:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 05:30:50] [WARN] mint_unit_guard: mint available memory 311MB (<700MB)
+[2026-12-13 05:40:18] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 05:40:18] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 05:40:18] [WARN] mint_unit_guard: mint available memory 440MB (<700MB)
+[2026-12-12T22:41:14.001Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-13 05:50:33] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 05:50:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 05:50:33] [WARN] mint_unit_guard: mint available memory 248MB (<700MB)
+[2026-12-12T22:56:14.102Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T22:56:14.117Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-13 06:00:06] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 06:00:11] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 06:10:20] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 06:10:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 06:10:20] [WARN] mint_unit_guard: mint available memory 382MB (<700MB)
+[2026-12-12T23:11:13.979Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-13 06:20:20] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 06:20:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 06:20:20] [WARN] mint_unit_guard: mint available memory 384MB (<700MB)
+[2026-12-13 06:23:05] [WARN] win_task_guard: 29 scheduled task(s) failing: SaraInfinity-FTP(3221225786), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1), VSCODE0_LOCALHOST_UI(3221225786), whatisthis-localtunnel(267014)
+[2026-12-12T23:26:13.973Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-13 06:30:41] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 06:30:52] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 06:30:55] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 06:30:55] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 06:30:55] [WARN] mint_unit_guard: mint available memory 445MB (<700MB)
+[2026-12-13 06:40:19] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 06:40:19] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 06:40:19] [WARN] mint_unit_guard: mint available memory 421MB (<700MB)
+[2026-12-12T23:41:14.157Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12T23:41:14.166Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-13 06:50:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 06:50:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 06:50:23] [WARN] mint_unit_guard: mint available memory 499MB (<700MB)
+[2026-12-12T23:56:14.109Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-13 07:00:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 07:00:28] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 07:00:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 07:00:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 07:00:56] [WARN] mint_unit_guard: mint available memory 444MB (<700MB)
+[2026-12-13T00:11:14.379Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T00:11:14.452Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-13 07:12:36] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 07:12:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 07:12:37] [WARN] mint_unit_guard: mint available memory 369MB (<700MB)
+[2026-12-13 07:24:29] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 07:24:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 07:24:29] [WARN] mint_unit_guard: mint available memory 304MB (<700MB)
+[2026-12-13T00:26:19.378Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T00:26:19.586Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-13 07:34:49] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, whatisthis-verify.service
+[2026-12-13 07:34:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 07:34:50] [WARN] mint_unit_guard: mint available memory 462MB (<700MB)
+[2026-12-13T00:42:14.674Z] [INFO] [notify-dispatcher] service_timeout:portal-80
+[2026-12-13T00:42:14.744Z] [INFO] [notify-dispatcher] service_timeout:airflow-8091
+[2026-12-13T00:42:14.746Z] [INFO] [notify-dispatcher] service_timeout:proxy-8081
+[2026-12-13T00:42:14.753Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-13 07:46:04] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 07:46:15] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-13 07:46:22] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-13 07:46:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 07:50:51] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 07:50:51] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 07:50:51] [WARN] mint_unit_guard: mint available memory 322MB (<700MB)
+[2026-12-13T00:57:00.547Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T00:57:00.555Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-13 08:00:28] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13 08:00:31] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 08:00:36] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 08:01:12] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 08:01:12] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 08:01:12] [WARN] mint_unit_guard: mint available memory 454MB (<700MB)
+[2026-12-13 08:10:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 08:10:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 08:10:16] [WARN] mint_unit_guard: mint available memory 459MB (<700MB)
+[2026-12-13T01:20:29.719Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T01:20:29.726Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:20:29.730Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-13 08:21:05] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 08:21:05] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 08:21:05] [WARN] mint_unit_guard: mint available memory 535MB (<700MB)
+[2026-12-13T01:23:51.901Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:23:51.909Z] [WARN] [notify-dispatcher] memory_high:91.0%
+[2026-12-13T01:23:51.913Z] [WARN] [notify-dispatcher] memory_high:91.1%
+[2026-12-13T01:24:24.140Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:24:24.144Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-13T01:24:57.946Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:24:57.949Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-13T01:25:36.438Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:25:36.442Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-13T01:26:10.373Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:26:10.376Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-13T01:26:46.307Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:26:46.311Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-13T01:27:22.890Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:27:22.894Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-13T01:27:22.898Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-13T01:27:58.751Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:27:58.754Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-13T01:28:33.359Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:28:33.364Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-13T01:29:10.719Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:29:10.723Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-13T01:29:44.925Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:29:44.928Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-13T01:30:23.538Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:30:23.543Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-13 08:30:30] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 08:30:31] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 08:30:58] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 08:30:58] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 08:30:58] [WARN] mint_unit_guard: mint available memory 467MB (<700MB)
+[2026-12-13 08:31:10] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-13T01:31:49.256Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T01:31:49.261Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:31:49.264Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-13T01:32:22.701Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:32:22.706Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-13T01:33:01.135Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:33:01.140Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-13 08:40:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 08:40:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 08:40:37] [WARN] mint_unit_guard: mint available memory 232MB (<700MB)
+[2026-12-13T01:42:03.247Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T01:42:03.253Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-13 08:50:45] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 08:50:45] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 08:50:45] [WARN] mint_unit_guard: mint available memory 337MB (<700MB)
+[2026-12-13T01:57:04.327Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-13 09:00:24] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 09:00:29] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 09:01:57] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 09:01:57] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 09:01:57] [WARN] mint_unit_guard: mint available memory 337MB (<700MB)
+[2026-12-13 09:11:09] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 09:11:09] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 09:11:09] [WARN] mint_unit_guard: mint available memory 243MB (<700MB)
+[2026-12-13T02:12:02.990Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-13 09:26:42] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, whatisthis-verify.service
+[2026-12-13 09:26:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 09:26:42] [WARN] mint_unit_guard: mint available memory 591MB (<700MB)
+[2026-12-13T02:27:30.744Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T02:27:30.770Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-13 09:37:05] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 09:37:15] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-13 09:37:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 09:37:15] [WARN] mint_unit_guard: mint available memory 406MB (<700MB)
+[2026-12-13 09:40:52] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, watchdog-heartbeat.service, win-memory.service
+[2026-12-13 09:40:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 09:40:52] [WARN] mint_unit_guard: mint available memory 352MB (<700MB)
+[2026-12-13 09:41:07] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-13T02:41:14.551Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T02:41:14.568Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-13T02:46:11.407Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T02:46:11.414Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-13 10:00:40] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 10:00:44] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13T03:01:08.320Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T03:01:08.337Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-13 10:02:48] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 10:02:48] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 10:02:48] [WARN] mint_unit_guard: mint available memory 279MB (<700MB)
+[2026-12-13 10:05:47] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-13T03:08:51.303Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T03:08:51.314Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T03:08:51.316Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-13T03:14:11.077Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T03:14:11.143Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T03:14:11.149Z] [WARN] [notify-dispatcher] memory_high:99.9%
+[2026-12-13 10:16:29] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 10:16:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 10:16:29] [WARN] mint_unit_guard: mint available memory 352MB (<700MB)
+[2026-12-13 10:17:02] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-13 10:19:14] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-13 10:21:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 10:21:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 10:21:31] [WARN] mint_unit_guard: mint available memory 311MB (<700MB)
+[2026-12-13 10:21:42] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-13T03:27:33.666Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T03:27:33.674Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-13T03:31:30.630Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T03:31:30.638Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-13 10:31:33] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 10:31:46] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 10:32:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 10:32:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 10:32:16] [WARN] mint_unit_guard: mint available memory 416MB (<700MB)
+[2026-12-13 10:32:32] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-13 10:40:17] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 10:40:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 10:40:17] [WARN] mint_unit_guard: mint available memory 562MB (<700MB)
+[2026-12-13T03:42:24.979Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T03:42:24.987Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-13T03:57:18.861Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-13 11:00:32] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 11:00:45] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 11:00:51] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 11:00:51] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 11:00:51] [WARN] mint_unit_guard: mint available memory 248MB (<700MB)
+[2026-12-13 11:10:36] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, win-memory.service
+[2026-12-13 11:10:36] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 11:10:37] [WARN] mint_unit_guard: mint available memory 368MB (<700MB)
+[2026-12-13T04:12:17.111Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-13T04:19:44.508Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T04:19:44.516Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-13 11:20:32] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 11:20:32] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 11:20:32] [WARN] mint_unit_guard: mint available memory 266MB (<700MB)
+[2026-12-13 11:20:43] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-13T04:22:25.851Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T04:22:25.859Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-13T04:22:25.865Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-13T04:28:07.353Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T04:28:07.361Z] [WARN] [notify-dispatcher] memory_high:100.0%
+[2026-12-13T04:29:43.864Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T04:29:43.871Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-13 11:30:30] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 11:30:31] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 11:30:48] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 11:30:48] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 11:30:48] [WARN] mint_unit_guard: mint available memory 486MB (<700MB)
+[2026-12-13T04:32:00.039Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T04:32:00.045Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-13T04:36:44.498Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T04:36:44.505Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-13T04:36:44.507Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-13 11:40:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, win-memory.service
+[2026-12-13 11:40:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 11:40:23] [WARN] mint_unit_guard: mint available memory 508MB (<700MB)
+[2026-12-13T04:51:33.531Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-13 12:00:36] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 12:00:38] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 12:01:33] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13T05:06:33.621Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-13 12:10:09] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, win-memory.service
+[2026-12-13 12:10:09] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 12:10:09] [WARN] mint_unit_guard: mint available memory 506MB (<700MB)
+[2026-12-13 12:21:00] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 12:21:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 12:21:00] [WARN] mint_unit_guard: mint available memory 507MB (<700MB)
+[2026-12-13 12:21:06] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T05:21:33.717Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T05:21:33.728Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-13 12:23:25] [WARN] win_task_guard: 32 scheduled task(s) failing: choco-restart(267014), SaraInfinity-FTP(3221225786), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1), VSCODE0_LOCALHOST_UI(3221225786)
+[2026-12-13 12:25:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13 12:30:15] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 12:30:34] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 12:30:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 12:30:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 12:30:44] [WARN] mint_unit_guard: mint available memory 444MB (<700MB)
+[2026-12-13 12:30:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T05:36:33.764Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-13 12:40:34] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 12:40:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 12:40:34] [WARN] mint_unit_guard: mint available memory 523MB (<700MB)
+[2026-12-13 12:40:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13 12:45:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13 12:50:21] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 12:50:21] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 12:50:21] [WARN] mint_unit_guard: mint available memory 355MB (<700MB)
+[2026-12-13 12:50:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T05:51:34.936Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T05:51:34.949Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-13 12:57:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13 13:00:17] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 13:00:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13 13:06:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T06:06:35.741Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-13 13:12:01] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-13 13:12:02] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 13:12:02] [WARN] mint_unit_guard: mint available memory 456MB (<700MB)
+[2026-12-13 13:12:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T06:21:36.180Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T06:21:36.246Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-13 13:24:47] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service
+[2026-12-13 13:24:47] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 13:24:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T06:36:40.108Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-13 13:36:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 13:36:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 13:36:44] [WARN] mint_unit_guard: mint available memory 401MB (<700MB)
+[2026-12-13 13:37:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T06:51:41.801Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T06:51:41.935Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T06:51:41.951Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-13 14:00:35] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13 14:00:52] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 14:00:53] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-13 14:01:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.26 gateways=[] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 14:01:38] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-13 14:01:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 14:01:38] [WARN] mint_unit_guard: mint available memory 461MB (<700MB)
+[2026-12-13 14:02:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T07:06:47.678Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-13 14:11:57] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-13 14:11:58] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 14:11:58] [WARN] mint_unit_guard: mint available memory 516MB (<700MB)
+[2026-12-13 14:12:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.26 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 14:17:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 14:21:35] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service
+[2026-12-13 14:21:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13T07:21:58.701Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T07:21:58.779Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-13 14:22:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.26 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 14:28:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 14:33:31] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-13 14:33:31] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 14:33:31] [WARN] mint_unit_guard: mint available memory 390MB (<700MB)
+[2026-12-13 14:33:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.26 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 14:36:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.26 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T07:36:53.964Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-13 14:44:04] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-13 14:44:04] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 14:44:04] [WARN] mint_unit_guard: mint available memory 478MB (<700MB)
+[2026-12-13 14:45:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.26 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 14:45:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.26 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 14:51:34] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service
+[2026-12-13 14:51:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 14:51:34] [WARN] mint_unit_guard: mint available memory 561MB (<700MB)
+[2026-12-13 14:51:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.26 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T07:51:55.957Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-13 14:56:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.26 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 15:01:44] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13 15:01:48] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 15:02:04] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-13 15:02:50] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-13 15:02:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 15:02:50] [WARN] mint_unit_guard: mint available memory 356MB (<700MB)
+[2026-12-13 15:03:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.26 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T08:07:00.672Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T08:07:00.795Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T08:07:00.797Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-13 15:08:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.26 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 15:11:27] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-13 15:11:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 15:11:27] [WARN] mint_unit_guard: mint available memory 466MB (<700MB)
+[2026-12-13 15:11:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.26 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 15:16:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.26 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T08:22:03.292Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-13 15:28:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T08:37:03.718Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T08:37:03.752Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T08:37:03.755Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-13T08:52:03.260Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-13T09:06:58.264Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-13T09:06:58.298Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-13T09:06:58.309Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-12-13 16:11:28] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-13 16:11:28] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 16:11:28] [WARN] mint_unit_guard: mint available memory 474MB (<700MB)
+[2026-12-13 16:11:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.237 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 16:21:09] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service
+[2026-12-13 16:21:09] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 16:21:09] [WARN] mint_unit_guard: mint available memory 529MB (<700MB)
+[2026-12-13 16:21:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.237 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T09:21:58.644Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T09:21:58.749Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-13 16:22:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.237 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 16:26:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.237 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T09:37:17.386Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T09:37:17.585Z] [INFO] [notify-dispatcher] service_timeout:portal-80
+[2026-12-13T09:37:17.587Z] [INFO] [notify-dispatcher] service_timeout:airflow-8091
+[2026-12-13T09:37:17.591Z] [INFO] [notify-dispatcher] service_timeout:proxy-8081
+[2026-12-13T09:37:17.597Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-13T09:45:02.569Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T09:45:02.602Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T09:45:02.604Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-13 16:53:33] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, whatisthis-tunnel-keeper.service
+[2026-12-13 16:53:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 16:53:33] [WARN] mint_unit_guard: mint available memory 507MB (<700MB)
+[2026-12-13 16:53:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-13 16:58:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.237 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=None
+[2026-12-13T09:59:53.007Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-13 17:01:00] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 17:01:30] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-13 17:02:03] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-13 17:02:03] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 17:02:03] [WARN] mint_unit_guard: mint available memory 380MB (<700MB)
+[2026-12-13 17:10:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.193.147.237 gateways=[{'next_hop': '10.193.147.15', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T10:11:26.794Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T10:11:26.817Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T10:11:26.819Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-13 17:16:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 17:17:01] [WARN] gs_inventory_audit: inventory is 17.3 days old (> 7): re-run gs_inventory.ps1
+[2026-12-13 17:17:01] [WARN] gs_inventory_audit: 6 dotless paths never match any extension rule (makefile/dockerfile/Jenkinsfile): experiments/VERSION, manifests/registry.ollama.ai/library/gemma4/26b, manifests/registry.ollama.ai/library/gemma4/31b-cloud, manifests/registry.ollama.ai/library/qwen3/8b
+[2026-12-13 17:17:01] [WARN] gs_inventory_audit: binary extension rules would be counted as text: .exe, .jpg, .png, .zip
+[2026-12-13T10:19:00.892Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T10:19:00.905Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-13T10:19:00.911Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-13 17:29:12] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (122917 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-13 17:31:32] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-13 17:31:59] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 17:32:00] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-13 17:32:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 17:32:00] [WARN] mint_unit_guard: mint available memory 316MB (<700MB)
+[2026-12-13T10:33:47.631Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-13 17:33:53] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (125996 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-13 17:36:22] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-13 17:40:55] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, whatisthis-verify.service
+[2026-12-13 17:40:55] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 17:40:56] [WARN] mint_unit_guard: mint available memory 625MB (<700MB)
+[2026-12-13 17:41:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T10:44:01.313Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T10:44:01.344Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-13 17:46:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T10:58:53.210Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T10:58:53.269Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-13 18:03:27] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 18:04:34] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-13 18:04:42] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, whatisthis-verify.service
+[2026-12-13 18:04:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 18:04:42] [WARN] mint_unit_guard: mint available memory 300MB (<700MB)
+[2026-12-13T11:05:26.547Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T11:05:26.570Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T11:05:26.573Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-13 18:07:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 18:08:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 18:10:39] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, obex.service, whatisthis-verify.service, xdg-document-portal.service, xdg-permission-store.service
+[2026-12-13 18:10:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 18:10:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T11:21:43.847Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-13T11:21:43.859Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-13T11:21:43.861Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T11:21:43.862Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-13 18:23:06] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, obex.service, whatisthis-tunnel-keeper.service, xdg-document-portal.service, xdg-permission-store.service
+[2026-12-13 18:23:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 18:23:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 18:23:34] [WARN] win_task_guard: 33 scheduled task(s) failing: choco-restart(267014), SaraInfinity-FTP(3221225786), SaraInfinity-Reaper(267014), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1)
+[2026-12-13 18:25:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13 18:32:21] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13 18:32:29] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 18:32:52] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-13 18:33:16] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, obex.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, xdg-document-portal.service, xdg-permission-store.service
+[2026-12-13 18:33:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 18:33:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T11:35:05.691Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T11:35:05.724Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-13 18:37:06] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 18:43:52] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, obex.service, router-mac-watch.service, xdg-document-portal.service, xdg-permission-store.service
+[2026-12-13 18:43:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 18:43:52] [WARN] mint_unit_guard: mint available memory 655MB (<700MB)
+[2026-12-13 18:45:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T11:49:54.420Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-13 18:51:12] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service
+[2026-12-13 18:51:12] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13T11:52:20.790Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T11:52:20.800Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T11:52:20.802Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-13T11:54:11.345Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T11:54:11.374Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-13 18:58:07] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 18:58:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13 19:03:01] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-13 19:03:53] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13T12:04:31.881Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T12:04:31.893Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-13 19:05:14] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, obex.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, xdg-document-portal.service, xdg-permission-store.service
+[2026-12-13 19:05:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 19:05:14] [WARN] mint_unit_guard: mint available memory 510MB (<700MB)
+[2026-12-13 19:06:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T12:07:16.993Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T12:07:17.114Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-13 19:11:05] [WARN] mint_unit_guard: failed units on mint: nmbd.service
+[2026-12-13 19:11:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 19:11:06] [WARN] mint_unit_guard: mint available memory 369MB (<700MB)
+[2026-12-13T12:11:55.944Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T12:11:55.982Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T12:11:55.984Z] [WARN] [notify-dispatcher] memory_high:90.8%
+[2026-12-13 19:16:23] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (24045 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-13T12:22:03.044Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T12:22:03.091Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T12:22:03.092Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-13 19:26:07] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-13T12:30:13.310Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T12:30:13.327Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-13 19:33:14] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, obex.service, whatisthis-verify.service, xdg-document-portal.service, xdg-permission-store.service
+[2026-12-13 19:33:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 19:33:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T12:34:46.982Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T12:34:47.010Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T12:34:47.013Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-13 19:38:12] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (38181 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-13T12:39:17.410Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T12:39:17.426Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-13 19:43:39] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 19:43:59] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-13T12:46:30.778Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T12:46:30.835Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-13 19:46:55] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-13 19:51:09] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service
+[2026-12-13 19:51:09] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 19:51:09] [WARN] mint_unit_guard: mint available memory 514MB (<700MB)
+[2026-12-13T12:51:23.121Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T12:51:24.536Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T12:51:24.537Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-13 19:52:15] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-13 20:01:36] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-13 20:01:51] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-13 20:01:52] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 20:02:44] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, obex.service, whatisthis-verify.service, xdg-document-portal.service, xdg-permission-store.service
+[2026-12-13 20:02:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 20:02:44] [WARN] mint_unit_guard: mint available memory 622MB (<700MB)
+[2026-12-13T13:06:10.973Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-13 20:06:37] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-13 20:10:44] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, obex.service, whatisthis-verify.service, xdg-document-portal.service, xdg-permission-store.service
+[2026-12-13 20:10:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 20:10:44] [WARN] mint_unit_guard: mint available memory 613MB (<700MB)
+[2026-12-13 20:10:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 20:16:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T13:21:23.325Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-13T13:21:23.361Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-13 20:31:19] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-13 20:31:46] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 20:35:03] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service
+[2026-12-13 20:35:03] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 20:35:19] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service
+[2026-12-13 20:35:19] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 20:35:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 20:35:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T13:36:10.399Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T13:36:10.450Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-13 20:41:34] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, obex.service, whatisthis-verify.service, xdg-document-portal.service, xdg-permission-store.service
+[2026-12-13 20:41:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13T13:43:20.640Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T13:43:20.670Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-13 20:45:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 20:50:18] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, obex.service, whatisthis-tunnel-keeper.service, xdg-document-portal.service, xdg-permission-store.service
+[2026-12-13 20:50:18] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 20:50:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 20:56:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T13:58:11.772Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-13 21:00:40] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-13 21:00:49] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 21:01:18] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, hmemory-sync.service, obex.service, xdg-document-portal.service, xdg-permission-store.service
+[2026-12-13 21:01:18] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 21:02:02] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T14:07:57.458Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-13T14:07:57.574Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-13T14:07:57.575Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13 21:10:26] [WARN] mint_unit_guard: failed units on mint: NetworkManager-wait-online.service, e2e-check.service, hmemory-sync.service, obex.service, xdg-document-portal.service, xdg-permission-store.service
+[2026-12-13 21:10:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-13 21:10:26] [WARN] mint_unit_guard: mint available memory 575MB (<700MB)
+[2026-12-13 21:10:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 21:15:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 21:20:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T14:22:50.614Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-13 21:25:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 21:30:08] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 21:30:12] [WARN] mint_unit_guard: status is stale (age=1744.613203s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13 21:30:15] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 21:30:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 21:35:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 21:40:18] [WARN] mint_unit_guard: status is stale (age=2350.186671s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13 21:40:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T14:43:18.507Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T14:43:19.964Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-13 21:45:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 21:50:17] [WARN] mint_unit_guard: status is stale (age=2949.087665s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13 21:50:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T14:50:55.592Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T14:50:56.009Z] [WARN] [notify-dispatcher] memory_high:90.6%
+[2026-12-13 21:55:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-13 22:00:57] [WARN] mint_unit_guard: status is stale (age=3588.910797s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13 22:01:00] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 22:01:06] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 22:01:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 22:05:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 22:10:02] [WARN] mint_unit_guard: status is stale (age=4134.062402s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13 22:15:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 22:20:40] [WARN] mint_unit_guard: status is stale (age=4771.854101s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13 22:20:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 22:25:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 22:31:15] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13 22:31:48] [WARN] mint_unit_guard: status is stale (age=5439.951454s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13 22:32:04] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T15:32:16.913Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T15:32:16.918Z] [WARN] [notify-dispatcher] memory_high:91.7%
+[2026-12-13 22:35:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 22:40:02] [WARN] mint_unit_guard: status is stale (age=5934.212049s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13 22:40:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 22:45:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 22:50:12] [WARN] mint_unit_guard: status is stale (age=6544.667071s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13 22:50:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 22:55:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 23:00:20] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-13 23:00:24] [WARN] mint_unit_guard: status is stale (age=7156.083738s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13 23:00:29] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 23:00:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 23:05:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 23:10:03] [WARN] mint_unit_guard: status is stale (age=7734.793454s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13 23:10:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 23:15:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T16:16:05.858Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T16:16:05.868Z] [WARN] [notify-dispatcher] memory_high:85.4%
+[2026-12-13 23:20:02] [WARN] mint_unit_guard: status is stale (age=8333.891854s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13 23:20:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13 23:25:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 23:30:04] [WARN] mint_unit_guard: status is stale (age=8936.62651s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13 23:30:05] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-13 23:30:08] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13 23:30:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T16:30:57.590Z] [WARN] [notify-dispatcher] memory_high:86.9%
+[2026-12-13 23:35:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 23:40:16] [WARN] mint_unit_guard: status is stale (age=9548.301276s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13 23:40:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 23:45:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 23:50:04] [WARN] mint_unit_guard: status is stale (age=10135.797698s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13 23:50:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13 23:55:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 00:00:21] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 00:00:21] [WARN] mint_unit_guard: status is stale (age=10753.336739s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 00:00:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-13T17:00:57.726Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T17:00:57.774Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-14 00:01:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 00:05:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 00:10:20] [WARN] mint_unit_guard: status is stale (age=11352.529953s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 00:10:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-14 00:15:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T17:15:57.574Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-14 00:20:18] [WARN] mint_unit_guard: status is stale (age=11950.294725s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-13T17:28:21.987Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-13T17:28:32.905Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-13T17:28:32.907Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14 00:30:36] [WARN] mint_unit_guard: status is stale (age=12567.782224s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 00:30:36] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-14 00:30:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 00:30:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 00:35:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 00:40:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T17:42:48.720Z] [WARN] [notify-dispatcher] memory_high:89.0%
+[2026-12-14 00:45:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 00:50:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 00:55:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T17:58:31.629Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T17:58:42.648Z] [WARN] [notify-dispatcher] memory_high:86.2%
+[2026-12-13T17:58:42.652Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14 01:00:21] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-14 01:01:12] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13T18:01:23.471Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T18:01:23.503Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-14 01:05:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 01:10:05] [WARN] mint_unit_guard: status is stale (age=14936.981158s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 01:15:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 01:20:02] [WARN] mint_unit_guard: status is stale (age=15534.63616s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 01:20:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 01:25:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 01:30:08] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 01:30:09] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-14 01:30:13] [WARN] mint_unit_guard: status is stale (age=16145.186951s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 01:30:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 01:35:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 01:40:02] [WARN] mint_unit_guard: status is stale (age=16734.485523s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 01:40:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 01:45:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T18:46:15.498Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T18:46:15.611Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-14 01:50:04] [WARN] mint_unit_guard: status is stale (age=17336.515624s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 01:50:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 01:55:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 02:00:10] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 111] Connection refused>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error [Errno 111] Connection refused>'}
+[2026-12-14 02:00:12] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 02:00:12] [WARN] mint_unit_guard: status is stale (age=17944.258647s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 02:00:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 02:05:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 02:10:05] [WARN] mint_unit_guard: status is stale (age=18537.353821s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 02:10:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 02:15:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T19:16:15.511Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14 02:20:04] [WARN] mint_unit_guard: status is stale (age=19136.489313s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 02:20:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=192.168.1.49 gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 02:25:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 02:30:06] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 02:30:11] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-14 02:30:13] [WARN] mint_unit_guard: status is stale (age=19745.340182s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 02:30:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T19:31:15.676Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-14 02:35:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 02:40:01] [WARN] mint_unit_guard: status is stale (age=20333.156174s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 02:40:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 02:45:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T19:46:15.657Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T19:46:15.662Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-14 02:50:11] [WARN] mint_unit_guard: status is stale (age=20943.72436s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 02:50:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 02:55:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 03:00:06] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-14 03:00:07] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 03:00:16] [WARN] mint_unit_guard: status is stale (age=21547.995686s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 03:00:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T20:01:15.545Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-14 03:05:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 03:10:04] [WARN] mint_unit_guard: status is stale (age=22135.943799s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 03:10:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 03:15:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 03:20:15] [WARN] mint_unit_guard: status is stale (age=22746.996662s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 03:20:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 03:25:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 03:30:08] [WARN] mint_unit_guard: status is stale (age=23339.881372s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 03:30:12] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-14 03:30:12] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 03:30:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T20:31:15.501Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14 03:35:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 03:40:06] [WARN] mint_unit_guard: status is stale (age=23938.639155s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 03:40:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 03:50:05] [WARN] mint_unit_guard: status is stale (age=24536.907115s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 03:50:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 03:55:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 04:00:10] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 111] Connection refused>', '/ops.json': '<urlopen error [Errno 111] Connection refused>', '/w': '<urlopen error [Errno 111] Connection refused>'}
+[2026-12-14 04:00:12] [WARN] mint_unit_guard: status is stale (age=25143.820639s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 04:00:12] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 04:00:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T21:01:15.533Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14 04:05:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 04:10:01] [WARN] mint_unit_guard: status is stale (age=25732.808479s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 04:10:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 04:15:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T21:16:15.539Z] [WARN] [notify-dispatcher] memory_high:87.0%
+[2026-12-14 04:20:09] [WARN] mint_unit_guard: status is stale (age=26341.105056s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 04:20:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 04:25:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 04:30:01] [WARN] mint_unit_guard: status is stale (age=26933.696027s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 04:30:06] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-13T21:31:15.534Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T21:31:15.539Z] [WARN] [notify-dispatcher] memory_high:91.0%
+[2026-12-14 04:35:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 04:40:01] [WARN] mint_unit_guard: status is stale (age=27533.551618s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 04:40:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 04:45:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 04:50:14] [WARN] mint_unit_guard: failed units on mint: mnt-K.mount
+[2026-12-14 04:50:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 04:50:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 04:59:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T21:59:26.114Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T21:59:26.124Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-14 05:12:37] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 05:12:38] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, mnt-K.mount, router-mac-watch.service, whatisthis-verify.service
+[2026-12-14 05:12:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 05:12:40] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-14 05:13:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, mnt-K.mount, router-mac-watch.service, whatisthis-tunnel-keeper.service
+[2026-12-14 05:13:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 05:13:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-13T22:14:19.855Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-14 05:16:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 05:20:25] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, mnt-K.mount, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-14 05:20:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 05:20:25] [WARN] mint_unit_guard: mint available memory 549MB (<700MB)
+[2026-12-14 05:20:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 05:25:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T22:29:19.159Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-14 05:30:53] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-14 05:30:55] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 05:31:07] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, mnt-K.mount, router-mac-watch.service
+[2026-12-14 05:31:07] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 05:31:07] [WARN] mint_unit_guard: mint available memory 472MB (<700MB)
+[2026-12-14 05:31:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 05:35:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 05:40:34] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, fwupd-refresh.service, mnt-K.mount, whatisthis-verify.service
+[2026-12-14 05:40:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 05:40:35] [WARN] mint_unit_guard: mint available memory 477MB (<700MB)
+[2026-12-14 05:40:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T22:44:19.333Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T22:44:19.353Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-14 05:46:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 05:50:37] [WARN] mint_unit_guard: failed units on mint: mnt-K.mount, router-mac-watch.service, whatisthis-verify.service
+[2026-12-14 05:50:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 05:50:37] [WARN] mint_unit_guard: mint available memory 407MB (<700MB)
+[2026-12-14 05:50:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 05:55:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T22:59:19.007Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-14 06:00:23] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 06:00:32] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-14 06:01:02] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, fwupd-refresh.service, mnt-K.mount, whatisthis-verify.service
+[2026-12-14 06:01:02] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 06:01:02] [WARN] mint_unit_guard: mint available memory 500MB (<700MB)
+[2026-12-14 06:01:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T23:02:20.653Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T23:02:20.662Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-14 06:06:09] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'exit': 0, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-13T23:08:18.978Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-13T23:08:18.984Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-13T23:08:18.986Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T23:08:18.988Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-14 06:10:19] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, fwupd-refresh.service, mnt-K.mount, whatisthis-verify.service
+[2026-12-14 06:10:19] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 06:10:19] [WARN] mint_unit_guard: mint available memory 473MB (<700MB)
+[2026-12-13T23:13:34.411Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T23:13:34.416Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-14 06:15:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 06:20:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-K.mount, whatisthis-verify.service
+[2026-12-14 06:20:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 06:20:14] [WARN] mint_unit_guard: mint available memory 483MB (<700MB)
+[2026-12-14 06:20:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 06:23:15] [WARN] win_task_guard: 27 scheduled task(s) failing: choco-restart(267014), OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(267009), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1)
+[2026-12-14 06:25:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T23:28:26.468Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-14 06:30:17] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 06:30:19] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14 06:30:27] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error [Errno 111] Connection refused>', '/w': '<urlopen error timed out>'}
+[2026-12-14 06:30:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-K.mount, whatisthis-verify.service
+[2026-12-14 06:30:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 06:30:30] [WARN] mint_unit_guard: mint available memory 449MB (<700MB)
+[2026-12-14 06:30:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 06:35:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 06:40:20] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-K.mount, whatisthis-verify.service
+[2026-12-14 06:40:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 06:40:20] [WARN] mint_unit_guard: mint available memory 493MB (<700MB)
+[2026-12-14 06:40:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T23:43:26.370Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-14 06:45:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 06:50:17] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-K.mount, whatisthis-verify.service
+[2026-12-14 06:50:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 06:50:17] [WARN] mint_unit_guard: mint available memory 310MB (<700MB)
+[2026-12-14 06:50:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-13T23:58:26.443Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-13T23:58:26.451Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-14T00:00:49.200Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-14T00:00:49.205Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-14T00:00:49.206Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T00:00:49.208Z] [WARN] [notify-dispatcher] memory_high:91.6%
+[2026-12-14 07:01:41] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 07:01:41] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-14 07:02:11] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-K.mount, whatisthis-verify.service
+[2026-12-14 07:02:11] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 07:02:11] [WARN] mint_unit_guard: mint available memory 565MB (<700MB)
+[2026-12-14 07:02:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 07:05:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 07:10:25] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-K.mount, whatisthis-verify.service
+[2026-12-14 07:10:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 07:10:25] [WARN] mint_unit_guard: mint available memory 666MB (<700MB)
+[2026-12-14 07:10:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 07:15:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T00:16:11.162Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T00:16:11.183Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-14T00:18:44.289Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T00:18:44.310Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-14 07:20:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-K.mount, whatisthis-verify.service
+[2026-12-14 07:20:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 07:20:27] [WARN] mint_unit_guard: mint available memory 548MB (<700MB)
+[2026-12-14 07:20:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 07:25:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 07:30:10] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-14 07:30:13] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 07:30:41] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-K.mount, whatisthis-verify.service
+[2026-12-14 07:30:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 07:30:41] [WARN] mint_unit_guard: mint available memory 595MB (<700MB)
+[2026-12-14 07:30:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T00:33:36.227Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-14 07:35:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 07:40:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-K.mount, whatisthis-verify.service
+[2026-12-14 07:40:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 07:40:16] [WARN] mint_unit_guard: mint available memory 590MB (<700MB)
+[2026-12-14 07:40:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 07:46:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T00:48:57.061Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T00:48:57.078Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-14 07:50:43] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-K.mount, whatisthis-verify.service
+[2026-12-14 07:50:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 07:50:43] [WARN] mint_unit_guard: mint available memory 579MB (<700MB)
+[2026-12-14 07:50:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T00:52:25.243Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T00:52:25.264Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-14 07:56:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T00:56:35.910Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T00:56:35.937Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-14 08:01:02] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 08:02:05] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-14 08:02:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-K.mount, whatisthis-verify.service
+[2026-12-14 08:02:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 08:02:15] [WARN] mint_unit_guard: mint available memory 570MB (<700MB)
+[2026-12-14 08:02:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 08:05:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 08:11:01] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-K.mount, whatisthis-verify.service
+[2026-12-14 08:11:01] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 08:11:01] [WARN] mint_unit_guard: mint available memory 544MB (<700MB)
+[2026-12-14T01:11:25.258Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-14 08:11:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 08:15:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 08:20:12] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, xdg-desktop-portal-gtk.service, xdg-desktop-portal.service
+[2026-12-14 08:20:12] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 08:20:12] [WARN] mint_unit_guard: mint available memory 420MB (<700MB)
+[2026-12-14 08:20:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 08:25:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T01:26:25.980Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-14 08:30:40] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 08:30:43] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-14 08:31:07] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-14 08:31:07] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 08:31:07] [WARN] mint_unit_guard: mint available memory 508MB (<700MB)
+[2026-12-14 08:31:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 08:35:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 08:40:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T01:41:25.109Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T01:41:25.119Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-14 08:50:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 08:56:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T01:56:31.258Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-14 09:02:14] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 09:03:18] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-14 09:03:47] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-14 09:03:47] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 09:03:47] [WARN] mint_unit_guard: mint available memory 584MB (<700MB)
+[2026-12-14 09:04:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 09:08:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 09:10:17] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 09:10:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 09:10:17] [WARN] mint_unit_guard: mint available memory 463MB (<700MB)
+[2026-12-14 09:10:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T02:11:28.064Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T02:11:28.083Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-14 09:17:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 09:20:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 09:20:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 09:20:37] [WARN] mint_unit_guard: mint available memory 407MB (<700MB)
+[2026-12-14 09:20:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 09:25:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T02:26:31.113Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-14 09:30:23] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14 09:30:28] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 09:30:32] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-14 09:30:43] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 09:30:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 09:30:43] [WARN] mint_unit_guard: mint available memory 443MB (<700MB)
+[2026-12-14 09:31:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 09:35:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 09:40:32] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 09:40:32] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 09:40:32] [WARN] mint_unit_guard: mint available memory 384MB (<700MB)
+[2026-12-14 09:40:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T02:41:28.071Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T02:41:28.086Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-14 09:45:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 09:50:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 09:50:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 09:50:44] [WARN] mint_unit_guard: mint available memory 308MB (<700MB)
+[2026-12-14 09:51:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 09:55:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T02:56:28.049Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-14 10:00:45] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14 10:00:48] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 10:01:02] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-14 10:02:28] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 10:02:28] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 10:02:28] [WARN] mint_unit_guard: mint available memory 333MB (<700MB)
+[2026-12-14 10:02:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 10:05:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 10:10:41] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 10:10:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 10:10:41] [WARN] mint_unit_guard: mint available memory 292MB (<700MB)
+[2026-12-14 10:10:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T03:11:28.189Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T03:11:28.200Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-14 10:20:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 10:20:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 10:20:42] [WARN] mint_unit_guard: mint available memory 289MB (<700MB)
+[2026-12-14 10:20:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 10:25:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T03:26:28.439Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-14 10:30:23] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-14 10:30:24] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 10:30:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 10:30:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 10:30:44] [WARN] mint_unit_guard: mint available memory 310MB (<700MB)
+[2026-12-14 10:40:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 10:40:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 10:40:44] [WARN] mint_unit_guard: mint available memory 293MB (<700MB)
+[2026-12-14T03:41:49.590Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T03:41:49.651Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T03:41:49.653Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-14 10:42:01] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'exit': 0, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-14 10:42:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-14 10:45:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 10:50:35] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 10:50:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 10:50:35] [WARN] mint_unit_guard: mint available memory 373MB (<700MB)
+[2026-12-14 10:50:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 10:55:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T03:56:36.970Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-14 11:00:26] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-14 11:00:32] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 11:01:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, whatisthis-verify.service
+[2026-12-14 11:01:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 11:01:27] [WARN] mint_unit_guard: mint available memory 494MB (<700MB)
+[2026-12-14 11:01:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 11:10:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 11:10:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 11:10:16] [WARN] mint_unit_guard: mint available memory 291MB (<700MB)
+[2026-12-14 11:10:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T04:11:37.138Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-14 11:20:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 11:20:28] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 11:20:28] [WARN] mint_unit_guard: mint available memory 343MB (<700MB)
+[2026-12-14 11:20:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 11:25:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T04:26:39.799Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T04:26:39.827Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-14 11:30:16] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 11:30:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 11:30:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 11:30:27] [WARN] mint_unit_guard: mint available memory 306MB (<700MB)
+[2026-12-14 11:30:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 11:35:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 11:40:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 11:40:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 11:40:24] [WARN] mint_unit_guard: mint available memory 308MB (<700MB)
+[2026-12-14 11:40:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T04:41:40.192Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-14 11:45:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 11:50:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 11:50:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 11:50:16] [WARN] mint_unit_guard: mint available memory 380MB (<700MB)
+[2026-12-14 11:55:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T04:56:56.026Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T04:56:56.078Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-14T05:04:54.360Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-14T05:05:02.231Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-14T05:05:02.232Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14 12:06:16] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-14 12:06:20] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 12:06:21] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-14 12:06:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, obex.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-verify.service, xdg-document-portal.service, xdg-permission-store.service
+[2026-12-14 12:06:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 12:06:44] [WARN] mint_unit_guard: mint available memory 465MB (<700MB)
+[2026-12-14 12:07:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 12:10:06] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, obex.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-verify.service, xdg-document-portal.service, xdg-permission-store.service
+[2026-12-14 12:10:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 12:10:06] [WARN] mint_unit_guard: mint available memory 465MB (<700MB)
+[2026-12-14 12:15:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 12:20:03] [WARN] mint_unit_guard: status is stale (age=1124.249893s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14T05:20:04.707Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-14 12:20:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T05:21:37.759Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T05:21:37.762Z] [WARN] [notify-dispatcher] memory_high:87.3%
+[2026-12-14 12:23:07] [WARN] win_task_guard: 29 scheduled task(s) failing: choco-restart(267014), OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(267009), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1)
+[2026-12-14 12:25:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 12:30:11] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 12:30:11] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-14 12:30:12] [WARN] mint_unit_guard: status is stale (age=1733.131053s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 12:30:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14 12:35:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T05:36:32.795Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-14 12:40:45] [WARN] mint_unit_guard: status is stale (age=2366.672499s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 12:40:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-14 12:50:14] [WARN] mint_unit_guard: status is stale (age=2935.887956s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 12:50:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T05:51:29.797Z] [WARN] [notify-dispatcher] memory_high:88.2%
+[2026-12-14 12:55:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-14 13:00:06] [WARN] mint_unit_guard: status is stale (age=3527.692481s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 13:00:09] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-14 13:00:16] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14 13:02:24] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14 13:05:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-14T06:06:29.838Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T06:06:29.843Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-14 13:10:08] [WARN] mint_unit_guard: status is stale (age=4129.19826s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 13:10:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 13:20:32] [WARN] mint_unit_guard: status is stale (age=4753.852784s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14T06:21:29.819Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-14 13:26:57] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14 13:35:34] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (106232 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14T06:36:29.842Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T06:36:29.847Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-14 13:40:12] [WARN] mint_unit_guard: status is stale (age=5933.725255s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 13:40:48] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-14 13:45:39] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-14 13:50:15] [WARN] mint_unit_guard: status is stale (age=6536.560277s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14T06:51:29.840Z] [WARN] [notify-dispatcher] memory_high:88.7%
+[2026-12-14 13:55:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 14:00:22] [WARN] mint_unit_guard: status is stale (age=7143.148178s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 14:01:28] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 14:01:38] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-14 14:02:35] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (134172 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14 14:05:34] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (137385 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14T07:06:29.857Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T07:06:29.862Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-14 14:10:31] [WARN] mint_unit_guard: status is stale (age=7752.503277s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 14:10:55] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (142935 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14 14:15:37] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-14 14:20:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T07:21:29.846Z] [WARN] [notify-dispatcher] memory_high:91.1%
+[2026-12-14 14:25:56] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14 14:30:57] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-14 14:31:12] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 14:31:43] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 14:36:11] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14T07:36:31.737Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T07:36:31.747Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-14 14:45:41] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 14:46:01] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (208310 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14 14:50:18] [WARN] mint_unit_guard: status is stale (age=10139.662352s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 14:50:40] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14T07:51:29.875Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-14 14:55:34] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14 15:00:57] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 15:02:02] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 15:05:59] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (257567 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14T08:06:29.851Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-14 15:10:51] [WARN] mint_unit_guard: status is stale (age=11372.547783s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 15:11:16] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14 15:15:36] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 15:21:06] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14T08:21:29.841Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T08:21:29.844Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-14 15:25:53] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-14 15:31:51] [WARN] mint_unit_guard: status is stale (age=12632.337474s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 15:35:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T08:36:29.855Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-14 15:40:33] [WARN] mint_unit_guard: status is stale (age=13154.471157s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 15:46:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 15:50:22] [WARN] mint_unit_guard: status is stale (age=13743.984408s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 15:50:44] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-14T08:51:30.367Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T08:51:30.370Z] [WARN] [notify-dispatcher] memory_high:90.3%
+[2026-12-14 15:56:04] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14 16:01:28] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-14 16:01:32] [WARN] mint_unit_guard: status is stale (age=14413.478683s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 16:01:34] [WARN] airflow: 1 stale dag row(s) need a decision (file still present, or ambiguous rename): windows_ubuntu_bridge
+[2026-12-14 16:01:42] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 16:02:24] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 16:02:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-14 16:06:07] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-14T09:06:30.223Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-14 16:10:37] [WARN] mint_unit_guard: status is stale (age=14958.36123s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 16:10:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 16:15:20] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 16:20:47] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (438711 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14T09:21:30.040Z] [WARN] [notify-dispatcher] memory_high:90.4%
+[2026-12-14 16:26:25] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (452370 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14T09:36:36.068Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T09:36:36.074Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-14 16:40:25] [WARN] mint_unit_guard: status is stale (age=16746.384497s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14 16:44:33] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-14 16:50:18] [WARN] mint_unit_guard: status is stale (age=17339.583974s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-14T09:51:35.565Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-14 16:54:12] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 16:54:48] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'exit': 0, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-14 16:55:00] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 16:55:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-14 16:55:35] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 16:55:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.49 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 17:01:15] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14T10:06:37.812Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T10:06:37.826Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-14 17:10:50] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 17:10:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 17:10:50] [WARN] mint_unit_guard: mint available memory 273MB (<700MB)
+[2026-12-14T10:21:35.204Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T10:21:35.231Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-14 17:27:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 17:27:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 17:27:56] [WARN] mint_unit_guard: mint available memory 265MB (<700MB)
+[2026-12-14 17:28:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-14 17:33:27] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (35176 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14 17:35:11] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14T10:36:35.020Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-14 17:36:49] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-14 17:46:01] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-14 17:46:03] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14 17:46:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 17:46:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 17:46:16] [WARN] mint_unit_guard: mint available memory 639MB (<700MB)
+[2026-12-14 17:46:25] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14T10:49:41.331Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T10:49:41.338Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-14T11:04:32.875Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T11:04:32.894Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-14T11:19:35.020Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-14T11:34:33.376Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T11:34:33.393Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T11:34:33.395Z] [WARN] [notify-dispatcher] memory_high:99.6%
+[2026-12-14T11:40:44.366Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T11:40:44.396Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T11:40:44.397Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-14 18:41:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, whatisthis-verify.service, win-memory.service
+[2026-12-14 18:41:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 18:41:37] [WARN] mint_unit_guard: mint available memory 468MB (<700MB)
+[2026-12-14 18:51:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 18:51:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 18:51:26] [WARN] mint_unit_guard: mint available memory 284MB (<700MB)
+[2026-12-14 18:51:52] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14 18:52:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T11:55:11.757Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-14 18:56:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 19:01:31] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 19:02:35] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 19:02:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 19:02:35] [WARN] mint_unit_guard: mint available memory 360MB (<700MB)
+[2026-12-14 19:05:43] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14T12:10:16.281Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-14 19:11:35] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 19:11:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 19:11:35] [WARN] mint_unit_guard: mint available memory 391MB (<700MB)
+[2026-12-14 19:11:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 19:16:24] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 19:16:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T12:25:13.578Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T12:25:13.702Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-14 19:31:15] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 19:31:17] [WARN] airflow: 1 stale dag row(s) need a decision (file still present, or ambiguous rename): windows_ubuntu_bridge
+[2026-12-14 19:33:24] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 19:33:40] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 19:33:40] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 19:33:40] [WARN] mint_unit_guard: mint available memory 347MB (<700MB)
+[2026-12-14 19:34:04] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-14 19:34:04] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 19:34:04] [WARN] mint_unit_guard: mint available memory 347MB (<700MB)
+[2026-12-14 19:34:25] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (86412 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14 19:35:05] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14 19:36:50] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-14T12:40:18.721Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T12:40:19.238Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-14 19:48:37] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 19:49:06] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-14 19:53:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-14T12:55:13.300Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-14 19:57:55] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (113444 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14 20:02:33] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 20:02:45] [WARN] airflow: 1 stale dag row(s) need a decision (file still present, or ambiguous rename): windows_ubuntu_bridge
+[2026-12-14 20:05:25] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'exit': 0, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-14T13:10:11.684Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T13:10:11.705Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-14 20:11:04] [WARN] mint_unit_guard: failed units on mint: xdg-desktop-portal-gtk.service
+[2026-12-14 20:11:04] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 20:11:04] [WARN] mint_unit_guard: mint available memory 595MB (<700MB)
+[2026-12-14 20:11:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 20:16:29] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 20:16:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T13:17:06.805Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T13:17:06.838Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-14 20:20:24] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, watchdog-heartbeat.service
+[2026-12-14 20:20:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 20:20:24] [WARN] mint_unit_guard: mint available memory 574MB (<700MB)
+[2026-12-14 20:25:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 20:30:23] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14 20:31:24] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 20:31:26] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-14 20:31:50] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-14 20:31:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 20:31:50] [WARN] mint_unit_guard: mint available memory 482MB (<700MB)
+[2026-12-14 20:31:53] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14T13:31:58.749Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-14 20:32:10] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (22041 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14 20:42:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-14 20:42:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 20:42:15] [WARN] mint_unit_guard: mint available memory 308MB (<700MB)
+[2026-12-14 20:44:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 20:46:30] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-14T13:46:48.931Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T13:46:48.952Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-14 20:46:54] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 20:49:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 20:51:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, whatisthis-tunnel-keeper.service
+[2026-12-14 20:51:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 20:51:27] [WARN] mint_unit_guard: mint available memory 600MB (<700MB)
+[2026-12-14 20:51:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T13:59:11.550Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T13:59:11.561Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-14 21:00:16] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-14 21:00:18] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 'timed out'}
+[2026-12-14 21:00:27] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 21:02:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-14 21:02:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 21:02:44] [WARN] mint_unit_guard: mint available memory 465MB (<700MB)
+[2026-12-14 21:02:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 21:05:58] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14 21:10:52] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-14 21:10:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 21:10:52] [WARN] mint_unit_guard: mint available memory 538MB (<700MB)
+[2026-12-14 21:10:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-14T14:14:04.061Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-14 21:15:57] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 21:16:08] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14 21:31:13] [WARN] airflow: 1 stale dag row(s) need a decision (file still present, or ambiguous rename): windows_ubuntu_bridge
+[2026-12-14 21:31:36] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-14 21:31:36] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 21:31:36] [WARN] mint_unit_guard: mint available memory 538MB (<700MB)
+[2026-12-14 21:37:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 21:37:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T14:37:31.636Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T14:37:31.665Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-14 21:40:51] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-14 21:40:51] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 21:40:51] [WARN] mint_unit_guard: mint available memory 500MB (<700MB)
+[2026-12-14 21:46:48] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 21:47:00] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14 21:51:38] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-14 21:51:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 21:51:38] [WARN] mint_unit_guard: mint available memory 502MB (<700MB)
+[2026-12-14 21:51:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T14:52:21.394Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-14 22:02:49] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14 22:03:12] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-14 22:03:18] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14 22:03:59] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-14 22:03:59] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 22:03:59] [WARN] mint_unit_guard: mint available memory 390MB (<700MB)
+[2026-12-14 22:04:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T15:05:04.591Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T15:05:04.704Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-14 22:06:40] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14 22:11:33] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 22:11:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 22:16:37] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-14T15:19:58.980Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-14 22:27:18] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14T15:38:22.511Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T15:38:29.510Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T15:38:29.559Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-14 22:40:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-14 22:40:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 22:40:22] [WARN] mint_unit_guard: mint available memory 531MB (<700MB)
+[2026-12-14T15:42:38.345Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T15:42:38.441Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T15:42:38.444Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-14 22:47:34] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-14 22:47:51] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 22:47:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-14T15:58:21.935Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-14T16:06:29.403Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T16:06:29.420Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-14 23:10:13] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, whatisthis-verify.service
+[2026-12-14 23:10:13] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 23:10:13] [WARN] mint_unit_guard: mint available memory 531MB (<700MB)
+[2026-12-14T16:13:02.587Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T16:13:02.622Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T16:13:02.625Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-14T16:13:02.630Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-14 23:19:50] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 23:22:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service
+[2026-12-14 23:22:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 23:22:44] [WARN] mint_unit_guard: mint available memory 598MB (<700MB)
+[2026-12-14 23:22:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 23:24:22] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14T16:27:50.345Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-14 23:31:47] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-14 23:31:47] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 23:31:47] [WARN] mint_unit_guard: mint available memory 529MB (<700MB)
+[2026-12-14 23:32:46] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-14 23:37:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 23:41:00] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-14 23:41:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 23:41:00] [WARN] mint_unit_guard: mint available memory 537MB (<700MB)
+[2026-12-14 23:41:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T16:42:53.381Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-14 23:46:24] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14 23:46:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14 23:50:31] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service
+[2026-12-14 23:50:31] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14 23:50:31] [WARN] mint_unit_guard: mint available memory 537MB (<700MB)
+[2026-12-14 23:50:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T16:53:36.281Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T16:53:36.306Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-14 23:56:05] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15 00:02:35] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 00:02:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 00:02:35] [WARN] mint_unit_guard: mint available memory 271MB (<700MB)
+[2026-12-14T17:03:30.984Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T17:03:31.006Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-14T17:03:31.010Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-14T17:18:23.072Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-15 00:20:29] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service
+[2026-12-15 00:20:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 00:20:29] [WARN] mint_unit_guard: mint available memory 583MB (<700MB)
+[2026-12-15 00:23:02] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 00:23:21] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-15 00:23:32] [WARN] win_task_guard: 28 scheduled task(s) failing: choco-restart(267014), OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(3221225786), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1)
+[2026-12-15 00:24:21] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-15 00:24:39] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15 00:26:09] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15 00:26:39] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15 00:32:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 00:32:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 00:32:27] [WARN] mint_unit_guard: mint available memory 335MB (<700MB)
+[2026-12-14T17:33:43.118Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T17:33:43.143Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-15 00:36:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 00:40:36] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-15 00:40:36] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 00:40:36] [WARN] mint_unit_guard: mint available memory 549MB (<700MB)
+[2026-12-15 00:40:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T17:41:28.424Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T17:41:28.505Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-15 00:46:09] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-15 00:46:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 00:51:06] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service
+[2026-12-15 00:51:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 00:51:06] [WARN] mint_unit_guard: mint available memory 546MB (<700MB)
+[2026-12-15 00:51:52] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (19253 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14T17:56:14.319Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T17:56:14.339Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-15 01:03:43] [WARN] airflow: 1 stale dag row(s) need a decision (file still present, or ambiguous rename): windows_ubuntu_bridge
+[2026-12-15 01:04:38] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-15 01:04:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 01:04:38] [WARN] mint_unit_guard: mint available memory 458MB (<700MB)
+[2026-12-15 01:06:36] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15 01:11:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T18:13:13.854Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T18:13:13.868Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-15 01:18:52] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-15 01:19:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T18:29:16.027Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T18:29:16.161Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-14T18:44:02.613Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T18:44:02.725Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-15 01:50:50] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service
+[2026-12-15 01:50:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 01:50:50] [WARN] mint_unit_guard: mint available memory 343MB (<700MB)
+[2026-12-14T18:59:02.913Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-12-15 02:02:39] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-14T19:06:54.630Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T19:06:54.704Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-15 02:10:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-15 02:10:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 02:10:44] [WARN] mint_unit_guard: mint available memory 371MB (<700MB)
+[2026-12-15 02:12:56] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 02:12:59] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-15 02:16:49] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-15 02:16:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 02:16:57] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-15 02:17:21] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14T19:21:43.008Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T19:21:43.056Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-14T19:36:40.042Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-15 02:45:48] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14T19:49:54.268Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T19:49:54.307Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T19:49:54.310Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-15 02:54:00] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-15 02:54:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 02:54:00] [WARN] mint_unit_guard: mint available memory 515MB (<700MB)
+[2026-12-15 02:54:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 02:54:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 02:54:14] [WARN] mint_unit_guard: mint available memory 436MB (<700MB)
+[2026-12-15 02:54:32] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15 02:55:04] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-15 02:56:40] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15 03:01:50] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-14T20:04:46.538Z] [WARN] [notify-dispatcher] memory_high:99.6%
+[2026-12-14T20:19:27.671Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-15 03:29:33] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, whatisthis-verify.service
+[2026-12-15 03:29:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 03:29:33] [WARN] mint_unit_guard: mint available memory 507MB (<700MB)
+[2026-12-14T20:34:27.910Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T20:34:27.951Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T20:34:27.954Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-15 03:41:00] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-15 03:41:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 03:41:00] [WARN] mint_unit_guard: mint available memory 647MB (<700MB)
+[2026-12-15 03:41:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-14T20:42:04.469Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T20:42:04.485Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-15 03:46:19] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-15 03:46:35] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15 03:54:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-15 03:54:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 03:54:56] [WARN] mint_unit_guard: mint available memory 557MB (<700MB)
+[2026-12-15 03:55:10] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-14T20:56:36.502Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T20:56:36.566Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T20:56:36.568Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-15 03:58:32] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-15 04:02:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-15 04:02:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 04:02:37] [WARN] mint_unit_guard: mint available memory 512MB (<700MB)
+[2026-12-15 04:07:40] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (19785 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14T21:11:26.053Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-15 04:13:12] [WARN] airflow: 1 stale dag row(s) need a decision (file still present, or ambiguous rename): windows_ubuntu_bridge
+[2026-12-15 04:13:16] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-15 04:17:16] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-14T21:18:06.750Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T21:18:06.764Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-15 04:19:43] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (5289 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-15 04:25:22] [WARN] mint_unit_guard: failed units on mint: whatisthis-tunnel-keeper.service
+[2026-12-15 04:25:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 04:25:22] [WARN] mint_unit_guard: mint available memory 300MB (<700MB)
+[2026-12-15 04:27:14] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (13662 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14T21:33:06.935Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-14T21:33:07.047Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-15 04:35:09] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 04:35:17] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15 04:37:03] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (21449 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-14T21:47:50.844Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-14T21:47:50.852Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-14T21:47:50.855Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T21:47:50.857Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-15 04:51:00] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 04:51:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 04:51:00] [WARN] mint_unit_guard: mint available memory 495MB (<700MB)
+[2026-12-15 04:58:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 04:58:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-15 05:00:41] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-15 05:00:46] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 05:01:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 05:01:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 05:01:14] [WARN] mint_unit_guard: mint available memory 289MB (<700MB)
+[2026-12-15 05:01:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T22:02:42.577Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-15 05:05:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 05:10:52] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 05:10:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 05:10:52] [WARN] mint_unit_guard: mint available memory 664MB (<700MB)
+[2026-12-15 05:10:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-15 05:15:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T22:17:42.686Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-15 05:20:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-15 05:25:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-15 05:30:20] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 05:30:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-15 05:30:35] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 05:30:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 05:30:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T22:32:42.490Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T22:32:42.501Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-15 05:35:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-15 05:40:38] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 05:40:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 05:40:38] [WARN] mint_unit_guard: mint available memory 696MB (<700MB)
+[2026-12-15 05:40:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 05:46:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T22:47:42.558Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-15 05:50:33] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 05:50:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 05:50:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T22:51:25.302Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T22:51:25.324Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-15 05:55:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 06:00:34] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 06:00:38] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-15 06:00:49] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 06:00:49] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 06:01:02] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-14T23:01:18.730Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T23:01:18.742Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-15 06:05:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.189.200.96 gateways=[{'next_hop': '10.189.200.185', 'metric': 1}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 06:10:17] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 06:10:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 06:15:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}, {'next_hop': '10.189.200.185', 'metric': 1}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T23:16:10.695Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-15 06:20:29] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 06:20:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 06:20:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.189.200.108 gateways=[{'next_hop': '10.189.200.185', 'metric': 1}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-15 06:23:15] [WARN] win_task_guard: 26 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(3221225786), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1), VSCODE0_LOCALHOST_UI(2147942667)
+[2026-12-15 06:25:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.189.200.108 gateways=[{'next_hop': '10.189.200.185', 'metric': 1}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 06:30:40] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-15 06:30:42] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 06:30:57] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 06:30:57] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-14T23:31:11.627Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-15 06:31:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.189.200.108 gateways=[{'next_hop': '10.189.200.185', 'metric': 1}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 06:35:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 06:40:29] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 06:40:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 06:40:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.23.131.108 gateways=[{'next_hop': '10.23.131.78', 'metric': 0}, {'next_hop': '10.189.200.185', 'metric': 1}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 06:45:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.189.200.185', 'metric': 1}, {'next_hop': '10.23.131.78', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-14T23:46:11.545Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-14T23:46:11.568Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-15 06:50:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.189.200.185', 'metric': 1}, {'next_hop': '10.23.131.78', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-15 06:55:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.189.200.185', 'metric': 1}, {'next_hop': '10.23.131.78', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-15 07:00:33] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 07:00:42] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-15 07:00:52] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 07:00:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 07:01:07] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.189.200.185', 'metric': 1}, {'next_hop': '10.23.131.78', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-15T00:01:11.479Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-15 07:05:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 07:10:34] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-15 07:10:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 07:10:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.23.131.108 gateways=[{'next_hop': '10.23.131.78', 'metric': 1}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-15T00:11:54.375Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T00:11:54.396Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-15T00:11:54.739Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-15 07:18:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.23.131.108 gateways=[{'next_hop': '10.23.131.78', 'metric': 1}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T00:26:58.621Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T00:26:58.638Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-15 07:36:15] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15T00:41:53.604Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-15 07:43:46] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-15 07:43:46] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 07:45:09] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15 07:50:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-15 07:50:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 07:50:16] [WARN] mint_unit_guard: mint available memory 378MB (<700MB)
+[2026-12-15T00:52:12.093Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T00:52:12.105Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-15 08:03:33] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 08:05:53] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 08:05:53] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15T01:06:55.333Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T01:06:55.524Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-15T01:21:55.044Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-15T01:30:05.537Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T01:30:05.584Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-15T01:30:10.617Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T01:30:10.622Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-15 08:33:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.23.131.108 gateways=[{'next_hop': '10.23.131.78', 'metric': 1}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T01:45:01.693Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-15 08:59:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.23.131.108 gateways=[{'next_hop': '10.23.131.78', 'metric': 1}] ssid=whatisTH A55 ensure_ok=False ensure_action=None
+[2026-12-15T01:59:59.971Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-15 09:01:07] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15T02:15:04.847Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T02:15:04.904Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T02:15:04.909Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-15 09:15:32] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-15 09:15:32] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 09:15:32] [WARN] mint_unit_guard: mint available memory 500MB (<700MB)
+[2026-12-15 09:16:19] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15 09:17:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.23.131.108 gateways=[{'next_hop': '10.23.131.78', 'metric': 1}] ssid=whatisTH A55 ensure_ok=False ensure_action=None
+[2026-12-15 09:27:04] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (24899 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-15T02:30:09.000Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-15T02:45:32.377Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T02:45:32.480Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T02:45:32.482Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-15 09:53:49] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-15 09:53:49] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 09:53:49] [WARN] mint_unit_guard: mint available memory 348MB (<700MB)
+[2026-12-15 09:55:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.23.131.108 gateways=[{'next_hop': '10.23.131.78', 'metric': 1}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T03:00:01.896Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-15 10:05:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}, {'next_hop': '10.189.200.185', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 10:11:20] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, whatisthis-verify.service
+[2026-12-15 10:11:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 10:11:20] [WARN] mint_unit_guard: mint available memory 630MB (<700MB)
+[2026-12-15 10:12:01] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (26197 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-15T03:15:03.195Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-15T03:30:05.830Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T03:30:05.858Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T03:30:05.860Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-15 10:42:13] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, whatisthis-verify.service
+[2026-12-15 10:42:13] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 10:42:13] [WARN] mint_unit_guard: mint available memory 418MB (<700MB)
+[2026-12-15 10:44:17] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (61910 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-15T03:45:07.044Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-15 10:56:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}, {'next_hop': '10.189.200.185', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T04:00:21.114Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T04:00:21.168Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15 11:02:50] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-15 11:07:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}, {'next_hop': '10.189.200.185', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 11:11:06] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, whatisthis-verify.service
+[2026-12-15 11:11:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 11:11:06] [WARN] mint_unit_guard: mint available memory 447MB (<700MB)
+[2026-12-15 11:11:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}, {'next_hop': '10.189.200.185', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-15 11:13:03] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15T04:15:23.600Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-15T04:15:23.618Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-15 11:16:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}, {'next_hop': '10.189.200.185', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 11:21:24] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, whatisthis-verify.service
+[2026-12-15 11:21:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 11:21:24] [WARN] mint_unit_guard: mint available memory 349MB (<700MB)
+[2026-12-15 11:21:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}, {'next_hop': '10.189.200.185', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 11:25:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}, {'next_hop': '10.189.200.185', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T04:30:31.628Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T04:30:31.644Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T04:30:31.645Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-15 11:32:09] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-15 11:33:06] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-15 11:33:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 11:33:06] [WARN] mint_unit_guard: mint available memory 427MB (<700MB)
+[2026-12-15 11:33:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}, {'next_hop': '10.189.200.185', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 11:35:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}, {'next_hop': '10.189.200.185', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 11:41:00] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 11:41:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 11:41:00] [WARN] mint_unit_guard: mint available memory 411MB (<700MB)
+[2026-12-15 11:41:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}, {'next_hop': '10.189.200.185', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T04:45:34.624Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-15 11:45:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '10.189.200.185', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-15 11:50:38] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 11:50:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 11:50:38] [WARN] mint_unit_guard: mint available memory 511MB (<700MB)
+[2026-12-15T04:52:06.961Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T04:52:06.978Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T04:52:06.980Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-15 11:56:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 12:01:20] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 12:01:43] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-15 12:02:44] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-15 12:02:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 12:02:44] [WARN] mint_unit_guard: mint available memory 527MB (<700MB)
+[2026-12-15 12:03:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 12:06:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T05:06:55.341Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-15 12:10:47] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 12:10:47] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 12:10:47] [WARN] mint_unit_guard: mint available memory 247MB (<700MB)
+[2026-12-15 12:11:04] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-15 12:17:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 12:20:53] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 12:20:53] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 12:20:53] [WARN] mint_unit_guard: mint available memory 426MB (<700MB)
+[2026-12-15 12:21:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T05:21:56.621Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-15 12:23:09] [WARN] win_task_guard: 26 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(3221225786), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(4294967295), StartCN(1), StartCNBM(2147946720), StartDVR(1), VSCODE0_LOCALHOST_UI(2147942667)
+[2026-12-15 12:25:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 12:31:34] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 12:31:52] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-15 12:32:01] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-15 12:32:02] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 12:32:02] [WARN] mint_unit_guard: mint available memory 433MB (<700MB)
+[2026-12-15 12:35:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T05:37:07.871Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T05:37:07.883Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-15 12:46:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 12:46:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 12:46:15] [WARN] mint_unit_guard: mint available memory 398MB (<700MB)
+[2026-12-15 12:47:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-15T05:52:06.116Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-15 13:01:20] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 13:07:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T06:08:33.517Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T06:08:33.546Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T06:08:33.549Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-15 13:10:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 13:10:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 13:10:56] [WARN] mint_unit_guard: mint available memory 435MB (<700MB)
+[2026-12-15 13:17:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 13:21:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 13:25:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T06:26:39.393Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T06:26:39.403Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-15 13:36:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.14.122.108 gateways=[{'next_hop': '10.14.122.179', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 13:41:12] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 13:41:12] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 13:41:12] [WARN] mint_unit_guard: mint available memory 441MB (<700MB)
+[2026-12-15T06:41:31.298Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-15 13:46:07] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '10.189.200.185', 'metric': 1}, {'next_hop': '10.23.131.78', 'metric': 1}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T06:47:17.372Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T06:47:17.382Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-15 13:51:41] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-15 13:51:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 13:51:41] [WARN] mint_unit_guard: mint available memory 428MB (<700MB)
+[2026-12-15 13:51:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '10.189.200.185', 'metric': 1}, {'next_hop': '10.23.131.78', 'metric': 1}] ssid=whatisTH A55 ensure_ok=False ensure_action=None
+[2026-12-15 13:55:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.14.122.179', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-15T07:02:07.136Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T07:02:07.329Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-15 14:03:32] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-15 14:03:32] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 14:03:32] [WARN] mint_unit_guard: mint available memory 510MB (<700MB)
+[2026-12-15 14:10:59] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-15 14:10:59] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 14:10:59] [WARN] mint_unit_guard: mint available memory 495MB (<700MB)
+[2026-12-15 14:11:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.14.122.179', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-15T07:17:00.191Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-15 14:20:57] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service
+[2026-12-15 14:20:57] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 14:20:57] [WARN] mint_unit_guard: mint available memory 532MB (<700MB)
+[2026-12-15 14:21:13] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'exit': 0, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-15 14:27:06] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.14.122.179', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-15T07:28:19.591Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T07:28:19.930Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-15T07:43:15.840Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T07:43:15.937Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-15 14:49:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.14.122.179', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-15 14:50:41] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, whatisthis-tunnel-keeper.service
+[2026-12-15 14:50:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 14:50:41] [WARN] mint_unit_guard: mint available memory 374MB (<700MB)
+[2026-12-15 14:50:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.14.122.179', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-15 14:53:07] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 14:53:07] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 14:53:07] [WARN] mint_unit_guard: mint available memory 476MB (<700MB)
+[2026-12-15 14:55:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.14.122.179', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-15T07:58:11.674Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-15 15:06:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.14.122.179', 'metric': 1}] ssid= ensure_ok=False ensure_action=None
+[2026-12-15T08:13:11.466Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T08:13:11.476Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15T08:13:11.480Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T08:13:11.483Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-15 15:17:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.14.122.179', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-15 15:23:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, whatisthis-verify.service
+[2026-12-15 15:23:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 15:23:27] [WARN] mint_unit_guard: mint available memory 484MB (<700MB)
+[2026-12-15 15:26:07] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.14.122.179', 'metric': 1}] ssid= ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T08:28:19.873Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-15 15:42:08] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-15 15:42:08] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 15:42:08] [WARN] mint_unit_guard: mint available memory 435MB (<700MB)
+[2026-12-15 15:42:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.14.122.179', 'metric': 1}] ssid= ensure_ok=False ensure_action=None
+[2026-12-15 15:42:55] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15T08:43:15.889Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T08:43:15.900Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-15 15:47:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.14.122.179', 'metric': 1}] ssid= ensure_ok=False ensure_action=None
+[2026-12-15 15:51:55] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service
+[2026-12-15 15:51:55] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 15:51:55] [WARN] mint_unit_guard: mint available memory 550MB (<700MB)
+[2026-12-15T08:58:14.997Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-15 15:59:06] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (3644 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-15 16:02:19] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 16:04:00] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-15 16:05:12] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15 16:05:57] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 16:05:57] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 16:05:57] [WARN] mint_unit_guard: mint available memory 424MB (<700MB)
+[2026-12-15 16:08:38] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15 16:11:01] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, whatisthis-verify.service
+[2026-12-15 16:11:01] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 16:11:01] [WARN] mint_unit_guard: mint available memory 568MB (<700MB)
+[2026-12-15T09:13:17.103Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T09:13:17.117Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-15T09:28:23.749Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T09:28:23.781Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-15 16:32:26] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15T09:43:19.563Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T09:43:19.586Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-15 16:51:52] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 16:51:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 16:51:52] [WARN] mint_unit_guard: mint available memory 430MB (<700MB)
+[2026-12-15 16:52:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.14.122.179', 'metric': 1}] ssid= ensure_ok=False ensure_action=None
+[2026-12-15 16:52:26] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15T09:58:14.784Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-15 17:01:01] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 17:01:15] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15 17:01:42] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-15 17:02:06] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 17:02:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 17:02:06] [WARN] mint_unit_guard: mint available memory 552MB (<700MB)
+[2026-12-15 17:07:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.14.122.179', 'metric': 1}] ssid= ensure_ok=False ensure_action=None
+[2026-12-15T10:13:19.631Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T10:13:19.650Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T10:13:19.653Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-15 17:16:05] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (46127 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-15 17:20:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 17:20:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 17:20:26] [WARN] mint_unit_guard: mint available memory 349MB (<700MB)
+[2026-12-15 17:26:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.14.122.179', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-15T10:28:14.650Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-15T10:43:19.596Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-15T10:58:19.654Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T10:58:19.675Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T10:58:19.677Z] [WARN] [notify-dispatcher] memory_high:89.1%
+[2026-12-15 18:01:32] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15 18:05:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '10.14.122.179', 'metric': 1}, {'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-15 18:11:02] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 18:11:02] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 18:11:02] [WARN] mint_unit_guard: mint available memory 295MB (<700MB)
+[2026-12-15 18:11:06] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}, {'next_hop': '10.14.122.179', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T11:13:20.319Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-15 18:17:11] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (105537 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-15T11:28:14.858Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-15T11:43:19.608Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T11:43:19.637Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T11:43:19.639Z] [WARN] [notify-dispatcher] memory_high:91.6%
+[2026-12-15 18:51:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 18:51:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 18:51:44] [WARN] mint_unit_guard: mint available memory 354MB (<700MB)
+[2026-12-15 18:51:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T11:58:14.796Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-15 19:02:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 19:08:32] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-15 19:10:50] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 19:10:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 19:10:50] [WARN] mint_unit_guard: mint available memory 304MB (<700MB)
+[2026-12-15T12:13:14.697Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-15T12:28:19.624Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T12:28:19.635Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T12:28:19.637Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-15 19:40:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 19:40:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 19:40:37] [WARN] mint_unit_guard: mint available memory 322MB (<700MB)
+[2026-12-15 19:42:42] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-15 19:43:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=None
+[2026-12-15T12:43:14.648Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-15 19:47:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 19:55:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T12:58:14.636Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T12:58:14.643Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15 20:01:28] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-15 20:01:39] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 20:02:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 20:02:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 20:02:15] [WARN] mint_unit_guard: mint available memory 307MB (<700MB)
+[2026-12-15 20:02:45] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15 20:10:35] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 20:10:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 20:10:35] [WARN] mint_unit_guard: mint available memory 321MB (<700MB)
+[2026-12-15 20:10:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T13:13:14.703Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T13:13:14.709Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-15 20:16:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T13:28:20.020Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-15T13:28:20.186Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-15 20:40:24] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 20:40:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15T13:43:15.305Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T13:43:15.489Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-15 20:47:45] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-15 20:48:15] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15 20:50:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 20:50:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 20:50:55] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-15 20:56:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-15T13:58:15.131Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-15 21:10:51] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-15 21:10:51] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 21:10:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=None
+[2026-12-15T14:13:15.508Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T14:13:15.514Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-15 21:16:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=None
+[2026-12-15 21:20:25] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 21:20:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 21:20:25] [WARN] mint_unit_guard: mint available memory 695MB (<700MB)
+[2026-12-15 21:20:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 21:26:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T14:28:15.221Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-15 21:36:01] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-15 21:40:35] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 21:40:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15T14:43:15.297Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-15 21:47:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 21:50:41] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 21:50:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 21:55:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T14:58:15.142Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15 22:00:36] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-15 22:00:36] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-15 22:01:05] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 22:01:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 22:01:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 22:10:34] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 22:10:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 22:10:35] [WARN] mint_unit_guard: mint available memory 698MB (<700MB)
+[2026-12-15T15:13:15.108Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-15 22:16:05] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (71885 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-15 22:20:43] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 22:20:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15T15:28:15.099Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T15:28:15.109Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15T15:28:15.111Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-15 22:34:16] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-15 22:34:22] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 22:35:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 22:40:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 22:40:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 22:40:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T15:43:15.129Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T15:43:15.136Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-15 22:50:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 22:50:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 22:50:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 22:55:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T15:58:15.170Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-15 23:01:06] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-15 23:01:07] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15 23:01:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 23:01:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 23:01:53] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (43279 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-15 23:05:35] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (49408 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-15 23:10:17] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 23:10:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15T16:13:15.148Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T16:13:15.154Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-15 23:15:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15 23:20:40] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 23:20:40] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 23:20:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-15T16:28:15.237Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-15 23:40:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 23:40:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 23:43:01] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-15 23:43:02] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 23:43:02] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15 23:43:05] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-15T16:43:15.203Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T16:43:15.210Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-15 23:50:38] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-15 23:50:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15T16:58:26.320Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T16:58:26.351Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15T16:58:26.353Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-16 00:00:16] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16 00:00:39] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 00:00:39] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 00:01:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-16 00:01:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 00:06:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=None
+[2026-12-16 00:10:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, whatisthis-verify.service
+[2026-12-16 00:10:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 00:10:39] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'exit': 0, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-15T17:13:26.324Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T17:13:26.331Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-16 00:15:23] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 00:15:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 00:20:32] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 00:20:32] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 00:20:54] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (25887 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16 00:25:55] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (30671 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-15T17:28:26.282Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-16 00:32:33] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 00:40:20] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 00:40:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 00:41:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16 00:41:30] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 00:41:30] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 00:41:33] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 00:41:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 00:41:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 00:41:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-15T17:43:26.292Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T17:43:26.299Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15T17:43:26.301Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-16 00:45:15] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 00:45:35] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 00:50:49] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 00:50:49] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 00:50:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=None
+[2026-12-16 00:57:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T17:58:26.296Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T17:58:26.304Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-16 01:02:58] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 01:03:03] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 01:03:04] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 01:03:04] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 01:03:14] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-16 01:05:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 01:11:12] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 01:11:12] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 01:13:06] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 01:13:07] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 01:13:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-15T18:13:26.308Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T18:13:26.318Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15T18:13:26.320Z] [WARN] [notify-dispatcher] memory_high:91.7%
+[2026-12-16 01:15:19] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 01:15:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 01:20:38] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 01:20:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 01:20:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-16 01:26:22] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-15T18:28:26.364Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T18:28:26.372Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-16 01:31:35] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 01:36:07] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-16 01:40:18] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 01:40:18] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 01:40:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T18:43:26.317Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T18:43:26.323Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15T18:43:26.324Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-16 01:45:23] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 01:46:00] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-16 01:50:29] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 01:50:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 01:57:41] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-15T18:58:26.334Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-16 02:01:45] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 02:01:47] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 02:01:53] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 02:01:53] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16 02:02:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 02:02:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 02:02:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 02:05:54] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (122528 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16 02:10:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 02:10:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 02:10:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T19:13:26.380Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T19:13:26.386Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15T19:13:26.387Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T19:13:26.389Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-16 02:16:33] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 02:17:00] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-16 02:20:39] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 02:20:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 02:21:05] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (136380 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16 02:25:40] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (141104 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16 02:30:36] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16 02:30:36] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 02:30:37] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 02:31:08] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 02:31:10] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 02:31:10] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 02:31:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=None
+[2026-12-16 02:35:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 02:40:20] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 02:40:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 02:40:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T19:43:26.406Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T19:43:26.425Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15T19:43:26.427Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T19:43:26.428Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-16 02:45:35] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 02:45:58] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (161510 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16 02:50:25] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 02:50:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 02:50:47] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (166375 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16 02:55:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=None
+[2026-12-15T19:58:26.410Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-16 03:00:45] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 03:00:47] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16 03:00:52] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 03:01:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 03:01:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 03:01:40] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 03:05:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 03:10:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, thiscode-ui.service, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 03:10:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 03:10:34] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-16 03:15:53] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 03:16:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=None
+[2026-12-16 03:20:55] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, thiscode-ui.service, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 03:20:55] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 03:21:07] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 03:25:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T20:28:26.408Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T20:28:26.418Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15T20:28:26.420Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T20:28:26.421Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-16 03:30:51] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16 03:30:51] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 03:30:53] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 03:31:00] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 03:31:08] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, unbound-resolvconf.service, user@113.service, watchdog-heartbeat.service
+[2026-12-16 03:31:08] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 03:31:40] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-16 03:35:59] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (212627 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16 03:41:01] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 03:41:01] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-15T20:43:26.433Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-16 03:45:27] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 03:45:53] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 03:50:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 03:50:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 03:50:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=None
+[2026-12-16 03:55:31] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15T20:58:26.434Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T20:58:26.440Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15T20:58:26.444Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T20:58:26.445Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-16 04:00:46] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16 04:01:05] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 04:01:14] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 04:01:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service
+[2026-12-16 04:01:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 04:02:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=None
+[2026-12-16 04:05:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 04:10:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 04:10:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 04:10:23] [WARN] mint_unit_guard: mint available memory 698MB (<700MB)
+[2026-12-16 04:10:36] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-15T21:13:26.447Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-16 04:15:32] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 04:16:04] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 04:20:45] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 04:20:45] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 04:20:56] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 04:25:42] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-15T21:28:26.962Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T21:28:26.978Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15T21:28:26.979Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T21:28:26.980Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-16 04:31:25] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 04:35:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 04:40:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 04:40:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 04:40:40] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15T21:43:26.876Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-16 04:45:35] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 04:46:04] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (284162 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16 04:50:35] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 04:50:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 04:50:56] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 04:55:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T21:58:26.870Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-16 05:02:13] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16 05:02:14] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 05:02:23] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 05:02:40] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 05:02:40] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 05:03:22] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 05:06:20] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (303969 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16 05:10:17] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 05:10:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 05:10:40] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (308407 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-15T22:13:26.876Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T22:13:26.882Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15T22:13:26.883Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T22:13:26.884Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-16 05:15:52] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 05:16:18] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 05:21:10] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 05:21:10] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 05:21:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 05:26:15] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-15T22:28:26.883Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-16 05:32:51] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16 05:32:51] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 05:32:52] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 05:32:54] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 05:32:55] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service
+[2026-12-16 05:32:55] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 05:33:04] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 05:35:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 05:40:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 05:40:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 05:40:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T22:43:26.885Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T22:43:26.891Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15T22:43:26.892Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T22:43:26.894Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-16 05:45:45] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 05:46:17] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (341504 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16 05:50:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 05:50:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 05:51:53] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 05:55:57] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (350530 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-15T22:58:26.896Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-16 06:01:10] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 06:01:10] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 06:01:16] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16 06:01:19] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 06:01:19] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 06:05:58] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-16 06:10:43] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 06:10:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 06:10:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T23:13:27.563Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T23:13:27.667Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15T23:13:27.668Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T23:13:27.670Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-16 06:15:49] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 06:16:16] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 06:22:02] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 06:22:02] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 06:22:12] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 06:25:51] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (379268 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-15T23:28:26.925Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-16 06:30:54] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16 06:30:56] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 06:31:00] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 06:31:01] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 06:31:39] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 06:31:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 06:32:02] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=None
+[2026-12-16 06:35:50] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 06:40:25] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 06:40:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 06:40:25] [WARN] mint_unit_guard: mint available memory 699MB (<700MB)
+[2026-12-16 06:40:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-15T23:43:26.911Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-16 06:45:11] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 06:45:38] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 06:51:35] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 06:51:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 06:51:46] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (404932 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16 06:55:54] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-15T23:58:26.924Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-15T23:58:26.930Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-15T23:58:26.932Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-15T23:58:26.933Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-16 07:01:16] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16 07:01:18] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 07:01:32] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 07:01:32] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 07:06:25] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (419732 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16 07:10:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 07:10:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 07:10:44] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-16T00:13:26.923Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-16 07:15:13] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 07:15:51] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 07:20:20] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 07:20:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 07:20:42] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (434792 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16 07:25:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=None
+[2026-12-16T00:28:26.930Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-16T00:28:26.938Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-16T00:28:26.940Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T00:28:26.941Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-16 07:31:00] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 07:31:01] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16 07:31:11] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 07:31:14] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 07:31:17] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 07:31:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 07:31:17] [WARN] mint_unit_guard: mint available memory 675MB (<700MB)
+[2026-12-16 07:31:38] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (446098 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16 07:35:36] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 07:40:58] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 07:40:58] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16T00:43:26.933Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-16 07:45:25] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 07:45:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 07:50:37] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 07:50:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 07:50:37] [WARN] mint_unit_guard: mint available memory 684MB (<700MB)
+[2026-12-16 07:50:51] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16 07:55:52] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (469896 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16T00:58:26.947Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-16T00:58:26.955Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-16T00:58:26.957Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T00:58:26.958Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-16 08:01:32] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 08:01:38] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-16 08:01:53] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 08:01:53] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 08:01:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-16T01:02:26.442Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16 08:10:19] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, user@113.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 08:10:19] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 08:10:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16T01:17:18.387Z] [WARN] [notify-dispatcher] memory_high:90.2%
+[2026-12-16 08:20:27] [WARN] mint_unit_guard: status is stale (age=1260.405248s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-16 08:20:54] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-16 08:25:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=None
+[2026-12-16T01:32:23.349Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T01:32:25.282Z] [WARN] [notify-dispatcher] memory_high:90.1%
+[2026-12-16 08:32:37] [WARN] mint_unit_guard: status is stale (age=1991.112768s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-16 08:32:42] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-16 08:32:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-16 08:36:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 08:41:23] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, xdg-desktop-portal-gtk.service
+[2026-12-16 08:41:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 08:41:23] [WARN] mint_unit_guard: mint available memory 577MB (<700MB)
+[2026-12-16 08:41:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-16 08:45:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16T01:47:24.132Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T01:47:24.144Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-16 08:50:47] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, whatisthis-verify.service
+[2026-12-16 08:50:47] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 08:50:47] [WARN] mint_unit_guard: mint available memory 510MB (<700MB)
+[2026-12-16 09:02:27] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 09:02:32] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-16T02:03:48.760Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T02:03:48.851Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-16 09:03:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-16 09:06:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 09:10:53] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, whatisthis-verify.service
+[2026-12-16 09:10:53] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 09:10:53] [WARN] mint_unit_guard: mint available memory 507MB (<700MB)
+[2026-12-16T02:11:42.204Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T02:11:42.212Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-16 09:22:11] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (12814 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16T02:26:32.924Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-16 09:27:02] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16T02:41:37.329Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T02:41:37.423Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-16 09:51:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, whatisthis-verify.service
+[2026-12-16 09:51:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 09:51:30] [WARN] mint_unit_guard: mint available memory 441MB (<700MB)
+[2026-12-16 09:51:43] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16T02:56:38.820Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T02:56:38.831Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-16 09:56:56] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16T03:11:49.532Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T03:11:49.651Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-16T03:26:45.086Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T03:26:45.099Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-16T03:42:12.746Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T03:42:12.831Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-16 10:46:58] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-16T03:47:04.895Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T03:47:04.945Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-16 10:48:21] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 10:49:13] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-16 10:49:13] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 10:49:13] [WARN] mint_unit_guard: mint available memory 332MB (<700MB)
+[2026-12-16 10:49:40] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (11750 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-16 10:51:08] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, whatisthis-verify.service
+[2026-12-16 10:51:08] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 10:51:08] [WARN] mint_unit_guard: mint available memory 271MB (<700MB)
+[2026-12-16 10:51:26] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16T04:01:51.779Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T04:01:51.840Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-16T04:16:50.158Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-16T04:32:15.558Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T04:32:15.648Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T04:32:15.652Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-16T04:47:19.504Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-16T05:02:19.564Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T05:02:19.612Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T05:02:19.620Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-16 12:10:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service
+[2026-12-16 12:10:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 12:10:16] [WARN] mint_unit_guard: mint available memory 303MB (<700MB)
+[2026-12-16 12:13:27] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-16 12:16:20] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service
+[2026-12-16 12:16:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 12:16:20] [WARN] mint_unit_guard: mint available memory 571MB (<700MB)
+[2026-12-16 12:16:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16T05:17:19.828Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-16 12:18:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.48 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid= ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 12:23:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-16 12:23:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 12:23:16] [WARN] mint_unit_guard: mint available memory 572MB (<700MB)
+[2026-12-16 12:23:28] [WARN] win_task_guard: 33 scheduled task(s) failing: choco-restart(4294967295), duo-http-watchdog(267014), OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(267009), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720)
+[2026-12-16 12:23:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.10', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 12:26:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.10', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-16T05:32:22.796Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T05:32:22.936Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T05:32:22.944Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-16 12:37:25] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-16 12:37:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 12:37:25] [WARN] mint_unit_guard: mint available memory 539MB (<700MB)
+[2026-12-16 12:37:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.10', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-16 12:41:02] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service
+[2026-12-16 12:41:02] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 12:41:02] [WARN] mint_unit_guard: mint available memory 391MB (<700MB)
+[2026-12-16 12:44:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-16T05:48:03.717Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-16T06:02:20.246Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-16T06:02:20.332Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-16T06:02:20.335Z] [WARN] [notify-dispatcher] memory_high:86.5%
+[2026-12-16 13:10:31] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, watchdog-heartbeat.service
+[2026-12-16 13:10:31] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 13:10:31] [WARN] mint_unit_guard: mint available memory 557MB (<700MB)
+[2026-12-16 13:13:13] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 13:13:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-16 13:14:02] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, watchdog-heartbeat.service
+[2026-12-16 13:14:02] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 13:14:02] [WARN] mint_unit_guard: mint available memory 557MB (<700MB)
+[2026-12-16 13:14:03] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, watchdog-heartbeat.service
+[2026-12-16 13:14:03] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 13:14:03] [WARN] mint_unit_guard: mint available memory 557MB (<700MB)
+[2026-12-16T06:17:20.453Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T06:17:20.465Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-16T06:19:42.291Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T06:19:42.301Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-16 13:21:55] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 13:21:55] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 13:21:55] [WARN] mint_unit_guard: mint available memory 368MB (<700MB)
+[2026-12-16 13:30:11] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 13:30:29] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-16 13:30:58] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 13:30:58] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 13:30:58] [WARN] mint_unit_guard: mint available memory 441MB (<700MB)
+[2026-12-16 13:31:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.2 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G-T ensure_ok=False ensure_action=ran-actuator
+[2026-12-16T06:34:34.093Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-16T06:49:39.134Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T06:49:39.178Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-16 13:57:35] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16T07:04:49.141Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T07:04:49.167Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-16T07:19:44.685Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T07:19:44.724Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-16T07:34:39.714Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-16T07:50:01.317Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T07:50:01.361Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T07:50:01.363Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-16T08:05:12.435Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-16T08:20:06.549Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-16T08:20:06.582Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-16T08:20:06.583Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T08:20:06.585Z] [WARN] [notify-dispatcher] memory_high:91.2%
+[2026-12-16 15:26:07] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-16 15:26:07] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 15:26:07] [WARN] mint_unit_guard: mint available memory 564MB (<700MB)
+[2026-12-16 15:28:07] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 15:28:07] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 15:28:07] [WARN] mint_unit_guard: mint available memory 477MB (<700MB)
+[2026-12-16 15:30:06] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 15:30:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-16 15:30:24] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 15:30:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 15:30:24] [WARN] mint_unit_guard: mint available memory 477MB (<700MB)
+[2026-12-16T08:35:07.441Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-16 15:42:17] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 15:42:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 15:42:17] [WARN] mint_unit_guard: mint available memory 507MB (<700MB)
+[2026-12-16T08:50:19.958Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T08:50:20.967Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T08:50:20.971Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-16T09:05:24.810Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-16 16:09:51] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-16 16:10:52] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-16 16:10:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 16:10:52] [WARN] mint_unit_guard: mint available memory 353MB (<700MB)
+[2026-12-16T09:20:48.789Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T09:20:49.060Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T09:20:49.062Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-16 16:22:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-16 16:22:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 16:22:15] [WARN] mint_unit_guard: mint available memory 365MB (<700MB)
+[2026-12-16T09:35:48.116Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-16 16:40:18] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 16:40:18] [WARN] mint_unit_guard: mint available memory 361MB (<700MB)
+[2026-12-16 16:50:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 16:50:27] [WARN] mint_unit_guard: mint available memory 411MB (<700MB)
+[2026-12-16T09:50:43.230Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-16T10:05:42.962Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T10:05:42.997Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-16 17:10:48] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, router-mac-watch.service
+[2026-12-16 17:10:48] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 17:10:48] [WARN] mint_unit_guard: mint available memory 492MB (<700MB)
+[2026-12-16T10:20:44.639Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-16 17:33:55] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 17:34:07] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-16 17:34:23] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-16T10:35:53.880Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T10:35:54.096Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T10:35:54.098Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-16 17:40:43] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, fwupd-refresh.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-16 17:40:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 17:47:57] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16T10:50:44.908Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-16 17:51:11] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, fwupd-refresh.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-16 17:51:11] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 17:51:11] [WARN] mint_unit_guard: mint available memory 634MB (<700MB)
+[2026-12-16 18:02:11] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-16T11:05:46.842Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-16 18:10:43] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-16 18:10:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 18:10:43] [WARN] mint_unit_guard: mint available memory 592MB (<700MB)
+[2026-12-16T11:20:53.875Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T11:20:54.032Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-16 18:21:32] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-16 18:21:32] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 18:21:32] [WARN] mint_unit_guard: mint available memory 346MB (<700MB)
+[2026-12-16 18:32:04] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-16 18:32:34] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 18:32:39] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-16 18:32:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16T11:35:58.103Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T11:35:58.327Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-16 18:39:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.221.57.231 gateways=[{'next_hop': '10.221.57.247', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 18:42:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-16 18:42:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 18:42:27] [WARN] mint_unit_guard: mint available memory 685MB (<700MB)
+[2026-12-16 18:44:02] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.221.57.231 gateways=[{'next_hop': '10.221.57.247', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-16T11:51:03.488Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T11:51:03.803Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-16 18:57:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.221.57.231 gateways=[{'next_hop': '10.221.57.247', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 19:02:59] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-16T12:06:06.534Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T12:06:06.604Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-16T12:21:10.140Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T12:21:10.255Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-16 19:26:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.221.57.231 gateways=[{'next_hop': '10.221.57.247', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-16T12:31:35.714Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T12:31:35.799Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T12:31:35.847Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-12-16T12:46:43.154Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-16T13:01:25.552Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-16 20:03:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-16 20:03:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16T13:17:25.229Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T13:17:25.288Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T13:17:25.294Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-16 20:18:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.221.57.231 gateways=[{'next_hop': '10.221.57.247', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-16 20:18:54] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, thiscode-ui.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-16 20:18:54] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 20:19:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.221.57.231 gateways=[{'next_hop': '10.221.57.247', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-16T13:32:35.194Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-16T13:47:18.895Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-16T14:02:18.312Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T14:02:18.398Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-16 21:03:00] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 21:03:15] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16 21:03:24] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, whatisthis-verify.service, win-memory.service
+[2026-12-16 21:03:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 21:03:24] [WARN] mint_unit_guard: mint available memory 581MB (<700MB)
+[2026-12-16T14:08:14.197Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T14:08:14.258Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T14:08:14.261Z] [WARN] [notify-dispatcher] memory_high:91.1%
+[2026-12-16T14:23:04.023Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-16T14:38:07.522Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-16 21:43:50] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 21:43:54] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-16 21:43:54] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 21:43:54] [WARN] mint_unit_guard: mint available memory 514MB (<700MB)
+[2026-12-16 21:44:17] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-16 21:44:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 21:44:17] [WARN] mint_unit_guard: mint available memory 514MB (<700MB)
+[2026-12-16 21:52:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, nmbd.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-16 21:52:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16T14:52:59.753Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T15:08:07.636Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T15:08:07.726Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-16T15:23:06.602Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T15:23:06.724Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-16 22:33:03] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 22:33:09] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-16 22:33:17] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16T15:38:12.407Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T15:38:12.577Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-16 22:40:22] [WARN] mint_unit_guard: failed units on mint: nmbd.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-16 22:40:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16T15:47:28.469Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-16T15:47:28.524Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T15:47:28.525Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-16 22:51:13] [WARN] mint_unit_guard: failed units on mint: airflow-vm-apiserver.service, airflow-vm-dagprocessor.service, airflow-vm-scheduler.service, airflow-vm-triggerer.service, e2e-check.service, nmbd.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-16 22:51:13] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 22:51:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.221.57.231 gateways=[{'next_hop': '10.221.57.247', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=already-correct
+[2026-12-16 22:53:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.221.57.231 gateways=[{'next_hop': '10.221.57.247', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-16T16:02:13.127Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-16 23:02:38] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-16 23:02:41] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-16 23:02:46] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-16 23:02:46] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16 23:02:46] [WARN] mint_unit_guard: mint available memory 534MB (<700MB)
+[2026-12-17 00:06:59] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-17 00:07:02] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-17 00:07:08] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-17 00:07:12] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-17 00:07:29] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, watchdog-heartbeat.service, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-17 00:07:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-17 00:07:34] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, watchdog-heartbeat.service, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-17 00:07:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16T17:08:05.083Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T17:08:05.092Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-16T17:22:57.090Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-16T17:22:57.184Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-16T17:22:57.186Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-16T17:37:57.037Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-16T17:52:57.292Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-16T17:52:57.311Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-16T17:52:57.313Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T17:52:57.314Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-16T18:07:57.316Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-16T18:22:57.324Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-16T18:22:57.359Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-16T18:22:57.361Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T18:22:57.362Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-16T18:31:57.983Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-16T18:31:57.997Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-16T18:31:57.999Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T18:31:58.003Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-16T18:46:50.261Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-17 02:19:54] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-17 02:19:55] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-17 02:19:59] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-17 02:19:59] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-17 02:20:08] [WARN] win_task_guard: 33 scheduled task(s) failing: choco-restart(4294967295), OneDrive Per-Machine Standalone Update Task(267014), SaraInfinity-FTP(267009), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1)
+[2026-12-17 02:20:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service
+[2026-12-17 02:20:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-17 02:20:14] [WARN] mint_unit_guard: mint available memory 604MB (<700MB)
+[2026-12-17 02:20:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service
+[2026-12-17 02:20:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-17 02:20:27] [WARN] mint_unit_guard: mint available memory 604MB (<700MB)
+[2026-12-17 02:20:41] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-17 02:20:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-16T19:20:47.164Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T19:20:47.178Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-17 02:22:50] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service
+[2026-12-17 02:22:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-17 02:22:50] [WARN] mint_unit_guard: mint available memory 609MB (<700MB)
+[2026-12-17 02:23:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.61 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-17 02:23:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.61 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-17 02:25:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.61 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-17 02:31:09] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-17 02:31:24] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-17 02:31:33] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, mnt-K.mount, whatisthis-verify.service
+[2026-12-17 02:31:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-17 02:31:33] [WARN] mint_unit_guard: mint available memory 433MB (<700MB)
+[2026-12-17 02:31:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.61 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16T19:35:39.560Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-17 02:35:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.61 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-16T22:22:10.467Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T22:22:10.467Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T22:22:10.535Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-16T22:22:10.535Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-16T22:22:10.551Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-16T22:22:10.551Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-16T22:37:02.243Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-16T22:37:02.243Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-16T22:52:02.675Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-16T22:52:02.675Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-16T23:07:02.167Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T23:07:02.167Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T23:07:02.185Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-16T23:07:02.185Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-16T23:37:02.344Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T23:37:02.344Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-16T23:37:02.391Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-16T23:37:02.391Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-16T23:52:02.665Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-16T23:52:02.665Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-17T00:07:02.603Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T00:07:02.603Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T00:07:02.626Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-17T00:07:02.626Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-17T00:22:02.885Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-17T00:22:02.885Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-17T00:37:02.965Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T00:37:02.965Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T00:37:03.041Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-17T00:37:03.041Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-17T00:52:02.904Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-17T00:52:02.904Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-17T01:07:03.042Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-17T01:07:03.042Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-17T01:22:03.801Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T01:22:03.801Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T01:22:03.854Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-17T01:22:03.854Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-17T01:37:02.662Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-17T01:37:02.662Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-17T01:52:04.791Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T01:52:04.791Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T00:01:07.080Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T00:01:07.080Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T00:01:07.096Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-17T00:01:07.096Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-17T00:15:57.453Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-17T00:15:57.453Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-17T00:31:05.750Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-17T00:31:05.750Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-17T00:46:07.333Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T00:46:07.333Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T00:46:07.446Z] [WARN] [notify-dispatcher] memory_high:91.2%
+[2026-12-17T00:46:07.446Z] [WARN] [notify-dispatcher] memory_high:91.2%
+[2026-12-17T01:01:04.160Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-17T01:01:04.160Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-17T01:16:04.207Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-17T01:16:04.207Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-17T01:24:48.720Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T01:24:48.720Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T01:24:48.747Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-17T01:24:48.747Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-17T01:39:40.897Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-17T01:39:40.897Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-17T01:54:40.716Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-17T01:54:40.716Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-17T02:09:40.672Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T02:09:40.672Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T02:09:40.682Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-17T02:09:40.682Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-17T02:24:41.531Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-17T02:24:41.531Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-17T02:39:42.747Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T02:39:42.747Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T02:39:42.772Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-17T02:39:42.772Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-17T02:54:40.866Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-17T02:54:40.866Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-17T03:09:40.968Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-17T03:09:40.968Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-17T03:24:41.054Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T03:24:41.054Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T03:24:41.076Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-17T03:24:41.076Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-17T03:39:43.632Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-17T03:39:43.632Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-17T03:54:43.176Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T03:54:43.176Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T03:54:43.213Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-17T03:54:43.213Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-17T04:09:43.217Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-17T04:09:43.217Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-17T04:24:42.943Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T04:24:42.943Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T04:24:42.949Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T04:24:42.949Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T04:24:42.951Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-17T04:24:42.951Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-17T04:39:43.397Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T04:39:43.397Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T04:39:43.444Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-17T04:39:43.444Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-17T04:54:43.060Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T04:54:43.060Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T04:54:43.106Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T04:54:43.106Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T04:54:43.112Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-17T04:54:43.112Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-17T05:09:43.049Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-17T05:09:43.049Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-17T05:24:43.024Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T05:24:43.024Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T05:24:43.046Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-17T05:24:43.046Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-17T05:39:43.094Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T05:39:43.094Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T05:39:43.164Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T05:39:43.164Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T05:39:43.183Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-17T05:39:43.183Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-17T05:54:43.265Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T05:54:43.265Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T05:54:43.274Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-17T05:54:43.274Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-17T06:09:43.754Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T06:09:43.754Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T06:09:43.970Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T06:09:43.970Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T06:09:43.988Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-17T06:09:43.988Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-17T06:24:43.161Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-17T06:24:43.161Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-17T06:39:44.249Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T06:39:44.249Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T06:39:44.263Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-17T06:39:44.263Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-17T06:54:43.147Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T06:54:43.147Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T06:54:43.155Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T06:54:43.155Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T06:54:43.157Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-17T06:54:43.157Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-17T07:09:47.207Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T07:09:47.207Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T07:09:47.241Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-17T07:09:47.241Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-17T07:24:46.943Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T07:24:46.943Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T07:24:46.993Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T07:24:46.993Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T07:24:47.006Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-17T07:24:47.006Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-17T07:39:46.862Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-17T07:39:46.862Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-17T07:54:46.905Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T07:54:46.905Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T07:54:46.941Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-17T07:54:46.941Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-17T08:09:46.870Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T08:09:46.870Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T08:09:46.895Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T08:09:46.895Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T08:09:46.899Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-17T08:09:46.899Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-17T08:24:46.859Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-17T08:24:46.859Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-17T08:39:46.897Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T08:39:46.897Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T08:39:46.913Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T08:39:46.913Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T08:39:46.916Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T08:39:46.916Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T08:39:46.918Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-17T08:39:46.918Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-17T08:54:46.901Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-17T08:54:46.901Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-17T09:09:46.888Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-17T09:09:46.888Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-17T09:24:46.882Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T09:24:46.882Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T09:24:46.889Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T09:24:46.889Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T09:24:46.891Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T09:24:46.891Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T09:24:46.893Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-17T09:24:46.893Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-17T09:39:46.880Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-17T09:39:46.880Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-17T09:54:46.938Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T09:54:46.938Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T09:54:46.946Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T09:54:46.946Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T09:54:46.948Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T09:54:46.948Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T09:54:46.950Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-17T09:54:46.950Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-17T10:24:46.917Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-17T10:24:46.917Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-17T10:39:46.928Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T10:39:46.928Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T10:39:46.941Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T10:39:46.941Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T10:39:46.943Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T10:39:46.943Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T10:39:46.945Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-17T10:39:46.945Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-17T10:54:46.929Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-17T10:54:46.929Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-17T11:09:46.934Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T11:09:46.934Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T11:09:46.946Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T11:09:46.946Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T11:09:46.948Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T11:09:46.948Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T11:09:46.950Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-17T11:09:46.950Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-17T11:24:46.942Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-17T11:24:46.942Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-17T11:39:46.954Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T11:39:46.954Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T11:39:46.993Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T11:39:46.993Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T11:39:47.003Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T11:39:47.003Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T11:39:47.010Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-17T11:39:47.010Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-17T11:54:47.041Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-17T11:54:47.041Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-17T12:09:47.198Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T12:09:47.198Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T12:09:47.220Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T12:09:47.220Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T12:09:47.225Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T12:09:47.225Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T12:09:47.231Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-17T12:09:47.231Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-17T12:24:47.187Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-17T12:24:47.187Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-17T12:38:56.540Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T12:38:56.540Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T12:38:56.566Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T12:38:56.566Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T12:38:56.571Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T12:38:56.571Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T12:38:56.579Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-17T12:38:56.579Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-17T12:53:48.900Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-17T12:53:48.900Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-17T13:08:48.923Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-17T13:08:48.923Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-17T13:23:55.319Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-17T13:23:55.319Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-17T13:23:55.340Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T13:23:55.340Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T13:23:55.659Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-17T13:23:55.659Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-17T13:38:48.825Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-17T13:38:48.825Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-17T13:53:48.773Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-17T13:53:48.773Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-17T14:08:48.572Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T14:08:48.572Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T14:08:48.592Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T14:08:48.592Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T14:08:48.597Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T14:08:48.597Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T14:08:48.610Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-17T14:08:48.610Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-17T14:23:48.611Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-17T14:23:48.611Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-17T14:38:48.603Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T14:38:48.603Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T14:38:48.652Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T14:38:48.652Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T14:38:48.655Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T14:38:48.655Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T14:38:48.657Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-17T14:38:48.657Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-17T14:53:48.584Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-17T14:53:48.584Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-17T15:08:48.825Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T15:08:48.825Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T15:08:48.882Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T15:08:48.882Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T15:08:48.888Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T15:08:48.888Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T15:08:48.900Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-17T15:08:48.900Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-17T15:23:48.609Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-17T15:23:48.609Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-17T15:38:48.587Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-17T15:38:48.587Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-17T15:53:48.996Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T15:53:48.996Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T15:53:49.034Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T15:53:49.034Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T15:53:49.041Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T15:53:49.041Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T15:53:49.052Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-17T15:53:49.052Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-17T16:08:48.592Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-17T16:08:48.592Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-17T16:23:48.600Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-17T16:23:48.600Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-17T16:38:48.884Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T16:38:48.884Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-17T16:38:48.918Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T16:38:48.918Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-17T16:38:48.933Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T16:38:48.933Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-17T16:38:48.943Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-17T16:38:48.943Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-18 16:07:37] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-18 16:07:48] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-18 16:08:04] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-18 16:08:04] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 16:08:07] [WARN] win_task_guard: 32 scheduled task(s) failing: choco-restart(4294967295), OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(1), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1)
+[2026-12-18 16:08:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service
+[2026-12-18 16:08:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 16:08:26] [WARN] mint_unit_guard: mint available memory 477MB (<700MB)
+[2026-12-18 16:08:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 16:08:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.30 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G-T ensure_ok=True ensure_action=ran-actuator
+[2026-12-18 16:10:25] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, mnt-K.mount, watchdog-heartbeat.service, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-18 16:10:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 16:10:25] [WARN] mint_unit_guard: mint available memory 632MB (<700MB)
+[2026-12-18 16:16:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G-T ensure_ok=True ensure_action=ran-actuator
+[2026-12-18 16:20:57] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-18 16:20:57] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 16:21:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.30 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G-T ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 16:26:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.30 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G-T ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 16:30:41] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-18 16:30:46] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-18 16:31:04] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-18 16:31:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-18 16:31:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 16:31:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 16:35:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-18 16:40:55] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-18 16:40:55] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 16:40:55] [WARN] mint_unit_guard: mint available memory 695MB (<700MB)
+[2026-12-18 16:41:07] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 16:45:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 16:50:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-18 16:50:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 16:50:23] [WARN] mint_unit_guard: mint available memory 642MB (<700MB)
+[2026-12-18 16:50:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-18 16:55:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T09:56:34.121Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T09:56:34.146Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-18 17:01:32] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-18 17:01:44] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-18 17:01:58] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-18 17:02:07] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-18 17:02:07] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 17:02:07] [WARN] mint_unit_guard: mint available memory 365MB (<700MB)
+[2026-12-18 17:02:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 17:07:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 17:10:41] [WARN] mint_unit_guard: failed units on mint: whatisthis-verify.service
+[2026-12-18 17:10:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 17:10:41] [WARN] mint_unit_guard: mint available memory 243MB (<700MB)
+[2026-12-18 17:10:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T10:11:29.024Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-18 17:17:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 17:21:54] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-18 17:21:54] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 17:22:02] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 17:25:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T10:26:31.346Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-18 17:32:31] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-18 17:32:33] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-18 17:32:34] [WARN] mint_unit_guard: failed units on mint: whatisthis-verify.service
+[2026-12-18 17:32:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 17:32:34] [WARN] mint_unit_guard: mint available memory 596MB (<700MB)
+[2026-12-18 17:32:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 17:35:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-18T10:36:51.412Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T10:36:51.412Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T10:36:51.424Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T10:36:51.424Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T10:36:51.427Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-18T10:36:51.427Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-18 17:41:24] [WARN] mint_unit_guard: failed units on mint: whatisthis-verify.service
+[2026-12-18 17:41:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 17:41:24] [WARN] mint_unit_guard: mint available memory 385MB (<700MB)
+[2026-12-18 17:41:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 17:46:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 17:51:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-18 17:51:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 17:51:30] [WARN] mint_unit_guard: mint available memory 578MB (<700MB)
+[2026-12-18 17:51:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T10:51:40.167Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-18T10:51:40.167Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-18T10:53:55.690Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T10:53:55.690Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T10:53:55.695Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-18T10:53:55.695Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-18 17:56:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 18:02:31] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-18T11:03:17.486Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T11:03:17.486Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T11:03:17.499Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T11:03:17.499Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T11:03:17.501Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-18T11:03:17.501Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-18 18:05:03] [WARN] mint_unit_guard: failed units on mint: whatisthis-verify.service
+[2026-12-18 18:05:03] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 18:05:03] [WARN] mint_unit_guard: mint available memory 568MB (<700MB)
+[2026-12-18 18:05:26] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'exit': 0, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-18 18:07:04] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-18T11:08:48.923Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T11:08:48.923Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T11:08:48.934Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-18T11:08:48.934Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-18 18:10:48] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service
+[2026-12-18 18:10:48] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 18:10:48] [WARN] mint_unit_guard: mint available memory 575MB (<700MB)
+[2026-12-18 18:11:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.62 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 18:16:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-18 18:20:55] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, router-mac-watch.service
+[2026-12-18 18:20:55] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 18:20:55] [WARN] mint_unit_guard: mint available memory 541MB (<700MB)
+[2026-12-18 18:21:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.31 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.4T ensure_ok=True ensure_action=ran-actuator
+[2026-12-18 18:23:18] [WARN] win_task_guard: 33 scheduled task(s) failing: choco-restart(4294967295), OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(1), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1)
+[2026-12-18T11:23:45.484Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T11:23:45.484Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T11:23:45.533Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-18T11:23:45.533Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-18 18:26:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.31 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.4T ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T11:38:45.756Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-18T11:38:45.756Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-18T11:43:37.797Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T11:43:37.797Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T11:43:37.809Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T11:43:37.809Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T11:43:37.811Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-18T11:43:37.811Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-18 18:45:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.31 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.4T ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T11:52:21.695Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T11:52:21.695Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T11:52:21.809Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T11:52:21.809Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T11:52:21.812Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-18T11:52:21.812Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-18 19:01:43] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-18 19:01:46] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-18T12:02:31.966Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T12:02:31.966Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T12:02:31.976Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T12:02:31.976Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T12:02:31.978Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-18T12:02:31.978Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-18 19:03:18] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, router-mac-watch.service
+[2026-12-18 19:03:18] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 19:03:18] [WARN] mint_unit_guard: mint available memory 476MB (<700MB)
+[2026-12-18 19:03:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.31 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.4T ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T12:17:21.049Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-18T12:17:21.049Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-18T12:20:25.334Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T12:20:25.334Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T12:20:25.341Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T12:20:25.341Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T12:20:25.344Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-18T12:20:25.344Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-18 19:22:18] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service
+[2026-12-18 19:22:18] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 19:22:18] [WARN] mint_unit_guard: mint available memory 567MB (<700MB)
+[2026-12-18 19:28:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.31 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.4T ensure_ok=False ensure_action=None
+[2026-12-18 19:33:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-18 19:33:26] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-18 19:35:07] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.67 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-18T12:35:09.610Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-18T12:35:09.610Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-18T12:46:29.020Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T12:46:29.020Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T12:46:29.028Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T12:46:29.028Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T12:46:29.030Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-18T12:46:29.030Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-18 19:54:03] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-18 19:54:03] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 19:54:03] [WARN] mint_unit_guard: mint available memory 365MB (<700MB)
+[2026-12-18 19:54:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.16.146.162 gateways=[{'next_hop': '172.16.146.249', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 19:56:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.16.146.162 gateways=[{'next_hop': '172.16.146.249', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T13:01:28.808Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-18T13:01:28.808Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-18 20:03:14] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-18 20:03:21] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-18 20:03:38] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-18 20:03:43] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-18 20:03:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 20:03:43] [WARN] mint_unit_guard: mint available memory 444MB (<700MB)
+[2026-12-18T13:16:24.419Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-18T13:16:24.419Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-18T13:31:23.778Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T13:31:23.778Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-18T13:31:23.836Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-18T13:31:23.836Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-18 20:33:50] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-18 20:33:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 20:33:50] [WARN] mint_unit_guard: mint available memory 431MB (<700MB)
+[2026-12-18 20:34:10] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-18 20:36:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.16.146.162 gateways=[{'next_hop': '172.16.146.249', 'metric': 1}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 20:36:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.16.146.162 gateways=[{'next_hop': '172.16.146.249', 'metric': 1}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-18 20:41:48] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-18 20:41:48] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 20:41:48] [WARN] mint_unit_guard: mint available memory 275MB (<700MB)
+[2026-12-18 20:42:08] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (24718 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-18 20:46:11] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-18T13:46:24.858Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-18T13:46:24.858Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-18 20:53:40] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service
+[2026-12-18 20:53:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 20:53:41] [WARN] mint_unit_guard: mint available memory 505MB (<700MB)
+[2026-12-18T13:54:03.151Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-18T13:54:03.151Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-18T13:57:36.157Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-18T13:57:36.157Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-18 21:03:10] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-18 21:03:14] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-18 21:03:24] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-18T14:08:58.988Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T14:08:58.988Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T14:08:59.440Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-18T14:08:59.440Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-18 21:14:06] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-18 21:14:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 21:14:06] [WARN] mint_unit_guard: mint available memory 306MB (<700MB)
+[2026-12-18 21:16:14] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-18 21:17:42] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-18 21:21:41] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-18 21:21:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-18 21:21:41] [WARN] mint_unit_guard: mint available memory 301MB (<700MB)
+[2026-12-18 21:22:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.67 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator

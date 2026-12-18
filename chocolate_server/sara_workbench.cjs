@@ -256,4 +256,112 @@ async function mutate(args, caller) {
     return { ok: !!saved.ok, op, count: list.length, saved };
 }
 
-module.exports = { models, tools, memory, tasks, mutate };
+const DAG_SNAPSHOT = path.join(ROOT, 'data', 'airflow_snapshot.json');
+const MIME_JSON = path.join(ROOT, 'data', 'anyfile_mime.json');
+
+/* The three destinations every decomposed work item is linked to (owner ask
+   2026-12-17): work surfaces on /sara, runs are watched on /assistant, and
+   display/catalog data rides the #saraModal. */
+const ROUTE_LIST = Object.freeze(['/sara', '/assistant', 'saramodal']);
+
+/* type -> { route, type_name, label, value_source }: the routing table. Each type
+   carries a suffix (the "นามสกุล" of that work) and names the sara-values source
+   that holds its number, so every item is checked against the live vocabulary
+   rather than assumed -- "เช็คตามค่างานที่ได้มา" made executable. */
+const TYPES = Object.freeze({
+    task:   { route: '/sara',      type_name: '.task',   label: 'workbench task', value_source: 'assistant' },
+    dag:    { route: '/assistant', type_name: '.dag',    label: 'airflow dag',    value_source: 'airflow' },
+    mime:   { route: 'saramodal',  type_name: '.mime',   label: 'mime type',      value_source: 'mime' },
+    model:  { route: 'saramodal',  type_name: '.model',  label: 'model set',      value_source: 'duo' },
+    tool:   { route: 'saramodal',  type_name: '.tool',   label: 'tool',           value_source: 'duo' },
+    memory: { route: 'saramodal',  type_name: '.memory', label: 'memory store',   value_source: 'duo' }
+});
+
+function vocabulary() {
+    try {
+        const sv = require('./sara_values.cjs');
+        return { sources: sv.SOURCES.slice(), aliases: Object.assign({}, sv.ALIASES) };
+    } catch (_) { return { sources: [], aliases: {} }; }
+}
+
+/* Break the work apart, type it, route it, and check each piece against the
+   value vocabulary. Local, bounded, read-only: tasks + previous DAG runs + the
+   MIME table + model sets. No network, no write, no secret. */
+function decompose() {
+    const vocab = vocabulary();
+    const srcSet = new Set(vocab.sources);
+    const items = [];
+    const push = (type, id, title, state) => {
+        const t = TYPES[type] || TYPES.task;
+        items.push({ id, title, type, type_name: t.type_name, label: t.label,
+                     route: t.route, state, value_source: t.value_source,
+                     checked: srcSet.has(t.value_source) });
+    };
+
+    /* workbench tasks -> /sara */
+    for (const task of readTasks()) {
+        push('task', 'task:' + String(task.id || ''), String(task.title || '').slice(0, 120), task.done ? 'done' : 'open');
+    }
+
+    /* previous DAG runs -> /assistant: the work that already ran, its last state
+       the number sara reads from the airflow value source. */
+    let dagCount = 0;
+    try {
+        const snap = JSON.parse(read(DAG_SNAPSHOT, true) || '{}');
+        for (const d of (Array.isArray(snap.dags) ? snap.dags : [])) {
+            push('dag', 'dag:' + d.dag_id, String(d.dag_id || '').slice(0, 120),
+                 d.last_state || (d.paused ? 'paused' : 'unknown'));
+            dagCount++;
+        }
+    } catch (_) { /* a missing snapshot is zero DAGs, not a crash */ }
+
+    /* the anyfile MIME table -> saramodal (display values, bounded sample) */
+    let mimeInfo = null;
+    try {
+        const j = JSON.parse(read(MIME_JSON, true) || '{}');
+        const mt = Array.isArray(j.mime_types) ? j.mime_types : [];
+        const ex = Array.isArray(j.extensions) ? j.extensions : [];
+        mimeInfo = { pulled_at: j.pulled_at || null, mime_types: mt.length, extensions: ex.length,
+                     sample: mt.slice(0, 5).map(m => m.type_name) };
+        push('mime', 'mime:table', 'anyfile mime table (' + mt.length + ' types, ' + ex.length + ' exts)', 'display');
+    } catch (_) { push('mime', 'mime:table', 'anyfile mime table (cache missing)', 'missing'); }
+
+    /* the model sets -> saramodal: which models are callable through duo */
+    let setCount = 0;
+    try {
+        const parsed = JSON.parse(read(MODEL_SETS, true) || '{}');
+        const names = Object.keys(parsed.sets || {});
+        setCount = names.length;
+        for (const n of names) push('model', 'model:' + n, 'model set ' + n, 'callable');
+    } catch (_) { /* no set file is zero models */ }
+
+    /* systemic link: group every id under the route it belongs to */
+    const link = {};
+    for (const r of ROUTE_LIST) link[r] = [];
+    for (const it of items) { if (!link[it.route]) link[it.route] = []; link[it.route].push(it.id); }
+
+    const byType = {}, byState = {};
+    for (const it of items) {
+        byType[it.type] = (byType[it.type] || 0) + 1;
+        byState[it.state] = (byState[it.state] || 0) + 1;
+    }
+
+    return {
+        ok: true, at: new Date().toISOString(),
+        routes: ROUTE_LIST.slice(),
+        vocabulary: vocab,
+        mime: mimeInfo,
+        items,
+        link,
+        counts: {
+            total: items.length, dags: dagCount, sets: setCount,
+            by_route: Object.fromEntries(Object.entries(link).map(([k, v]) => [k, v.length])),
+            by_type: byType, by_state: byState,
+            checked_ok: items.filter(i => i.checked).length,
+            checked_unchecked: items.filter(i => !i.checked).length
+        },
+        note: 'Work decomposed from tasks + previous DAG runs + the MIME table + model sets; each item is typed, routed to /sara | /assistant | saramodal, and checked against the sara-values vocabulary.'
+    };
+}
+
+module.exports = { models, tools, memory, tasks, mutate, decompose };

@@ -119,4 +119,4 @@ function ok(n, c, d) {
   console.log('AI_HTML_HOME_OK');
 })().catch((e) => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-12-11T07:27:44.996Z  |  warped 2026-12-11T07:27:46.685Z (+00:00:01.058)  |  5.0x  |  saved 1.058s  |  real 00:00:00.529  |  modelled 00:00:01.587  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.468Z  |  warped 2026-12-16T04:04:31.740Z (+00:00:17.056)  |  5.0x  |  saved 17.056s  |  real 00:00:08.528  |  modelled 00:00:25.584  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

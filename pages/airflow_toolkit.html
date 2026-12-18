@@ -883,7 +883,7 @@ async function plInstall() {
     const j = await r.json();
     if (!j.ok) { plNote('failed: ' + (j.error || ('HTTP ' + r.status)), 'bad'); toast('install failed', 'err'); return; }
     const c = j.check || {};
-    plNote('installed ' + j.name + ' (' + j.bytes + ' bytes)\nsyntax: ' + (c.ok ? 'OK' : 'ERROR\n' + c.detail), c.ok ? 'ok' : 'bad');
+    plNote('installed ' + j.name + ' (' + j.bytes + ' bytes)\ncheck: ' + (c.detail || (c.ok ? 'OK' : 'ERROR\n' + c.detail)), c.ok ? 'ok' : 'bad');
     $('plUrl').value = '';
     toast(c.ok ? 'installed ' + j.name : 'installed ' + j.name + ' but syntax error', c.ok ? 'ok' : 'err');
     plList();
@@ -901,7 +901,7 @@ async function plUpload(input) {
     const j = await r.json();
     if (!j.ok) { plNote('failed: ' + (j.error || ('HTTP ' + r.status)), 'bad'); return; }
     const c = j.check || {};
-    plNote('uploaded ' + j.name + ' (' + j.size + ' bytes)\nsyntax: ' + (c.ok ? 'OK' : 'ERROR\n' + c.detail), c.ok ? 'ok' : 'bad');
+    plNote('uploaded ' + j.name + ' (' + j.size + ' bytes)\ncheck: ' + (c.detail || (c.ok ? 'OK' : 'ERROR\n' + c.detail)), c.ok ? 'ok' : 'bad');
     toast('uploaded ' + j.name, 'ok');
     input.value = '';
     plList();

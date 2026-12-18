@@ -46,7 +46,7 @@ $top = @('standalone.cjs', 'index.cjs', 'knowledge.cjs', 'sources.cjs', 'brain.c
     'answer.cjs', 'build_index.cjs', 'write_config.cjs', 'memory.cjs', 'registry.cjs',
     'websearch.cjs', 'studio.cjs', 'root.cjs', 'attach.cjs', 'terminal.cjs',
     'status_probe.cjs', 'notification_settings.cjs',
-    'assistant_browser_boot.html', 'assistant_localhtml_boot.html',
+    'assistant_browser_boot.html', 'assistant_localhtml_boot.html', 'assistant_extensions_boot.html',
     'whatisthis.js', 'model-sets.json', 'launcher.js', 'studio.js', 'setup.js')
 $pages = @('wt-assistant.html', 'wt-welcome.html', 'wt-setup.html', 'thai-text.css', 'thai-text.js', 'localhtml.html')
 $tcTop = @('config.json', 'server.cjs')
@@ -278,4 +278,4 @@ if (Test-Path $Token) {
 L '=== deploy done ==='
 exit 0
 
-# time: real 2026-12-11T07:27:44.730Z  |  warped 2026-12-11T07:27:45.889Z (+00:00:00.528)  |  5.0x  |  saved 0.528s  |  real 00:00:00.263  |  modelled 00:00:00.791  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.190Z  |  warped 2026-12-16T04:04:27.905Z (+00:00:14.499)  |  5.0x  |  saved 14.499s  |  real 00:00:07.250  |  modelled 00:00:21.749  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -24,7 +24,10 @@
 
   function $(id) { return document.getElementById(id); }
   function getJson(p) {
-    return fetch(p).then(function (r) { return r.json(); });
+    /* no-store: the screen state and status change behind our back, and a
+       cached GET made the poll keep reading the old screen (measured
+       2026-12-17: teardown never ran until the cache was bypassed). */
+    return fetch(p, { cache: 'no-store' }).then(function (r) { return r.json(); });
   }
   function postJson(p, body) {
     return fetch(p, {
@@ -48,12 +51,30 @@
     var st = document.createElement('style');
     st.id = CSS_ID;
     st.textContent = [
-      '#chat.wt-duo-on{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-content:start}',
-      '#chat.wt-duo-on.wt-duo-only{grid-template-columns:minmax(0,1fr)}',
-      '#chat.wt-duo-on>.wt-duo-left{min-width:0;display:flex;flex-direction:column;gap:10px}',
-      '#chat.wt-duo-on.wt-duo-only>.wt-duo-left{display:none}',
-      '#chat.wt-duo-on>.wt-duo-right{min-width:0}',
-      '#wtDuoPane{border:1px solid #2a3240;border-radius:8px;background:#12161d;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}',
+      /* The split is one row inside the chat column: transcript on the left,
+         duo pane on the right. #chat keeps its own flex column, so the
+         composer stays pinned and every #chat > ... rule keeps working.
+         2026-12-17: the earlier version wrapped ALL of #chat in a grid and
+         outranked section{display:none} (duo stayed painted over the active
+         panel) while the composer was pushed out of the box. */
+      '#chat>.wt-duo-row{flex:1 1 auto;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}',
+      '#chat>.wt-duo-row>.scroll{min-height:0;min-width:0}',
+      '#chat>.wt-duo-row>#wtDuoPane{min-height:0;min-width:0;overflow:auto}',
+      '#chat.wt-duo-only>.wt-duo-row{grid-template-columns:minmax(0,1fr)}',
+      '#chat.wt-duo-only>.wt-duo-row>.scroll{display:none}',
+      /* narrow screens: stack the two halves, each keeps its own scroll */
+      '@media (max-width:900px){#chat>.wt-duo-row{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}}',
+      /* Short windows: the chat column's fixed chrome (session bars, tools
+         strip, the tall wrapping toolbar) used to eat the whole height, so the
+         row collapsed to 0px and #wtDuoPane painted OVER the composer
+         (measured 2026-12-17: pane/composer overlap 8832px2 at 1100x720,
+         11440px2 at 820x640). In duo mode the secondary chrome steps aside,
+         the toolbar keeps a capped scroll and the row keeps a real minimum. */
+      '#chat.wt-duo-on>.wt-duo-row{min-height:110px}',
+      '#chat.wt-duo-on>#sessionBar,#chat.wt-duo-on>#sessionChips,#chat.wt-duo-on>#wtChatTools{display:none!important}',
+      '#chat.wt-duo-on>#chatToolStrip{flex:0 1 auto;max-height:70px;overflow:auto}',
+      '#chat.wt-duo-on>.composer{flex:0 0 auto}',
+      '#wtDuoPane{border:1px solid #2a3240;border-radius:8px;background:#12161d;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}',
       '#wtDuoPane .wt-duo-head{display:flex;gap:6px;align-items:center;flex-wrap:wrap}',
       '#wtDuoPane .wt-duo-title{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#93a1b3}',
       '#wtDuoPane button{font:inherit;font-size:12px;padding:4px 9px;border:1px solid #2a3240;border-radius:6px;background:#171c24;color:#e6edf5;cursor:pointer}',
@@ -61,7 +82,7 @@
       '#wtDuoPane button.on{background:#1f6feb;border-color:#1f6feb}',
       '#wtDuoPane .wt-duo-state{font-size:11px;color:#93a1b3;margin-left:auto}',
       '#wtDuoPane .wt-duo-status{font:11px ui-monospace,Menlo,Consolas,monospace;color:#9ecbff;white-space:pre-wrap;overflow-wrap:anywhere}',
-      '#wtDuoPane .wt-duo-thread{border:1px solid #2a3240;border-radius:6px;padding:7px;height:210px;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:12px}',
+      '#wtDuoPane .wt-duo-thread{border:1px solid #2a3240;border-radius:6px;padding:7px;flex:1 1 auto;min-height:140px;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:12px}',
       '#wtDuoPane .wt-duo-msg{border:1px solid #2a3240;border-radius:6px;padding:6px 8px;white-space:pre-wrap;overflow-wrap:anywhere}',
       '#wtDuoPane .wt-duo-msg.sara{background:#131c28;border-color:#2f4a6b}',
       '#wtDuoPane .wt-duo-msg.duo{background:#161b22}',
@@ -89,37 +110,42 @@
   function splitOn(mode) {
     var chat = $('chat');
     if (!chat) return null;
-    var left = chat.querySelector('.wt-duo-left');
-    if (!left) {
-      left = document.createElement('div');
-      left.className = 'wt-duo-left';
-      /* Move the panel's own children into the left cell once; teardown puts
-         them back in order, so the workbench never loses its markup. */
-      while (chat.firstChild) left.appendChild(chat.firstChild);
-      chat.appendChild(left);
-      var pane = document.createElement('div');
+    var scroll = chat.querySelector('.scroll');
+    if (!scroll) return null; /* no transcript region to split */
+    var row = chat.querySelector('.wt-duo-row');
+    if (!row) {
+      row = document.createElement('div');
+      row.className = 'wt-duo-row';
+      /* the row takes the transcript's place; everything else in the chat
+         column (toolbar, composer, tabs) stays where it was */
+      chat.insertBefore(row, scroll);
+      row.appendChild(scroll);
+    }
+    var pane = $('wtDuoPane');
+    if (!pane) {
+      pane = document.createElement('div');
       pane.id = 'wtDuoPane';
       pane.className = 'wt-duo-right';
-      chat.appendChild(pane);
     }
+    if (pane.parentNode !== row) row.appendChild(pane);
     chat.classList.add('wt-duo-on');
     if (mode === 'duo') chat.classList.add('wt-duo-only');
     else chat.classList.remove('wt-duo-only');
-    return $('wtDuoPane');
+    return pane;
   }
 
   function splitOff() {
     var chat = $('chat');
     if (!chat) return;
     chat.classList.remove('wt-duo-on', 'wt-duo-only');
-    var left = chat.querySelector('.wt-duo-left');
-    if (left) {
-      var kids = Array.prototype.slice.call(left.children);
-      for (var i = 0; i < kids.length; i++) chat.insertBefore(kids[i], left);
-      if (left.parentNode) left.parentNode.removeChild(left);
+    var row = chat.querySelector('.wt-duo-row');
+    if (row) {
+      var scroll = row.querySelector('.scroll');
+      if (scroll) chat.insertBefore(scroll, row);
     }
     var pane = $('wtDuoPane');
     if (pane && pane.parentNode) pane.parentNode.removeChild(pane);
+    if (row && row.parentNode) row.parentNode.removeChild(row);
   }
 
   function setScreen(screen, by) {
@@ -209,6 +235,20 @@
       '  <input data-wt-dq placeholder="Reply as Duo - written to the shared journal">',
       '  <button data-wt-dreply>Send as Duo</button>',
       '</div>',
+      '<details class="wt-duo-guide" style="font-size:11px;color:#9fb0c4;border:1px solid #2a3240;border-radius:6px;padding:6px 8px">',
+      '<summary style="cursor:pointer;color:#e6edf5">Screen usage for bots (screensys) - how to call eyes and hands</summary>',
+      '<div style="margin-top:6px;line-height:1.7">',
+      'Bots call Duo tools on 127.0.0.1:8193: duo_status, duo_look, duo_click, duo_type, duo_hotkey, duo_windows, duo_controls, duo_session, duo_launch, duo_programs, duo_focus_program, duo_close_program.<br>',
+      'Owner-first rule: HTTP 409 means the owner is using the mouse or keyboard - wait and retry, never force. Passing virtual=true to duo_click uses the bot pointer and never touches the owner mouse.<br>',
+      'Direct screensys on 127.0.0.1:8097: GET /status, /shot.jpg, /screen/windows, /screen/tree; POST /session/start, /session/stop, /mouse, /virtual/mouse, /key, /hotkey, /program/list, /program/focus, /program/close.<br>',
+      'This pane switch: GET and POST /api/duo/screen with screen chat|split|duo and by owner|link|bot|sara|duo.<br>',
+      'Firefox: tab capture and clicks go through browse firefox (tab-level); whole-desktop frames including the Firefox window go through duo_look after duo_launch id=firefox. Sara action firefox launches Firefox on mint or wsl via Alacritty.<br>',
+      'Agent Firefox capabilities: navigate, snapshot, click, type, press, wait_for and screenshot on the returned tab id. Snapshot again right before clicking - refs expire on navigation and on panel re-render. handoff covers sign-in, 2FA, captcha and payment.<br>',
+      'Whole computer: duo_session start, then duo_launch/duo_focus_program, duo_windows + duo_controls to aim, virtual duo_click (drag_to_x/drag_to_y for in-app drags), duo_type, duo_hotkey, duo_clipboard get/set, duo_look to verify, duo_session stop closes tracked programs. Shared mouse/keys keep the owner-first 409 rule.<br>',
+      'Bot pointer: drawn in frames as a cyan arrow; point-only virtual moves resolve the window under the point. Owner mouse age/counters prove separation. Live view plays the /api/wt/duo/stream.mjpg MJPEG stream while on.<br>',
+      'Full guide files: C:\\screensys\\SCREEN_USAGE.md and C:\\sara\\SCREEN_USAGE.md',
+      '</div>',
+      '</details>',
       '<div class="wt-duo-note"></div>'
     ].join('');
     pane.dataset.built = '1';
@@ -525,3 +565,65 @@
 <!-- time: real 2026-12-10T05:02:01.604Z  |  warped 2026-12-10T05:02:05.754Z (+00:00:00.288)  |  5.0x  |  saved 0.288s  |  real 00:00:00.143  |  modelled 00:00:00.431  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
 
 <!-- time: real 2026-12-11T07:27:44.558Z  |  warped 2026-12-11T07:27:45.371Z (+00:00:00.182)  |  5.0x  |  saved 0.182s  |  real 00:00:00.091  |  modelled 00:00:00.273  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:44:42.978Z  |  warped 2026-12-13T01:44:45.267Z (+00:00:00.204)  |  5.0x  |  saved 0.204s  |  real 00:00:00.102  |  modelled 00:00:00.306  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:47:10.810Z  |  warped 2026-12-13T01:47:11.490Z (+00:00:00.199)  |  5.0x  |  saved 0.199s  |  real 00:00:00.100  |  modelled 00:00:00.299  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:56:27.564Z  |  warped 2026-12-13T01:56:29.020Z (+00:00:00.214)  |  5.0x  |  saved 0.214s  |  real 00:00:00.108  |  modelled 00:00:00.322  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:00:32.375Z  |  warped 2026-12-13T02:00:32.689Z (+00:00:00.270)  |  5.0x  |  saved 0.270s  |  real 00:00:00.135  |  modelled 00:00:00.405  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:02:04.839Z  |  warped 2026-12-13T02:02:05.627Z (+00:00:00.257)  |  5.0x  |  saved 0.257s  |  real 00:00:00.129  |  modelled 00:00:00.386  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:47:35.672Z  |  warped 2026-12-13T02:47:37.467Z (+00:00:00.189)  |  5.0x  |  saved 0.189s  |  real 00:00:00.095  |  modelled 00:00:00.284  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:51:55.070Z  |  warped 2026-12-13T02:51:56.763Z (+00:00:00.431)  |  5.0x  |  saved 0.431s  |  real 00:00:00.215  |  modelled 00:00:00.646  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:53:52.641Z  |  warped 2026-12-13T02:53:53.268Z (+00:00:00.196)  |  5.0x  |  saved 0.196s  |  real 00:00:00.097  |  modelled 00:00:00.293  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:56:47.489Z  |  warped 2026-12-13T02:56:48.282Z (+00:00:00.238)  |  5.0x  |  saved 0.238s  |  real 00:00:00.119  |  modelled 00:00:00.357  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:01:26.780Z  |  warped 2026-12-13T03:01:28.517Z (+00:00:00.251)  |  5.0x  |  saved 0.251s  |  real 00:00:00.127  |  modelled 00:00:00.378  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:36:29.176Z  |  warped 2026-12-13T03:36:31.657Z (+00:00:00.342)  |  5.0x  |  saved 0.342s  |  real 00:00:00.171  |  modelled 00:00:00.513  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:54:53.299Z  |  warped 2026-12-13T21:54:54.242Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.106  |  modelled 00:00:00.318  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:56:45.599Z  |  warped 2026-12-13T21:56:46.203Z (+00:00:00.187)  |  5.0x  |  saved 0.187s  |  real 00:00:00.094  |  modelled 00:00:00.281  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:00:02.776Z  |  warped 2026-12-13T22:00:03.444Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.105  |  modelled 00:00:00.315  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:02:37.965Z  |  warped 2026-12-13T22:02:38.797Z (+00:00:00.399)  |  5.0x  |  saved 0.399s  |  real 00:00:00.200  |  modelled 00:00:00.599  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:04:40.331Z  |  warped 2026-12-13T22:04:40.820Z (+00:00:00.209)  |  5.0x  |  saved 0.209s  |  real 00:00:00.105  |  modelled 00:00:00.314  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:10:30.901Z  |  warped 2026-12-13T22:10:35.856Z (+00:00:00.235)  |  5.0x  |  saved 0.235s  |  real 00:00:00.117  |  modelled 00:00:00.352  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:13:08.885Z  |  warped 2026-12-13T22:13:10.763Z (+00:00:00.556)  |  5.0x  |  saved 0.556s  |  real 00:00:00.278  |  modelled 00:00:00.834  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:14:59.663Z  |  warped 2026-12-13T22:15:00.254Z (+00:00:00.193)  |  5.0x  |  saved 0.193s  |  real 00:00:00.097  |  modelled 00:00:00.290  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:48:08.269Z  |  warped 2026-12-14T23:48:09.722Z (+00:00:00.214)  |  5.0x  |  saved 0.214s  |  real 00:00:00.108  |  modelled 00:00:00.322  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:50:04.066Z  |  warped 2026-12-14T23:50:04.584Z (+00:00:00.232)  |  5.0x  |  saved 0.232s  |  real 00:00:00.116  |  modelled 00:00:00.348  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:52:47.425Z  |  warped 2026-12-14T23:52:48.182Z (+00:00:00.238)  |  5.0x  |  saved 0.238s  |  real 00:00:00.119  |  modelled 00:00:00.357  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:31:58.709Z  |  warped 2026-12-15T00:32:02.213Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.106  |  modelled 00:00:00.318  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:35:44.056Z  |  warped 2026-12-15T00:35:45.238Z (+00:00:00.502)  |  5.0x  |  saved 0.502s  |  real 00:00:00.252  |  modelled 00:00:00.754  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:48:11.501Z  |  warped 2026-12-15T00:48:13.942Z (+00:00:00.264)  |  5.0x  |  saved 0.264s  |  real 00:00:00.131  |  modelled 00:00:00.395  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:55:43.725Z  |  warped 2026-12-15T00:55:49.708Z (+00:00:00.325)  |  5.0x  |  saved 0.325s  |  real 00:00:00.161  |  modelled 00:00:00.486  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T06:12:26.670Z  |  warped 2026-12-15T06:12:37.988Z (+00:00:00.211)  |  5.0x  |  saved 0.211s  |  real 00:00:00.106  |  modelled 00:00:00.317  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:32:01.509Z  |  warped 2026-12-16T02:32:04.365Z (+00:00:00.296)  |  5.0x  |  saved 0.296s  |  real 00:00:00.149  |  modelled 00:00:00.445  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:36:47.087Z  |  warped 2026-12-16T02:36:47.837Z (+00:00:00.300)  |  5.0x  |  saved 0.300s  |  real 00:00:00.150  |  modelled 00:00:00.450  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T03:25:07.621Z  |  warped 2026-12-16T03:25:10.072Z (+00:00:00.310)  |  5.0x  |  saved 0.310s  |  real 00:00:00.155  |  modelled 00:00:00.465  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T04:04:03.171Z  |  warped 2026-12-16T04:04:21.848Z (+00:00:10.461)  |  5.0x  |  saved 10.461s  |  real 00:00:05.231  |  modelled 00:00:15.692  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

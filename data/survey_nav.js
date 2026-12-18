@@ -29,4 +29,4 @@ for (const f of files) {
   ].join(' | '));
 }
 
-// time: real 2026-12-11T07:27:44.922Z  |  warped 2026-12-11T07:27:46.464Z (+00:00:00.911)  |  5.0x  |  saved 0.911s  |  real 00:00:00.455  |  modelled 00:00:01.366  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.156Z  |  warped 2026-12-16T04:04:30.803Z (+00:00:16.432)  |  5.0x  |  saved 16.432s  |  real 00:00:08.216  |  modelled 00:00:24.648  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -8,7 +8,10 @@ app = Flask(__name__)
 CORS(app)
 
 # Configuration
-ROOT_DIR = r"F:\Users\User\airflow_migration_project"
+# Derived from this file (2026-12-17): the hardcoded F:\Users\User tree is the
+# old, read-only OS copy after the move, so /status read a stale ROOT_MAP.md
+# and infinity_memory.json from there.
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEMORY_FILE = os.path.join(ROOT_DIR, "infinity_memory", "infinity_memory.json")
 ROOT_MAP_FILE = os.path.join(ROOT_DIR, "ROOT_MAP.md")
 

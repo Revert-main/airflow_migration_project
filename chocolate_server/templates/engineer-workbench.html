@@ -617,6 +617,9 @@
     postJSON('/api/sara/forge',{template:'work-page',name:name}).then(function(j){
       $('buMsg').textContent=(j.ok?'created ':'blocked ')+(j.target||'')+
         (j.saved&&j.saved.error?' :: '+j.saved.error:'');
+      /* the page is a secondary page under /sara-page -- link it, never
+         replace the window (2026-12-14). */
+      if(j.ok&&j.route_hint){var a=document.createElement('a');a.href=j.route_hint;a.target='_blank';a.textContent=' | open page';$('buMsg').appendChild(a);}
     }).catch(function(e){$('buMsg').textContent='error: '+e.message;});};
 
   loadAmd().catch(function(e){$('amdMsg').textContent='error: '+e.message;});

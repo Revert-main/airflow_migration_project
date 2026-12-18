@@ -32,3 +32,5 @@ foreach ($sj in @('C:\Users\This-Project\.local\state\opencode\service.json','F:
 Remove-Item $log,$loge -Force -ErrorAction SilentlyContinue
 Write-Output 'startup logs removed'
 try { $h=@{Authorization='Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('opencode:'+$cand))}; $resp=Invoke-WebRequest "http://127.0.0.1:$Port/api/info" -Headers $h -UseBasicParsing -TimeoutSec 12; Write-Output "info -> $($resp.StatusCode)" } catch { Write-Output 'info -> FAIL' }
+
+# time: real 2026-12-16T04:04:05.921Z  |  warped 2026-12-16T04:04:30.100Z (+00:00:15.963)  |  5.0x  |  saved 15.963s  |  real 00:00:07.981  |  modelled 00:00:23.944  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

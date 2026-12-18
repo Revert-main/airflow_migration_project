@@ -12,12 +12,33 @@ from pathlib import Path
 # resolved against the process CWD, which never contained it - the schema
 # silently failed to load and the health DAG reported "All systems normal."
 # forever.
-_DEFAULT_SCHEMA = Path(__file__).resolve().parent.parent / "mep_proto" / "schemas" / "mep_schema.json"
+#
+# Under Nuitka --onefile (build_dll.py -> MigrationCore.exe) __file__ points
+# inside the temp extraction dir, which contains none of the project data --
+# measured: the exe died with FileNotFoundError for
+# ...\Temp\onefile_*\mep_proto\schemas\mep_schema.json. Measured on this box,
+# sys.executable there is the inner temp python.exe too, but sys.argv[0] and
+# the NUITKA_ONEFILE_DIRECTORY env var both name the outer exe's directory.
+# Those join the candidate list; the first path that actually exists wins,
+# and in source mode the first two candidates behave exactly as before.
+def _resolve_schema():
+    rel = Path("mep_proto") / "schemas" / "mep_schema.json"
+    here = Path(__file__).resolve().parent
+    candidates = [here.parent / rel, here / rel]
+    onefile_dir = os.environ.get("NUITKA_ONEFILE_DIRECTORY")
+    if onefile_dir:
+        candidates.append(Path(onefile_dir) / rel)
+    if sys.argv and sys.argv[0]:
+        candidates.append(Path(sys.argv[0]).resolve().parent / rel)
+    candidates.append(Path(sys.executable).resolve().parent / rel)
+    candidates.append(Path.cwd() / rel)
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return candidates[0]
 
-# The project root copy sits next to mep_proto/, so look one level up as a
-# fallback for when this module is imported from the project root.
-if not _DEFAULT_SCHEMA.exists():
-    _DEFAULT_SCHEMA = Path(__file__).resolve().parent / "mep_proto" / "schemas" / "mep_schema.json"
+
+_DEFAULT_SCHEMA = _resolve_schema()
 
 if hasattr(sys.stdout, "reconfigure"):
     # Windows console defaults to cp874, which cannot encode the emoji used in

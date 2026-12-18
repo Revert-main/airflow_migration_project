@@ -86,10 +86,16 @@ def _stamp(moment: dt.datetime) -> str:
 
 
 def _win(path: Path) -> str:
-    """A /mnt/c path spelled the way Windows addresses it."""
+    """A WSL path as a Windows exe sees it: /mnt/<drive>/... -> <drive>:\\...
+
+    Only /mnt/c/ used to be translated, so an /mnt/f/ argument reached pwsh.exe
+    unchanged and Windows resolved it as <cwd-drive>:\\mnt\\f\\... (measured
+    2026-12-18: probe_before.json written under F:\\mnt\\f\\ while Python read
+    F:\\Users\\...). Any drive is now handled.
+    """
     text = str(path)
-    if text.startswith("/mnt/c/"):
-        return "C:" + text[len("/mnt/c"):].replace("/", "\\")
+    if len(text) > 6 and text[:5] == "/mnt/" and text[6] == "/" and text[5].isalpha():
+        return text[5].upper() + ":" + text[6:].replace("/", "\\")
     return text
 
 
@@ -128,27 +134,74 @@ def _load_schedule() -> list[dict]:
 
 # The gateway put every route under /api and behind HTTP Basic on 2026-10-24
 # (measured: POST /session answers 405 because the SPA owns that path now,
-# /api/session answers 401 without credentials). The password is the one the
-# serve-guard generated on the Windows host; it is read here, never logged.
+# /api/session answers 401 without credentials). The password is read here,
+# never logged.
+#
+# Ordered by how likely each source is to be CURRENT, not by age of the file:
+#   - the managed service (`opencode serve --service`) writes port + a freshly
+#     generated password to its own registration JSON on every boot, and that is
+#     the credential the running gateway on 4096 actually accepts (measured
+#     2026-12-18: service.json -> HTTP 200, both guard .pw files -> 401);
+#   - the guard's .current/.pw copies are kept as fallbacks because other
+#     consumers on this box read them, but they only change when the guard
+#     restarts and go stale when the managed service does;
+#   - ProgramData is last and is usually unreadable here: it is ACL-locked to
+#     the installing owner, which is why this DAG used to fail outright.
+# Both shapes are understood: a plain-text .pw file, or a JSON file carrying
+# `password` (and, when present, a `url` whose port must match ours -- a
+# password for a different port is a 401, not an answer).
 GATEWAY_BASE = "http://127.0.0.1:4096/api"
 GATEWAY_USER = "opencode"
-GATEWAY_TOKEN_FILE = Path("/mnt/c/ProgramData/whatisthis/opencode-gateway.pw")
+GATEWAY_PORT = 4096
+GATEWAY_TOKEN_FILES = (
+    Path("/mnt/c/Users/This-Project/.local/state/opencode/service.json"),
+    Path("/mnt/f/Users/User/.local/state/opencode/service.json"),
+    Path("/mnt/f/Users/User/airflow_migration_project/data/opencode-gateway.current"),
+    Path("/mnt/f/Users/User/airflow_migration_project/data/opencode-gateway.pw"),
+    Path("/mnt/f/ProgramData/whatisthis/opencode-gateway.pw"),
+    Path("/mnt/c/ProgramData/whatisthis/opencode-gateway.pw"),
+)
+
+
+def _token_from(path: Path) -> str:
+    """The password held by one source file, or '' when it cannot be used."""
+    try:
+        raw = path.read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return ""
+    if not raw:
+        return ""
+    if raw[:1] in ("{", "["):
+        try:
+            doc = json.loads(raw)
+        except ValueError:
+            return ""
+        url = str(doc.get("url") or "")
+        if url and ":" in url:
+            try:
+                if int(url.rsplit(":", 1)[1]) != GATEWAY_PORT:
+                    return ""  # a password for some other port
+            except ValueError:
+                return ""
+        return str(doc.get("password") or "").strip()
+    return raw
 
 
 def _gateway_auth() -> str:
-    """The gateway password: env var first, then the serve-guard's file."""
+    """The gateway password: env var first, then the first source that works."""
     token = os.environ.get("OPENCODE_GATEWAY_TOKEN", "").strip()
     if token:
         return token
-    try:
-        token = GATEWAY_TOKEN_FILE.read_text(encoding="ascii").strip()
-    except OSError as exc:
-        raise RuntimeError(
-            f"gateway token missing: set OPENCODE_GATEWAY_TOKEN or make "
-            f"{GATEWAY_TOKEN_FILE} readable ({exc.strerror})") from None
-    if not token:
-        raise RuntimeError(f"gateway token missing: {GATEWAY_TOKEN_FILE} is empty")
-    return token
+    tried = []
+    for src in GATEWAY_TOKEN_FILES:
+        token = _token_from(src)
+        if token:
+            return token
+        tried.append(str(src))
+    raise RuntimeError(
+        "gateway token missing: no readable credential for "
+        f"{GATEWAY_BASE} (tried {', '.join(tried)}). Set OPENCODE_GATEWAY_TOKEN "
+        "or refresh data/opencode-gateway.current.")
 
 
 def _gateway_call(path: str, payload: dict | None = None, timeout: int = 30) -> dict:

@@ -15,4 +15,4 @@ for(const f of process.argv.slice(2)){
 }
 process.exit(bad?1:0);
 
-// time: real 2026-12-11T07:27:45.021Z  |  warped 2026-12-11T07:27:46.761Z (+00:00:01.109)  |  5.0x  |  saved 1.109s  |  real 00:00:00.554  |  modelled 00:00:01.663  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.518Z  |  warped 2026-12-16T04:04:31.890Z (+00:00:17.156)  |  5.0x  |  saved 17.156s  |  real 00:00:08.578  |  modelled 00:00:25.734  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

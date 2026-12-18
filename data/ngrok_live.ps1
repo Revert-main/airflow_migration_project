@@ -43,4 +43,4 @@ if (Test-Path $nt) {
         Select-Object -First 15 | ForEach-Object { '   {0}: {1}' -f $_.LineNumber, $_.Line.Trim() }
 }
 
-# time: real 2026-12-11T07:27:44.827Z  |  warped 2026-12-11T07:27:46.180Z (+00:00:00.722)  |  5.0x  |  saved 0.722s  |  real 00:00:00.360  |  modelled 00:00:01.082  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.008Z  |  warped 2026-12-16T04:04:30.362Z (+00:00:16.138)  |  5.0x  |  saved 16.138s  |  real 00:00:08.068  |  modelled 00:00:24.206  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

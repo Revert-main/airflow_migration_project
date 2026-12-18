@@ -28,7 +28,16 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit'
 .panel.on{display:block}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:6px;margin-bottom:14px;overflow:hidden}
 .card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);display:flex;gap:8px;align-items:center}
-.card h2 .right{margin-left:auto;font-weight:400;letter-spacing:0;text-transform:none}
+/* Heading dressing: an icon in front, the label painted with a two-tone
+   gradient (green → blue), and a drop-shadow that follows the glyphs. The
+   gradient lives on the inner .hl span because the h2 itself keeps the bar
+   background — background-clip:text on the bar would erase the bar. */
+.card h2 .ic{font-size:14px;line-height:1;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
+.card h2 .hl{background:linear-gradient(95deg,#4ec9b0 0%,#9cdcfe 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:600;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
+.card h2 .right{margin-left:auto;font-weight:400;letter-spacing:0;text-transform:none;color:var(--dim);-webkit-text-fill-color:var(--dim)}
+.tab .ti{margin-right:6px}
+#toolbar .title .ic{font-size:15px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
+#toolbar .title .hl{background:linear-gradient(95deg,#4ec9b0 0%,#9cdcfe 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:700;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
 .card .body{padding:14px}
 .meta{display:grid;grid-template-columns:170px 1fr;gap:7px 12px;font-size:13px}
 .meta b{color:var(--dim);font-weight:400}
@@ -61,7 +70,7 @@ textarea{background:var(--side);color:var(--text);border:1px solid var(--border)
 <link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
 <div id="toolbar">
-  <div class="title">OPS <span>servers · gs · run · skills</span></div>
+  <div class="title"><span class="ic">🛠️</span><span class="hl">OPS</span> <span>servers · gs · run · assistant · skills</span></div>
   <a class="btn" href="/guide">guide</a>
   <button class="btn" onclick="location.href='/hub'">hub</button>
   <button class="btn" onclick="location.href='/console'">console</button>
@@ -69,31 +78,55 @@ textarea{background:var(--side);color:var(--text);border:1px solid var(--border)
   <div id="status">…</div>
 </div>
 <div id="tabs">
-  <button class="tab on" data-p="servers">Servers</button>
-  <button class="tab" data-p="gs">GS</button>
-  <button class="tab" data-p="run">Run PS1 + JS</button>
-  <button class="tab" data-p="ms">MS</button>
-  <button class="tab" data-p="skills">Skills</button>
-  <button class="tab" data-p="mail">Mail gateway</button>
+  <button class="tab on" data-p="monitor"><span class="ti">📊</span>Monitor</button>
+  <button class="tab" data-p="services"><span class="ti">🧩</span>Services</button>
+  <button class="tab" data-p="control"><span class="ti">🎛️</span>Control</button>
+  <button class="tab" data-p="execute"><span class="ti">⚡</span>Execute</button>
+  <button class="tab" data-p="extend"><span class="ti">🧠</span>Extend</button>
 </div>
 <div class="wrap">
 
-  <!-- ===== SERVERS ===== -->
-  <section class="panel on" id="p-servers">
+  <!-- ===== MONITOR: read-only health — status, storage, doctor, live numbers ===== -->
+  <section class="panel on" id="p-monitor">
     <div class="card">
-      <h2>Service status <span class="right" id="svMeta"></span></h2>
+      <h2><span class="ic">📡</span><span class="hl">Service status</span> <span class="right" id="svMeta"></span></h2>
       <div class="body">
         <div id="svList"><span class="empty">…</span></div>
       </div>
     </div>
     <div class="card">
-      <h2>Drives + counts <span class="right" id="svDrivesMeta"></span></h2>
+      <h2><span class="ic">💾</span><span class="hl">Drives + counts</span> <span class="right" id="svDrivesMeta"></span></h2>
       <div class="body">
         <div id="svDrives" class="meta">…</div>
       </div>
     </div>
     <div class="card">
-      <h2>Restart server</h2>
+      <h2><span class="ic">🩺</span><span class="hl">Sara doctor</span> <span class="right" id="asDoctorMeta"></span></h2>
+      <div class="body">
+        <div id="asDoctor" class="meta">…</div>
+        <div id="asDoctorFails" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="ic">📊</span><span class="hl">Assistant values — live numbers</span> <span class="right" id="asValuesMeta"></span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <button class="btn" onclick="loadAssistant()">reload</button>
+          <a class="btn" href="/assistant">open /assistant</a>
+          <a class="btn" href="/assistant/sara">sara workbench</a>
+          <a class="btn" href="/assistant/opencode">opencode</a>
+          <a class="btn" href="http://127.0.0.1:8788/assistant" target="_blank" rel="noopener">assistant :8788</a>
+        </div>
+        <div id="asValues" class="meta" style="margin-top:10px">…</div>
+        <div id="asModels" class="meta" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTROL: things that change state — restart, pipelines, systems ===== -->
+  <section class="panel" id="p-control">
+    <div class="card">
+      <h2><span class="ic">🔄</span><span class="hl">Restart server</span></h2>
       <div class="body">
         <div class="row" style="margin-top:0">
           <button class="btn warn" onclick="restartServer()">restart main server</button>
@@ -102,12 +135,8 @@ textarea{background:var(--side);color:var(--text);border:1px solid var(--border)
         <div id="svRestart" class="empty" style="margin-top:8px">never restarted this session</div>
       </div>
     </div>
-  </section>
-
-  <!-- ===== GS ===== -->
-  <section class="panel" id="p-gs">
     <div class="card">
-      <h2>GS pipeline <span class="right" id="gsClock"></span></h2>
+      <h2><span class="ic">🚀</span><span class="hl">GS pipeline</span> <span class="right" id="gsClock"></span></h2>
       <div class="body">
         <div id="gsInfo" class="meta">…</div>
         <div class="row">
@@ -121,40 +150,11 @@ textarea{background:var(--side);color:var(--text);border:1px solid var(--border)
       </div>
     </div>
     <div class="card">
-      <h2>Pipeline log tail</h2>
+      <h2><span class="ic">📜</span><span class="hl">Pipeline log tail</span></h2>
       <div class="body" style="padding:0"><div id="gsTerm" class="term">…</div></div>
     </div>
-  </section>
-
-  <!-- ===== RUN ===== -->
-  <section class="panel" id="p-run">
     <div class="card">
-      <h2>Run PowerShell <span class="right" id="psShell"></span></h2>
-      <div class="body">
-        <div class="row" style="margin-top:0">
-          <input type="text" id="psCmd" placeholder="Get-Date; hostname" onkeydown="if(event.key==='Enter')runPs()">
-          <button class="btn green" onclick="runPs()">run ps1</button>
-        </div>
-        <div class="row" id="psSaved"></div>
-        <div id="psOut" class="term" style="margin-top:10px">no run yet</div>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Run Node JS <span class="right">node 18 · 0.5–8 s</span></h2>
-      <div class="body">
-        <div class="row" style="margin-top:0">
-          <input type="text" id="jsCmd" placeholder="console.log(process.version)" onkeydown="if(event.key==='Enter')runJs()">
-          <button class="btn green" onclick="runJs()">run js</button>
-        </div>
-        <div id="jsOut" class="term" style="margin-top:10px">no run yet</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== MS ===== -->
-  <section class="panel" id="p-ms">
-    <div class="card">
-      <h2>MS :8022 <span class="right" id="msMeta"></span></h2>
+      <h2><span class="ic">🛰️</span><span class="hl">MS :8022</span> <span class="right" id="msMeta"></span></h2>
       <div class="body">
         <div id="msInfo" class="meta">…</div>
         <div class="row" id="msModes"></div>
@@ -162,7 +162,7 @@ textarea{background:var(--side);color:var(--text);border:1px solid var(--border)
       </div>
     </div>
     <div class="card">
-      <h2>System log <span class="right" id="msLogName"></span></h2>
+      <h2><span class="ic">📋</span><span class="hl">System log</span> <span class="right" id="msLogName"></span></h2>
       <div class="body">
         <div class="row" style="margin-top:0">
           <button class="btn" onclick="msLogs('chocolate')">logs chocolate</button>
@@ -176,10 +176,37 @@ textarea{background:var(--side);color:var(--text);border:1px solid var(--border)
     </div>
   </section>
 
-  <!-- ===== SKILLS ===== -->
-  <section class="panel" id="p-skills">
+  <!-- ===== EXECUTE: run code on the box ===== -->
+  <section class="panel" id="p-execute">
     <div class="card">
-      <h2>Gemini skills <span class="right" id="skMeta"></span></h2>
+      <h2><span class="ic">🖥️</span><span class="hl">Run PowerShell</span> <span class="right" id="psShell"></span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <input type="text" id="psCmd" placeholder="Get-Date; hostname" onkeydown="if(event.key==='Enter')runPs()">
+          <button class="btn green" onclick="runPs()">run ps1</button>
+        </div>
+        <div class="row" id="psSaved"></div>
+        <div id="psOut" class="term" style="margin-top:10px">no run yet</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="ic">📦</span><span class="hl">Run Node JS</span> <span class="right">node 18 · 0.5–8 s</span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <input type="text" id="jsCmd" placeholder="console.log(process.version)" onkeydown="if(event.key==='Enter')runJs()">
+          <button class="btn green" onclick="runJs()">run js</button>
+        </div>
+        <div id="jsOut" class="term" style="margin-top:10px">no run yet</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MS cards live in the CONTROL section above -->
+
+  <!-- ===== EXTEND: skills that widen what the agents can do ===== -->
+  <section class="panel" id="p-extend">
+    <div class="card">
+      <h2><span class="ic">🧠</span><span class="hl">Gemini skills</span> <span class="right" id="skMeta"></span></h2>
       <div class="body">
         <div class="row" style="margin-top:0">
           <button class="btn" onclick="loadSkills()">reload</button>
@@ -191,10 +218,16 @@ textarea{background:var(--side);color:var(--text);border:1px solid var(--border)
     </div>
   </section>
 
-  <!-- ===== MAIL ===== -->
-  <section class="panel" id="p-mail">
+  <!-- ===== SERVICES: long-running endpoints and their files ===== -->
+  <section class="panel" id="p-services">
     <div class="card">
-      <h2>Mail gateway <span class="right" id="gwMeta"></span></h2>
+      <h2><span class="ic">🔌</span><span class="hl">Assistant services — live ports</span> <span class="right" id="asMeta"></span></h2>
+      <div class="body">
+        <div id="asList"><span class="empty">…</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="ic">📮</span><span class="hl">Mail gateway</span> <span class="right" id="gwMeta"></span></h2>
       <div class="body">
         <div id="gwInfo" class="meta">…</div>
         <div class="row">
@@ -204,12 +237,14 @@ textarea{background:var(--side);color:var(--text);border:1px solid var(--border)
       </div>
     </div>
     <div class="card">
-      <h2>Storage paths <span class="right" id="chMeta"></span></h2>
+      <h2><span class="ic">🗄️</span><span class="hl">Storage paths</span> <span class="right" id="chMeta"></span></h2>
       <div class="body">
         <div id="chInfo" class="meta">…</div>
       </div>
     </div>
   </section>
+
+  <!-- Mail gateway + storage paths live in the SERVICES section above -->
 
 </div>
 <script>
@@ -412,6 +447,61 @@ async function syncSkills(){
   }catch(e){ $('skMsg').textContent = 'error: ' + e.message; }
 }
 
+/* ---------- ASSISTANT ---------- */
+const AS_PORTS = [80, 8788, 8022, 5000, 4096, 8192, 8097, 8000];
+async function loadAssistant(){
+  try{
+    const d = await get('/api/ipmap');
+    const known = (d.ports && d.ports.known) || [];
+    const rows = known.filter(k => AS_PORTS.includes(k.port));
+    $('asMeta').textContent = rows.length + ' services · scanned ' + String((d.ports && d.ports.scanned_at) || '').slice(11, 19);
+    $('asList').innerHTML = rows.length ? rows.map(k =>
+      '<div class="res" style="display:flex;gap:8px;align-items:center"><span class="dot ' + (k.listening ? 'up' : 'down') + '"></span>' +
+      '<b style="font-size:13px;flex:1">' + esc(k.service) + ' <span class="dim">:' + k.port + '</span></b>' +
+      '<span class="dim" style="font-size:11px">' + esc(k.addr || '') + (k.pid ? ' · pid ' + k.pid : '') + ' · ' + esc(k.process || '') + ' · http ' + esc(k.http || '-') + '</span>' +
+      (k.page ? '<a class="btn" href="' + esc(k.page) + '">open</a>' : '') + '</div>').join('')
+      : '<span class="empty">no assistant services in port scan</span>';
+  }catch(e){ $('asList').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+  try{
+    const d = await get('/api/sara/doctor');
+    const meas = (d.targets && d.targets.measured) || {};
+    $('asDoctorMeta').textContent = (d.ok ? 'ok' : 'FAIL') + ' · ' + d.passed + '/' + d.total + ' · ' + String(d.at || '').slice(11, 19);
+    $('asDoctor').innerHTML = [
+      ['doctor', d.ok, d.passed + '/' + d.total + ' checks'],
+      ['knowledge files', true, String(meas.knowledgeFiles || 0)],
+      ['systems', true, String(meas.systems || 0)],
+      ['hub groups / cards', true, (meas.groups || 0) + ' / ' + (meas.cards || 0)],
+      ['online sources', true, String(meas.onlineSources || 0)]
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="' + cls(r[1]) + '">' + esc(r[2]) + '</span>').join('');
+    const fails = (d.checks || []).filter(c => !c.ok);
+    $('asDoctorFails').innerHTML = fails.length
+      ? '<div class="empty"><span class="bad">failed:</span> ' + fails.map(c => esc(c.name)).join(' · ') + '</div>'
+      : '<div class="empty"><span class="ok">all checks pass</span></div>';
+  }catch(e){ $('asDoctor').innerHTML = '<b>error</b><span class="bad">' + esc(e.message) + '</span>'; $('asDoctorFails').innerHTML = ''; }
+  try{
+    const d = await get('/api/sara/values?sources=assistant,duo');
+    const vals = d.values || {};
+    $('asValuesMeta').textContent = 'at ' + String(d.at || '').slice(11, 19);
+    const flat = [];
+    Object.keys(vals).forEach(src => {
+      const o = vals[src] || {};
+      Object.keys(o).forEach(k => {
+        const v = o[k];
+        flat.push([src + '.' + k, (v && typeof v === 'object') ? JSON.stringify(v).slice(0, 90) : String(v == null ? '-' : v)]);
+      });
+    });
+    $('asValues').innerHTML = flat.length
+      ? flat.slice(0, 40).map(r => '<b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span>').join('')
+      : '<span class="empty">no values</span>';
+  }catch(e){ $('asValues').innerHTML = '<b>error</b><span class="bad">' + esc(e.message) + '</span>'; }
+  try{
+    const m = await get('/api/whatisthis/models');
+    const names = (m.models || []).map(x => typeof x === 'string' ? x : (x.id || x.name || JSON.stringify(x)));
+    $('asModels').innerHTML = '<b>models</b><span>' + (m.models ? m.models.length : 0) + ' · default ' + esc(m.default || '-') + '</span>' +
+      (names.length ? '<b>model ids</b><span>' + esc(names.slice(0, 12).join(' · ')) + (names.length > 12 ? ' · …' : '') + '</span>' : '');
+  }catch(e){ $('asModels').innerHTML = '<b>models</b><span class="bad">' + esc(e.message) + '</span>'; }
+}
+
 /* ---------- MAIL ---------- */
 async function loadMail(){
   try{
@@ -439,7 +529,7 @@ async function loadMail(){
 }
 
 function refreshAll(){
-  loadServers(); loadGs(); loadMs(); loadSkills(); loadMail();
+  loadServers(); loadGs(); loadMs(); loadSkills(); loadAssistant(); loadMail();
 }
 loadPsSaved();
 refreshAll();

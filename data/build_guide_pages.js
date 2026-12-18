@@ -549,4 +549,4 @@ written.push('guide.html ' + indexHtml.length);
 console.log(written.join('\n'));
 console.log('GUIDE_BUILD_OK chapters=' + CHAPTERS.length);
 
-// time: real 2026-12-11T07:27:44.687Z  |  warped 2026-12-11T07:27:45.758Z (+00:00:00.440)  |  5.0x  |  saved 0.440s  |  real 00:00:00.220  |  modelled 00:00:00.660  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.502Z  |  warped 2026-12-16T04:04:25.843Z (+00:00:13.125)  |  5.0x  |  saved 13.125s  |  real 00:00:06.562  |  modelled 00:00:19.687  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -22,4 +22,4 @@ try {
   ($out | Out-String).Substring(0, [Math]::Min(600, ($out | Out-String).Length))
 } catch { 'RUN ERR: ' + $_.Exception.Message }
 
-# time: real 2026-12-11T07:27:44.963Z  |  warped 2026-12-11T07:27:46.588Z (+00:00:00.994)  |  5.0x  |  saved 0.994s  |  real 00:00:00.496  |  modelled 00:00:01.490  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.384Z  |  warped 2026-12-16T04:04:31.490Z (+00:00:16.890)  |  5.0x  |  saved 16.890s  |  real 00:00:08.444  |  modelled 00:00:25.334  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

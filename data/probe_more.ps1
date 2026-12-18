@@ -56,4 +56,4 @@ foreach ($p in @(22, 445, 8000, 8080, 8088, 8096, 4097, 4098, 4099, 8009, 8181, 
     } else { '   :{0,-6} DOWN' -f $p }
 }
 
-# time: real 2026-12-11T07:27:44.856Z  |  warped 2026-12-11T07:27:46.266Z (+00:00:00.779)  |  5.0x  |  saved 0.779s  |  real 00:00:00.389  |  modelled 00:00:01.168  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.064Z  |  warped 2026-12-16T04:04:30.527Z (+00:00:16.247)  |  5.0x  |  saved 16.247s  |  real 00:00:08.124  |  modelled 00:00:24.371  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

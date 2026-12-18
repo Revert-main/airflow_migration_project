@@ -25,16 +25,18 @@
   --user:#12203a !important;
 }
 
-/* ---- flat backdrop on the root element, behind every page ----
-   The aurora (three radial gradients + a vertical ramp, background-attachment:
-   fixed) was removed 2026-12-11 along with the theme switcher: the owner asked
-   for a flat background with the motion coming from portal-fx.js instead.
+/* ---- backdrop on the root element, behind every page ----
+   2026-12-16: the owner asked for a pretty background and for the lineart
+   (wave field + infinity ribbon) to go away. The lineart is now disabled in
+   lineart.js/lineart.css; the colour comes back from the aurora that
+   responsive.css carries (it loads AFTER this file, so its background-image
+   wins once the !important kill-switch below is gone): three radial glows in
+   the same palette, drifting slowly, under the portal-fx constellation.
+   background-color stays as the base under the glows.
    body stays transparent so the fx canvas (z-index:-1) paints between this
    colour and the page content -- an opaque body background would cover it. */
 html{
   background-color:#07090f !important;
-  background-image:none !important;
-  background-attachment:scroll !important;
   color-scheme:dark;
 }
 body{

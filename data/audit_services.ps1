@@ -26,4 +26,4 @@ try {
   Write-Host ('tokenlistERR=' + $_.Exception.Message)
 }
 
-# time: real 2026-12-11T07:27:44.675Z  |  warped 2026-12-11T07:27:45.724Z (+00:00:00.418)  |  5.0x  |  saved 0.418s  |  real 00:00:00.208  |  modelled 00:00:00.626  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:04.488Z  |  warped 2026-12-16T04:04:25.800Z (+00:00:13.096)  |  5.0x  |  saved 13.096s  |  real 00:00:06.548  |  modelled 00:00:19.644  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

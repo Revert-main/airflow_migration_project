@@ -1,0 +1,90 @@
+/* ===========================================================================
+ * tokens.css -- portable design tokens, measured from /assistant on THIS box
+ * (2026-12-16).
+ *
+ * Sources of truth (do not invent values; copy them from here):
+ *   - D:\part2\thiscode_agent\web_ui\index.html  :root block (base palette)
+ *   - pages/assistant-skin.css  LAYER 1 pro tokens (ink/dim/z chrome)
+ *   - chocolate_server/whatisthis/assistant_shell_boot.html  --wt-* shell sizes
+ *
+ * Portable by design: no build step, no dependencies, plain CSS custom
+ * properties. Copy this folder anywhere and it runs unchanged on Windows and
+ * Ubuntu -- browser, Electron, Tauri, or a plain file:// open.
+ *
+ * Naming: every token carries the --wt- prefix so it cannot collide with a
+ * host app's own variables. The /assistant page uses the legacy names
+ * (--bg, --txt, --blue ...); the mapping table lives in README.md.
+ * =========================================================================== */
+
+:root {
+  /* ---- surfaces ---------------------------------------------------------- */
+  --wt-bg: #04060d;                      /* page background                 */
+  --wt-panel: rgba(11, 17, 34, .70);     /* translucent panel               */
+  --wt-panel-solid: #0b1120;             /* panels over popups (opaque)     */
+  --wt-panel2: rgba(15, 24, 48, .70);    /* raised control surface          */
+  --wt-side: rgba(8, 13, 26, .70);       /* sidebar / chrome                */
+  --wt-line: rgba(39, 55, 92, .72);      /* border, default                 */
+  --wt-line-soft: rgba(126, 160, 210, .22); /* border, hairline (pro layer) */
+
+  /* ---- ink --------------------------------------------------------------- */
+  --wt-txt: #dce8ff;                     /* body text                       */
+  --wt-ink: #e6edf7;                     /* headings over dark (pro layer)  */
+  --wt-dim: #a9bad4;                     /* secondary text (pro layer)      */
+  --wt-heading: #d8c3a5;                 /* one shared title colour         */
+
+  /* ---- accents / status -------------------------------------------------- */
+  --wt-blue: #35a8ff;                    /* primary accent, links, focus    */
+  --wt-accent: #5b8cff;                  /* accent on dark surfaces          */
+  --wt-green: #3ff5a7;                   /* status ok                       */
+  --wt-red: #ff5f6d;                     /* status bad                      */
+  --wt-amber: #ffd23f;                   /* warning                         */
+  --wt-cyan: #3ef2e2;
+  --wt-pink: #ff4f9b;
+  --wt-here: #3ff5a7;                    /* "this machine / live" dot       */
+
+  /* ---- elevation --------------------------------------------------------- */
+  --wt-frame-shadow: 0 10px 28px rgba(0, 0, 0, .28), 0 2px 8px rgba(0, 0, 0, .18);
+  --wt-btn-shadow: 0 4px 14px rgba(0, 0, 0, .22);
+  --wt-btn-shadow-hover: 0 8px 22px rgba(53, 168, 255, .18), 0 4px 14px rgba(0, 0, 0, .28);
+  --wt-popup-shadow: 0 18px 50px rgba(0, 0, 0, .5);
+
+  /* ---- shell sizes (measured on /assistant) ------------------------------ */
+  --wt-sb-w: 212px;                      /* sidebar width                   */
+  --wt-bar-h: 41px;                      /* standard page bar height        */
+  --wt-drawer-w: min(440px, 92vw);       /* slide-over drawer width         */
+  --wt-modal-w: min(560px, 94vw);        /* modal box width                 */
+  --wt-radius: 10px;                     /* panel / card radius             */
+  --wt-radius-sm: 6px;                   /* button / chip radius            */
+  --wt-radius-pill: 999px;               /* pills, toggles                  */
+  --wt-gap: 18px;                        /* outer gap between bands         */
+  --wt-pad-outer: 16px;                  /* page padding                    */
+  --wt-pad-inner: 12px;                  /* card padding                    */
+  --wt-hit: 28px;                        /* minimum control height          */
+
+  /* ---- z-index scale (one order, never re-invent) ------------------------ */
+  --wt-z-header: 200;                    /* sticky page chrome              */
+  --wt-z-scrim: 290;                     /* mobile sidebar scrim            */
+  --wt-z-sidebar: 300;                   /* off-canvas sidebar              */
+  --wt-z-drawer-bd: 990;                 /* drawer backdrop                 */
+  --wt-z-drawer: 1000;                   /* right slide-over                */
+  --wt-z-modal-bd: 1010;                 /* modal backdrop                  */
+  --wt-z-modal: 1020;                    /* modal layer (+ palette/welcome) */
+  --wt-z-toast: 1030;                    /* toast stack                     */
+  --wt-z-chip: 9000;                     /* floating status chip            */
+  --wt-z-term: 9200;                     /* terminal panel                  */
+  --wt-z-term-toggle: 9400;
+  --wt-z-palette: 9600;                  /* command palette                 */
+  --wt-z-welcome: 10000;                 /* welcome dialog                  */
+  --wt-z-popup: 12000;                   /* tools/options popup (topmost)   */
+
+  /* ---- type -------------------------------------------------------------- */
+  --wt-font: 'JBMono', 'Kanit', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --wt-fs-h: 16px;                       /* page title                      */
+  --wt-fs-body: 14px;                    /* body                            */
+  --wt-fs-sm: 12.5px;                    /* controls, table cells           */
+  --wt-fs-xs: 11px;                      /* hints, urls                     */
+
+  /* ---- motion ------------------------------------------------------------ */
+  --wt-dur: .22s;                        /* slide / fade duration           */
+  --wt-ease: ease;
+}

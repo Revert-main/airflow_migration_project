@@ -217,4 +217,4 @@ ok('the prototype comes before the plan', s.STAGE_INDEX.storyboard < s.STAGE_IND
     process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-12-11T07:27:44.921Z  |  warped 2026-12-11T07:27:46.460Z (+00:00:00.908)  |  5.0x  |  saved 0.908s  |  real 00:00:00.454  |  modelled 00:00:01.362  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.154Z  |  warped 2026-12-16T04:04:30.799Z (+00:00:16.429)  |  5.0x  |  saved 16.429s  |  real 00:00:08.214  |  modelled 00:00:24.643  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

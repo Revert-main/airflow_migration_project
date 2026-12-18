@@ -48,4 +48,4 @@ const URL = process.argv[2] || 'http://127.0.0.1/assistant';
     await b.close();
 })().catch(e => { console.error('probe failed: ' + e.message); process.exit(2); });
 
-// time: real 2026-12-11T07:27:45.076Z  |  warped 2026-12-11T07:27:46.927Z (+00:00:01.220)  |  5.0x  |  saved 1.220s  |  real 00:00:00.609  |  modelled 00:00:01.829  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.615Z  |  warped 2026-12-16T04:04:32.181Z (+00:00:17.350)  |  5.0x  |  saved 17.350s  |  real 00:00:08.675  |  modelled 00:00:26.025  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

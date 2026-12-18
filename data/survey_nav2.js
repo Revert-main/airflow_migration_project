@@ -27,4 +27,4 @@ for (const f of ['visit.html', 'whatisthis.html']) {
   lines.forEach((l, i) => { if (/(\/hub|id="bar"|<nav|class="right")/.test(l)) console.log((i + 1) + ': ' + l.trim().slice(0, 130)); });
 }
 
-// time: real 2026-12-11T07:27:44.923Z  |  warped 2026-12-11T07:27:46.466Z (+00:00:00.912)  |  5.0x  |  saved 0.912s  |  real 00:00:00.456  |  modelled 00:00:01.368  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.157Z  |  warped 2026-12-16T04:04:30.806Z (+00:00:16.434)  |  5.0x  |  saved 16.434s  |  real 00:00:08.217  |  modelled 00:00:24.651  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -40,4 +40,4 @@ for l in lines[:2]:
 print("--- stderr ---")
 print(err.decode("utf-8", "replace")[:900])
 
-# time: real 2026-12-11T07:27:44.742Z  |  warped 2026-12-11T07:27:45.925Z (+00:00:00.552)  |  5.0x  |  saved 0.552s  |  real 00:00:00.275  |  modelled 00:00:00.827  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.380Z  |  warped 2026-12-16T04:04:28.475Z (+00:00:14.879)  |  5.0x  |  saved 14.879s  |  real 00:00:07.440  |  modelled 00:00:22.319  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

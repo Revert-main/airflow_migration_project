@@ -120,4 +120,4 @@ const skip = out.filter(x => x[1].startsWith('SKIP')).length;
 const bad = out.filter(x => !x[1].startsWith('OK') && !x[1].startsWith('SKIP')).length;
 console.log('DONE ok=' + ok + ' skip=' + skip + ' problem=' + bad);
 
-// time: real 2026-12-11T07:27:44.656Z  |  warped 2026-12-11T07:27:45.666Z (+00:00:00.379)  |  5.0x  |  saved 0.379s  |  real 00:00:00.189  |  modelled 00:00:00.568  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.450Z  |  warped 2026-12-16T04:04:25.687Z (+00:00:13.021)  |  5.0x  |  saved 13.021s  |  real 00:00:06.510  |  modelled 00:00:19.531  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

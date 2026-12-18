@@ -81,4 +81,4 @@ try {
     'plugin failed: ' + $_.Exception.Message
 }
 
-# time: real 2026-12-11T07:27:44.873Z  |  warped 2026-12-11T07:27:46.317Z (+00:00:00.813)  |  5.0x  |  saved 0.813s  |  real 00:00:00.406  |  modelled 00:00:01.219  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.094Z  |  warped 2026-12-16T04:04:30.617Z (+00:00:16.307)  |  5.0x  |  saved 16.307s  |  real 00:00:08.154  |  modelled 00:00:24.461  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

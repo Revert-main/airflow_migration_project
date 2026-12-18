@@ -26,9 +26,16 @@ PROJECT = Path("/mnt/f/Users/User/airflow_migration_project")  # live root: F: d
 LOGDIR = PROJECT / "logs"
 REPORT = LOGDIR / "auto_supervisor.json"
 SHIFT_URL = "http://127.0.0.1:80/api/truth/note"
-PWSH = ("/mnt/f/Program Files/PowerShell/7/pwsh.exe"
-        if Path("/mnt/f/Program Files/PowerShell/7/pwsh.exe").exists()
-        else "/mnt/c/Program Files/PowerShell/7/pwsh.exe")  # F: first since the 2026-12-11 machine switch
+# Plain constant, resolved at import but with NO exists() check and NO C:
+# fallback (2026-12-15). The old conditional ran Path.exists() while the 9p
+# /mnt/f mount was stalled during the RAM storm, got False, and the imported
+# module kept "/mnt/c/Program Files/PowerShell/7/pwsh.exe" for the rest of its
+# life: every start_all then died with ENOENT on /mnt/c (ledger entries every
+# 5 minutes until 14:31). C: has had no pwsh since the 2026-12-11 machine
+# switch, so the fallback turned a transient mount stall into a path that
+# never exists. PROJECT above already assumes /mnt/f, so this does too; if the
+# mount is stalled the call fails naming the real file instead of a wrong one.
+PWSH = "/mnt/f/Program Files/PowerShell/7/pwsh.exe"
 
 
 def _now() -> str:

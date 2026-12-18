@@ -3,7 +3,7 @@
   "category": "Upskill Program",
   "slug": "upskill",
   "dag_id": "showcase_upskill_program",
-  "generated_at": "2026-12-11T02:02:05+00:00",
+  "generated_at": "2026-12-16T02:03:35+00:00",
   "verdict": "ok",
   "step_model": {
     "steps": [

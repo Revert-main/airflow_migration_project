@@ -98,4 +98,4 @@ async function main() {
 
 main().catch(e => { console.error('probe failed: ' + e.message); process.exit(1); });
 
-// time: real 2026-12-11T07:27:44.605Z  |  warped 2026-12-11T07:27:45.514Z (+00:00:00.278)  |  5.0x  |  saved 0.278s  |  real 00:00:00.138  |  modelled 00:00:00.416  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:03.890Z  |  warped 2026-12-16T04:04:24.007Z (+00:00:11.901)  |  5.0x  |  saved 11.901s  |  real 00:00:05.950  |  modelled 00:00:17.851  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

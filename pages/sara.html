@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sara Modal - assistant / web / code / tools</title>
+<title>Sara - unified workbench: ask / resume / mode / flow / code / files</title>
 <style>
 :root{color-scheme:dark;--bg:#0e1116;--panel:#171c24;--line:#2a3240;--ink:#e6edf5;--dim:#93a1b3;--ok:#3fb950;--bad:#f85149;--accent:#58a6ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:12px/1.45 system-ui,"Segoe UI",sans-serif}
@@ -30,18 +30,145 @@ details{border:1px solid var(--line);border-radius:7px;background:var(--panel);p
 details>summary{cursor:pointer;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
 details[open]>summary{margin-bottom:6px}
 body.embed{background:transparent}body.embed header{display:none}
+
+/* --- tool-function redesign (2026-12-12): rail + tab panels + tool cards + palette + activity --- */
+.grid{grid-template-columns:46px minmax(0,1fr)}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.rail{display:flex;flex-direction:column;gap:6px;position:sticky;top:6px;align-self:start}
+.rail button{padding:7px 2px;font-size:10px;letter-spacing:.02em;border-radius:6px;background:var(--panel);color:var(--dim)}
+.rail button.on{color:var(--ink);border-color:var(--accent);background:#131c28}
+@media(max-width:820px){.rail{flex-direction:row;position:static}}
+.panels{min-width:0}
+.panels>section{display:none}
+.panels>section.on{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px}
+.card{border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:7px 8px;display:flex;flex-direction:column;gap:4px}
+.card h3{margin:0;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--dim)}
+.card .cd{font-size:10px;color:var(--dim);min-height:26px}
+.card .cr{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.state{font-size:10px;border:1px solid var(--line);border-radius:99px;padding:0 6px;color:var(--dim);white-space:nowrap}
+.state.ok{color:var(--ok);border-color:#2ea04355}
+.state.fail{color:var(--bad);border-color:#f8514955}
+.state.run{color:var(--accent);border-color:#58a6ff55}
+.gtitle{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 4px;border-bottom:1px dashed var(--line);padding-bottom:2px}
+#gtitleFirst{margin-top:0}
+#toolActivity{margin-top:9px;border-top:1px solid var(--line);padding-top:6px;max-height:190px;overflow:auto;font-size:11px}
+#toolActivity .ahead{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.act{display:flex;gap:6px;padding:3px 0;border-bottom:1px solid #2a324055;cursor:pointer;align-items:baseline}
+.act .t{color:var(--dim);min-width:70px;flex:0 0 auto}
+.act .m{min-width:52px;flex:0 0 auto;font-size:10px}
+.act .d{color:var(--dim);opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.act .full{white-space:pre-wrap;overflow-wrap:anywhere}
+#palette{position:fixed;inset:0;background:#0009;z-index:10001;display:none;align-items:flex-start;justify-content:center;padding-top:12vh}
+#palette.on{display:flex}
+#palette .box{width:min(92vw,520px);background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 14px 50px #000a;overflow:hidden}
+#palette input{width:100%;border:0;border-radius:0;padding:10px 12px;background:transparent;outline:none;color:var(--ink)}
+#palette ul{list-style:none;margin:0;padding:4px;max-height:46vh;overflow:auto}
+#palette li{padding:6px 9px;border-radius:5px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-size:12px}
+#palette li.sel{background:#1f6feb33;outline:1px solid #1f6feb66}
+#palette li .k{color:var(--dim);font-size:10px;flex:0 0 auto}
+#palette .foot{font-size:10px;color:var(--dim);padding:5px 10px;border-top:1px solid var(--line)}
+.srcRow{display:none;gap:6px;margin-top:6px;align-items:center}
+.srcRow.on{display:flex}
+#regChip{border-color:#2ea04355;color:var(--ok)}
+/* the chip lives OUTSIDE <header> because embed mode hides the header; this
+   row keeps it visible in both modes and replaces the floating strip. */
+.chiprow{display:flex;justify-content:flex-end;margin:-2px 0 6px}
+
+/* --- merged pages (2026-12-16): live phase bar + mini lists + file browser ---
+   /sara now carries resume / mode / flow / code / files, so the old pages can
+   redirect here without losing their surface. */
+.phases{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#12161d;margin:6px 0 0}
+.phases:empty{display:none}
+.ph{display:flex;gap:7px;align-items:baseline;font-size:11.5px;color:var(--dim)}
+.ph i{width:7px;height:7px;border-radius:50%;background:var(--line);display:inline-block;flex:0 0 auto;align-self:center}
+.ph b{color:var(--ink);font-weight:600;min-width:96px}
+.ph .pd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px}
+.ph.run i{background:var(--accent);animation:pulse 1s infinite alternate}
+.ph.ok i{background:var(--ok)}.ph.ok b{color:var(--ok)}
+.ph.fail i{background:var(--bad)}.ph.fail b{color:var(--bad)}
+@keyframes pulse{from{opacity:.35}to{opacity:1}}
+.msg .ans{white-space:pre-wrap;overflow-wrap:anywhere}
+.msg .cites{margin-top:5px;font-size:10.5px;display:flex;gap:8px;flex-wrap:wrap}
+.msg .cites a{color:var(--accent)}
+.cand{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--dim);border-bottom:1px dashed #2a324077;padding:1px 0}
+.mini-list{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px;background:#12161d}
+.mini-list:empty{display:none}
+.sess,.thread,.row-item{display:flex;gap:7px;align-items:center;padding:4px 5px;border-bottom:1px solid #2a324055;font-size:11.5px}
+.sess:last-child,.thread:last-child,.row-item:last-child{border-bottom:0}
+.sess .t,.thread .h{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sess .top{display:flex;gap:7px;align-items:center;flex:1;min-width:0}
+.sess .sub{font-size:10px;color:var(--dim);display:flex;gap:8px}
+.row-item .who2{color:var(--dim);font-size:10px;min-width:54px;flex:0 0 auto}
+.row-item .tx{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.bubs{display:flex;flex-direction:column;gap:4px;max-height:240px;overflow:auto}
+.bub{border:1px solid var(--line);border-radius:6px;padding:4px 7px;font-size:11.5px;background:#12161d;white-space:pre-wrap;overflow-wrap:anywhere}
+.bub.user{border-color:#2f4a6b;background:#131c28}
+.bub .who{font-size:10px;color:var(--dim);margin-bottom:2px}
+.feed{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:5px;background:#12161d;display:flex;flex-direction:column;gap:4px}
+.feed:empty{display:none}
+.feed .fr{border:1px solid var(--line);border-radius:5px;padding:4px 7px;font-size:11.5px;background:#141922;white-space:pre-wrap;overflow-wrap:anywhere}
+.feed .fr.user{border-color:#2f4a6b;background:#131c28}
+.feed .fr .fh{font-size:10px;color:var(--dim);margin-bottom:2px}
+.empty{color:var(--dim);font-size:11px;padding:6px}
+pre.view{white-space:pre-wrap;word-break:break-word;max-height:44vh;overflow:auto;font:11px/1.5 ui-monospace,Consolas,monospace;color:#9ecbff;background:#0b111b;border:1px solid var(--line);border-radius:6px;padding:7px 8px;margin-top:6px}
+pre.view:empty{display:none}
+.snip{border:1px solid var(--line);border-radius:7px;background:#12161d;padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+.snip .sh{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.snip .fn{font-size:11.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snip .meta{font-size:10px;color:var(--dim);flex:0 0 auto}
+.snip pre{margin:0;white-space:pre-wrap;word-break:break-word;max-height:150px;overflow:auto;font:10.5px/1.45 ui-monospace,Consolas,monospace;color:#9ecbff;background:#0b111b;border:1px solid var(--line);border-radius:5px;padding:5px 6px}
+.snip .air{font-size:10.5px;color:#d2a8ff;white-space:pre-wrap;word-break:break-word;max-height:120px;overflow:auto;border-top:1px dashed var(--line);padding-top:4px}
+.snip .acts{display:flex;gap:5px;flex-wrap:wrap}
+.snip .acts button{font-size:10px;padding:2px 7px}
+.crumb{font-size:10.5px;color:var(--dim);margin:5px 0;word-break:break-all}
+.fblist{max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#12161d;padding:3px}
+.fblist:empty{display:none}
+.frow{display:flex;gap:7px;align-items:center;padding:4px 5px;border-bottom:1px solid #2a324055;font-size:11.5px;cursor:pointer}
+.frow:last-child{border-bottom:0}
+.frow:hover{background:#131c28}
+.frow .ic{width:14px;flex:0 0 auto;text-align:center;color:var(--dim)}
+.frow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow .sz{font-size:10px;color:var(--dim);flex:0 0 auto;min-width:64px;text-align:right}
+.frow.dir .nm{color:var(--accent)}
+img.viewimg{max-width:100%;max-height:340px;border:1px solid var(--line);border-radius:6px;margin-top:6px}
+#fbViewer .hint{display:block;margin-top:4px}
+#mdLog{max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px;background:#12161d;display:flex;flex-direction:column;gap:3px}
+#mdLog:empty{display:none}
+.rail button[data-tab]{position:relative}
+.rail button[data-tab].new::after{content:'';position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
 </style>
 </head>
 <body>
+<!-- standard popup layers (shared backdrop / modal / drawer / toasts).
+     Same API as the /assistant shell: window.wtUI. -->
+<script src="/pages/wt-ui.js"></script>
 <div class="wrap">
 <header>
-  <h1>Sara Modal</h1>
+  <h1>Sara</h1> <a href="/" style="font-size:12px;color:#8fb6ff;">home / login</a>
   <span class="tag"><span id="dot" class="dot"></span><span id="statusText">checking...</span></span>
+  <span class="tag" id="phaseTag" style="display:none"></span>
   <span class="tag" id="mergeTag">loading sources...</span>
   <span class="tag" id="statusMeta"></span>
   <button class="ghost" id="closeBtn" style="display:none">close</button>
 </header>
+<div class="chiprow"><span class="tag" id="regChip" style="display:none"></span></div>
 <div class="grid">
+  <nav class="rail" id="saraRail" aria-label="Sara sections">
+    <button type="button" data-tab="ask" class="on">Ask</button>
+    <button type="button" data-tab="resume" class="new">Resume</button>
+    <button type="button" data-tab="mode" class="new">Mode</button>
+    <button type="button" data-tab="flow" class="new">Flow</button>
+    <button type="button" data-tab="code" class="new">Code</button>
+    <button type="button" data-tab="files" class="new">Files</button>
+    <button type="button" data-tab="tools">Tools</button>
+    <button type="button" data-tab="atlas" class="new">Atlas</button>
+    <button type="button" data-tab="mem">Mem</button>
+    <button type="button" data-tab="forge">Forge</button>
+    <button type="button" data-tab="status">Status</button>
+  </nav>
+  <div class="panels" id="saraPanels">
+  <section data-panel="ask" class="on">
   <div class="panel">
     <h2>Assistant / browser / code / memory</h2>
     <div class="chips">
@@ -63,13 +190,190 @@ body.embed{background:transparent}body.embed header{display:none}
         <option value="capabilities">capabilities - learned skills</option>
         <option value="airflow">airflow - live 8091 pod</option>
         <option value="code">code - duo-authored snippet and forge templates</option>
+        <option value="mimo">mimo - Duo-Mimo-Infinity model chain</option>
       </select>
-      <button class="primary" id="send">Send</button>
+      <button class="primary" id="send">Ask</button>
       <button id="clear">Clear</button>
       <span class="hint" id="lastWinner"></span>
     </div>
   </div>
-  <div>
+  <details id="chatExtras">
+    <summary>Our chat log - Todos - Commands (was /chat)</summary>
+    <div class="gtitle" style="margin-top:0">Our chat - persistent user &lt;&gt; sara log</div>
+    <div class="row">
+      <input id="ourInput" class="grow" placeholder="Save a line to the persistent log...">
+      <button id="ourSend">save</button>
+      <span class="hint" id="ourMsg"></span>
+    </div>
+    <div id="ourList" class="mini-list"></div>
+    <div class="gtitle">Todos</div>
+    <div class="row">
+      <input id="todoTitle" class="grow" placeholder="New todo title">
+      <input id="todoNote" placeholder="note" style="max-width:130px">
+      <input id="todoDue" type="datetime-local" style="max-width:190px" title="due">
+      <label class="hint"><input type="checkbox" id="todoAuto"> auto</label>
+      <button id="todoAdd">add</button>
+      <span class="hint" id="todoMsg"></span>
+    </div>
+    <div id="todoList" class="mini-list"></div>
+    <div class="bar">
+      <button id="todoClearDone">clear done</button>
+      <button id="todoClearAll">clear all</button>
+    </div>
+    <div class="gtitle">Commands</div>
+    <div class="cards" id="cmdCards"></div>
+    <div class="hint" id="cmdMsg"></div>
+  </details>
+  </section>
+
+  <section data-panel="resume">
+  <div class="panel">
+    <h2>Resume - reopen the last session of each bot (was /resume-chat)</h2>
+    <div class="bar">
+      <button id="ocLoad" class="primary">load opencode sessions</button>
+      <span class="hint" id="ocMeta">-</span>
+      <a class="hint" href="/assistant/opencode?tab=sessions" target="_blank" style="color:var(--accent)">open /assistant/opencode</a>
+    </div>
+    <div id="ocList" class="mini-list"></div>
+
+    <div class="gtitle">WhoisThis chat history</div>
+    <div class="bar"><button id="whoLoad">reload</button><span class="hint" id="whoMeta">-</span>
+      <a class="hint" href="/whoisthis" target="_blank" style="color:var(--accent)">open /whoisthis</a></div>
+    <div id="whoPrev" class="bubs"></div>
+
+    <div class="gtitle">Bot history (dark channel)</div>
+    <div class="bar"><button id="botLoad">reload</button><span class="hint" id="botMeta">-</span></div>
+    <div id="botPrev" class="bubs"></div>
+
+    <div class="gtitle">ID Chat threads</div>
+    <div class="bar"><button id="idLoad">reload</button><span class="hint" id="idMeta">-</span>
+      <a class="hint" href="/chat-id" target="_blank" style="color:var(--accent)">open /chat-id</a></div>
+    <div id="idList" class="mini-list"></div>
+
+    <div class="gtitle">Web search (google / youtube / wiki / github / files / music / weather / mail)</div>
+    <div class="bar">
+      <input id="webQ" class="grow" placeholder="search query...">
+      <select id="webT">
+        <option value="google">google / web</option>
+        <option value="youtube">youtube</option>
+        <option value="wiki">wikipedia TH</option>
+        <option value="github">github offline DB</option>
+        <option value="file">local files</option>
+        <option value="music">music skills</option>
+        <option value="weather">weather</option>
+        <option value="mail">mail sara.local</option>
+      </select>
+      <button id="webGo" class="primary">search</button>
+      <span class="hint" id="webMeta">-</span>
+    </div>
+    <div id="webRes" class="mini-list"></div>
+  </div>
+  </section>
+
+  <section data-panel="mode">
+  <div class="panel">
+    <h2>Mode Code Chat - ops command chat (was /mode-chat, proxy :8022)</h2>
+    <div class="bar">
+      <button id="mdStatusBtn" class="primary">status</button>
+      <button id="mdHistBtn">history</button>
+      <span class="hint" id="mdMsg">-</span>
+      <a class="hint" href="/mode-chat" target="_blank" style="color:var(--accent)">open /mode-chat</a>
+    </div>
+    <div id="mdStatusOut" class="mini-list"></div>
+    <div class="gtitle">chat</div>
+    <div id="mdLog"></div>
+    <div class="bar">
+      <input id="mdQ" class="grow" placeholder="generate all | status | start all dev | logs api | zip ...">
+      <button id="mdSend" class="primary">Ask</button>
+    </div>
+    <div class="gtitle">file view</div>
+    <div class="bar">
+      <input id="mdPath" class="grow" placeholder="absolute path on the mode-chat host">
+      <button id="mdFileBtn">view</button>
+    </div>
+    <pre id="mdFileOut" class="view"></pre>
+  </div>
+  </section>
+
+  <section data-panel="flow">
+  <div class="panel">
+    <h2>Botflow - message flow ledger (was /botflow)</h2>
+    <div class="bar">
+      <span class="chip" id="flTotal">total -</span>
+      <span class="chip" id="flUser">user -</span>
+      <span class="chip" id="flSara">sara -</span>
+      <button id="flLoadBtn" class="primary">reload</button>
+      <span class="hint" id="flMsg">-</span>
+      <a class="hint" href="/botflow" target="_blank" style="color:var(--accent)">open /botflow</a>
+    </div>
+    <div id="flFeed" class="feed"></div>
+    <div class="bar">
+      <input id="flQ" class="grow" placeholder="send a message into the flow ledger...">
+      <button id="flSend" class="primary">Ask</button>
+    </div>
+  </div>
+  </section>
+
+  <section data-panel="code">
+  <div class="panel">
+    <h2>Code Gallery - snippets, classify, flash, send to AI (was /codegallery)</h2>
+    <div class="bar">
+      <button id="cdLoadBtn" class="primary">reload</button>
+      <span class="hint" id="cdMsg">-</span>
+      <span class="hint" id="cdSess"></span>
+      <a class="hint" href="/codegallery" target="_blank" style="color:var(--accent)">open /codegallery</a>
+    </div>
+    <div class="chips" id="cdFilters"></div>
+    <div class="cards" id="cdGrid"></div>
+    <div class="hint" id="cdEmpty" style="display:none">no snippets yet</div>
+  </div>
+  </section>
+
+  <section data-panel="files">
+  <div class="panel">
+    <h2>Files - browse every drive, read any file (replaces the /bot-vscode page)</h2>
+    <div class="bar">
+      <input id="fbPath" class="grow" placeholder="C:\  or  F:\Users\...  (any drive)">
+      <button id="fbGo" class="primary">go</button>
+      <button id="fbUp">up</button>
+      <span class="hint" id="fbMsg">-</span>
+    </div>
+    <div class="chips" id="fbRoots"></div>
+    <div class="crumb" id="fbCrumb"></div>
+    <div class="fblist" id="fbList"></div>
+    <div class="bar">
+      <button id="fbPrev">prev</button>
+      <span class="hint" id="fbPage">-</span>
+      <button id="fbNext">next</button>
+    </div>
+    <div class="gtitle">viewer</div>
+    <div id="fbViewer"><span class="hint">click a file to read it - text, code and images open here.</span></div>
+    <pre id="fbOut" class="view"></pre>
+  </div>
+  </section>
+
+  <section data-panel="tools">
+  <div class="panel">
+    <h2>Tools - pick a door, run it, watch the result</h2>
+    <div class="bar" style="margin:0 0 8px">
+      <input id="toolsQ" class="grow" placeholder="Ask here - one box, one Ask">
+      <button id="toolsAsk" class="primary">Ask</button>
+    </div>
+    <div id="toolsLog" class="mini-list" style="margin-bottom:8px"></div>
+    <div class="srcRow" id="toolRegRow">
+      <span class="tag" id="toolRegInfo">reading tool registry...</span>
+      <button type="button" id="toolRegRefresh">refresh</button>
+      <span class="tag" id="toolRegCount"></span>
+    </div>
+    <div class="cards" id="toolCards"></div>
+    <div class="gtitle">Add a knowledge source</div>
+    <div class="bar" style="margin-top:0">
+      <input id="sourcePath" class="grow" placeholder="Absolute path to a folder or file">
+      <button id="sourceGo">add source</button>
+      <span class="hint" id="sourceMsg"></span>
+    </div>
+    <div id="toolActivity"><div class="ahead">Activity</div><div id="actList"><span class="hint">no tool activity yet</span></div></div>
+  </div>
     <details open>
       <summary>Toolbar</summary>
       <div class="bar" style="margin:0">
@@ -101,6 +405,19 @@ body.embed{background:transparent}body.embed header{display:none}
       <div class="bar"><input id="hashPath" class="grow" placeholder="Path for md5 / sha1 / sha256 / sha512"><select id="hashAlg"><option>sha256</option><option>sha1</option><option>md5</option><option>sha512</option></select><button id="hashBtn">hash</button></div>
       <div class="hint" id="toolMsg"></div>
     </details>
+  </section>
+  <section data-panel="atlas">
+  <div class="panel">
+    <h2>Work Atlas - the migration project drawn file by file (from /hub/showcase/work_atlas)</h2>
+    <div class="bar">
+      <button id="atlasOpen" class="primary">open /hub/showcase/work_atlas</button>
+      <button id="atlasReload">reload</button>
+      <span class="hint" id="atlasMsg">loads when this tab opens</span>
+    </div>
+    <iframe id="atlasFrame" title="Work Atlas" style="width:100%;height:min(72vh,720px);border:1px solid var(--line);border-radius:6px;background:#0b111b"></iframe>
+  </div>
+  </section>
+  <section data-panel="mem">
     <details>
       <summary>Personal memory (gitignored)</summary>
       <textarea id="memText" placeholder="Private note. Stored in infinity_memory, never committed." style="min-height:48px"></textarea>
@@ -117,7 +434,9 @@ body.embed{background:transparent}body.embed header{display:none}
       <div class="bar"><button id="valLoad">read airflow / duo / video / online</button><span class="hint" id="valMsg"></span></div>
       <pre id="valOut" style="white-space:pre-wrap;font:11px ui-monospace,monospace;color:#9ecbff"></pre>
     </details>
-    <details>
+  </section>
+  <section data-panel="forge">
+    <details open>
       <summary>Forge and guarded code write</summary>
       <div class="bar">
         <select id="forgeTemplate"></select>
@@ -130,10 +449,13 @@ body.embed{background:transparent}body.embed header{display:none}
       <textarea id="code" placeholder="File content. Same guarded save applies."></textarea>
       <div class="bar"><button class="primary" id="save">save</button><span class="hint" id="saveMsg"></span></div>
     </details>
+  </section>
+  <section data-panel="status">
     <details>
       <summary>Live services</summary>
       <table id="services"><tr><td colspan="2">loading...</td></tr></table>
     </details>
+  </section>
   </div>
 </div>
 </div>
@@ -177,24 +499,179 @@ body.embed{background:transparent}body.embed header{display:none}
     } catch(e) { $('statusText').textContent = 'status error: ' + e.message; }
   }
 
+  /* ---- live ask (2026-12-16): one POST, read as SSE ----------------------
+     /api/sara/ask/stream emits open / start / analysis / source / merge /
+     answer / done over one POST body, so fetch + reader replaces EventSource
+     (which cannot carry a body). Every phase gets a Thai label because the
+     operator asked to SEE what the bot is doing: thinking, analyzing,
+     gathering, planning, writing the answer/code. The answer arrives in
+     200-char slices measured on the server -- real data as it exists, never a
+     fake typing effect. If the stream route is unavailable the JSON twin
+     /api/sara/ask answers with the same payload. */
+  const PHASE_LABEL = {
+    open: 'กำลังเริ่มต้น',
+    start: 'กำลังคิด',
+    analysis: 'กำลังวิเคราะห์',
+    source: 'กำลังรวบรวมข้อมูล',
+    merge: 'กำลังวางแผนและสรุปผล',
+    answer: 'กำลังเขียนคำตอบ/โค้ด',
+    done: 'เสร็สิ้น',
+    error: 'เกิดข้อผิดพลาด'
+  };
+  function phaseRow(host, key, detail){
+    let row = host.querySelector('[data-ph="' + key + '"]');
+    if (!row){
+      row = document.createElement('div');
+      row.className = 'ph run';
+      row.setAttribute('data-ph', key);
+      row.innerHTML = '<i></i><b></b><span class="pd"></span>';
+      host.appendChild(row);
+    }
+    row.querySelector('b').textContent = PHASE_LABEL[key] || key;
+    if (detail != null) row.querySelector('.pd').textContent = detail;
+    return row;
+  }
+  function phaseFinish(row, ok, detail){
+    if (!row) return;
+    row.className = 'ph ' + (ok ? 'ok' : 'fail');
+    if (detail != null) row.querySelector('.pd').textContent = detail;
+  }
+  function setPhaseTag(text){
+    const t = $('phaseTag');
+    if (!t) return;
+    if (!text){ t.style.display = 'none'; t.textContent = ''; return; }
+    t.style.display = '';
+    t.textContent = text;
+  }
+  function candLine(c){
+    if (c == null) return '';
+    if (typeof c === 'string') return c;
+    return (c.source || c.name || c.id || '?') +
+      (c.score != null ? ' · score ' + Number(c.score).toFixed(2) : '') +
+      (c.ok === false ? ' · fail' : '') + (c.priority ? ' · priority' : '');
+  }
+  function renderDone(el, j, fallbackText){
+    const answer = String(j.answer || fallbackText || '');
+    const lang = j.question_language || (j.languages && j.languages.lang) || '';
+    el.querySelector('.who').innerHTML = 'Sara | ' + esc(j.winner || 'merge') +
+      (j.unlimited ? ' | unlimited' : '') +
+      (lang ? ' | lang:' + esc(lang) : '') +
+      (j.languages && j.languages.scripts && j.languages.scripts.length ? ' | ' + esc(j.languages.scripts.join('+')) : '') +
+      (j.languages && j.languages.code && j.languages.code.length ? ' | code:' + esc(j.languages.code.join('+')) : '');
+    el.querySelector('.ans').innerHTML = linkify(answer);
+    const cands = j.candidates || [];
+    if (cands.length){
+      el.querySelector('.cites').innerHTML = '<div style="width:100%">' +
+        cands.map(c => '<div class="cand">' + esc(candLine(c)) + '</div>').join('') + '</div>';
+    }
+    $('lastWinner').textContent = 'winner: ' + (j.winner || 'none') + ' | ' + cands.length +
+      ' sources | ' + (j.knowledgeFiles || 0) + ' files | ' + (j.memoryCount || 0) + ' notes';
+    $('log').scrollTop = $('log').scrollHeight;
+  }
   async function ask(){
     const q = $('q').value.trim();
     if (!q) return;
-    $('q').value = ''; add('you', q);
-    add('Sara', 'working...');
-    const pending = $('log').lastElementChild;
+    $('q').value = '';
+    add('you', q);
+    const el = document.createElement('div');
+    el.className = 'msg bot';
+    el.innerHTML = '<div class="who">Sara | streaming...</div>' +
+      '<div class="phases"></div><div class="ans"></div><div class="cites"></div>';
+    $('log').appendChild(el);
+    $('log').scrollTop = $('log').scrollHeight;
+    const phases = el.querySelector('.phases');
+    const ansEl = el.querySelector('.ans');
+    const mode = $('mode').value;
+    let answered = '';
+    let sawDone = false;
+    const finish = (j, fb) => { sawDone = true; renderDone(el, j, fb); setPhaseTag(''); };
+    const fail = (msg) => {
+      phaseFinish(phaseRow(phases, 'error'), false, msg);
+      el.className = 'msg err';
+      el.querySelector('.ans').textContent = msg;
+      setPhaseTag('');
+    };
     try {
-      const j = await api('/api/sara/ask', {question:q, mode:$('mode').value});
-      const lang = j.question_language || (j.languages && j.languages.lang) || '';
-      pending.innerHTML = '<div class="who">Sara | ' + esc(j.winner || 'merge') +
-        (j.unlimited ? ' | unlimited' : '') +
-        (lang ? ' | lang:' + esc(lang) : '') +
-        (j.languages && j.languages.scripts && j.languages.scripts.length ? ' | ' + esc(j.languages.scripts.join('+')) : '') +
-        (j.languages && j.languages.code && j.languages.code.length ? ' | code:' + esc(j.languages.code.join('+')) : '') +
-        '</div>' + linkify(j.answer || '');
-      $('lastWinner').textContent = 'winner: ' + (j.winner || 'none') + ' | ' + ((j.candidates || []).length) +
-        ' sources | ' + (j.knowledgeFiles || 0) + ' files | ' + (j.memoryCount || 0) + ' notes';
-    } catch(e) { pending.className = 'msg err'; pending.innerHTML = '<div class="who">error</div>' + esc(e.message); }
+      const r = await fetch('/api/sara/ask/stream', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ question: q, mode: mode })
+      });
+      if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
+      const reader = r.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      const handle = (frame) => {
+        let ev = 'message', data = '';
+        for (const line of frame.split('\n')){
+          if (!line || line.charAt(0) === ':') continue; // ": ping" keep-alive
+          if (line.slice(0, 7) === 'event: ') ev = line.slice(7).trim();
+          else if (line.slice(0, 6) === 'data: ') data += line.slice(6);
+        }
+        if (!data) return;
+        let j; try { j = JSON.parse(data); } catch (_) { return; }
+        if (ev === 'open'){
+          phaseFinish(phaseRow(phases, 'open'), true, 'mode ' + (j.mode || '') + (j.unlimited ? ' · unlimited' : ''));
+        } else if (ev === 'start'){
+          setPhaseTag(PHASE_LABEL.start);
+          phaseFinish(phaseRow(phases, 'start'), true, String(j.q || '').slice(0, 90));
+        } else if (ev === 'analysis'){
+          const n = (j.sources || []).length;
+          phaseFinish(phaseRow(phases, 'analysis'), true, n + ' sources planned');
+          setPhaseTag(PHASE_LABEL.analysis + ' · ' + n + ' sources');
+        } else if (ev === 'source'){
+          const key = 'src:' + j.source;
+          if (j.event === 'start'){
+            const row = phaseRow(phases, key, j.source + ' ...');
+            row.className = 'ph run';
+            setPhaseTag(PHASE_LABEL.source + ': ' + j.source);
+          } else {
+            phaseFinish(phaseRow(phases, key), j.ok !== false,
+              j.source + ' · ' + (j.ms || 0) + 'ms' +
+              (j.priority ? ' · priority' : '') +
+              (j.ok === false ? ' · ' + (j.error || 'fail') : '') +
+              (j.chars ? ' · ' + j.chars + ' chars' : ''));
+          }
+        } else if (ev === 'merge'){
+          phaseFinish(phaseRow(phases, 'merge'), true,
+            'winner: ' + (j.winner || '-') + (j.winnerScore != null ? ' · score ' + Number(j.winnerScore).toFixed(2) : ''));
+          setPhaseTag(PHASE_LABEL.merge);
+        } else if (ev === 'answer'){
+          answered += String(j.text || '');
+          ansEl.textContent = answered;
+          setPhaseTag(PHASE_LABEL.answer);
+          $('log').scrollTop = $('log').scrollHeight;
+        } else if (ev === 'done'){
+          finish(j, answered);
+        } else if (ev === 'error'){
+          fail(String((j && j.error) || 'stream error'));
+        }
+      };
+      for (;;){
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buf += dec.decode(chunk.value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf('\n\n')) >= 0){
+          handle(buf.slice(0, idx));
+          buf = buf.slice(idx + 2);
+        }
+      }
+      if (buf.trim()) handle(buf);
+      if (!sawDone){
+        if (answered){ renderDone(el, { answer: answered, winner: 'stream' }, answered); setPhaseTag(''); }
+        else throw new Error('stream ended without an answer');
+      }
+    } catch (streamErr){
+      /* fallback: the JSON twin carries the same payload */
+      if (sawDone) return;
+      try {
+        const row = phaseRow(phases, 'fallback', 'stream unavailable (' + streamErr.message + ') - using JSON');
+        phaseFinish(row, true, 'stream unavailable (' + streamErr.message + ') - using JSON /api/sara/ask');
+        const j = await api('/api/sara/ask', { question: q, mode: mode });
+        finish(j, '');
+      } catch (e2) { fail(e2.message); }
+    }
   }
 
   async function save(){
@@ -252,14 +729,17 @@ body.embed{background:transparent}body.embed header{display:none}
     $('memQuery').value = $('q').value.trim();
     $('memRecall').click();
   };
-  $('sourceBtn').onclick = async () => {
-    const p = window.prompt('Absolute path to a folder or file to add to unlimited knowledge:');
-    if (!p) return;
+  $('sourceBtn').onclick = () => { showTab('tools'); $('sourcePath').focus(); };
+  $('sourceGo').onclick = async () => {
+    const p = $('sourcePath').value.trim();
+    if (!p) { $('sourceMsg').textContent = 'path required'; return; }
+    $('sourceMsg').textContent = 'adding...';
     try {
       const j = await api('/api/sara/source', {path:p});
+      $('sourceMsg').textContent = j.ok ? 'added | ' + j.total + ' sources total' : ('refused: ' + j.error);
+      if (j.ok) { $('sourcePath').value = ''; status(); }
       add('Sara', j.ok ? 'Added source: ' + j.path + ' (' + j.total + ' sources total)' : ('Refused: ' + j.error), j.ok ? 'bot' : 'err');
-      status();
-    } catch (e) { add('error', e.message, 'err'); }
+    } catch (e) { $('sourceMsg').textContent = 'error: ' + e.message; }
   };
   $('findBtn').onclick = () => { $('findQuery').value = $('q').value.trim(); $('findGo').click(); };
   $('findGo').onclick = async () => {
@@ -277,9 +757,14 @@ body.embed{background:transparent}body.embed header{display:none}
   async function loadSystems() {
     try {
       const j = await api('/api/sara/systems');
+      /* dll can be present and still have produced nothing -- this box has no C
+         toolchain, so MigrationCore.exe has never existed. Showing only the
+         present count read as all-green; the state line says why it is not. */
+      const dllSys = (j.systems || []).find(s => s.id === 'dll');
       $('sysId').innerHTML = (j.systems || []).map(s =>
         '<option value="' + s.id + '">' + s.id + ' - ' + s.label + (s.repairable ? ' (repair)' : '') + '</option>').join('');
       $('toolMsg').textContent = j.counts.total + ' systems | ' + j.counts.present + ' present | ' +
+        (dllSys && dllSys.state ? 'dll: ' + dllSys.state.status + ' | ' : '') +
         (j.localhost_map ? 'localhost map: win ' + j.localhost_map.windows_listeners + ' / wsl ' + j.localhost_map.wsl_units + ' / mint ' + (j.localhost_map.mint_reachable ? 'up' : 'down') : '') +
         ' | plan ' + (j.plan ? j.plan.done + '/' + j.plan.total : '-');
     } catch (e) { $('toolMsg').textContent = 'systems error: ' + e.message; }
@@ -405,6 +890,572 @@ body.embed{background:transparent}body.embed header{display:none}
         (j.route_hint ? ' | <a href="/' + esc(j.route_hint.slice(1)) + '" target="_blank">open page</a>' : '');
     } catch (e) { $('forgeMsg').textContent = 'error: ' + e.message; }
   };
+  /* ---- merged page loaders (2026-12-16) --------------------------------
+     Each new tab loads its data the first time it opens, then keeps its own
+     reload button. window.__saraTabShown is invoked from showTab in
+     sara-tool-cards.js, so every door into a tab (rail, Ctrl+K palette, tool
+     card, localStorage restore) wakes the same loader exactly once. */
+  const tabLoaded = {};
+  function onceTab(name, fn){
+    if (tabLoaded[name]) return;
+    tabLoaded[name] = true;
+    try { fn(); } catch (e) { console.warn('tab ' + name, e); }
+  }
+  window.__saraTabShown = function (name){
+    /* the dot marks a tab the operator has never opened; clear it on first visit */
+    const rb = document.querySelector('#saraRail button[data-tab="' + name + '"]');
+    if (rb) rb.classList.remove('new');
+    if (name === 'resume') onceTab('resume', loadResume);
+    else if (name === 'mode') onceTab('mode', loadMode);
+    else if (name === 'flow') onceTab('flow', flowLoad);
+    else if (name === 'code') onceTab('code', loadCode);
+    else if (name === 'files') onceTab('files', function(){ fbBrowse('C:\\'); });
+    else if (name === 'atlas') onceTab('atlas', loadAtlas);
+  };
+  function fmtSize(n){
+    n = Number(n) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+    return (n / 1073741824).toFixed(2) + ' GB';
+  }
+
+  /* -- resume: opencode sessions, whoisthis history, bot history, idchat --- */
+  async function loadResume(){ loadOc(); loadWho(); loadBot(); loadId(); }
+  async function loadOc(){
+    $('ocMeta').textContent = 'loading...';
+    try {
+      const j = await api('/opencode-api/session?limit=50');
+      const arr = (Array.isArray(j) ? j : (j.sessions || [])).slice()
+        .sort((a, b) => ((b.time && b.time.updated) || 0) - ((a.time && a.time.updated) || 0));
+      $('ocList').innerHTML = arr.map(s => {
+        const t = (s.time && s.time.updated) ? new Date(s.time.updated).toLocaleString() : '';
+        return '<div class="sess"><div class="top"><span class="t">' + esc(s.title || s.slug || s.id) + '</span></div>' +
+          '<div class="sub"><span>' + esc(t) + '</span>' +
+          '<a href="/opencode/chat?ses=' + encodeURIComponent(s.id) + '" target="_blank" rel="noopener" style="color:var(--accent)">resume</a>' +
+          '</div></div>';
+      }).join('') || '<div class="empty">no sessions</div>';
+      $('ocMeta').textContent = arr.length + ' sessions';
+    } catch (e) { $('ocMeta').textContent = 'error: ' + e.message; }
+  }
+  function bubRows(rows){
+    return rows.map(r => {
+      const role = r.role || r.direction || r.who || '?';
+      const text = r.text || r.message || r.content || '';
+      const when = r.at || r.time || r.ts || r.created || '';
+      return '<div class="bub' + (role === 'user' ? ' user' : '') + '">' +
+        '<div class="who">' + esc(role) + (when ? ' · ' + esc(String(when).slice(0, 19)) : '') + '</div>' +
+        esc(text) + '</div>';
+    }).join('');
+  }
+  async function loadWho(){
+    $('whoMeta').textContent = 'loading...';
+    try {
+      const j = await api('/api/whoisthis/chat/history?limit=30');
+      const h = j.history || [];
+      $('whoPrev').innerHTML = bubRows(h) || '<div class="empty">no history yet</div>';
+      $('whoMeta').textContent = h.length + ' shown / ' + (j.count != null ? j.count : h.length) + ' total';
+    } catch (e) { $('whoMeta').textContent = 'error: ' + e.message; }
+  }
+  async function loadBot(){
+    $('botMeta').textContent = 'loading...';
+    try {
+      const j = await api('/bot/api/history');
+      const h = j.history || [];
+      $('botPrev').innerHTML = bubRows(h) || '<div class="empty">no bot history yet</div>';
+      $('botMeta').textContent = h.length + ' rows · ' + (j.db || 'sqlite');
+    } catch (e) { $('botMeta').textContent = 'error: ' + e.message; }
+  }
+  async function loadId(){
+    $('idMeta').textContent = 'loading...';
+    try {
+      const j = await api('/idchat/api/threads');
+      $('idList').innerHTML = (j.threads || []).map(t =>
+        '<div class="thread"><span class="h">' + esc(t.name || t.handle) + '</span>' +
+        '<span class="hint">' + esc(String(t.preview || '').slice(0, 60)) + '</span>' +
+        '<span class="hint">' + esc(String(t.last_at || '').slice(0, 16)) + '</span></div>').join('') ||
+        '<div class="empty">no threads</div>';
+      $('idMeta').textContent = (j.count != null ? j.count : 0) + ' threads · me ' + (j.me || '-');
+    } catch (e) { $('idMeta').textContent = 'error: ' + e.message; }
+  }
+  $('ocLoad').onclick = loadOc;
+  $('whoLoad').onclick = loadWho;
+  $('botLoad').onclick = loadBot;
+  $('idLoad').onclick = loadId;
+  $('webGo').onclick = async () => {
+    const q = $('webQ').value.trim(), t = $('webT').value;
+    if (!q && t !== 'weather') { $('webMeta').textContent = 'q required'; return; }
+    $('webMeta').textContent = 'searching...';
+    try {
+      const j = await api('/api/whoisthis/search?type=' + encodeURIComponent(t) +
+        '&q=' + encodeURIComponent(q) + '&limit=8');
+      const items = j.items || j.results || j.hits || [];
+      $('webRes').innerHTML = items.map(it =>
+        '<div class="row-item"><span class="tx">' +
+        (it.url ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title || it.name || it.url) + '</a>' : esc(it.title || it.name || '')) +
+        (it.snippet || it.description ? '<br><span class="hint">' + esc(String(it.snippet || it.description).slice(0, 220)) + '</span>' : '') +
+        '</span></div>').join('') || '<div class="empty">no results</div>';
+      $('webMeta').textContent = items.length + ' results · ' + (j.source || t);
+    } catch (e) { $('webMeta').textContent = 'error: ' + e.message; }
+  };
+
+  /* -- mode: proxy to the mode-chat backend on :8022 ---------------------- */
+  function modeUrl(p){
+    let t = '';
+    try {
+      t = localStorage.getItem('modeChatToken') || localStorage.getItem('saraWebToken') ||
+        localStorage.getItem('hubToken') || localStorage.getItem('toolsToken') ||
+        window.__SARA_TOKEN__ || '';
+    } catch (e) { /* private mode */ }
+    return t ? p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(t) : p;
+  }
+  function mdAdd(role, text, meta){
+    const d = document.createElement('div');
+    d.className = 'bub' + (role === 'user' ? ' user' : '');
+    d.innerHTML = '<div class="who">' + esc(role === 'user' ? 'you' : 'mode-chat') +
+      (meta ? ' · ' + esc(meta) : '') + '</div>' + esc(text || '');
+    $('mdLog').appendChild(d);
+    $('mdLog').scrollTop = $('mdLog').scrollHeight;
+  }
+  async function mdStatus(){
+    $('mdMsg').textContent = 'checking...';
+    try {
+      const r = await fetch(modeUrl('/mode-chat-api/api/status'));
+      if (r.status === 401) { $('mdMsg').textContent = 'token required - open /mode-chat once to save it'; return; }
+      const d = await r.json();
+      const modes = d.modes || [];
+      $('mdStatusOut').innerHTML = modes.map(m => {
+        const name = typeof m === 'string' ? m : (m.name || m.id || JSON.stringify(m));
+        return '<div class="row-item"><span class="tx">' + esc(name) + '</span></div>';
+      }).join('') || '<div class="empty">no modes reported</div>';
+      $('mdMsg').textContent = 'ok · ' + modes.length + ' modes';
+    } catch (e) { $('mdMsg').textContent = 'backend offline: ' + e.message; }
+  }
+  async function mdHistory(){
+    try {
+      const r = await fetch(modeUrl('/mode-chat-api/api/history'));
+      if (r.status === 401) { $('mdMsg').textContent = 'token required'; return; }
+      const d = await r.json();
+      $('mdLog').innerHTML = '';
+      const h = d.history || [];
+      h.forEach(item => mdAdd(item.role === 'user' ? 'user' : 'bot', item.text, item.role === 'user' ? '' : item.time));
+      if (!h.length) mdAdd('bot', 'Mode Code Chat ready. Try: generate all | status | start all dev | logs api | zip', 'system');
+      $('mdMsg').textContent = h.length + ' history rows';
+    } catch (e) { $('mdMsg').textContent = 'history error: ' + e.message; }
+  }
+  async function loadMode(){ mdStatus(); mdHistory(); }
+  $('mdStatusBtn').onclick = mdStatus;
+  $('mdHistBtn').onclick = mdHistory;
+  $('mdSend').onclick = async () => {
+    const text = $('mdQ').value.trim();
+    if (!text) return;
+    $('mdQ').value = '';
+    mdAdd('user', text);
+    $('mdMsg').textContent = 'thinking...';
+    try {
+      const r = await fetch(modeUrl('/mode-chat-api/api/chat'), {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ message: text })
+      });
+      if (r.status === 401) { $('mdMsg').textContent = 'token required'; return; }
+      const d = await r.json();
+      mdAdd('bot', d.reply || d.error || 'No response', d.meta || '');
+      $('mdMsg').textContent = 'ok';
+    } catch (e) { mdAdd('bot', 'Error: ' + e.message); $('mdMsg').textContent = 'error'; }
+  };
+  $('mdQ').addEventListener('keydown', e => { if (e.key === 'Enter') $('mdSend').click(); });
+  $('mdFileBtn').onclick = async () => {
+    const p = $('mdPath').value.trim();
+    if (!p) { $('mdMsg').textContent = 'path required'; return; }
+    $('mdMsg').textContent = 'reading...';
+    try {
+      const r = await fetch(modeUrl('/mode-chat-api/api/file?path=' + encodeURIComponent(p)));
+      const d = await r.json();
+      if (d.error) { $('mdFileOut').textContent = 'Error: ' + d.error; $('mdMsg').textContent = 'error'; return; }
+      $('mdFileOut').textContent = d.content + (d.truncated ? '\n\n[truncated: first 512KB of ' + d.size + ' bytes]' : '');
+      $('mdMsg').textContent = 'ok · ' + fmtSize(d.size || 0);
+    } catch (e) { $('mdFileOut').textContent = 'Error: ' + e.message; $('mdMsg').textContent = 'error'; }
+  };
+
+  /* -- flow: the botflow ledger (GET /botflow?limit, POST /botsend) -------- */
+  async function flowLoad(){
+    $('flMsg').textContent = 'loading...';
+    try {
+      const j = await api('/botflow?limit=50');
+      const hist = j.history || j.items || j.rows || [];
+      const st = j.stats || {};
+      let uc = 0, sc = 0;
+      hist.forEach(r => { const d = String(r.direction || r.role || ''); if (d === 'user') uc++; else sc++; });
+      $('flTotal').textContent = 'total ' + (st.total != null ? st.total : (j.total != null ? j.total : hist.length));
+      $('flUser').textContent = 'user ' + (st.user != null ? st.user : (st.by_user != null ? st.by_user : uc));
+      $('flSara').textContent = 'sara ' + (st.sara != null ? st.sara : (st.by_sara != null ? st.by_sara : sc));
+      $('flFeed').innerHTML = hist.map(r => {
+        const d = String(r.direction || r.role || '');
+        const ts = r.ts || r.at || r.time || '';
+        const who = r.user && d === 'user' ? r.user : (d || 'sara');
+        return '<div class="fr' + (d === 'user' ? ' user' : '') + '">' +
+          '<div class="fh">' + esc(who) + (ts ? ' · ' + esc(String(ts).slice(0, 19)) : '') + '</div>' +
+          esc(r.text || r.message || '') + '</div>';
+      }).join('') || '<div class="empty">flow ledger is empty</div>';
+      $('flMsg').textContent = hist.length + ' rows';
+    } catch (e) { $('flMsg').textContent = 'error: ' + e.message; }
+  }
+  $('flLoadBtn').onclick = flowLoad;
+  $('flSend').onclick = async () => {
+    const msg = $('flQ').value.trim();
+    if (!msg) return;
+    $('flQ').value = '';
+    $('flMsg').textContent = 'asking Sara...';
+    try {
+      const j = await api('/botsend', { message: msg, user: 'sara-page' });
+      $('flMsg').textContent = 'ok · ' + (j.source || j.engine || '');
+      flowLoad();
+    } catch (e) { $('flMsg').textContent = 'error: ' + e.message; }
+  };
+  $('flQ').addEventListener('keydown', e => { if (e.key === 'Enter') $('flSend').click(); });
+
+  /* -- code: the snippet gallery (GET /api/code/list + toai/delete) -------- */
+  let cdItems = [], cdGroup = 'all', cdType = 'all';
+  async function loadCode(){
+    $('cdMsg').textContent = 'loading...';
+    try {
+      const j = await api('/api/code/list');
+      cdItems = j.items || [];
+      $('cdSess').textContent = j.session ? 'session ' + j.session : '';
+      $('cdMsg').textContent = cdItems.length + ' snippets';
+      renderCode();
+    } catch (e) { $('cdMsg').textContent = 'error: ' + e.message; }
+  }
+  function renderCode(){
+    const groups = {}, types = {};
+    cdItems.forEach(r => { groups[r.group || 'other'] = 1; types[r.type || 'text'] = 1; });
+    const gOrder = ['all', 'web', 'script', 'systems', 'data', 'other'];
+    let html = gOrder.filter(g => groups[g] || g === 'all').map(g =>
+      '<button class="chip" data-g="' + esc(g) + '" style="' + (cdGroup === g ? 'border-color:var(--accent);color:var(--ink)' : '') + '">' +
+      esc(g) + ' (' + (g === 'all' ? cdItems.length : (groups[g] || 0)) + ')</button>').join('');
+    html += Object.keys(types).sort().map(t =>
+      '<button class="chip" data-t="' + esc(t) + '" style="' + (cdType === t ? 'border-color:var(--accent);color:var(--ink)' : '') + '">' + esc(t) + '</button>').join('');
+    $('cdFilters').innerHTML = html;
+    $('cdFilters').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { cdGroup = b.dataset.g; renderCode(); });
+    $('cdFilters').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { cdType = b.dataset.t; renderCode(); });
+    const rows = cdItems.filter(r =>
+      (cdGroup === 'all' || (r.group || 'other') === cdGroup) &&
+      (cdType === 'all' || (r.type || 'text') === cdType));
+    $('cdEmpty').style.display = cdItems.length ? 'none' : 'block';
+    $('cdGrid').innerHTML = rows.map(r => {
+      const code = String(r.code || '');
+      const preview = code.length > 420 ? code.slice(0, 420) + '\n…' : code;
+      const reply = String(r.ai_reply || r.note || '');
+      return '<div class="snip" data-id="' + esc(r.id) + '">' +
+        '<div class="sh"><span class="fn">' + esc(r.filename || 'snippet') + '</span>' +
+        '<span class="meta">' + esc(r.group || 'other') + ' · ' + esc(r.type || 'text') + ' · ' + code.split('\n').length + ' lines</span></div>' +
+        '<pre>' + esc(preview) + '</pre>' +
+        (reply ? '<div class="air">' + esc(reply.slice(0, 300)) + '</div>' : '') +
+        '<div class="acts"><button data-act="view">view</button><button data-act="copy">copy</button>' +
+        '<button data-act="toai">to AI</button><button data-act="mem">to memory</button><button data-act="del">del</button></div></div>';
+    }).join('') || '<div class="empty">no snippets match</div>';
+    $('cdGrid').querySelectorAll('.snip').forEach(card => {
+      const id = card.dataset.id;
+      const row = cdItems.find(x => String(x.id) === String(id)) || {};
+      card.querySelectorAll('button[data-act]').forEach(btn => btn.addEventListener('click', async () => {
+        const act = btn.dataset.act;
+        if (act === 'view'){
+          const w = window.open('', '_blank');
+          if (w) w.document.write('<pre style="padding:20px;background:#0b0b10;color:#c8e6ff;font:13px Consolas,monospace;white-space:pre-wrap">' +
+            esc(row.filename || '') + '\n\n' + esc(row.code || '') + (row.ai_reply ? '\n\n--- AI ---\n' + esc(row.ai_reply) : '') + '</pre>');
+        } else if (act === 'copy'){
+          try { await navigator.clipboard.writeText(row.code || ''); btn.textContent = 'ok'; setTimeout(() => btn.textContent = 'copy', 900); } catch (e) {}
+        } else if (act === 'toai'){
+          btn.textContent = '...';
+          try {
+            const j = await api('/api/code/toai', { code: row.code, filename: row.filename || 'snippet.txt', session: $('cdSess').textContent.replace('session ', '') || undefined });
+            btn.textContent = 'ok ' + (j.source || '');
+            if (j.response) { row.ai_reply = j.response; setTimeout(renderCode, 300); }
+          } catch (e) { btn.textContent = 'err'; setTimeout(() => btn.textContent = 'to AI', 1200); }
+        } else if (act === 'mem'){
+          /* the code system writes into Sara memory: snippet -> infinity_memory */
+          btn.textContent = '...';
+          try {
+            const j = await api('/api/sara/memory', {
+              kind: 'code',
+              text: 'code snippet ' + (row.filename || row.id) +
+                (row.group ? ' [' + row.group + ']' : '') + '\n' + String(row.code || '').slice(0, 4000)
+            });
+            btn.textContent = j.ok ? 'in memory' : 'err';
+          } catch (e) { btn.textContent = 'err'; }
+        } else if (act === 'del'){
+          if (!confirm('delete ' + (row.filename || row.id) + '?')) return;
+          try { await api('/api/code/delete', { id: row.id }); cdItems = cdItems.filter(x => x !== row); renderCode(); } catch (e) {}
+        }
+      }));
+    });
+  }
+  $('cdLoadBtn').onclick = loadCode;
+
+  /* -- atlas: the Work Atlas showcase page, embedded in /sara --------------
+     /hub/showcase/work_atlas is fileAuth: LAN callers pass, internet callers
+     need the web token, so the token saved by /sara is appended when present
+     (same source modeUrl reads). The iframe loads lazily on first tab show. */
+  function atlasUrl(){
+    let t = '';
+    try {
+      t = localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') ||
+        localStorage.getItem('toolsToken') || window.__SARA_TOKEN__ || '';
+    } catch (e) { /* private mode */ }
+    return '/hub/showcase/work_atlas' + (t ? '?token=' + encodeURIComponent(t) : '');
+  }
+  function loadAtlas(){
+    const f = $('atlasFrame');
+    if (!f) return;
+    $('atlasMsg').textContent = 'loading /hub/showcase/work_atlas ...';
+    /* The portal answers a browser NAVIGATION to /hub/... with 308 ->
+       http://localhost/..., and a frame on 127.0.0.1 or the LAN IP is then
+       cross-origin to that target, so frame-ancestors 'self' blocks it.
+       A plain fetch is not a navigation (no 308), so read the page and put it
+       in the frame with srcdoc: same origin, same scripts, no redirect. */
+    fetch(atlasUrl(), { credentials: 'same-origin' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(html => {
+        f.removeAttribute('src');
+        f.srcdoc = html;
+        $('atlasMsg').textContent = 'embedded from /hub/showcase/work_atlas';
+      })
+      .catch(e => {
+        f.src = atlasUrl();
+        $('atlasMsg').textContent = 'embed failed (' + e.message + ') - direct load';
+      });
+  }
+  $('atlasOpen').onclick = () => window.open(atlasUrl(), '_blank');
+  $('atlasReload').onclick = loadAtlas;
+
+  /* -- tools: one chat box, one Ask ---------------------------------------
+     The Tools panel has many doors; the chat box is the only place that
+     sends a question, so there is exactly one Ask button here. */
+  $('toolsAsk').onclick = async () => {
+    const q = $('toolsQ').value.trim();
+    if (!q) return;
+    $('toolsQ').value = '';
+    const el = document.createElement('div');
+    el.className = 'msg bot';
+    el.innerHTML = '<div class="who">Sara</div><div class="ans">thinking...</div>';
+    $('toolsLog').appendChild(el);
+    $('toolsLog').scrollTop = $('toolsLog').scrollHeight;
+    try {
+      const j = await api('/api/sara/ask', { question: q, mode: $('mode').value });
+      el.querySelector('.ans').textContent = j.answer || '(no answer)';
+    } catch (e) {
+      el.className = 'msg err';
+      el.querySelector('.ans').textContent = e.message;
+    }
+    $('toolsLog').scrollTop = $('toolsLog').scrollHeight;
+  };
+  $('toolsQ').addEventListener('keydown', e => { if (e.key === 'Enter') $('toolsAsk').click(); });
+
+  /* -- files: browse every drive, read any file (workfiles API) ------------ */
+  const fb = { path: 'C:\\', offset: 0, limit: 100, total: 0, parent: 'C:\\', roots: [] };
+  async function fbBrowse(p, offset){
+    if (p) fb.path = p;
+    fb.offset = Math.max(0, Number(offset) || 0);
+    $('fbMsg').textContent = 'loading...';
+    try {
+      const j = await api('/api/workfiles/browse?path=' + encodeURIComponent(fb.path) +
+        '&offset=' + fb.offset + '&limit=' + fb.limit);
+      if (j.ok === false) { $('fbMsg').textContent = j.error || 'error'; return; }
+      fb.path = j.path; fb.parent = j.parent; fb.total = j.total || 0;
+      if (j.roots && j.roots.length) fb.roots = j.roots;
+      $('fbPath').value = fb.path;
+      $('fbCrumb').textContent = fb.path + ' · ' + j.count + ' shown / ' + fb.total + ' entries' + (j.truncated ? ' · truncated' : '');
+      $('fbRoots').innerHTML = fb.roots.map(d =>
+        '<button type="button" class="chip" data-root="' + esc(d) + '">' + esc(d) + '</button>').join('');
+      $('fbRoots').querySelectorAll('[data-root]').forEach(b =>
+        b.onclick = () => fbBrowse(b.dataset.root + '\\', 0));
+      const rows = (j.entries && j.entries.length) ? j.entries : (j.dirs || []).concat(j.files || []);
+      $('fbList').innerHTML = rows.map(r =>
+        '<div class="frow' + (r.dir ? ' dir' : '') + '" data-path="' + esc(r.path) + '" data-dir="' + (r.dir ? 1 : 0) + '">' +
+        '<span class="ic">' + (r.dir ? '[' : ' ') + '</span>' +
+        '<span class="nm">' + esc(r.name) + '</span>' +
+        '<span class="sz">' + (r.dir ? '<dir>' : fmtSize(r.size)) + '</span></div>').join('') ||
+        '<div class="empty">empty folder</div>';
+      $('fbList').querySelectorAll('.frow').forEach(el => el.onclick = () => {
+        if (el.dataset.dir === '1') fbBrowse(el.dataset.path, 0);
+        else fbRead(el.dataset.path);
+      });
+      $('fbPage').textContent = (fb.offset + 1) + '-' + (fb.offset + j.count) + ' of ' + fb.total;
+      $('fbPrev').disabled = !j.has_prev;
+      $('fbNext').disabled = !j.has_next;
+      $('fbMsg').textContent = 'ok';
+    } catch (e) { $('fbMsg').textContent = 'error: ' + e.message; }
+  }
+  async function fbRead(p){
+    $('fbMsg').textContent = 'reading ' + p + ' ...';
+    $('fbOut').textContent = '';
+    const old = $('fbViewer').querySelector('img.viewimg');
+    if (old) old.remove();
+    try {
+      const j = await api('/api/workfiles/read?path=' + encodeURIComponent(p) + '&browse=1');
+      if (j.ok === false) { $('fbMsg').textContent = j.error || 'error'; return; }
+      /* Type identity from the anyfile-notepad table (display label, ACE mode,
+         content type): the badge a viewer needs before it trusts the bytes.
+         The byte-level NUL check below stays the refusal authority -- the
+         table only names what the file is. A missing badge never blocks a read. */
+      let t = null;
+      try { t = await api('/api/sara/mime?name=' + encodeURIComponent(j.name || p)); }
+      catch (_) { /* badge is a bonus */ }
+      const badge = t && t.ok ? ' · ' + t.display_name +
+        (t.ace_mode && t.ace_mode !== 'text' ? ' (' + t.ace_mode + ')' : '') +
+        ' · ' + String(t.content_type).split(';')[0] : '';
+      if (/\.(png|jpe?g|gif|webp|bmp|ico)$/i.test(p)){
+        const img = document.createElement('img');
+        img.className = 'viewimg';
+        img.src = '/api/workfiles/image?path=' + encodeURIComponent(p);
+        img.onerror = () => { img.remove(); $('fbMsg').textContent = 'image preview failed (binary)' + badge; };
+        $('fbViewer').appendChild(img);
+        $('fbMsg').textContent = 'image · ' + fmtSize(j.size || 0) + badge;
+        return;
+      }
+      if (j.binary) {
+        /* Bytes carry a NUL and this is not an image: refuse the dump instead
+           of painting mojibake into the viewer. */
+        $('fbOut').textContent = '';
+        $('fbMsg').textContent = (j.name || p.split(/[\\/]/).pop()) + ' · binary, not dumped · ' +
+          fmtSize(j.size || 0) + badge;
+        return;
+      }
+      $('fbOut').textContent = j.text || '';
+      $('fbMsg').textContent = (j.name || p.split(/[\\/]/).pop()) + ' · ' +
+        (j.lines || String(j.text || '').split('\n').length) + ' lines · ' + fmtSize(j.size || 0) +
+        (j.encoding && j.encoding !== 'utf8' ? ' · ' + j.encoding : '') + (j.truncated ? ' · truncated' : '') + badge;
+    } catch (e) { $('fbMsg').textContent = 'error: ' + e.message; }
+  }
+  $('fbGo').onclick = () => fbBrowse($('fbPath').value.trim() || 'C:\\', 0);
+  $('fbPath').addEventListener('keydown', e => { if (e.key === 'Enter') $('fbGo').click(); });
+  $('fbUp').onclick = () => fbBrowse(fb.parent || 'C:\\', 0);
+  $('fbPrev').onclick = () => fbBrowse(null, fb.offset - fb.limit);
+  $('fbNext').onclick = () => fbBrowse(null, fb.offset + fb.limit);
+
+  /* -- chat extras (was /chat): our-chat log, todos, command presets ------- */
+  async function call(method, url, body){
+    const r = await fetch(url, {
+      method: method,
+      headers: body ? { 'content-type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const text = await r.text();
+    let j; try { j = JSON.parse(text); } catch (_) { throw new Error('HTTP ' + r.status + ' ' + text.slice(0, 120)); }
+    if (!r.ok && j.ok !== true) throw new Error(j.error || ('HTTP ' + r.status));
+    return j;
+  }
+  let extrasLoaded = false;
+  function loadExtras(){
+    if (extrasLoaded) return;
+    extrasLoaded = true;
+    loadOurChat(); loadTodos(); loadCommands();
+  }
+  async function loadOurChat(){
+    try {
+      const j = await api('/api/our-chat');
+      const msgs = j.messages || [];
+      $('ourList').innerHTML = msgs.slice(-50).map(m =>
+        '<div class="row-item"><span class="who2">' + esc(m.role || '?') + '</span>' +
+        '<span class="tx">' + esc(m.content || m.text || '') + '</span></div>').join('') ||
+        '<div class="empty">empty log</div>';
+      $('ourMsg').textContent = msgs.length + ' lines · ' + (j.shell_version || '');
+    } catch (e) { $('ourMsg').textContent = 'error: ' + e.message; }
+  }
+  $('ourSend').onclick = async () => {
+    const text = $('ourInput').value.trim();
+    if (!text) return;
+    try {
+      await api('/api/our-chat', { role: 'user', content: text });
+      $('ourInput').value = '';
+      loadOurChat();
+    } catch (e) { $('ourMsg').textContent = 'error: ' + e.message; }
+  };
+  $('ourInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('ourSend').click(); });
+  async function loadTodos(){
+    try {
+      const j = await api('/api/todos');
+      const list = j.todos || [];
+      $('todoList').innerHTML = list.map(t =>
+        '<div class="row-item"><label class="hint"><input type="checkbox" data-id="' + esc(t.id) + '"' + (t.done ? ' checked' : '') + '></label>' +
+        '<span class="tx" style="' + (t.done ? 'text-decoration:line-through;color:var(--dim)' : '') + '">' + esc(t.title) +
+        (t.note ? ' <span class="hint">· ' + esc(t.note) + '</span>' : '') +
+        (t.due ? ' <span class="hint">· due ' + esc(t.due) + (t.due_state ? ' (' + esc(t.due_state) + ')' : '') + '</span>' : '') +
+        '</span></div>').join('') || '<div class="empty">no todos</div>';
+      $('todoList').querySelectorAll('input[type="checkbox"]').forEach(cb => cb.onchange = async () => {
+        try { await call('PATCH', '/api/todos/' + cb.dataset.id, { done: cb.checked }); loadTodos(); }
+        catch (e) { $('todoMsg').textContent = 'error: ' + e.message; }
+      });
+      $('todoMsg').textContent = (j.open != null ? j.open : list.length) + ' open · ' + (j.due || 0) + ' due';
+    } catch (e) { $('todoMsg').textContent = 'error: ' + e.message; }
+  }
+  $('todoAdd').onclick = async () => {
+    const title = $('todoTitle').value.trim();
+    if (!title) { $('todoMsg').textContent = 'title required'; return; }
+    try {
+      await call('POST', '/api/todos', {
+        title: title, note: $('todoNote').value, due: $('todoDue').value, auto: $('todoAuto').checked
+      });
+      $('todoTitle').value = ''; $('todoNote').value = '';
+      loadTodos();
+    } catch (e) { $('todoMsg').textContent = 'error: ' + e.message; }
+  };
+  $('todoClearDone').onclick = async () => {
+    try { await call('DELETE', '/api/todos?keep=done'); loadTodos(); }
+    catch (e) { $('todoMsg').textContent = 'error: ' + e.message; }
+  };
+  $('todoClearAll').onclick = async () => {
+    if (!confirm('clear ALL todos (kept for other users only)?')) return;
+    try { await call('DELETE', '/api/todos'); loadTodos(); }
+    catch (e) { $('todoMsg').textContent = 'error: ' + e.message; }
+  };
+  async function loadCommands(){
+    try {
+      const j = await api('/api/commands');
+      const cmds = j.commands || [];
+      $('cmdCards').innerHTML = cmds.map(c =>
+        '<div class="card"><h3>' + esc(c.label) + '</h3>' +
+        '<div class="cd">' + esc(c.desc || c.group || '') + '</div>' +
+        '<div class="cr"><button type="button" data-cmd="' + esc(c.id) + '">run</button>' +
+        '<span class="state">' + esc(c.kind || 'cmd') + '</span></div></div>').join('') ||
+        '<div class="hint">no presets</div>';
+      $('cmdCards').querySelectorAll('button[data-cmd]').forEach(b => b.onclick = async () => {
+        $('cmdMsg').textContent = 'running ' + b.dataset.cmd + '...';
+        try {
+          const r = await call('POST', '/api/commands/run', { id: b.dataset.cmd });
+          $('cmdMsg').textContent = 'ok · ' + JSON.stringify(r.result || {}).slice(0, 220);
+          loadOurChat();
+        } catch (e) { $('cmdMsg').textContent = 'error: ' + e.message; }
+      });
+    } catch (e) { $('cmdMsg').textContent = 'error: ' + e.message; }
+  }
+  $('chatExtras').addEventListener('toggle', function(){ if ($('chatExtras').open) loadExtras(); });
+
+  /* -- deep link: /sara#resume (or ?tab=resume) opens that tab; ?token= is
+     stored for the mode-chat proxy, so the old /mode-chat?token= link keeps
+     working after the redirect. Runs on a timer so showTab (deferred
+     sara-tool-cards.js) exists by the time it fires. ---------------------------------- */
+  setTimeout(function(){
+    try {
+      const p = new URLSearchParams(location.search);
+      const tok = p.get('token');
+      if (tok) {
+        try {
+          localStorage.setItem('modeChatToken', tok);
+          localStorage.setItem('saraWebToken', tok);
+        } catch (e) { /* private mode */ }
+      }
+      const want = (p.get('tab') || (location.hash || '').replace(/^#/, '') || '').toLowerCase();
+      if (!want || !window.showTab) return;
+      if (want === 'chat'){
+        window.showTab('ask');
+        if ($('chatExtras')) $('chatExtras').open = true;
+      } else {
+        window.showTab(want);
+      }
+    } catch (e) { /* a bad hash must never break the page */ }
+  }, 0);
+
   capabilities();
   $('q').addEventListener('keydown', e => { if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); ask(); } });
   loadSystems();
@@ -416,5 +1467,42 @@ body.embed{background:transparent}body.embed header{display:none}
 <script src="/pages/sara-smart-input.js" defer></script>
 <script src="/pages/sara-tool-status.js" defer></script>
 <script src="/pages/work-status.js" defer></script>
+<script src="/pages/sara-tool-cards.js" defer></script>
+<div id="palette" role="dialog" aria-modal="true" aria-label="Tool palette">
+  <div class="box">
+    <input id="paletteQ" placeholder="Type a tool or action..." autocomplete="off" spellcheck="false">
+    <ul id="paletteList"></ul>
+    <div class="foot">up/down move - Enter run - Esc close</div>
+  </div>
+</div>
+<script>
+/* 2026-12-14: stay where the operator left off -- remember the last
+   tab and keep the code-write draft across reloads, so switching tabs
+   or refreshing never looks like work disappeared. */
+(function(){
+  try{
+    var t = localStorage.getItem('saraTab');
+    if (t) {
+      var b = document.querySelector('[data-tab="'+t+'"]');
+      if (b) b.click();
+    }
+    document.querySelectorAll('[data-tab]').forEach(function(x){
+      x.addEventListener('click', function(){ try{ localStorage.setItem('saraTab', x.getAttribute('data-tab')); }catch(e){} });
+    });
+    var codeEl = document.getElementById('code');
+    if (codeEl) {
+      var saved = localStorage.getItem('saraCodeDraft');
+      if (saved && !codeEl.value) codeEl.value = saved;
+      codeEl.addEventListener('input', function(){ try{ localStorage.setItem('saraCodeDraft', codeEl.value); }catch(e){} });
+    }
+    var nameEl = document.getElementById('forgeName');
+    if (nameEl) {
+      var sn = localStorage.getItem('saraForgeName');
+      if (sn && !nameEl.value) nameEl.value = sn;
+      nameEl.addEventListener('input', function(){ try{ localStorage.setItem('saraForgeName', nameEl.value); }catch(e){} });
+    }
+  }catch(e){}
+})();
+</script>
 </body>
 </html>

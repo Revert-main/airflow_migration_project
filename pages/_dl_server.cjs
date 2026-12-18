@@ -6688,17 +6688,40 @@ app.get('/api/airflow/plugins', fileAuth, async (req, res) => {
     }
 });
 
-/* Check a plugin file for syntax errors before Airflow imports it, so the UI can show
-   a real traceback instead of just "plugin failed to import". */
-function afPluginCheck(file) {
-    const r = spawnSync('python', ['-m', 'py_compile', file], { timeout: 20000, windowsHide: true, encoding: 'utf8' });
-    const py = r && r.error ? null : r;
-    const err = (py && py.stderr) || '';
-    const ok = !!(py && py.status === 0);
-    return {
-        ok,
-        detail: ok ? 'syntax OK' : (err.trim().split('\n').slice(-6).join('\n') || (py && py.error ? py.error.message : 'compile failed'))
-    };
+/* Check a plugin file: .py -> py_compile; .txt/.html -> UTF-8 text sanity
+   (html also requires an html tag). Other extensions have no check -> null,
+   so callers keep their "not a .py file" skip. */
+function afPluginCheck(abs) {
+    const ext = path.extname(abs).toLowerCase();
+    if (ext === '.py') {
+        const r = spawnSync('python', ['-m', 'py_compile', abs], { timeout: 20000, windowsHide: true, encoding: 'utf8' });
+        const py = r && r.error ? null : r;
+        const err = (py && py.stderr) || '';
+        const ok = !!(py && py.status === 0);
+        return {
+            ok,
+            detail: ok ? 'syntax OK' : (err.trim().split('\n').slice(-6).join('\n') || (py && py.error ? py.error.message : 'compile failed'))
+        };
+    }
+    if (ext === '.txt' || ext === '.html') return afTextPluginCheck(abs, ext);
+    return null;
+}
+
+/* .txt/.html plugin files are data, not Python: they must decode as UTF-8 text;
+   .html additionally must contain an html tag. */
+function afTextPluginCheck(abs, ext) {
+    let buf;
+    try { buf = fs.readFileSync(abs); } catch (e) { return { ok: false, detail: 'cannot read file: ' + e.message }; }
+    let text;
+    try {
+        text = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+    } catch (e) {
+        return { ok: false, detail: 'not valid UTF-8 text' };
+    }
+    if (ext === '.html' && !/<\s*html[\s>]/i.test(text) && !/<\/\s*html>/i.test(text)) {
+        return { ok: false, detail: 'html file without an html tag' };
+    }
+    return { ok: true, detail: (ext === '.html' ? 'html file OK: ' : 'txt file OK: ') + text.split('\n').length + ' line(s), ' + buf.length + ' byte(s)' };
 }
 
 app.post('/api/airflow/plugins/check', fileAuth, async (req, res) => {
@@ -6706,8 +6729,9 @@ app.post('/api/airflow/plugins/check', fileAuth, async (req, res) => {
         const abs = dagfileAbs('plugins', (req.body && req.body.name) || req.query.name);
         if (!abs) return res.status(400).json({ ok: false, error: 'bad path' });
         if (!fs.existsSync(abs)) return res.status(404).json({ ok: false, error: 'not found' });
-        if (path.extname(abs).toLowerCase() !== '.py') return res.json({ ok: true, name: path.basename(abs), skipped: true, detail: 'not a .py file' });
-        res.json(Object.assign({ name: path.basename(abs) }, afPluginCheck(abs)));
+        const check = afPluginCheck(abs);
+        if (!check) return res.json({ ok: true, name: path.basename(abs), skipped: true, detail: 'not a .py file' });
+        res.json(Object.assign({ name: path.basename(abs) }, check));
     } catch (e) {
         res.status(500).json({ ok: false, error: e.message });
     }
@@ -6743,7 +6767,7 @@ app.post('/api/airflow/plugins/install', fileAuth, async (req, res) => {
         const abs = dagfileAbs('plugins', name);
         if (!abs) return res.status(400).json({ ok: false, error: 'bad filename' });
         fs.writeFileSync(abs, buf);
-        const check = path.extname(abs).toLowerCase() === '.py' ? afPluginCheck(abs) : { ok: true, detail: 'not a .py file' };
+        const check = afPluginCheck(abs) || { ok: true, detail: 'not a .py file' };
         ledger('AIRFLOW_PLUGIN', 'INSTALL', name + ' from ' + url + ' ok=' + check.ok);
         res.json({ ok: true, name: name, bytes: buf.length, from: url, check });
     } catch (e) {
@@ -6760,7 +6784,7 @@ app.post('/api/airflow/plugins/save', fileAuth, async (req, res) => {
         if (!abs) return res.status(400).json({ ok: false, error: 'bad path' });
         const content = body.content == null ? '' : String(body.content);
         await fs.promises.writeFile(abs, content, 'utf8');
-        const check = path.extname(abs).toLowerCase() === '.py' ? afPluginCheck(abs) : { ok: true, detail: 'not a .py file' };
+        const check = afPluginCheck(abs) || { ok: true, detail: 'not a .py file' };
         const st = await fs.promises.stat(abs);
         res.json({ ok: true, name: path.basename(abs), size: st.size, mtime: st.mtimeMs, check });
     } catch (e) {
@@ -6776,7 +6800,7 @@ app.post('/api/airflow/plugins/upload', fileAuth, express.raw({ type: '*/*', lim
         const buf = Buffer.isBuffer(req.body) ? req.body : Buffer.from(String(req.body || ''));
         if (!buf.length) return res.status(400).json({ ok: false, error: 'empty body' });
         await fs.promises.writeFile(abs, buf);
-        const check = path.extname(abs).toLowerCase() === '.py' ? afPluginCheck(abs) : { ok: true, detail: 'not a .py file' };
+        const check = afPluginCheck(abs) || { ok: true, detail: 'not a .py file' };
         const st = await fs.promises.stat(abs);
         res.json({ ok: true, name: path.basename(abs), size: st.size, mtime: st.mtimeMs, check });
     } catch (e) {

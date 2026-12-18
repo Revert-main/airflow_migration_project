@@ -45,4 +45,4 @@ $pr = Get-CimInstance Win32_Process -Filter "ProcessId=$($l.OwningProcess)"
 'pid=' + $pr.ProcessId + '  started=' + $pr.CreationDate
 'cl =' + $pr.CommandLine
 
-# time: real 2026-12-11T07:27:44.752Z  |  warped 2026-12-11T07:27:45.953Z (+00:00:00.570)  |  5.0x  |  saved 0.570s  |  real 00:00:00.285  |  modelled 00:00:00.855  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.394Z  |  warped 2026-12-16T04:04:28.519Z (+00:00:14.909)  |  5.0x  |  saved 14.909s  |  real 00:00:07.454  |  modelled 00:00:22.363  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

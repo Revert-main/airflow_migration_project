@@ -415,12 +415,28 @@ function register(o) {
         });
     }
     function validateBrowserUrl(raw) {
-        const s = String(raw || '').trim() || 'http://192.168.1.23/';
+        const s = String(raw || '').trim() || 'http://127.0.0.1/';
         let u;
         try { u = new URL(s); } catch (e) { return null; }
         if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
-        const allowed = ['127.0.0.1', 'localhost', '192.168.1.23', '192.168.108.1'];
-        if (allowed.indexOf(u.hostname) < 0) return null;
+        /* Own addresses only - and "own" is read from the OS at call time.
+           Measured 2026-12-12: the machine moves networks (default route on
+           Ethernet 2 = 10.182.150.188; the previous literal 192.168.1.23 sat on
+           a now-deprecated Wi-Fi), so a hardcoded list starts rejecting THIS
+           machine's own URLs the moment the network changes. os.networkInterfaces()
+           already returns loopback, every adapter address (v4+v6, vmnet host
+           sides included) - one system, same source the portal's lan_ip.cjs
+           resolver uses. */
+        const allowed = new Set(['127.0.0.1', 'localhost', '::1']);
+        try {
+            const nets = os.networkInterfaces();
+            for (const addrs of Object.values(nets)) {
+                for (const a of addrs || []) {
+                    if (a && a.address) allowed.add(String(a.address).split('%')[0]);
+                }
+            }
+        } catch (e) { /* keep loopback-only rather than fail the call */ }
+        if (!allowed.has(u.hostname)) return null;
         return u.toString();
     }
     function browserTarget(raw) {
@@ -502,7 +518,7 @@ function register(o) {
         const target = browserTarget(body.target);
         const url = validateBrowserUrl(body.url);
         if (!url) {
-            res.status(400).json({ ok: false, error: 'url not allowed (http/https to 127.0.0.1, localhost, 192.168.1.23 or 192.168.108.1 only)' });
+            res.status(400).json({ ok: false, error: 'url not allowed (http/https to this machine\'s own addresses only - loopback and every adapter IP, read live from the OS)' });
             return;
         }
         try {
@@ -733,6 +749,70 @@ function register(o) {
         } catch (e) {
             res.status(500).json({ ok: false, error: e.message });
         }
+    });
+
+    /* Sara Tools catalog (2026-12-13): the live catalog is served by the portal
+       (:80) at /api/sara/workbench/tools; this standalone host does not mount
+       those routes (404 measured) and the assistant page cannot fetch the portal
+       cross-origin. Fixed-path proxy, no caller input, bounded, JSON only - the
+       Sara Tools panel (assistant_saratools_boot.html) reads it.
+       Measured 2026-12-13 under this box's memory pressure: the portal answer
+       took 22.9 s, so an 8 s cap was a guaranteed 502. 35 s cap + a 60 s cache:
+       the catalog changes slowly, and a second panel open must not pay the
+       search cost again. */
+    let saraToolsCache = null; /* { at, body, status } */
+    pageGet('/sara/tools', fileAuth, (req, res) => {
+        if (saraToolsCache && (Date.now() - saraToolsCache.at) < 60000) {
+            res.status(saraToolsCache.status).type('application/json').send(saraToolsCache.body);
+            return;
+        }
+        const up = http.get({ host: '127.0.0.1', port: 80, path: '/api/sara/workbench/tools', timeout: 35000 }, (r) => {
+            let body = '';
+            r.on('data', (d) => { body += d; });
+            r.on('end', () => {
+                const status = r.statusCode || 502;
+                if (status === 200 && body) saraToolsCache = { at: Date.now(), body: body, status: status };
+                res.status(status).type('application/json')
+                    .send(body || '{"ok":false,"error":"empty upstream answer"}');
+            });
+        });
+        up.on('timeout', () => up.destroy(new Error('portal timeout 35s')));
+        up.on('error', (e) => {
+            if (!res.headersSent) res.status(502).json({ ok: false, error: 'portal unreachable: ' + e.message });
+        });
+    });
+
+    /* Sara Ask, live (2026-12-15): /assistant is served from BOTH hosts, and
+       only the portal (:80) mounts /api/sara/ask -- measured 404 on :8788, the
+       same gap the Sara Tools proxy below was added for. This is the same
+       fixed-path forward, but it PIPES the portal's Server-Sent Events instead
+       of buffering a body: status and headers are copied as they arrive and
+       every chunk is written straight through, so the panel sees one
+       continuous stream on either origin. No caller input reaches the
+       upstream -- the path is a constant and the body is the panel's own
+       JSON. Bounded at 180 s, which is above the model candidate's own 120 s
+       budget so a legitimate slow answer is not cut by the door. */
+    pagePost('/sara/ask/stream', fileAuth, (req, res) => {
+        const body = JSON.stringify(req.body || {});
+        const up = http.request({
+            host: '127.0.0.1', port: 80, path: '/api/sara/ask/stream', method: 'POST',
+            headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) },
+            timeout: 180000
+        }, (r) => {
+            res.writeHead(r.statusCode || 502, {
+                'content-type': r.headers['content-type'] || 'text/event-stream; charset=utf-8',
+                'cache-control': 'no-cache, no-transform',
+                connection: 'keep-alive',
+                'x-accel-buffering': 'no'
+            });
+            r.pipe(res);
+        });
+        up.on('timeout', () => up.destroy(new Error('portal timeout 180s')));
+        up.on('error', (e) => {
+            if (!res.headersSent) res.status(502).json({ ok: false, error: 'portal unreachable: ' + e.message });
+            else try { res.end(); } catch (err) { /* peer already gone */ }
+        });
+        up.end(body);
     });
 
     /* ------------------------------------------------------------- status */
@@ -1754,6 +1834,15 @@ function register(o) {
             payload = Buffer.from(JSON.stringify(req.body));
             headers['content-type'] = 'application/json';
             headers['content-length'] = String(payload.length);
+        } else if (req.method !== 'GET' && req.method !== 'HEAD') {
+            /* Empty-body POST (e.g. session/stop {}): express already
+               consumed the request stream, so piping it forwards nothing
+               while the copied content-length makes screensys wait for
+               bytes that never arrive - the stop hung forever (measured
+               2026-12-13 via the Duo pane Stop session button). Send a
+               clean empty body instead. */
+            delete headers['content-length'];
+            headers['content-length'] = '0';
         }
         const up = http.request({
             host: DUO_UPSTREAM.host, port: DUO_UPSTREAM.port,
@@ -1783,7 +1872,8 @@ function register(o) {
             res.end(JSON.stringify({ ok: false, error: 'duo upstream: ' + e.message }));
         });
         if (payload) up.end(payload);
-        else req.pipe(up);
+        else if (req.method === 'GET' || req.method === 'HEAD') req.pipe(up);
+        else up.end();
     };
     /* The console used to be nothing but a transparent proxy to screensys
        :8097 /console, so it could move the mouse but could not use the
@@ -1842,8 +1932,12 @@ function register(o) {
         if (!/^(windows|wsl|ubuntu|mint)$/i.test(machine)) {
             return res.status(400).json({ ok: false, error: 'unknown machine' });
         }
+        /* Keep the selection: ?ports=80,8788&resolve=1 is what turns the
+           cheap listener listing into a pid lookup for those ports only. */
+        const q = req.originalUrl.indexOf('?');
+        const query = q >= 0 ? req.originalUrl.slice(q) : '';
         req.method = 'GET';
-        req.url = '/wtagent/scan/ports/' + machine;
+        req.url = '/wtagent/scan/ports/' + machine + query;
         return next();
     });
     /* The workbench calls GET /models/route once on every load to adopt the
@@ -1964,9 +2058,10 @@ function register(o) {
        model list, Thiscode PID) from the Mint front door. On this origin those
        /api/* paths belong to the portal, so forward them to Mint under a
        separate prefix. GET only: the UI never writes through this route. */
-    /* Mint VM DHCP moved .128 -> .129 (2026-12-08) -> .130 (2026-12-12) (MAC 00:0c:29:0f:5e:48,
-       measured answering on :80/:8080); .128 is Incomplete in ARP. */
-    const WTMINT_HOST = '192.168.108.130';
+    /* Mint VM DHCP moved .128 -> .129 (2026-12-08) -> .130 (2026-12-12) ->
+       .131 (2026-12-13, vmnetdhcp.leases MAC 00:0c:29:0f:5e:48, measured
+       answering TCP :22/:8080 and HTTP 302 on :8080); .128 is Incomplete in ARP. */
+    const WTMINT_HOST = '192.168.108.131';
     const WTMINT_PORT = 8080;
     /* The workbench asks Mint for its agent and server facts at /api/info and
        /api/agent. Those names belong to the portal here, so the first fetch got
@@ -2004,7 +2099,12 @@ function register(o) {
         up.end();
     });
 
-    const CODING_UI = 'D:\\part2\\thiscode_agent\\web_ui\\index.html';
+    /* Self-locating: this file lives in chocolate_server/whatisthis/, so the
+       coding UI is two levels up under thiscode_agent/. The old literal
+       'D:\part2\...' pointed at a drive that no longer exists (measured
+       2026-12-17: existsSync false), which silently killed the coding-UI
+       feature at the existsSync guard below. Drive-agnostic on purpose. */
+    const CODING_UI = path.join(__dirname, '..', '..', 'thiscode_agent', 'web_ui', 'index.html');
     const CODING_UI_DIR = path.dirname(CODING_UI);
     /* Workfiles -> assistant hand-off (2026-11-25). The workfiles page writes a
        one-shot record to localStorage['wt_handoff'] before navigating here. A tiny
@@ -2107,6 +2207,80 @@ function register(o) {
     const BROWSER_BOOT_FILE = path.join(__dirname, 'assistant_browser_boot.html');
     const VMTOOLS_BOOT_FILE = path.join(__dirname, 'assistant_vmtools_boot.html');
     const DUOINFINITY_BOOT_FILE = path.join(__dirname, 'assistant_duoinfinity_boot.html');
+    /* 2026-12-13: Ops check panel -- whole-box system check (services, WSL units,
+       memory, disks, SMB both sides, tunnel, import errors) from the one live
+       read /api/ops/status that /ops uses, plus a button that records the error
+       values into today's shift via POST /api/ops/shift-report. See
+       assistant_ops_boot.html. */
+    const OPS_BOOT_FILE = path.join(__dirname, 'assistant_ops_boot.html');
+    /* 2026-12-13: Modes panel -- /assistant/modes answered "unknown panel"
+       (no section existed); mode-chat already serves the live mode list
+       and the portal already proxies it at /mode-chat-api (relative, so
+       the answer is identical on every address). See assistant_modes_boot.html. */
+    const MODES_BOOT_FILE = path.join(__dirname, 'assistant_modes_boot.html');
+    /* 2026-12-13: Sara Tools panel -- the live tool catalog (duo MCP tools,
+       Sara fixed actions, ...) read through the same-origin proxy
+       /api/wt/sara/tools added above. See assistant_saratools_boot.html. */
+    const SARATOOLS_BOOT_FILE = path.join(__dirname, 'assistant_saratools_boot.html');
+    /* 2026-12-13: panels fix boot -- Case catalog retry (engine fetchJson
+       5 s abort under load), Guide render on nav/deep-link, and the
+       localhost:8080/profile link rewritten to the relative portal panel.
+       See assistant_panelsfix_boot.html. */
+    const PANELSFIX_BOOT_FILE = path.join(__dirname, 'assistant_panelsfix_boot.html');
+    /* 2026-12-13: Firefox panel -- /assistant/firefox answered "unknown
+       panel" (no section existed); lightest status+open surface over the
+       existing guarded browser routes. See assistant_firefox_boot.html. */
+    const FIREFOX_BOOT_FILE = path.join(__dirname, 'assistant_firefox_boot.html');
+    /* 2026-12-14: Screensys panel -- whole-computer eyes/hands inside the
+       portal via the existing /api/wt/duo proxy to 127.0.0.1:8097 (see,
+       windows, shortcuts, VMware, desktops). See assistant_screensys_boot.html. */
+    const SCREENSYS_BOOT_FILE = path.join(__dirname, 'assistant_screensys_boot.html');
+    /* 2026-12-13: the new work system -- merged Airflow workbench, plan -> guide
+       bridge, processing timeline, deploy_out browser, LAN probe and the written
+       /assistant/final record. Concatenated after the boots it rewrites and
+       before assistant_shell_boot.html, which stays last. */
+    const NEWWORK_BOOT_FILE = path.join(__dirname, 'assistant_newwork_boot.html');
+    /* 2026-12-13: chat live-status boot -- /assistant/chat showed only a
+       static thinking label while a model call (600 s budget) ran: the
+       #prompt line never went busy, the Send button never changed label,
+       no elapsed time anywhere, and chatModeRun showed nothing at all.
+       The boot wraps send/chatModeRun with a 250 ms ticker (elapsed into
+       #thinking pill, #prompt busy line, button label and title) plus a
+       MutationObserver fallback on #thinking. See assistant_chatlive_boot.html. */
+    const CHATLIVE_BOOT_FILE = path.join(__dirname, 'assistant_chatlive_boot.html');
+    /* 2026-12-15: Sara Ask live -- the owner wanted the ask chat to show its
+       REASONING in real time: which systems it is using, what each returned
+       and how long it took, every score, and the answer as it is written, plus
+       the raw event log of everything the server wrote. Reads the SSE twin
+       /api/wt/sara/ask/stream (forwarded to the portal, which mounts
+       /api/sara/ask/stream beside the unchanged JSON door). See
+       assistant_askstream_boot.html. Registered before the shell boot. */
+    const ASKSTREAM_BOOT_FILE = path.join(__dirname, 'assistant_askstream_boot.html');
+    /* 2026-12-13: chat chrome density -- the room spent 246.9 px of chrome above the
+       first message at 1920x1080 (328.9 at 1280, because the tool strip and the session
+       bar each wrapped). CSS only: tighter padding/gap/control size on #chat's rows,
+       and the long label/hint spans visually hidden (still in the DOM, so accessible
+       names and the plan guide keep them). No control added or removed. Registered
+       before the shell boot so the shell stays the last thing appended. */
+    const COMPACT_BOOT_FILE = path.join(__dirname, 'assistant_compact_boot.html');
+    /* 2026-12-12: the /assistant design-system shell -- layout tokens, the
+       z-index scale, the standard per-panel page bar, sidebar slide, scroll
+       regions and the window.wtUI modal/drawer/toast layers, plus the live
+       /assistant/design panel that documents them. Registered AFTER every
+       other boot on purpose: the shell adopts the .wt-panel-head that
+       assistant_files_boot.html already inserted, so it must be concatenated
+       last to see those bars when it runs. */
+    /* 2026-12-15: lift the bottom taskbar row (WhatisThis start, the
+       Editor/Terminal/Git/Diff/Test/Build/Search shortcuts, workspace tabs,
+       #tbState status pill, #clock) into <header> so the status sits in the
+       headbar next to #stateChip instead of under the content it describes.
+       Moves the live node, ids unchanged, so every #tb* lookup still works.
+       Registered before the shell boot so the shell stays last. */
+    const HEADBAR_BOOT_FILE = path.join(__dirname, 'assistant_headbar_boot.html');
+    const SHELL_BOOT_FILE = path.join(__dirname, 'assistant_shell_boot.html');
+    /* Grouped tools slide-over: needs window.wtUI from the shell boot, so it
+       is concatenated after it (2026-12-16). */
+    const TOOLS_DRAWER_BOOT_FILE = path.join(__dirname, 'assistant_toolsdrawer_boot.html');
     /* Two proportional skins, linked instead of inlined: the workbench engine
        is 380 KB and must stay untouched. The portal already serves /pages/*.css.
        Order is load-bearing - both files override with !important and tie on
@@ -2192,6 +2366,33 @@ function register(o) {
         catch (e) { /* a missing vmtools boot must not break the assistant page */ }
         try { if (fs.existsSync(DUOINFINITY_BOOT_FILE)) boot += fs.readFileSync(DUOINFINITY_BOOT_FILE, 'utf8'); }
         catch (e) { /* a missing duoinfinity boot must not break the assistant page */ }
+        try { if (fs.existsSync(MODES_BOOT_FILE)) boot += fs.readFileSync(MODES_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing modes boot must not break the assistant page */ }
+        try { if (fs.existsSync(SARATOOLS_BOOT_FILE)) boot += fs.readFileSync(SARATOOLS_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing sara-tools boot must not break the assistant page */ }
+        try { if (fs.existsSync(PANELSFIX_BOOT_FILE)) boot += fs.readFileSync(PANELSFIX_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing panelsfix boot must not break the assistant page */ }
+        try { if (fs.existsSync(NEWWORK_BOOT_FILE)) boot += fs.readFileSync(NEWWORK_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing newwork boot must not break the assistant page */ }
+        try { if (fs.existsSync(CHATLIVE_BOOT_FILE)) boot += fs.readFileSync(CHATLIVE_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing chatlive boot must not break the assistant page */ }
+        try { if (fs.existsSync(ASKSTREAM_BOOT_FILE)) boot += fs.readFileSync(ASKSTREAM_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing askstream boot must not break the assistant page */ }
+        try { if (fs.existsSync(COMPACT_BOOT_FILE)) boot += fs.readFileSync(COMPACT_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing compact boot must not break the assistant page */ }
+        try { if (fs.existsSync(FIREFOX_BOOT_FILE)) boot += fs.readFileSync(FIREFOX_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing firefox boot must not break the assistant page */ }
+        try { if (fs.existsSync(OPS_BOOT_FILE)) boot += fs.readFileSync(OPS_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing ops-check boot must not break the assistant page */ }
+        try { if (fs.existsSync(SCREENSYS_BOOT_FILE)) boot += fs.readFileSync(SCREENSYS_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing screensys boot must not break the assistant page */ }
+        try { if (fs.existsSync(HEADBAR_BOOT_FILE)) boot += fs.readFileSync(HEADBAR_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing headbar boot leaves the taskbar at the bottom */ }
+        /* Shell boot stays LAST: it adopts bars/sections the boots above add. */
+        try { if (fs.existsSync(SHELL_BOOT_FILE)) boot += fs.readFileSync(SHELL_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing shell boot leaves the workbench on its own chrome */ }
+        try { if (fs.existsSync(TOOLS_DRAWER_BOOT_FILE)) boot += fs.readFileSync(TOOLS_DRAWER_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing tools-drawer boot leaves the seven flat shortcuts in place */ }
         const i = html.lastIndexOf('</body>');
         const withBoot = i >= 0 ? html.slice(0, i) + boot + html.slice(i) : html + boot;
         return withThaiTextOnly(withBoot);
@@ -2225,7 +2426,7 @@ function register(o) {
      * Registered before /assistant/:panel because Express matches in
      * registration order, and "_panels" would otherwise be read as a panel id. */
     const PANEL_PATHS = ['chat', 'runtime', 'models', 'studio', 'airflow', 'control', 'deploy', 'profile',
-        'case', 'aflowui', 'shifts', 'bot', 'duo', 'plan', 'guide', 'tools', 'skills',
+        'case', 'aflowui', 'shifts', 'bot', 'duo', 'plan', 'guide', 'modes', 'firefox', 'screensys', 'tools', 'skills',
         'plugins', 'extensions', 'calc', 'resources', 'files', 'workfiles', 'settingshub', 'opencode', 'lsps', 'localhtml', 'settings', 'sara',
         /* 2026-12-09: Feed -- the merged shared-work list (journal, shift log,
            learned, memory), injected by assistant_feed_boot.html. */
@@ -2247,7 +2448,29 @@ function register(o) {
         'vmtools',
         /* 2026-12-12: SaraDuo / Mimo Infinity Duo work topics panel
            (assistant_duoinfinity_boot.html) -- owner-requested UI/UX topic. */
-        'duoinfinity'];
+        'duoinfinity',
+        /* 2026-12-12: the /assistant design-system panel (assistant_shell_boot.html):
+           live tokens, the z-index scale, popup/drawer/toast demos and the shell
+           rules. Listed so /assistant/design serves this shell, not a 404 JSON. */
+        'design',
+        /* 2026-12-13: the new work system built by assistant_newwork_boot.html.
+           airflow-ui is the merged Airflow workbench (the old 'aflowui' id is
+           302-redirected to it below); airflow-case is the processing timeline;
+           deployout browses the real deploy_out tree; final is the written work
+           record. Listed so /assistant/_panels advertises all four. */
+        'airflow-ui', 'airflow-case', 'deployout', 'final',
+        /* 2026-12-13: Sara Tools -- the live tool catalog panel
+           (assistant_saratools_boot.html, data via /api/wt/sara/tools). */
+        'saratools',
+        /* 2026-12-13: Ops check -- whole-box system check panel
+           (assistant_ops_boot.html, data via /api/ops/status). */
+        /* 2026-12-15: ops -- the stable deep link /assistant/ops for the same
+           panel (UI/UX surface, values connected to /ops through the shared
+           /api/ops/status read). opscheck stays listed for old links. */
+        'ops', 'opscheck',
+        /* 2026-12-15: Ask Live -- the real-time Sara Ask reasoning panel
+           (assistant_askstream_boot.html, SSE through /api/wt/sara/ask/stream). */
+        'askstream'];
 
     const sendCodingUi = (res) => {
         /* The coding workbench is the canonical index.html. It carries its own
@@ -2454,6 +2677,109 @@ function register(o) {
         lspsDataCache = { at: now, body: body };
         return res.json(body);
     });
+    /* Alacritty doctor (2026-12-13): the read-only check list behind
+       /assistant/extensions/alacritty, in the Sara doctor shape
+       (sara_doctor.cjs: every check reports; one failure never aborts the
+       rest). File facts are read through the WSL UNC path -- no process
+       spawn, so a wedged WSL session cannot hang this route. The single
+       spawn probe (binary version + running processes) is cached 120 s and
+       single-flighted: the /api/mcp-status lesson in server.cjs is that a
+       spawn-per-request route built a process storm on this box.
+       `?spawn=0` skips the spawn probe for a fast file-only answer.
+       Background: next-steps.md 2026-12-11 -- Alacritty 0.16.1 hangs under
+       WSLg Wayland (Mesa Zink) and only the X11+llvmpipe wrapper works. */
+    const WT_WSL_ROOT = String(process.env.WT_WSL_ROOT ||
+        '\\\\wsl.localhost\\Ubuntu-26.04').replace(/\\+$/, '');
+    const WT_ALACRITTY_HOME = String(process.env.WT_ALACRITTY_HOME ||
+        WT_WSL_ROOT + '\\home\\this-project').replace(/\\+$/, '');
+    let alacrittySpawnCache = { at: 0, result: null };
+    let alacrittySpawnFlight = null;
+    function alacrittySpawnProbe() {
+        if (alacrittySpawnCache.result && Date.now() - alacrittySpawnCache.at < 120000) {
+            return Promise.resolve(alacrittySpawnCache.result);
+        }
+        if (alacrittySpawnFlight) return alacrittySpawnFlight;
+        alacrittySpawnFlight = new Promise((resolve) => {
+            const done = (result) => {
+                alacrittySpawnCache = { at: Date.now(), result: result };
+                alacrittySpawnFlight = null;
+                resolve(result);
+            };
+            try {
+                execFile('wsl', ['-d', 'Ubuntu-26.04', '--exec', 'bash', '-lc',
+                    '/usr/bin/alacritty --version 2>&1 | head -1; pgrep -a alacritty || echo NO-ALACRITTY-PROCESS'],
+                    { timeout: 10000, windowsHide: true, encoding: 'utf8', maxBuffer: 65536 },
+                    (err, stdout, stderr) => {
+                        const text = (String(stdout || '') + String(stderr || '')).replace(/\s+/g, ' ').trim().slice(0, 300);
+                        if (err && !text) {
+                            const why = err.killed ? 'timeout after 10s' : ('exit code ' + err.code + (err.signal ? ' signal ' + err.signal : ''));
+                            return done({ ok: false, detail: 'WSL probe failed (' + why + ')' });
+                        }
+                        done({ ok: !err, detail: text || 'empty output' });
+                    });
+            } catch (e) { done({ ok: false, detail: e.message }); }
+        });
+        return alacrittySpawnFlight;
+    }
+    function alacrittyFileChecks() {
+        const checks = [];
+        const add = (name, ok, detail) => checks.push({ name: name, ok: !!ok, detail: detail });
+        const unc = (rel) => { return WT_ALACRITTY_HOME + rel.split('/').join('\\'); };
+        const rootUnc = (rel) => { return WT_WSL_ROOT + rel.split('/').join('\\'); };
+        let wrapper = '';
+        try { wrapper = fs.readFileSync(unc('/.local/bin/alacritty'), 'utf8'); } catch (e) { /* reported below */ }
+        add('wrapper ~/.local/bin/alacritty exists', wrapper.length > 0,
+            wrapper.length > 0 ? wrapper.length + ' bytes at ' + unc('/.local/bin/alacritty') : 'missing at ' + unc('/.local/bin/alacritty'));
+        add('wrapper unsets WAYLAND_DISPLAY', wrapper.indexOf('unset WAYLAND_DISPLAY') >= 0, 'Wayland is the broken path (Zink)');
+        add('wrapper forces X11 backend', wrapper.indexOf('WINIT_UNIX_BACKEND=x11') >= 0, 'WINIT_UNIX_BACKEND=x11');
+        add('wrapper forces llvmpipe software GL', wrapper.indexOf('MESA_LOADER_DRIVER_OVERRIDE=llvmpipe') >= 0 && wrapper.indexOf('LIBGL_ALWAYS_SOFTWARE=1') >= 0, 'no usable Vulkan device on this VM');
+        add('wrapper execs the real binary', wrapper.indexOf('exec /usr/bin/alacritty') >= 0, 'exec /usr/bin/alacritty "$@"');
+        /* /usr/bin is distro-root relative, not home-relative: unc() would
+           have produced <home>/usr/bin/alacritty. Measured live 2026-12-13. */
+        add('real binary /usr/bin/alacritty exists', fs.existsSync(rootUnc('/usr/bin/alacritty')), rootUnc('/usr/bin/alacritty'));
+        const cfgDir = unc('/.config/alacritty');
+        /* Informational: no config dir is the measured healthy state on this
+           box (defaults), so absence must not read as a permanent FAIL. UNC
+           reachability itself is already covered by the wrapper checks. */
+        add('config dir ~/.config/alacritty (informational)', true,
+            fs.existsSync(cfgDir) ? 'present at ' + cfgDir : 'absent - defaults in use (measured normal state, 2026-12-11)');
+        /* Start Menu/Desktop shortcut, kept env-relative so the answer follows
+           the account the portal runs as instead of a hardcoded profile. */
+        const roots = [
+            path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs'),
+            path.join(process.env.PROGRAMDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs'),
+            path.join(process.env.USERPROFILE || '', 'Desktop')
+        ];
+        let shortcut = '';
+        const scan = (dir, depth) => {
+            if (shortcut || depth < 0) return;
+            let entries = [];
+            try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+            for (const ent of entries) {
+                const full = path.join(dir, ent.name);
+                if (ent.isDirectory()) scan(full, depth - 1);
+                else if (/alacritty/i.test(ent.name) && /\.lnk$/i.test(ent.name)) { shortcut = full; return; }
+                if (shortcut) return;
+            }
+        };
+        roots.forEach((r) => scan(r, 2));
+        add('Start Menu/Desktop shortcut', shortcut.length > 0,
+            shortcut || 'no Alacritty .lnk under Start Menu Programs or Desktop (the wrapper still works from an interactive shell)');
+        return checks;
+    }
+    app.get('/assistant/extensions/alacritty/data', fileAuth, async (req, res) => {
+        const checks = alacrittyFileChecks();
+        const wantSpawn = !/^(0|false)$/i.test(String((req.query && req.query.spawn) || '1'));
+        if (wantSpawn) {
+            const spawned = await alacrittySpawnProbe();
+            checks.push({ name: 'WSL session: alacritty --version + processes', ok: spawned.ok, detail: spawned.detail });
+        }
+        const passed = checks.filter(c => c.ok).length;
+        res.json({
+            ok: passed === checks.length, at: new Date().toISOString(), passed: passed, total: checks.length,
+            spawnIncluded: wantSpawn, checks: checks
+        });
+    });
     app.get('/pages/localhtml.html', fileAuth, (req, res) => {
         const f = path.join(__dirname, 'pages', 'localhtml.html');
         if (!fs.existsSync(f)) return res.status(404).send('localhtml.html not found');
@@ -2547,6 +2873,15 @@ function register(o) {
             return res.status(404).json({ ok: false, error: 'unknown command subpage', sub: sub });
         }
         sendCodingUi(res);
+    });
+
+    /* 2026-12-13: /assistant/aflowui was renamed to /assistant/airflow-ui.
+       One explicit 302 instead of a second panel id: every bookmark, deep link
+       and bot call lands on the new address, and the boot's own show() mapping
+       covers any path that reaches the page without the redirect. Registered
+       before /assistant/:panel so Express never reads it as a panel id. */
+    app.get('/assistant/aflowui', fileAuth, (req, res) => {
+        res.redirect(302, '/assistant/airflow-ui' + (req.url.indexOf('?') >= 0 ? req.url.slice(req.url.indexOf('?')) : ''));
     });
 
     app.get('/assistant/:panel', fileAuth, (req, res) => {
@@ -2681,4 +3016,4 @@ function register(o) {
 
 module.exports = { registerWhatIsThis: register, PREFIX, PAGE };
 
-// time: real 2026-12-11T07:27:44.582Z  |  warped 2026-12-11T07:27:45.444Z (+00:00:00.231)  |  5.0x  |  saved 0.231s  |  real 00:00:00.115  |  modelled 00:00:00.346  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:03.241Z  |  warped 2026-12-16T04:04:22.058Z (+00:00:10.602)  |  5.0x  |  saved 10.602s  |  real 00:00:05.301  |  modelled 00:00:15.903  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

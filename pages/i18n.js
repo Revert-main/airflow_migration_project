@@ -5,6 +5,22 @@
   if (window.__saraI18n) return;
   window.__saraI18n = true;
 
+  /* /hub and /ops are authored fully in English (2026-12-16): force English mode
+     there so the EN->TH pass never hands Thai back to a Thai-locale browser. On
+     /ops the page is half dynamic (service names, DAG ids, endpoint paths), so a
+     partial translation reads worse than a single language. The script still
+     runs — it is what turns the SARA rail's hardcoded Thai labels
+     (sara-side.js) into English on these pages. Every other page keeps its
+     normal language behaviour. */
+  var hubForceEn = false;
+  try {
+    var _p = location.pathname.replace(/\/+$/, '');
+    if (_p === '/hub' || _p === '/ops') {
+      hubForceEn = true;
+      window.__saraI18nOff = _p + '-en';
+    }
+  } catch (e) {}
+
   var DICT = {
     /* core UI */
     'Home': 'หน้าแรก', 'home': 'หน้าแรก', 'Hub': 'ศูนย์รวม', 'hub': 'ศูนย์รวม',
@@ -844,6 +860,45 @@
 
   /* EXTRA_TH2EN_START (generated: Thai-only strings that must become English in EN mode) */
   var EXTRA_TH2EN = {
+    'UI · board · toolkit · control · showcase (tab เดียว)': 'UI · board · toolkit · control · showcase (single tab)',
+    'ค้น · ถาม': 'Search · Ask',
+    '♪ เพลง': '♪ Music',
+    'กำลังโหลด catalog จาก /assistant…': 'Loading the catalog from /assistant…',
+    'จำไว้': 'Remember',
+    'เช็คสถานะเครื่องตอนนี้': 'Check the machine status now',
+    'ไฟล์อะไรเปลี่ยนล่าสุด': 'Which files changed most recently',
+    'สรุปสิ่งที่ทำวันนี้': 'Summarise what was done today',
+    'เปิดเพลงให้หน่อย': 'Play some music',
+    'อากาศกรุงเทพตอนนี้': 'Bangkok weather right now',
+    'ช่วยเขียนสคริปต์สำรองข้อมูล': 'Help me write a backup script',
+    '📍 ตำแหน่ง': '📍 Location',
+    '🔍 เว็บ': '🔍 Web',
+    'กำลังโหลดงานอยู่': 'Working…',
+    'Enter = รัน · Shift+Enter = ขึ้นบรรทัดใหม่': 'Enter = run · Shift+Enter = new line',
+    'เลื่อนขึ้น': 'Scroll up',
+    'เลื่อนลง': 'Scroll down',
+    'เบาลง': 'Volume down',
+    'ดังขึ้น': 'Volume up',
+    'เล่น/หยุด': 'Play/Pause',
+    'ค้นหา หรือพิมพ์อะไรก็ได้…': 'Search, or type anything…',
+    'session ใหม่': 'New session',
+    'เลือกโมเดล opencode': 'Choose an opencode model',
+    'session — คลิกเพื่อจัดการ': 'Session — click to manage',
+    'panel / tool / MCP / settings จาก /assistant': 'Panel / tool / MCP / settings from /assistant',
+    'ตั้งชื่อ session นี้…': 'Name this session…',
+    'บันทึกชื่อ': 'Save name',
+    'session ทั้งหมด': 'All sessions',
+    'ลบ session ที่เลือก': 'Delete the selected session',
+    'ให้หนูจำไว้ว่า…': 'Remember this for me…',
+    'ล้างความจำที่เรียนรู้ไว้': 'Clear the learned memories',
+    'เลื่อนลงล่างสุด': 'Scroll to the bottom',
+    'slideboard — กดเพื่อถามทันที': 'Slideboard — press to ask right away',
+    'แนบไฟล์หรือรูป': 'Attach a file or a photo',
+    'ให้หนูรู้ว่าตอนนี้คุณอยู่ที่ไหน จะได้แนะนำใกล้ตัว': 'Let me know where you are so I can suggest things nearby',
+    'ให้หนูค้นเว็บก่อนตอบ — เปิดค้างไว้ หรือกดครั้งเดียวเพื่อค้นรอบนี้': 'Let me search the web before answering — leave it on, or press once for this turn',
+    'ถาม What… (Enter = ส่ง, Shift+Enter = ขึ้นบรรทัดใหม่)': 'Ask What… (Enter = send, Shift+Enter = new line)',
+    'หยุดคำสั่งที่กำลังรัน ล้างจอ และกลับไป PowerShell': 'Stop the running command, clear the screen and go back to PowerShell',
+    'พิมพ์คำสั่ง…': 'Type a command…',
     '8 แท็บ + log': '8 tabs + log',
     'เข้าสู่ระบบ / สมัคร': 'Sign in / Sign up',
     'ค้นหาไฟล์': 'Search files',
@@ -2399,6 +2454,7 @@
     var nav0 = (navigator.languages && navigator.languages[0]) || navigator.language || '';
     if (/^th/i.test(nav0)) mode = 'th';
   } catch (e) { mode = 'en'; }
+  if (hubForceEn) mode = 'en';
 
   /* The floating bar's stylesheet went with the bar (2026-12-11): no bar, no
      #saraI18nCss, no dead rule describing a control the page no longer shows. */
@@ -2462,8 +2518,13 @@
 
   var ATTRS = ['title', 'placeholder', 'alt', 'aria-label', 'value'];
 
-  function shouldSkip(node) {
+  function shouldSkip(node, forAttr) {
     var el = node.nodeType === 1 ? node : node.parentElement;
+    /* The attribute pass starts one level up: a TEXTAREA's own title/placeholder
+       is chrome and must be translatable, while its contents (typed by the
+       person, and never a child text node anyway) stay untouched. Without this
+       the two Thai placeholders on /ops could never be translated at all. */
+    if (forAttr && node.nodeType === 1) el = el.parentElement;
     while (el && el.nodeType === 1) {
       var tag = el.tagName;
       if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'CODE' || tag === 'PRE' || tag === 'TEXTAREA') return true;
@@ -2500,7 +2561,7 @@
       return;
     }
     if (n.nodeType === 1) {
-      if (shouldSkip(n)) return;
+      if (shouldSkip(n, true)) return;
       for (var i = 0; i < ATTRS.length; i++) {
         var a = ATTRS[i];
         if (a === 'value') {

@@ -110,6 +110,30 @@ const steps = [
         [path.join(__dirname, 'hang_test.cjs')]],
     ['check the welcome page', process.execPath,
         [path.join(__dirname, 'setup_page_test.cjs')]],
+    /* Every page on :80 carries the particle background, and the obvious way to break
+       that is silent: the injector in server.cjs only reaches res.sendFile, so the
+       routes that read their own file or build HTML as a string (/sara, the sign-in
+       gate, the inline 401 and 500 pages) drop out of coverage one at a time while
+       the other 120 pages keep working. The other half is cost, not coverage --
+       the pasted scene tested all n^2 pairs, built one rgba() string per line and
+       stroked one path per line, every frame, and nothing throws when that happens.
+       So this asserts the SHAPE of a frame (grid search, bucketed strokes, colours
+       prebuilt) and reads the route sources for the tags, because a live probe can
+       only prove a page that answers. The browser proof that the canvas actually
+       paints is portal_fx_browser_test.cjs, run on demand rather than here: it
+       needs a real Chrome. */
+    ['check the portal background scene', process.execPath,
+        [path.join(__dirname, 'portal_fx_test.cjs')]],
+    /* Sara's write surface had a bug that only the bytes could see: content_b64 was
+       decoded into a Buffer that was never forwarded, so the save route received a
+       legal empty string, wrote zero bytes and answered ok:true. The forward body
+       now lives in sara_write_forward.cjs where it can be required and asserted,
+       and the test replays the save route's own decode against it. The dll system
+       is here for the same reason in reverse: it reported present:true off a .py
+       file while the box had no C toolchain and had never produced its artifact,
+       so `present` became the whole evidence chain and build state is separate. */
+    ['check the Sara write surface and the dll system', process.execPath,
+        [path.join(__dirname, 'sara_write_system_test.cjs')]],
     ['check the setup wizard', process.execPath,
         [path.join(__dirname, 'setup_wizard_test.cjs')]],
     ['check the wizard against root', process.execPath,
@@ -128,7 +152,8 @@ const steps = [
        SIGTERM alone left processes behind — none of which throws where anyone sees it. */
     ['check Bot-Photal runs the model it reports', process.execPath,
         [path.join(__dirname, 'botphotal_run_test.cjs')]],
-    /* A question in a chat window must not become a command: "รันสคริปต์…ให้หน่อย" took
+    /* A question in a chat window must not become a command: a Thai "run the script
+       for me" question took
        124s and returned its own tool error, while the same file asked as a question
        returns in seconds. The gateway can abort mid-flight; `run` cannot, so the
        decision has to be made before the spawn. */
@@ -252,4 +277,4 @@ if (fs.existsSync(OUT)) {
 }
 process.exit(failed ? 1 : 0);
 
-// time: real 2026-12-11T07:27:44.869Z  |  warped 2026-12-11T07:27:46.304Z (+00:00:00.804)  |  5.0x  |  saved 0.804s  |  real 00:00:00.402  |  modelled 00:00:01.206  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.086Z  |  warped 2026-12-16T04:04:30.596Z (+00:00:16.294)  |  5.0x  |  saved 16.294s  |  real 00:00:08.147  |  modelled 00:00:24.440  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

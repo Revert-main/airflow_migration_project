@@ -322,7 +322,7 @@
     }
   ],
   "C_Cpp.default.compilerPath": "F:\\Users\\User\\airflow_migration_project\\.vscode\\extensions.json",
-  "workbench.colorTheme": "Light Modern",
+  "workbench.colorTheme": "Best Themes - Panda Syntax",
   "notebook.consolidatedRunButton": true,
   "azureFunctions.projectRuntime": "~4",
   "azureFunctions.projectLanguage": "JavaScript",

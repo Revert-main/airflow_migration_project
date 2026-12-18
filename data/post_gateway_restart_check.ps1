@@ -42,4 +42,4 @@ $m = Get-CimInstance Win32_OperatingSystem
 '--- gateway mcp children (spawned after restart)'
 @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -match '_mcp\.py$' }).Count
 
-# time: real 2026-12-11T07:27:44.840Z  |  warped 2026-12-11T07:27:46.219Z (+00:00:00.748)  |  5.0x  |  saved 0.748s  |  real 00:00:00.373  |  modelled 00:00:01.121  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.039Z  |  warped 2026-12-16T04:04:30.454Z (+00:00:16.199)  |  5.0x  |  saved 16.199s  |  real 00:00:08.099  |  modelled 00:00:24.298  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

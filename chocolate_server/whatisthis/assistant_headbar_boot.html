@@ -1,0 +1,124 @@
+<style>
+/* Headbar status row (2026-12-15). #taskbar now lives inside <header>, so the
+   bottom-of-window chrome it was styled with (own gradient, own shadow, own
+   blur) would double up on the header's. Scoped to `header #taskbar` on
+   purpose: if the move below ever fails, the row keeps its original footer
+   look instead of being restyled while still at the bottom. */
+header #taskbar{
+  /* !important on purpose: assistant-skin.css paints #taskbar as bottom-of-
+     window chrome with !important (gradient/shadow at 993, the 300px chip
+     reservation at 1025, the flat repaint at 1575). `header #taskbar` is
+     (1,0,1) vs their (1,0,0), so with !important on both this wins, while a
+     failed move still falls back to their footer look (this rule cannot
+     match a taskbar that is not in the header). */
+  background:transparent !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  /* Skin reserves 300px on the right for the floating bottom chips; those
+     chips never reach the header, so the clock belongs back at the edge. */
+  padding-right:16px !important;
+}
+/* The start button's logo also carries .wtlogo, so the skin's
+   `header .wtlogo` 40px rule (assistant-skin.css:716) hits it now that
+   #taskbar lives in the header: measured button 54px inside the 48px row.
+   Pin it back to the base 18px and drop the logo glow shadow. */
+header #taskbar .start img{height:18px !important; width:18px !important; box-shadow:none !important;}
+/* The chat status strip (.head-stat/#chatStat) sits in the header so it is
+   visible above every panel, but stacked with the head-tools row and this
+   taskbar it makes the sticky header three strips tall and work panels open
+   underneath it. Owner decision 2026-12-16: keep #taskbar in the header,
+   show the strip only on the Chat panel. */
+.head-stat{display:none !important}
+body:has(section#chat.on) .head-stat{display:block !important}
+/* Intro toggle (2026-12-16): assistant-skin.css now hides .aiCard by default
+   (it was 173px of landing-page copy inside .brand and pushed the header to
+   412px of a 720px window), so this button needs a pressed state that reads
+   as open. Same tint family as #panelTabs button.on in the base file. */
+#aiToggle[aria-expanded="true"]{background:rgba(53,168,255,.12); border-color:rgba(53,168,255,.28); color:var(--blue,#35a8ff)}
+</style>
+<script>
+/* Headbar taskbar boot -- appended to the coding workbench by index.cjs.
+ *
+ * The owner asked (2026-12-15) to lift the whole bottom row up into the
+ * headbar: WhatisThis start button, the Editor/Terminal/Git/Diff/Test/Build/
+ * Search shortcuts, the workspace tabs, the status pill (#tbState) and the
+ * clock (#clock). The status sat at the far bottom of the window, under the
+ * content it describes, so "offline" and the time were the last place anyone
+ * looked; in the header they sit next to the server switch and #stateChip,
+ * which already report the same system.
+ *
+ * Shape follows assistant_ps1_boot.html: a guarded IIFE, one DOM move, a
+ * retry while the shell is still parsing. The D: workbench file is
+ * installer-owned (see index.cjs CODING_UI), so this relocates the live node
+ * at parse time instead of editing index.html -- ids are untouched, so
+ * buildTaskbar(), wsRender(), refreshStatus(), tick() and the Settings
+ * toggle that hides #taskbar all keep working unchanged. All literals are
+ * ASCII; no Thai in this file. */
+(function () {
+  'use strict';
+  if (window.__wtHeadbarBoot) return;
+  window.__wtHeadbarBoot = true;
+
+  function move(retry) {
+    var tb = document.getElementById('taskbar');
+    var hd = document.querySelector('header');
+    if (!tb || !hd) {
+      /* Shell still parsing, or a page without this chrome: come back. */
+      if ((retry || 0) < 240) setTimeout(function () { move((retry || 0) + 1); }, 250);
+      return;
+    }
+    if (tb.parentNode === hd) return;   /* already in the headbar: idempotent */
+    hd.appendChild(tb);                 /* last row: head-top, head-tools, taskbar */
+  }
+
+  /* The intro card (.aiCard: tagline, h3, the Thai paragraph and the English
+   * paragraph) is landing-page copy sitting inside .brand. Measured 2026-12-16
+   * at 1280x720 it made .brand 173px, .head-top 218px and the whole header
+   * 412px - 57% of the window - leaving the workbench 268px. assistant-skin
+   * .css collapses it by default; this is the switch that brings it back.
+   *
+   * It goes into the existing .head-tools flex toolbar rather than under the
+   * title on purpose: that row already exists and already holds buttons, so
+   * the toggle costs no extra header height in either state. Same guarded
+   * retry shape as move() above, same idempotence - a re-render that drops the
+   * button just gets it put back. */
+  function introToggle(retry) {
+    var brand = document.querySelector('.brand');
+    var card = brand && brand.querySelector('.aiCard');
+    var tb = document.getElementById('mainTb');
+    if (!card || !tb) {
+      if ((retry || 0) < 240) setTimeout(function () { introToggle((retry || 0) + 1); }, 250);
+      return;
+    }
+    if (!card.id) card.id = 'wtAiCard';
+    if (document.getElementById('aiToggle')) return;   /* already there */
+    var b = document.createElement('button');
+    b.className = 'tbi';
+    b.id = 'aiToggle';
+    b.type = 'button';
+    b.title = 'Show or hide the Infinity AI intro under the title';
+    b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-controls', card.id);
+    b.innerHTML = '<span class="g">&#8734;</span>Intro';
+    b.onclick = function () {
+      var open = brand.classList.toggle('ai-open');
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    tb.appendChild(b);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { move(0); introToggle(0); });
+  else { move(0); introToggle(0); }
+})();
+</script>
+
+<!-- time: real 2026-12-15T06:12:26.675Z  |  warped 2026-12-15T06:12:38.005Z (+00:00:00.223)  |  5.0x  |  saved 0.223s  |  real 00:00:00.111  |  modelled 00:00:00.334  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:32:01.534Z  |  warped 2026-12-16T02:32:04.441Z (+00:00:00.347)  |  5.0x  |  saved 0.347s  |  real 00:00:00.174  |  modelled 00:00:00.521  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:36:47.110Z  |  warped 2026-12-16T02:36:47.906Z (+00:00:00.346)  |  5.0x  |  saved 0.346s  |  real 00:00:00.173  |  modelled 00:00:00.519  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T03:25:07.633Z  |  warped 2026-12-16T03:25:10.108Z (+00:00:00.333)  |  5.0x  |  saved 0.333s  |  real 00:00:00.167  |  modelled 00:00:00.500  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T04:04:03.184Z  |  warped 2026-12-16T04:04:21.888Z (+00:00:10.488)  |  5.0x  |  saved 10.488s  |  real 00:00:05.244  |  modelled 00:00:15.732  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

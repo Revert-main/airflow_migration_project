@@ -44,4 +44,4 @@ Get-CimInstance Win32_Process |
     Where-Object { $_.Name -match '^OpenCode\.exe$|^opencode-cli\.exe$|^opencode\.exe$' } |
     ForEach-Object { '   {0,-16} pid={1,-6} MB={2}' -f $_.Name, $_.ProcessId, [math]::Round($_.WorkingSetSize / 1MB, 1) }
 
-# time: real 2026-12-11T07:27:44.865Z  |  warped 2026-12-11T07:27:46.292Z (+00:00:00.796)  |  5.0x  |  saved 0.796s  |  real 00:00:00.398  |  modelled 00:00:01.194  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.080Z  |  warped 2026-12-16T04:04:30.575Z (+00:00:16.280)  |  5.0x  |  saved 16.280s  |  real 00:00:08.140  |  modelled 00:00:24.420  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

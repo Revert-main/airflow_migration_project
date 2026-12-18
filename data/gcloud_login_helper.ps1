@@ -90,4 +90,4 @@ $sentDiag = 'len=' + $code.Length + ' head=' + $code.Substring(0, [Math]::Min(6,
 [System.IO.File]::WriteAllText($statusFile, (@{ state = $(if ($has) { 'success' } else { 'failed' }); email = $email; exit_code = $p.ExitCode; sent = $sentDiag; accounts = $accounts.Trim(); output_tail = $out.Substring([Math]::Max(0, $out.Length - 800)) } | ConvertTo-Json), [System.Text.UTF8Encoding]::new($false))
 exit $(if ($has) { 0 } else { 1 })
 
-# time: real 2026-12-11T07:27:44.776Z  |  warped 2026-12-11T07:27:46.025Z (+00:00:00.618)  |  5.0x  |  saved 0.618s  |  real 00:00:00.309  |  modelled 00:00:00.927  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.922Z  |  warped 2026-12-16T04:04:30.104Z (+00:00:15.966)  |  5.0x  |  saved 15.966s  |  real 00:00:07.982  |  modelled 00:00:23.948  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

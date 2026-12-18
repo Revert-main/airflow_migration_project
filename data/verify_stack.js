@@ -117,4 +117,4 @@ function j(res) { try { return JSON.parse(res.body); } catch (e) { return null; 
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-12-11T07:27:45.047Z  |  warped 2026-12-11T07:27:46.839Z (+00:00:01.161)  |  5.0x  |  saved 1.161s  |  real 00:00:00.580  |  modelled 00:00:01.741  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.568Z  |  warped 2026-12-16T04:04:32.039Z (+00:00:17.255)  |  5.0x  |  saved 17.255s  |  real 00:00:08.628  |  modelled 00:00:25.883  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

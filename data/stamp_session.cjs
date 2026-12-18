@@ -161,4 +161,4 @@ const FILES = [
     console.log('  start factor : ' + start.running + 'x of a maximum ' + ts.MAX);
 })();
 
-// time: real 2026-12-11T07:27:44.915Z  |  warped 2026-12-11T07:27:46.442Z (+00:00:00.896)  |  5.0x  |  saved 0.896s  |  real 00:00:00.448  |  modelled 00:00:01.344  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.146Z  |  warped 2026-12-16T04:04:30.774Z (+00:00:16.413)  |  5.0x  |  saved 16.413s  |  real 00:00:08.206  |  modelled 00:00:24.619  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

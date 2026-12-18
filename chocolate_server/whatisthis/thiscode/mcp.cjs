@@ -322,4 +322,4 @@ rl.on('line', (line) => {
 rl.on('close', () => process.exit(0));
 log('ready, ' + TOOLS.length + ' tools');
 
-// time: real 2026-12-11T07:27:44.642Z  |  warped 2026-12-11T07:27:45.625Z (+00:00:00.352)  |  5.0x  |  saved 0.352s  |  real 00:00:00.175  |  modelled 00:00:00.527  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.429Z  |  warped 2026-12-16T04:04:25.623Z (+00:00:12.978)  |  5.0x  |  saved 12.978s  |  real 00:00:06.489  |  modelled 00:00:19.467  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

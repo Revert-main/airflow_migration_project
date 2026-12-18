@@ -81,4 +81,4 @@ console.log('PASS=' + pass + ' FAIL=' + fail);
 if (fail) { console.log('CODEX_UI_FAILED=' + fail); process.exit(1); }
 console.log('CODEX_UI_OK');
 
-// time: real 2026-12-11T07:27:44.700Z  |  warped 2026-12-11T07:27:45.799Z (+00:00:00.468)  |  5.0x  |  saved 0.468s  |  real 00:00:00.233  |  modelled 00:00:00.701  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.099Z  |  warped 2026-12-16T04:04:27.633Z (+00:00:14.318)  |  5.0x  |  saved 14.318s  |  real 00:00:07.159  |  modelled 00:00:21.477  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

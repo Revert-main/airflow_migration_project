@@ -49,4 +49,4 @@ const FRAME_DATA = /^data: (.+)$/m;
     await browser.close();
 })();
 
-// time: real 2026-12-11T07:27:44.610Z  |  warped 2026-12-11T07:27:45.527Z (+00:00:00.286)  |  5.0x  |  saved 0.286s  |  real 00:00:00.143  |  modelled 00:00:00.429  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:03.894Z  |  warped 2026-12-16T04:04:24.020Z (+00:00:11.910)  |  5.0x  |  saved 11.910s  |  real 00:00:05.954  |  modelled 00:00:17.864  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

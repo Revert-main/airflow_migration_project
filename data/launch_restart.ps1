@@ -32,4 +32,4 @@ $m2 = Get-CimInstance Win32_OperatingSystem
 '=== diag tail ==='
 if (Test-Path $diag) { Get-Content $diag -Tail 12 | ForEach-Object { '   ' + $_ } }
 
-# time: real 2026-12-11T07:27:44.806Z  |  warped 2026-12-11T07:27:46.115Z (+00:00:00.678)  |  5.0x  |  saved 0.678s  |  real 00:00:00.339  |  modelled 00:00:01.017  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.970Z  |  warped 2026-12-16T04:04:30.247Z (+00:00:16.061)  |  5.0x  |  saved 16.061s  |  real 00:00:08.030  |  modelled 00:00:24.091  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

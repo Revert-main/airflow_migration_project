@@ -56,6 +56,25 @@ def _to_windows_path(path: Path) -> str:
     return proc.stdout.strip()
 
 
+def _decode(data: bytes) -> str:
+    """Read a Windows child's output without ever failing on it.
+
+    powershell.exe writes its OEM codepage (measured on this box: IBM437, code
+    page 437) while Python's text mode decodes UTF-8, so one high byte raised
+    UnicodeDecodeError and failed the whole DAG -- measured 2026-12-18 on
+    auto_evolve.ps1: "'utf-8' codec can't decode byte 0xaa in position 3".
+    Try UTF-8 first (what a well-behaved child emits), then the codepage it
+    actually used, then replacement, so a codepage surprise can never fail a
+    sync again.
+    """
+    for enc in ("utf-8", "cp437"):
+        try:
+            return data.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return data.decode("utf-8", errors="replace")
+
+
 def _run_ps(script: str, *extra: str, timeout: int = 1800) -> str:
     target = PROJECT_ROOT / script
     if not target.exists():
@@ -71,16 +90,17 @@ def _run_ps(script: str, *extra: str, timeout: int = 1800) -> str:
             *extra,
         ],
         capture_output=True,
-        text=True,
         timeout=timeout,
     )
-    if proc.stdout:
-        print(proc.stdout)
-    if proc.stderr:
-        print(proc.stderr)
+    out = _decode(proc.stdout)
+    err = _decode(proc.stderr)
+    if out:
+        print(out)
+    if err:
+        print(err)
     if proc.returncode != 0:
         raise RuntimeError(f"{script} failed with exit code {proc.returncode}")
-    return proc.stdout
+    return out
 
 
 @dag(

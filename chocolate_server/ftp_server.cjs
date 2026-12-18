@@ -1,4 +1,4 @@
-﻿// ftp_server.cjs - real FTP + FTPS server for Sara-Infinity (public via ngrok TCP).
+// ftp_server.cjs - real FTP + FTPS server for Sara-Infinity (public via ngrok TCP).
 // Plain FTP  : 127.0.0.1:2121  (control) / :2122 (passive data)
 // FTPS (TLS) : 127.0.0.1:2123  (control, implicit) / :2124 (passive data)
 // AUTH TLS   : plain control upgrades to TLS on 2121 (explicit ftps:// works too).

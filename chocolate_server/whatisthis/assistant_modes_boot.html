@@ -1,0 +1,262 @@
+<script>
+/* Modes boot -- appended to the coding workbench by index.cjs.
+ *
+ * /assistant/modes used to answer {"error":"unknown panel"} because no
+ * section existed (measured 2026-12-13). Mode-chat already serves the
+ * live mode list on :8022 and the portal already proxies it at
+ * /mode-chat-api, so this panel reads that relative route: the same
+ * answer on 192.168.1.23, 192.168.108.1 and localhost, from any client.
+ * The deep link is registered in PANEL_PATHS in index.cjs.
+ *
+ * It follows the shape the Feed panel uses: a PANELS entry, a nav
+ * button, a section, a guarded PANEL_GUIDE entry and a guarded PROMPTS
+ * entry, so the workbench file on D: is never edited.
+ *
+ * All literals are ASCII; no Thai in this file. */
+(function () {
+  'use strict';
+  if (window.__wtModesBoot) return;
+  window.__wtModesBoot = true;
+
+  var retries = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function stat(t) { var e = $('modesStat'); if (e) e.textContent = t; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* Per-read 15 s abort, same rule as the Feed boot: one hung read must
+     never lock the panel. */
+  function getJson(url) {
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = null;
+    if (ctrl) timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 15000);
+    var opt = { cache: 'no-store' };
+    if (ctrl) opt.signal = ctrl.signal;
+    return fetch(url, opt).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (v) {
+      if (timer) clearTimeout(timer);
+      return v;
+    }, function (e) {
+      if (timer) clearTimeout(timer);
+      throw new Error((e && e.name === 'AbortError') ? 'timeout 15s' : (e && e.message ? e.message : String(e)));
+    });
+  }
+
+  function render(j, modes, systems) {
+    var out = $('modesOut');
+    if (!out) return;
+    var h = '<div class="mrow"><span class="mk">modes</span><span>' +
+      modes.map(function (m) { return '<span class="mchip">' + esc(m) + '</span>'; }).join(' ') +
+      '</span></div>';
+    h += '<div class="mrow"><span class="mk">systems</span><span>' + esc(systems.join(', ') || '-') + '</span></div>';
+    h += '<div class="mrow"><span class="mk">runtime</span><span>' + esc(JSON.stringify(j.runtime || {}).slice(0, 300)) + '</span></div>';
+    h += '<div class="mrow"><span class="mk">related</span><span>' +
+      '<a href="/assistant/runtime">Runtime</a> · <a href="/assistant/airflow">Airflow</a> · ' +
+      '<a href="/assistant/bot">Bot</a> · <a href="/assistant/sara">Sara</a> · ' +
+      '<a href="/assistant/plan">Plan</a></span></div>';
+    out.innerHTML = h;
+  }
+
+  function refresh() {
+    stat('loading…');
+    getJson('/mode-chat-api/api/status').then(function (j) {
+      retries = 0;
+      var modes = Array.isArray(j.modes) ? j.modes : [];
+      var systems = Array.isArray(j.systems) ? j.systems : [];
+      var t = (j.time && j.time.utc_plus_7) || '';
+      stat(modes.length + ' modes · ' + systems.length + ' systems' + (t ? ' · ' + t : ''));
+      render(j, modes, systems);
+    }, function (e) {
+      stat('error: ' + (e && e.message ? e.message : e));
+      if (retries < 2) { retries++; setTimeout(refresh, 2500); }
+    });
+  }
+
+  /* ---- shell wiring ---------------------------------------------------- */
+
+  function ensureCss() {
+    if (document.getElementById('wtModesCss')) return;
+    var st = document.createElement('style');
+    st.id = 'wtModesCss';
+    st.textContent = [
+      '#modes .mbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}',
+      '#modes .mbar h3{margin:0;font-size:14px}',
+      '#modes .mstat{font-size:12px;color:var(--dim,#93a4bd)}',
+      '#modes .mrow{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line,#1e293b);font-size:12px;flex-wrap:wrap}',
+      '#modes .mk{min-width:90px;color:var(--dim,#93a4bd);text-transform:uppercase;letter-spacing:.06em}',
+      '#modes .mchip{display:inline-block;padding:1px 8px;border:1px solid var(--line,#1e293b);border-radius:999px;margin:0 4px 4px 0}',
+      '#modes .mhint{font-size:12px;color:var(--dim,#93a4bd);margin-top:8px;line-height:1.6}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function ensureNav(nav) {
+    if (document.getElementById('navModes')) return;
+    var b = document.createElement('button');
+    b.id = 'navModes';
+    b.setAttribute('onclick', "show('modes')");
+    b.textContent = 'Modes';
+    b.title = 'Modes: the live mode-chat runtime modes and systems, read through the portal proxy';
+    nav.appendChild(b);
+  }
+
+  function ensureSection(main) {
+    if (document.getElementById('modes')) return;
+    var s = document.createElement('section');
+    s.id = 'modes';
+    s.innerHTML =
+      '<div class="scroll">' +
+        '<div class="mbar"><h3>Modes -- mode-chat runtime modes</h3>' +
+          '<span id="modesStat" class="mstat">loading…</span>' +
+          '<button id="modesRefresh">Refresh</button></div>' +
+        '<div id="modesOut"></div>' +
+        '<div class="mrow"><input id="modesNote" placeholder="note to chat about these modes (optional)" style="flex:1;min-width:220px"><button id="modesNoteBtn">Send note to chat</button></div>' +
+        '<div class="mhint">Live from the mode-chat server through the portal proxy ' +
+          '/mode-chat-api (relative path: the identical answer on 192.168.1.23, ' +
+          '192.168.108.1 and localhost). The airflow mode is the deploy target ' +
+          'used by the migration project; the other names are the runtime modes ' +
+          'mode-chat reports from its /api/status.</div>' +
+      '</div>';
+    main.appendChild(s);
+    s.querySelector('#modesRefresh').addEventListener('click', refresh);
+    s.querySelector('#modesNoteBtn').addEventListener('click', function () {
+      var note = (document.getElementById('modesNote').value || '').trim();
+      var line = 'Modes note: ' + (note || '(no note)') + ' | ' + ((document.getElementById('modesStat') || {}).textContent || '');
+      var input = document.getElementById('input');
+      if (input) input.value = line;
+      if (typeof window.show === 'function') window.show('chat');
+      if (input) input.focus();
+    });
+  }
+
+  function wrapShow() {
+    if (window.__wtModesShowWrapped) return;
+    var original = window.show;
+    if (typeof original !== 'function') return;
+    window.show = function (name) {
+      var out = original.apply(this, arguments);
+      if (name === 'modes') { try { refresh(); } catch (e) { stat('refresh failed'); } }
+      return out;
+    };
+    window.__wtModesShowWrapped = true;
+  }
+
+  function guide() {
+    if (typeof PANEL_GUIDE === 'undefined' || !PANEL_GUIDE || PANEL_GUIDE.modes) return;
+    PANEL_GUIDE.modes = {
+      purpose: 'The mode-chat runtime modes (dev/test/prod/build/staging/experiment/airflow) and the systems that runtime reports.',
+      usage: [
+        'Open Modes from the nav button, or deep-link /assistant/modes; data loads on open.',
+        'Press Refresh to re-read /mode-chat-api/api/status through the portal proxy.',
+        'Use the related links to reach Runtime, Airflow, Bot, Sara and Plan with the same live data.'
+      ],
+      api: ['GET /mode-chat-api/api/status (portal proxy to 127.0.0.1:8022)']
+    };
+  }
+
+  function prompts() {
+    if (typeof PROMPTS === 'undefined' || !PROMPTS || PROMPTS.modes) return;
+    PROMPTS.modes = 'Modes: live mode-chat modes and systems. Refresh reads /mode-chat-api/api/status.';
+  }
+
+  function boot(retry) {
+    var nav = document.querySelector('main > nav');
+    var main = document.querySelector('main');
+    if (!nav || !main || typeof window.show !== 'function') {
+      if ((retry || 0) < 240) setTimeout(function () { boot((retry || 0) + 1); }, 250);
+      return;
+    }
+    ensureCss();
+    if (typeof PANELS !== 'undefined' && PANELS &&
+        !PANELS.some(function (p) { return p[0] === 'modes'; })) {
+      PANELS.push(['modes', 'Modes']);
+    }
+    ensureNav(nav);
+    ensureSection(main);
+    wrapShow();
+    guide();
+    prompts();
+    var want = String(location.pathname || '');
+    try {
+      var navEntry = (performance.getEntriesByType('navigation') || [])[0];
+      if (navEntry && navEntry.name) {
+        want = String(navEntry.name).replace(/^https?:\/\/[^/]+/, '').split('#')[0].split('?')[0];
+      }
+    } catch (e) { /* older engine: pathname is the only signal */ }
+    if (/\/assistant\/modes\/?$/.test(want)) {
+      try { window.show('modes'); } catch (e) { /* shell still loading */ }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); });
+  else boot(0);
+})();
+</script>
+
+<!-- time: real 2026-12-13T01:44:42.993Z  |  warped 2026-12-13T01:44:45.311Z (+00:00:00.233)  |  5.0x  |  saved 0.233s  |  real 00:00:00.117  |  modelled 00:00:00.350  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:47:10.820Z  |  warped 2026-12-13T01:47:11.519Z (+00:00:00.218)  |  5.0x  |  saved 0.218s  |  real 00:00:00.110  |  modelled 00:00:00.328  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:56:27.583Z  |  warped 2026-12-13T01:56:29.077Z (+00:00:00.252)  |  5.0x  |  saved 0.252s  |  real 00:00:00.127  |  modelled 00:00:00.380  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:00:32.388Z  |  warped 2026-12-13T02:00:32.728Z (+00:00:00.296)  |  5.0x  |  saved 0.296s  |  real 00:00:00.148  |  modelled 00:00:00.444  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:02:04.852Z  |  warped 2026-12-13T02:02:05.667Z (+00:00:00.284)  |  5.0x  |  saved 0.284s  |  real 00:00:00.142  |  modelled 00:00:00.426  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:47:35.684Z  |  warped 2026-12-13T02:47:37.503Z (+00:00:00.213)  |  5.0x  |  saved 0.213s  |  real 00:00:00.107  |  modelled 00:00:00.320  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:51:55.083Z  |  warped 2026-12-13T02:51:56.802Z (+00:00:00.457)  |  5.0x  |  saved 0.457s  |  real 00:00:00.228  |  modelled 00:00:00.685  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:53:52.649Z  |  warped 2026-12-13T02:53:53.293Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.105  |  modelled 00:00:00.317  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:56:47.502Z  |  warped 2026-12-13T02:56:48.321Z (+00:00:00.264)  |  5.0x  |  saved 0.264s  |  real 00:00:00.132  |  modelled 00:00:00.396  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:01:26.791Z  |  warped 2026-12-13T03:01:28.551Z (+00:00:00.274)  |  5.0x  |  saved 0.274s  |  real 00:00:00.138  |  modelled 00:00:00.412  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:36:29.187Z  |  warped 2026-12-13T03:36:31.689Z (+00:00:00.363)  |  5.0x  |  saved 0.363s  |  real 00:00:00.182  |  modelled 00:00:00.545  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:54:53.313Z  |  warped 2026-12-13T21:54:54.283Z (+00:00:00.239)  |  5.0x  |  saved 0.239s  |  real 00:00:00.120  |  modelled 00:00:00.359  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:56:45.607Z  |  warped 2026-12-13T21:56:46.227Z (+00:00:00.204)  |  5.0x  |  saved 0.204s  |  real 00:00:00.102  |  modelled 00:00:00.306  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:00:02.791Z  |  warped 2026-12-13T22:00:03.491Z (+00:00:00.242)  |  5.0x  |  saved 0.242s  |  real 00:00:00.120  |  modelled 00:00:00.362  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:02:37.976Z  |  warped 2026-12-13T22:02:38.831Z (+00:00:00.421)  |  5.0x  |  saved 0.421s  |  real 00:00:00.211  |  modelled 00:00:00.633  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:04:40.342Z  |  warped 2026-12-13T22:04:40.853Z (+00:00:00.231)  |  5.0x  |  saved 0.231s  |  real 00:00:00.116  |  modelled 00:00:00.347  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:10:30.915Z  |  warped 2026-12-13T22:10:35.899Z (+00:00:00.263)  |  5.0x  |  saved 0.263s  |  real 00:00:00.131  |  modelled 00:00:00.394  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:13:08.907Z  |  warped 2026-12-13T22:13:10.829Z (+00:00:00.601)  |  5.0x  |  saved 0.601s  |  real 00:00:00.300  |  modelled 00:00:00.901  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:14:59.672Z  |  warped 2026-12-13T22:15:00.282Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.106  |  modelled 00:00:00.318  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:48:08.276Z  |  warped 2026-12-14T23:48:09.743Z (+00:00:00.228)  |  5.0x  |  saved 0.228s  |  real 00:00:00.115  |  modelled 00:00:00.343  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:50:04.076Z  |  warped 2026-12-14T23:50:04.615Z (+00:00:00.253)  |  5.0x  |  saved 0.253s  |  real 00:00:00.126  |  modelled 00:00:00.379  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:52:47.435Z  |  warped 2026-12-14T23:52:48.214Z (+00:00:00.260)  |  5.0x  |  saved 0.260s  |  real 00:00:00.129  |  modelled 00:00:00.389  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:31:58.721Z  |  warped 2026-12-15T00:32:02.249Z (+00:00:00.236)  |  5.0x  |  saved 0.236s  |  real 00:00:00.118  |  modelled 00:00:00.354  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:35:44.074Z  |  warped 2026-12-15T00:35:45.291Z (+00:00:00.539)  |  5.0x  |  saved 0.539s  |  real 00:00:00.269  |  modelled 00:00:00.808  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:48:11.515Z  |  warped 2026-12-15T00:48:13.982Z (+00:00:00.290)  |  5.0x  |  saved 0.290s  |  real 00:00:00.145  |  modelled 00:00:00.435  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:55:43.741Z  |  warped 2026-12-15T00:55:49.756Z (+00:00:00.357)  |  5.0x  |  saved 0.357s  |  real 00:00:00.177  |  modelled 00:00:00.534  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T06:12:26.700Z  |  warped 2026-12-15T06:12:38.080Z (+00:00:00.273)  |  5.0x  |  saved 0.273s  |  real 00:00:00.136  |  modelled 00:00:00.409  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:32:01.544Z  |  warped 2026-12-16T02:32:04.470Z (+00:00:00.366)  |  5.0x  |  saved 0.366s  |  real 00:00:00.184  |  modelled 00:00:00.550  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:36:47.116Z  |  warped 2026-12-16T02:36:47.926Z (+00:00:00.360)  |  5.0x  |  saved 0.360s  |  real 00:00:00.179  |  modelled 00:00:00.539  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T03:25:07.641Z  |  warped 2026-12-16T03:25:10.134Z (+00:00:00.352)  |  5.0x  |  saved 0.352s  |  real 00:00:00.176  |  modelled 00:00:00.527  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T04:04:03.189Z  |  warped 2026-12-16T04:04:21.904Z (+00:00:10.499)  |  5.0x  |  saved 10.499s  |  real 00:00:05.249  |  modelled 00:00:15.748  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

@@ -46,4 +46,4 @@ $f2 = Get-ChildItem -File -Recurse -Filter 'job_dispatch_proof.txt' -Path 'C:\Us
 "  exists C:\job_dispatch_proof.txt = " + (Test-Path 'C:\job_dispatch_proof.txt')
 $f2 | ForEach-Object { "  " + $_.FullName + " mtime=" + $_.LastWriteTime.ToString('yyyy-MM-dd HH:mm') }
 
-# time: real 2026-12-11T07:27:44.948Z  |  warped 2026-12-11T07:27:46.543Z (+00:00:00.964)  |  5.0x  |  saved 0.964s  |  real 00:00:00.481  |  modelled 00:00:01.445  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.350Z  |  warped 2026-12-16T04:04:31.387Z (+00:00:16.821)  |  5.0x  |  saved 16.821s  |  real 00:00:08.410  |  modelled 00:00:25.231  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

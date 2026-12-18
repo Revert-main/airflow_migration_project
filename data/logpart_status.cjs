@@ -77,4 +77,4 @@ try {
     console.log('  (no log file)');
 }
 
-// time: real 2026-12-11T07:27:44.813Z  |  warped 2026-12-11T07:27:46.138Z (+00:00:00.694)  |  5.0x  |  saved 0.694s  |  real 00:00:00.346  |  modelled 00:00:01.040  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.983Z  |  warped 2026-12-16T04:04:30.284Z (+00:00:16.085)  |  5.0x  |  saved 16.085s  |  real 00:00:08.043  |  modelled 00:00:24.128  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

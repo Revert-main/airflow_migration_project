@@ -52,8 +52,31 @@
 <nav class="ms-nav" aria-label="workbench sections">
   <a href="#measurePanel">00 · defaults + measurement</a><a href="#chatPanel">chat</a>
   <a href="#sensePanel">sense</a><a href="#panelModels">models</a><a href="#panelTools">tools</a>
-  <a href="#panelSettings">settings</a><a href="#panelDoctor">doctor</a>
+  <a href="#decomposePanel">decompose</a><a href="#panelSettings">settings</a><a href="#panelDoctor">doctor</a><a href="#dutiesPanel">sara duties</a><a href="#mergedPanel">merged pages</a>
 </nav>
+
+<!-- Sara duties map (added 2026-12-13): every Sara duty on one row, with the
+     live value behind it and the related /assistant panel that owns the full
+     surface. Links are validated against the live /assistant/_panels
+     catalogue at load time; nothing here accepts a caller-supplied path. -->
+<div class="panel" id="dutiesPanel">
+  <h2>-1 · Sara duties map — every duty linked to its /assistant panel, live</h2>
+  <div class="hint">Sara has many duties; this map binds each one to the related /assistant page and shows the live Sara value behind it. Data: /api/sara/values, /api/sara/doctor, /api/sara/drive, /api/duo/screen, /assistant/_panels. Screen guide: C:\screensys\SCREEN_USAGE.md + C:\sara\SCREEN_USAGE.md (duo panel).</div>
+  <div class="bar"><button id="dutiesLoad" class="ok">⟳ read live duties</button><span class="hint" id="dutiesMsg">loading live Sara data…</span></div>
+  <table id="dutiesTable"><thead><tr><th>Sara duty</th><th>Live data</th><th>Related /assistant panel</th></tr></thead><tbody id="dutiesBody"><tr><td class="hint" colspan="3">reading…</td></tr></tbody></table>
+</div>
+
+<!-- Merged pages (2026-12-16): /sara absorbed resume-chat, mode-chat,
+     botflow, codegallery, bot-vscode, /chat and the /hub?photal=open modal.
+     The list is read from /assistant/sara/merged (a fixed registry in
+     server.cjs) so this panel shows what actually redirected, not what a
+     comment claims. Each row links straight to the new tab. -->
+<div class="panel" id="mergedPanel">
+  <h2>-1b · Pages merged into /sara — old URL → new tab, APIs kept</h2>
+  <div class="hint">One page now carries these surfaces. The registry is served by GET /assistant/sara/merged; every "kept" API below still answers at its original path, so old callers and scripts do not break.</div>
+  <div class="bar"><button id="mergedLoad" class="ok">⟳ read the registry</button><span class="hint" id="mergedMsg">loading…</span></div>
+  <table id="mergedTable"><thead><tr><th>Was</th><th>Now</th><th>APIs kept</th></tr></thead><tbody id="mergedBody"><tr><td class="hint" colspan="3">reading…</td></tr></tbody></table>
+</div>
 
 <!-- Engineer defaults and the detailed measurement runner. Every control here
      is applied from the server catalogue on load; the runner accepts only a
@@ -112,7 +135,7 @@
      pointer is separate from the owner's mouse; sight stays the full frame. -->
 <div class="panel" id="sensePanel">
   <h2>0c · Sense — full sight, bot touch, signal, imagination, memory</h2>
-  <div class="bar"><button id="senseRun">⟳ perceive now</button><span class="hint" id="senseMsg"></span></div>
+  <div class="bar"><button id="senseRun">⟳ perceive now</button><label class="hint"><input type="checkbox" id="senseAuto"> auto 5s</label><span class="hint" id="senseMsg"></span></div>
   <pre id="senseOut"></pre>
   <div class="hint">Mood is a labelled signal-based readout, not a human feeling.</div>
 </div>
@@ -153,9 +176,19 @@
     <div class="hint" id="taskMsg"></div><table id="taskTable"></table>
   </div>
 
+  <div class="panel" id="decomposePanel">
+    <h2>4b · Decompose work — tasks + DAG runs + MIME + model sets, routed</h2>
+    <div class="hint">Breaks the work into typed items, links each to /sara | /assistant | saramodal, and checks every item against the sara-values vocabulary. Read-only, local. Data: /api/sara/workbench/decompose.</div>
+    <div class="bar"><button id="decompLoad" class="ok">⟳ decompose the work</button><span class="hint" id="decompMsg">not loaded</span></div>
+    <div class="hint" id="decompSummary"></div>
+    <table id="decompTable"><thead><tr><th>id</th><th>type</th><th>suffix</th><th>route</th><th>state</th><th>value</th><th>checked</th></tr></thead><tbody><tr><td class="hint" colspan="7">press decompose</td></tr></tbody></table>
+    <div class="hint">MIME display values — ext → mime type → ACE mode (from the anyfile-notepad admin table)</div>
+    <table id="mimeTable"><thead><tr><th>ext</th><th>mime type</th><th>ACE mode</th><th>display name</th></tr></thead><tbody><tr><td class="hint" colspan="4">loading…</td></tr></tbody></table>
+  </div>
+
   <div class="panel">
     <h2>5 · Live bot values</h2>
-    <div class="bar"><button id="vLoad">⟳ airflow / duo / video / online</button><span class="hint" id="vMsg"></span></div>
+    <div class="bar"><button id="vLoad">⟳ airflow / duo / video / online</button><input id="vSources" value="airflow,duo,video,online" aria-label="value sources, comma separated" style="width:260px"><span class="hint" id="vMsg"></span></div>
     <pre id="vOut"></pre>
   </div>
 
@@ -385,6 +418,79 @@
   // AMD/RAM: a fixed source read through Sara's bounded value route. The
   // decoration budget follows what is actually free, so a down GPU service
   // never turns into a claimed 3D capability.
+  /* Sara duties map (added 2026-12-13): one row per Sara duty, the live
+     value behind it, and the related /assistant panel. Links are validated
+     against the live /assistant/_panels catalogue, so a renamed panel shows
+     as missing instead of linking nowhere. */
+  function loadDuties(){
+    var msg=$('dutiesMsg'), body=$('dutiesBody');
+    if(!msg||!body) return Promise.resolve();
+    msg.textContent='reading live Sara data…';
+    function plink(ids,id,label){
+      if(ids && ids.indexOf(id)<0) return esc(label)+' (panel missing)';
+      return '<a href="/assistant/'+id+'">'+esc(label)+'</a>';
+    }
+    function okEnd(p){return p.then(function(v){return {v:v};},function(e){return {e:e&&e.message?e.message:String(e)};});}
+    return Promise.all([
+      okEnd(getJSON('/api/sara/values?sources=airflow,duo,assistant')),
+      okEnd(getJSON('/api/sara/doctor')),
+      okEnd(getJSON('/api/sara/drive')),
+      okEnd(getJSON('/api/duo/screen')),
+      okEnd(getJSON('/assistant/_panels'))
+    ]).then(function(rs){
+      var vals=rs[0].v||{}, doc=rs[1].v||{}, drive=rs[2].v||{}, scr=rs[3].v||{}, panels=rs[4].v||{};
+      var ids=Array.isArray(panels.panels)?panels.panels.map(function(p){return p.id;}):null;
+      var oks=rs.filter(function(r){return !!r.v;}).length;
+      var af=(vals.values||{}).airflow||{};
+      var duo=(vals.values||{}).duo||{};
+      var folders=(drive.inventory&&drive.inventory.folders)||[];
+      var files=folders.reduce(function(a,f){return a+(+f.files||0);},0);
+      var bytes=folders.reduce(function(a,f){return a+(+f.bytes||0);},0);
+      var checks=Array.isArray(doc.checks)?doc.checks:(Array.isArray(doc.results)?doc.results:[]);
+      var docTxt=checks.length?(checks.filter(function(c){return c.ok;}).length+'/'+checks.length+' checks ok'):(doc.ok?'ok':'see doctor panel');
+      var afTxt=rs[0].e?('error: '+rs[0].e):(af.ok===false?('down - '+(af.error||'')):(af.version?('Airflow '+af.version+' - meta '+af.metadatabase+' - scheduler '+af.scheduler+' - DAGs returned '+(af.dag_count_returned==null?'?':af.dag_count_returned)):'see Airflow panel'));
+      var duoTxt=duo.ok?('screensys ok - in_use='+duo.in_use+' - owner_active='+duo.owner_active+' - frame_age='+duo.frame_age_s+'s'):('screensys down - '+((duo&&duo.error)||'no data'));
+      var scrTxt=scr.screen?('screen='+scr.screen+' by '+scr.by+(scr.at?' - '+String(scr.at).slice(0,16):'')):'see Duo panel';
+      function row(duty,live,links){return '<tr><td>'+esc(duty)+'</td><td>'+esc(live)+'</td><td>'+links+'</td></tr>';}
+      function L(id,label){return plink(ids,id,label);}
+      body.innerHTML=[
+        row('Doctor and service health',docTxt,L('runtime','Runtime')+' · '+L('tools','Tools')),
+        row('Airflow and DAGs (8091 pod)',afTxt,L('airflow','Airflow')+' · '+L('aflowui','Airflow UI')+' · <a href="http://127.0.0.1:8091/" target="_blank" rel="noopener">Airflow UI direct (this box)</a>'),
+        row('Duo, screen and eyes/hands',duoTxt+' | '+scrTxt,L('duo','Duo')+' · '+L('duoinfinity','Duo Infinity')),
+        row('Memory and Sara drive','C:/sara - '+files+' files - '+(bytes/1048576).toFixed(1)+' MB',L('opencode','OpenCode memory')+' · '+L('sara','Sara (this page)')),
+        row('Capabilities catalogue',(ids?ids.length+' panels registered':'see catalogue'),L('caps','Caps')+' · '+L('bot-capability','Bot capability')),
+        row('Knowledge and files','search index over box files and knowledge',L('resources','Resources')+' · '+L('files','Files')+' · '+L('workfiles','Workfiles')),
+        row('Models and LSP','live model registry (see panel)',L('models','Models')+' · '+L('lsps','LSPs')),
+        row('Tasks, plan and guide','plan canvas + plan guide in this workbench',L('plan','Plan')+' · '+L('guide','Plan Guide')),
+        row('Settings (fixed keys, no secrets)','in-page settings section',L('settingshub','Settings Hub')+' · '+L('settings','Settings')),
+        row('Chat and ask Sara','in-page chat section',L('chat','Chat')),
+        row('Bot systems and hub','live bot/catalogue surface',L('bot','Bot')+' · '+L('feed','Feed')),
+        row('Graphics and media lab','in-page graphics section',L('studio','Studio')+' · '+L('design','Design System'))
+      ].join('');
+      msg.textContent='live at '+new Date().toISOString().slice(11,19)+' UTC - '+oks+'/5 sources ok';
+    });
+  }
+  $('dutiesLoad').onclick=function(){loadDuties().catch(function(e){$('dutiesMsg').textContent='error: '+e.message;});};
+
+  /* Merged-pages registry: reads /assistant/sara/merged, so the table follows
+     the server's own list. Rows link to the tab that took over each page. */
+  function loadMerged(){
+    var body=$('mergedBody'), msg=$('mergedMsg');
+    if(!body||!msg) return Promise.resolve();
+    msg.textContent='reading the registry…';
+    return getJSON('/assistant/sara/merged').then(function(j){
+      var rows=Array.isArray(j.pages)?j.pages:[];
+      body.innerHTML=rows.map(function(p){
+        var kept=(Array.isArray(p.kept)?p.kept:[]).map(function(k){return '<code>'+esc(k)+'</code>';}).join(' ');
+        return '<tr><td><code>'+esc(p.from)+'</code></td>' +
+          '<td><a href="'+esc(p.to)+'">'+esc(p.to)+'</a>'+(p.tab?' <span class="hint">('+esc(p.tab)+')</span>':'')+'</td>' +
+          '<td class="hint">'+(kept||'—')+'</td></tr>';
+      }).join('')||'<tr><td class="hint" colspan="3">registry empty</td></tr>';
+      msg.textContent=rows.length+' pages merged into /sara · registry read at '+new Date().toISOString().slice(11,19);
+    },function(e){msg.textContent='error: '+(e&&e.message?e.message:String(e));});
+  }
+  $('mergedLoad').onclick=function(){loadMerged();};
+
   function loadAmd(){var url='/api/sara/values?sources=amd';$('amdMsg').textContent='reading host values…';
     return getJSON(url).then(function(j){var a=(j.values||{}).amd||{};var r=a.ram||{};var s=a.service||{};
       var free=+r.free_gb||0;var cls=free<4?'warn':'good';
@@ -427,6 +533,14 @@
         memory:j.memory.counts,sources:[j.sight.source,j.touch.source,j.signal.source,j.memory.source]
       },null,2);return j;}).catch(function(e){$('senseMsg').textContent='error: '+e.message;});}
   $('senseRun').onclick=function(){loadSense();};
+  /* Realtime sense (added 2026-12-13): optional 5 s auto-perceive so the
+     sight/touch/signal picture stays live while the owner works. */
+  var senseTimer=null;
+  $('senseAuto').addEventListener('change',function(){
+    if(senseTimer){clearInterval(senseTimer);senseTimer=null;$('senseMsg').textContent='auto off';return;}
+    $('senseMsg').textContent='auto-perceiving every 5s';
+    senseTimer=setInterval(function(){loadSense().catch(function(){});},5000);
+  });
 
   $('mLoad').onclick=function(){$('mMsg').textContent='reading registry…';
     getJSON('/api/sara/workbench/models').then(function(j){
@@ -461,6 +575,29 @@
       $('memTable').innerHTML='<tr><th>store</th><th>items</th><th>last write</th></tr>'+rows(out);
     }).catch(function(e){$('memMsg').textContent='error: '+e.message;});};
 
+  /* Decompose: break the work into typed items, route each to /sara |
+     /assistant | saramodal, and check it against the value vocabulary. The MIME
+     display table rides the same panel, read from the values source. */
+  function loadDecompose(){
+    return getJSON('/api/sara/workbench/decompose').then(function(j){
+      if(!j.ok){$('decompMsg').textContent='error: '+(j.error||'bad answer');return;}
+      var c=j.counts||{};
+      $('decompMsg').textContent='loaded '+c.total+' items at '+j.at;
+      $('decompSummary').textContent=
+        'routes: '+Object.keys(c.by_route||{}).map(function(k){return k+' = '+c.by_route[k];}).join('  ·  ')+
+        '   ·   types: '+Object.keys(c.by_type||{}).map(function(k){return k+' '+c.by_type[k];}).join(', ')+
+        '   ·   checked '+c.checked_ok+'/'+c.total+' against ['+(j.vocabulary&&j.vocabulary.sources||[]).join(', ')+']';
+      var data=(j.items||[]).map(function(it){
+        return [it.id,it.type,it.type_name,it.route,it.state,it.value_source,it.checked?'yes':'NO'];});
+      $('decompTable').querySelector('tbody').innerHTML=rows(data);
+      return getJSON('/api/sara/values?sources=mime');
+    }).then(function(v){
+      if(!v||!v.values||!v.values.mime||!v.values.mime.rows)return;
+      var m=v.values.mime.rows.map(function(r){return [r.ext,r.mime||'',r.ace_mode||'',r.display_name||''];});
+      $('mimeTable').querySelector('tbody').innerHTML=rows(m);
+    }).catch(function(e){$('decompMsg').textContent='error: '+e.message;});
+  }
+
   function loadTasks(){return getJSON('/api/sara/workbench/tasks').then(function(j){
     var out=[['id','title','state']];
     (j.tasks||[]).forEach(function(t){out.push([t.id,t.title,t.done?'done':'open']);});
@@ -479,10 +616,41 @@
       if(j.ok){$('taskEditTitle').value='';$('taskEditDone').checked=false;}
       return loadTasks();}).catch(function(e){$('taskMsg').textContent=e.message;});};
 
+  /* Work-input memory for this page (2026-12-13): typed values (here the
+     values sources) are kept in the shared server-side store with the
+     assistant panels, through the guarded workfiles routes. */
+  var WORK_FILE_SARA='C:\\sara\\memory\\status\\work_inputs.json';
+  function workReadSara(){
+    return getJSON('/api/workfiles/read?path='+encodeURIComponent(WORK_FILE_SARA)+'&browse=1').then(function(j){
+      if(j&&j.text){try{var p=JSON.parse(j.text);if(p&&p.sections)return p.sections;}catch(e){}}
+      return {};
+    },function(){return null;});
+  }
+  function saveWorkSara(patch){
+    return workReadSara().then(function(fresh){
+      if(fresh===null) return; /* read failed: abort save instead of clobbering other sections */
+      var merged=fresh||{};
+      Object.keys(patch).forEach(function(k){merged[k]=Object.assign({},merged[k]||{},patch[k]);});
+      var doc={version:1,updated_at:new Date().toISOString(),by:'sara-workbench',sections:merged};
+      return postJSON('/api/workfiles/save',{path:WORK_FILE_SARA,content:JSON.stringify(doc,null,2)+'\n',create:'1'});
+    });
+  }
+  function loadWorkSara(){
+    return workReadSara().then(function(sections){
+      var s=(sections&&sections.sara)||{};
+      if(s.sources&&$('vSources')) $('vSources').value=s.sources;
+    });
+  }
+
   $('vLoad').onclick=function(){$('vMsg').textContent='probing…';
-    getJSON('/api/sara/values?sources=airflow,duo,video,online').then(function(j){var v=j.values||{};
-      $('vMsg').textContent='measured at '+j.at;
-      $('vOut').textContent=JSON.stringify({airflow:v.airflow,duo:v.duo,video:v.video,online:v.online},null,2);
+    var raw=($('vSources')&&$('vSources').value)||'airflow,duo,video,online';
+    var list=raw.split(',').map(function(s){return s.trim().toLowerCase();}).filter(function(s){return /^[a-z0-9_-]+$/.test(s);});
+    if(!list.length) list=['airflow','duo','video','online'];
+    saveWorkSara({sara:{sources:list.join(',')}});
+    getJSON('/api/sara/values?sources='+encodeURIComponent(list.join(','))).then(function(j){var v=j.values||{};
+      $('vMsg').textContent='measured at '+j.at+' - sources '+list.join(',');
+      var picked={}; list.forEach(function(k){picked[k]=v[k];});
+      $('vOut').textContent=JSON.stringify(picked,null,2);
     }).catch(function(e){$('vMsg').textContent='error: '+e.message;});};
 
   $('codeSave').onclick=function(){var p=$('codePath').value.trim(),c=$('codeText').value;
@@ -741,6 +909,9 @@
     postJSON('/api/sara/forge',{template:'work-page',name:name}).then(function(j){
       $('buMsg').textContent=(j.ok?'created ':'blocked ')+(j.target||'')+
         (j.saved&&j.saved.error?' :: '+j.saved.error:'');
+      /* the page is a secondary page under /sara-page -- link it, never
+         replace the window (2026-12-14). */
+      if(j.ok&&j.route_hint){var a=document.createElement('a');a.href=j.route_hint;a.target='_blank';a.textContent=' | open page';$('buMsg').appendChild(a);}
     }).catch(function(e){$('buMsg').textContent='error: '+e.message;});};
 
   /* 13f - fixed questions only. No path, URL or free-form command is accepted
@@ -771,7 +942,10 @@
 
   loadAmd().catch(function(e){$('amdMsg').textContent='error: '+e.message;});
   loadSense().catch(function(e){$('senseMsg').textContent='error: '+e.message;});
-  $('mLoad').click();$('tLoad').click();$('memLoad').click();loadTasks();$('vLoad').click();
+  loadDuties().catch(function(e){$('dutiesMsg').textContent='error: '+e.message;});
+  loadMerged().catch(function(e){if($('mergedMsg'))$('mergedMsg').textContent='error: '+e.message;});
+  loadWorkSara().catch(function(){});
+  $('mLoad').click();$('tLoad').click();$('memLoad').click();loadTasks();loadDecompose();$('vLoad').click();
   $('tgLoad').click();$('kaLoad').click();$('gTools').click();$('buLoad').click();$('drvLoad').click();
   /* Both loaders already handle their own rejection; calling .catch on their
      undefined return crashed the whole init block and stopped every later

@@ -51,4 +51,4 @@ Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'opencode' } |
     Select-Object ProcessId, Name, CreationDate |
     Format-Table -AutoSize | Out-String -Width 140
 
-# time: real 2026-12-11T07:27:44.830Z  |  warped 2026-12-11T07:27:46.188Z (+00:00:00.727)  |  5.0x  |  saved 0.727s  |  real 00:00:00.363  |  modelled 00:00:01.090  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.017Z  |  warped 2026-12-16T04:04:30.389Z (+00:00:16.156)  |  5.0x  |  saved 16.156s  |  real 00:00:08.077  |  modelled 00:00:24.233  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

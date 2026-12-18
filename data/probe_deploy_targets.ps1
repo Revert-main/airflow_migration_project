@@ -44,4 +44,4 @@ Write-Output '=== opencode version on PATH (the user-facing CLI) ==='
 $cmd = Get-Command opencode -ErrorAction SilentlyContinue
 if ($cmd) { 'source = ' + $cmd.Source } else { 'opencode not on PATH' }
 
-# time: real 2026-12-11T07:27:44.852Z  |  warped 2026-12-11T07:27:46.254Z (+00:00:00.771)  |  5.0x  |  saved 0.771s  |  real 00:00:00.385  |  modelled 00:00:01.156  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.056Z  |  warped 2026-12-16T04:04:30.504Z (+00:00:16.232)  |  5.0x  |  saved 16.232s  |  real 00:00:08.116  |  modelled 00:00:24.348  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

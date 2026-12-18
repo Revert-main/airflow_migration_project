@@ -611,4 +611,4 @@ module.exports = {
     CACHE_MS
 };
 
-// time: real 2026-12-11T07:27:44.611Z  |  warped 2026-12-11T07:27:45.531Z (+00:00:00.289)  |  5.0x  |  saved 0.289s  |  real 00:00:00.144  |  modelled 00:00:00.433  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:03.895Z  |  warped 2026-12-16T04:04:24.022Z (+00:00:11.912)  |  5.0x  |  saved 11.912s  |  real 00:00:05.955  |  modelled 00:00:17.867  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

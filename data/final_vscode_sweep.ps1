@@ -36,4 +36,4 @@ Test-Path $tmp
 Write-Output '--- port80 owner ---'
 Get-CimInstance Win32_Process -Filter 'ProcessId=36112' | Select-Object ProcessId,CommandLine | Format-List | Out-String -Width 250
 
-# time: real 2026-12-11T07:27:44.752Z  |  warped 2026-12-11T07:27:45.956Z (+00:00:00.573)  |  5.0x  |  saved 0.573s  |  real 00:00:00.285  |  modelled 00:00:00.858  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.396Z  |  warped 2026-12-16T04:04:28.524Z (+00:00:14.912)  |  5.0x  |  saved 14.912s  |  real 00:00:07.456  |  modelled 00:00:22.368  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -16,9 +16,12 @@ Where the host comes from
 -------------------------
 The portal address is read from the central table (`hosts.get("sara_host")`,
 overridable by $SARA_HOST) -- never a literal. It used to be 192.168.1.37 on
-the network the portal and this box share; that NIC died 2026-10-11 and the
-table now resolves to 192.168.1.10. `portal_proxy.py` resolves the same key
-at runtime, so when the portal address changes, both follow.
+the network the portal and this box share; that NIC died 2026-10-11, the
+declaration then went 192.168.1.10 -> 192.168.1.23, and as of 2026-12-16 the
+declared value is 192.168.108.1 (the VMnet8 address that answers :80 from
+every network; 192.168.1.23 went down when the LAN moved to 10.221.57.231).
+`portal_proxy.py` resolves the same key at runtime, so when the portal
+address changes, both follow.
 
 What the routes are
 -------------------

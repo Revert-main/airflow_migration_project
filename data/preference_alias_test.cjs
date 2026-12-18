@@ -150,12 +150,22 @@ const call = async (routes, key, req) => {
         registry.readPreference(prefDir) === 'ThisAirflow/Thisaflow',
         String(registry.readPreference(prefDir)));
 
+    /* A current member's alias, derived from the sets file instead of named: this
+       block used to save ThisAirflow/beam-free, but beam-free left every set in
+       the 2026-12-12 re-probe (provider.no-route -- model_sets_test.cjs asserts
+       its absence), so no declaration exists for the resolver to tail-match and
+       the refusal is correct behaviour, not the bug this test guards. Any live
+       member named by its project tail exercises the same save path, and
+       deriving it keeps the assertion true across the membership churn the
+       sets file notes record every few weeks. */
+    const MEMBER = SET.models[SET.models.length - 1];
+    const MEMBER_ALIAS = String(SET.project) + '/' + String(MEMBER).split('/').pop();
     const saveMember = await call(routes, 'POST ' + P + '/registry/preference',
-        { body: { modelId: 'ThisAirflow/beam-free' } });
+        { body: { modelId: MEMBER_ALIAS } });
     ok('an alias of a member is accepted too', saveMember.status === 200,
         JSON.stringify(saveMember.body).slice(0, 160));
     ok('and resolves to that member',
-        saveMember.body.resolvesTo === 'opencode/beam-free', String(saveMember.body.resolvesTo));
+        saveMember.body.resolvesTo === MEMBER, String(saveMember.body.resolvesTo));
 
     const saveBad = await call(routes, 'POST ' + P + '/registry/preference',
         { body: { modelId: 'No Such/thing' } });
@@ -171,4 +181,4 @@ const call = async (routes, key, req) => {
     process.exit(1);
 });
 
-// time: real 2026-12-11T07:27:44.841Z  |  warped 2026-12-11T07:27:46.221Z (+00:00:00.749)  |  5.0x  |  saved 0.749s  |  real 00:00:00.374  |  modelled 00:00:01.123  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.040Z  |  warped 2026-12-16T04:04:30.457Z (+00:00:16.201)  |  5.0x  |  saved 16.201s  |  real 00:00:08.100  |  modelled 00:00:24.301  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

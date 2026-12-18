@@ -126,4 +126,4 @@ function hdr(acc, key) {
     process.exit(0);
 })().catch((e) => { console.log('ERR ' + (e.stack || e.message)); process.exit(1); });
 
-// time: real 2026-12-11T07:27:44.704Z  |  warped 2026-12-11T07:27:45.811Z (+00:00:00.476)  |  5.0x  |  saved 0.476s  |  real 00:00:00.237  |  modelled 00:00:00.713  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.115Z  |  warped 2026-12-16T04:04:27.680Z (+00:00:14.349)  |  5.0x  |  saved 14.349s  |  real 00:00:07.175  |  modelled 00:00:21.524  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

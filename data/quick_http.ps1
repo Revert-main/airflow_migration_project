@@ -17,4 +17,4 @@ try {
     Write-Output ('MSG ' + $_.Exception.Message)
 }
 
-# time: real 2026-12-11T07:27:44.865Z  |  warped 2026-12-11T07:27:46.294Z (+00:00:00.798)  |  5.0x  |  saved 0.798s  |  real 00:00:00.398  |  modelled 00:00:01.196  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.081Z  |  warped 2026-12-16T04:04:30.578Z (+00:00:16.282)  |  5.0x  |  saved 16.282s  |  real 00:00:08.141  |  modelled 00:00:24.423  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

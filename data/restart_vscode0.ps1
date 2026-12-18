@@ -23,4 +23,4 @@ for ($i = 0; $i -lt 8; $i++) {
 }
 "listeners: " + (((@(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)) | ForEach-Object { $_.OwningProcess }) -join ',')
 
-# time: real 2026-12-11T07:27:44.876Z  |  warped 2026-12-11T07:27:46.325Z (+00:00:00.818)  |  5.0x  |  saved 0.818s  |  real 00:00:00.409  |  modelled 00:00:01.227  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.099Z  |  warped 2026-12-16T04:04:30.633Z (+00:00:16.318)  |  5.0x  |  saved 16.318s  |  real 00:00:08.159  |  modelled 00:00:24.477  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

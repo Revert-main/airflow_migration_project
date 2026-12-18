@@ -83,4 +83,4 @@ c = c.replace(
 fs.writeFileSync(P, c);
 console.log('  2 assertions rewritten to measure the right thing');
 
-// time: real 2026-12-11T07:27:44.769Z  |  warped 2026-12-11T07:27:46.005Z (+00:00:00.605)  |  5.0x  |  saved 0.605s  |  real 00:00:00.302  |  modelled 00:00:00.907  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.911Z  |  warped 2026-12-16T04:04:30.069Z (+00:00:15.942)  |  5.0x  |  saved 15.942s  |  real 00:00:07.971  |  modelled 00:00:23.913  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

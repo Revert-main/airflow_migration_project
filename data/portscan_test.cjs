@@ -163,4 +163,4 @@ api.toolsPortScan().then(s => {
     process.exit(1);
 });
 
-// time: real 2026-12-11T07:27:44.840Z  |  warped 2026-12-11T07:27:46.217Z (+00:00:00.746)  |  5.0x  |  saved 0.746s  |  real 00:00:00.373  |  modelled 00:00:01.119  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.036Z  |  warped 2026-12-16T04:04:30.445Z (+00:00:16.194)  |  5.0x  |  saved 16.194s  |  real 00:00:08.096  |  modelled 00:00:24.290  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

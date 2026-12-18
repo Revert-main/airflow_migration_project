@@ -62,3 +62,5 @@ foreach ($n in 'SaraInfinity-Watchdog', 'SaraInfinity-StartAll') {
 }
 
 Log 'DONE. Open a NEW terminal: pwsh --version should be 7.6.10 from F:, choco --version 2.7.4.'
+
+# time: real 2026-12-16T04:04:06.160Z  |  warped 2026-12-16T04:04:30.815Z (+00:00:16.439)  |  5.0x  |  saved 16.439s  |  real 00:00:08.220  |  modelled 00:00:24.659  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -526,4 +526,4 @@ module.exports = {
     describeText, riffForm, MAGIC, EXTENSION_HINTS, BUILTIN_FORMATS, RIFF_NOTES, RIFF_KINDS
 };
 
-// time: real 2026-12-11T07:27:44.574Z  |  warped 2026-12-11T07:27:45.419Z (+00:00:00.214)  |  5.0x  |  saved 0.214s  |  real 00:00:00.107  |  modelled 00:00:00.321  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:03.228Z  |  warped 2026-12-16T04:04:22.022Z (+00:00:10.577)  |  5.0x  |  saved 10.577s  |  real 00:00:05.289  |  modelled 00:00:15.866  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

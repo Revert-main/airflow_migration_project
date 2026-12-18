@@ -138,4 +138,4 @@ const del = (p) => retry('DELETE', p);
   process.exit(fail === 0 ? 0 : 1);
 })();
 
-// time: real 2026-12-11T07:27:44.996Z  |  warped 2026-12-11T07:27:46.687Z (+00:00:01.060)  |  5.0x  |  saved 1.060s  |  real 00:00:00.529  |  modelled 00:00:01.589  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.469Z  |  warped 2026-12-16T04:04:31.743Z (+00:00:17.058)  |  5.0x  |  saved 17.058s  |  real 00:00:08.529  |  modelled 00:00:25.587  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

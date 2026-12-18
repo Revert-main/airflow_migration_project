@@ -32,4 +32,4 @@ try {
   "  shift note HTTP $($r.StatusCode) ok=" + (($r.Content | ConvertFrom-Json).ok)
 } catch { "  shift note FAIL " + $_.Exception.Message.Substring(0,[Math]::Min(100,$_.Exception.Message.Length)) }
 
-# time: real 2026-12-11T07:27:44.956Z  |  warped 2026-12-11T07:27:46.566Z (+00:00:00.979)  |  5.0x  |  saved 0.979s  |  real 00:00:00.489  |  modelled 00:00:01.468  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.368Z  |  warped 2026-12-16T04:04:31.441Z (+00:00:16.858)  |  5.0x  |  saved 16.858s  |  real 00:00:08.428  |  modelled 00:00:25.286  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

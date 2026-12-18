@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMBD · วงจร SMB — Sara Infinity</title>
+<style>
+:root{
+  --bg:#0b0f16; --panel:#111823; --panel-2:#161f2c; --line:#1f2b3a; --line-hot:#2b3a4d;
+  --ink:#e6edf5; --dim:#9fb0c4; --faint:#6b7d92;
+  --accent:#4fd6c8; --accent-2:#7aa2ff; --warm:#ffc46b; --hot:#ff7a9c; --good:#5fd98a;
+  --sans:"Chakra Petch","Leelawadee UI","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Share Tech Mono",Consolas,"Leelawadee UI",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;padding:26px 20px 80px}
+a{color:var(--accent-2);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,.mono,.mono *{letter-spacing:normal;text-transform:none}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1180px;margin:0 auto}
+header{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:24px;font-weight:800}
+h1 small{display:block;font-size:13px;color:var(--faint);font-weight:500;margin-top:2px}
+.spacer{flex:1}
+nav a{margin-left:16px;font-size:13.5px}
+button{font:600 13.5px/1 var(--sans);padding:9px 15px;border-radius:9px;cursor:pointer;
+  background:var(--panel-2);color:var(--ink);border:1px solid var(--line-hot)}
+button:hover:not(:disabled){border-color:var(--accent-2)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);color:#06231f;border-color:var(--accent)}
+.zone{margin:26px 0 0}
+.zone > h2{font-size:12px;color:var(--faint);margin-bottom:10px;
+  padding-bottom:7px;border-bottom:1px solid var(--line)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.pill{width:9px;height:9px;border-radius:50%;flex:none;background:var(--faint)}
+.pill.up{background:var(--good);box-shadow:0 0 8px rgba(95,217,138,.5)}
+.pill.down{background:var(--hot);box-shadow:0 0 8px rgba(255,122,156,.5)}
+.name{font-weight:600;font-size:14.5px;min-width:190px}
+.note{color:var(--faint);font-size:12.5px}
+.tag{font:600 11.5px/1 var(--mono);padding:4px 8px;border-radius:6px;
+  background:var(--panel-2);border:1px solid var(--line-hot);color:var(--dim)}
+.tag.good{color:var(--good);border-color:rgba(95,217,138,.35)}
+.tag.bad{color:var(--hot);border-color:rgba(255,122,156,.4)}
+.tag.warn{color:var(--warm);border-color:rgba(255,196,107,.35)}
+pre{background:#070a10;border:1px solid var(--line);border-radius:10px;padding:13px;
+  font:12.5px/1.55 var(--mono);color:var(--dim);max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+pre:empty{display:none}
+.steps{padding:13px 16px 13px 38px;color:var(--dim);font-size:13.5px}
+.steps li{margin:5px 0}
+.circuit{width:100%;height:auto;display:block}
+.circuit text{font-family:var(--sans)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>SMBD<small>วงจร SMB · สถานะสด · รันตรวจระบบ</small></h1>
+  <div class="spacer"></div>
+  <nav>
+    <a href="/">portal</a><a href="/ops">ops</a><a href="/hub">hub</a><a href="/ipmap">ipmap</a>
+  </nav>
+  <button class="primary" id="refresh">รีเฟรช</button>
+</header>
+
+<section class="zone">
+  <h2>สถานะ SMB สด — จาก /api/ops/status</h2>
+  <div class="card" id="smbStatus"><p class="row note">กำลังโหลด…</p></div>
+</section>
+
+<section class="zone">
+  <h2>โปรแกรมรันระบบ — กดเพื่อตรวจจริงตอนนี้</h2>
+  <div class="row" style="border:0;padding:0 0 10px">
+    <button id="runSmbDoctor">รันตรวจ SMB (smbd + listeners + shares)</button>
+    <button id="runStatus">ตรวจทั้งระบบ (start_all -Status)</button>
+    <span class="note" id="runState"></span>
+  </div>
+  <pre id="smbOut"></pre>
+</section>
+
+<section class="zone">
+  <h2>วงจร SMB ของเครื่องนี้</h2>
+  <div class="card" style="padding:14px 16px">
+    <svg class="circuit" viewBox="0 0 930 210" role="img" aria-label="แผนผังวงจร SMB">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#7aa2ff"></path>
+        </marker>
+      </defs>
+      <g font-size="13" fill="#e6edf5">
+        <rect x="6" y="62" width="158" height="74" rx="10" fill="#161f2c" stroke="#2b3a4d"></rect>
+        <text x="85" y="92" text-anchor="middle" font-weight="600">เครื่องไคลเอนต์</text>
+        <text x="85" y="112" text-anchor="middle" font-size="11" fill="#9fb0c4">LAN / โปรแกรมบนเครื่องนี้</text>
+
+        <rect x="196" y="62" width="158" height="74" rx="10" fill="#161f2c" stroke="#2b3a4d"></rect>
+        <text x="275" y="92" text-anchor="middle" font-weight="600">Windows SMB :445</text>
+        <text x="275" y="112" text-anchor="middle" font-size="11" fill="#9fb0c4">โฮสต์จริง · shares ฝั่ง Windows</text>
+
+        <rect x="386" y="62" width="158" height="74" rx="10" fill="#161f2c" stroke="#2b3a4d"></rect>
+        <text x="465" y="92" text-anchor="middle" font-weight="600">VirtioProxy mirror</text>
+        <text x="465" y="112" text-anchor="middle" font-size="11" fill="#9fb0c4">445 ของ Windows โผล่ใน WSL</text>
+
+        <rect x="576" y="62" width="158" height="74" rx="10" fill="#161f2c" stroke="#2b3a4d"></rect>
+        <text x="655" y="92" text-anchor="middle" font-weight="600">WSL2 Ubuntu</text>
+        <text x="655" y="112" text-anchor="middle" font-size="11" fill="#9fb0c4">Ubuntu-26.04 (VirtioProxy)</text>
+
+        <rect x="766" y="62" width="158" height="74" rx="10" fill="#161f2c" stroke="#2b3a4d"></rect>
+        <text x="845" y="92" text-anchor="middle" font-weight="600">smbd :139</text>
+        <text x="845" y="112" text-anchor="middle" font-size="11" fill="#9fb0c4">shares ฝั่ง WSL (testparm)</text>
+      </g>
+      <g stroke="#7aa2ff" stroke-width="2">
+        <line x1="168" y1="99" x2="190" y2="99" marker-end="url(#arr)"></line>
+        <line x1="358" y1="99" x2="380" y2="99" marker-end="url(#arr)"></line>
+        <line x1="548" y1="99" x2="570" y2="99" marker-end="url(#arr)"></line>
+        <line x1="738" y1="99" x2="760" y2="99" marker-end="url(#arr)"></line>
+      </g>
+      <g font-size="11" fill="#6b7d92" text-anchor="middle">
+        <text x="179" y="88">SMB</text>
+        <text x="369" y="88">mirror</text>
+        <text x="559" y="88">interop</text>
+        <text x="749" y="88">139/137</text>
+      </g>
+      <text x="465" y="172" text-anchor="middle" font-size="12" fill="#9fb0c4">smbd bind 445 ไม่ได้เพราะ Windows ถือพอร์ตอยู่และ mirror เข้ามาให้แล้ว — smbd จึงอยู่บน 139 เสมอ ไม่ใช่พัง (วัดจริง 2026-12-13)</text>
+      <text x="465" y="194" text-anchor="middle" font-size="12" fill="#6b7d92">หน้านี้และ /ops อ่านสถานะวงจรนี้จาก /api/ops/status — เป็นทางสังเกต ไม่ได้อยู่บนเส้นทางข้อมูล</text>
+    </svg>
+  </div>
+</section>
+
+<section class="zone">
+  <h2>วิธีขั้นตอนใช้งาน</h2>
+  <div class="card">
+    <ol class="steps">
+      <li>เปิดหน้านี้แล้วดูการ์ด “สถานะ SMB สด” ก่อน: Windows SMB ต้อง <span class="mono">445 up</span> และ WSL smbd ต้อง <span class="mono">active</span> พร้อม listener บน 139</li>
+      <li>กด <b>รันตรวจ SMB</b> เพื่อดูของจริงตอนนี้ (สถานะ smbd, listener 139/445, รายชื่อ share ที่ smbclient เห็น)</li>
+      <li>ถ้า smbd ไม่ active หรือ 139 เป็น 0: ไปหน้า <a href="/ops">/ops</a> กด <b>Start everything</b> หรือตรวจใน WSL ด้วย <span class="mono">systemctl status smbd</span></li>
+      <li>อยากแชร์ไฟล์ฝั่ง Windows ให้ดูรายการ shares ในการ์ด Windows; ฝั่ง WSL ให้ดูรายการจาก testparm ในการ์ดเดียวกัน</li>
+      <li>จำข้อจำกัดวงจร: smbd อยู่บน 139 เสมอ (445 เป็นของ Windows และถูก mirror เข้า WSL) — เห็น 139 ทำงานคือปกติ ไม่ต้องพยายามย้ายไป 445</li>
+    </ol>
+  </div>
+</section>
+
+</div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  function row(pill, name, note, tagCls, tagText) {
+    var r = document.createElement('div');
+    r.className = 'row';
+    r.innerHTML = '<span class="pill ' + pill + '"></span>' +
+      '<span class="name">' + esc(name) + '</span>' +
+      '<span class="note">' + esc(note) + '</span>' +
+      '<span class="spacer"></span>' +
+      '<span class="tag ' + tagCls + '">' + esc(tagText) + '</span>';
+    return r;
+  }
+
+  function loadStatus() {
+    var host = $('smbStatus');
+    fetch('/api/ops/status', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+      host.textContent = '';
+      var smb = d.smb || {};
+      var win = smb.windows || {};
+      host.appendChild(row(win.port445 === false ? 'down' : 'up', 'Windows SMB',
+        'พอร์ต 445 ' + (win.port445 ? 'ตอบ' : 'ไม่ตอบ') + ' · shares: ' + ((win.shares || []).join(', ') || 'อ่านไม่ได้'),
+        win.port445 === false ? 'bad' : 'good', win.port445 ? '445 up' : '445 down'));
+      var ws = smb.wsl || {};
+      var wOk = ws.listening139 > 0;
+      var r2 = row(wOk ? 'up' : (ws.listening139 === 0 ? 'down' : ''), 'WSL smbd',
+        'state: ' + (ws.state || '?') + ' · ฟังบน 139: ' + (ws.listening139 == null ? '?' : ws.listening139) +
+        ' listener · shares: ' + ((ws.shares || []).join(', ') || '-'),
+        wOk ? 'good' : (ws.listening139 === 0 ? 'bad' : 'warn'),
+        ws.state === 'active' ? 'active' : (ws.state || 'unknown'));
+      host.appendChild(r2);
+      (d.verdict && d.verdict.problems || []).forEach(function (p) {
+        if (/SMB|smbd/i.test(p)) host.appendChild(row('down', 'verdict', p, 'bad', 'ปัญหา'));
+      });
+      var note = document.createElement('div');
+      note.className = 'row note';
+      note.textContent = 'อ่านเมื่อ ' + new Date(d.at || Date.now()).toLocaleTimeString('th-TH') + ' (cache เซิร์ฟเวอร์ 60 วินาที — กดรีเฟรชใน /ops ผ่าน ?fresh=1 เมื่อต้องการค่าตรงตอนนี้)';
+      host.appendChild(note);
+    }).catch(function (e) {
+      host.innerHTML = '<p class="row note">โหลดไม่สำเร็จ: ' + esc(e.message) + '</p>';
+    });
+  }
+
+  function runTool(id, btn) {
+    var out = $('smbOut');
+    var state = $('runState');
+    document.querySelectorAll('#runSmbDoctor,#runStatus').forEach(function (b) { b.disabled = true; });
+    state.textContent = 'กำลังรัน…';
+    out.textContent = '';
+    fetch('/api/ops/run', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tool: id })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      state.textContent = (d.ok ? 'OK' : 'FAILED') + ' · ' + (d.ms || 0) + 'ms · exit ' + (d.exitCode == null ? '?' : d.exitCode);
+      out.textContent = (d.label || id) + '\n' + (d.output || '') + (d.error ? '\nerror: ' + d.error : '');
+      loadStatus();
+    }).catch(function (e) {
+      state.textContent = 'error';
+      out.textContent = 'เรียกเครื่องมือไม่สำเร็จ: ' + e.message;
+    }).finally(function () {
+      document.querySelectorAll('#runSmbDoctor,#runStatus').forEach(function (b) { b.disabled = false; });
+    });
+  }
+
+  $('runSmbDoctor').addEventListener('click', function () { runTool('smb-doctor', this); });
+  $('runStatus').addEventListener('click', function () { runTool('status', this); });
+  $('refresh').addEventListener('click', loadStatus);
+  loadStatus();
+})();
+</script>
+</body>
+</html>

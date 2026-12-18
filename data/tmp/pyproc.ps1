@@ -4,4 +4,4 @@ Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
   Format-Table -AutoSize -Wrap |
   Out-String -Width 220
 
-# time: real 2026-12-11T07:27:44.958Z  |  warped 2026-12-11T07:27:46.574Z (+00:00:00.985)  |  5.0x  |  saved 0.985s  |  real 00:00:00.491  |  modelled 00:00:01.476  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.374Z  |  warped 2026-12-16T04:04:31.460Z (+00:00:16.869)  |  5.0x  |  saved 16.869s  |  real 00:00:08.435  |  modelled 00:00:25.304  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

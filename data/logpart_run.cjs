@@ -37,4 +37,4 @@ console.log('');
 console.log('  it copies every byte before removing anything, so an interrupted run leaves');
 console.log('  the originals intact and the archive with a partial partition in it.');
 
-// time: real 2026-12-11T07:27:44.813Z  |  warped 2026-12-11T07:27:46.136Z (+00:00:00.692)  |  5.0x  |  saved 0.692s  |  real 00:00:00.346  |  modelled 00:00:01.038  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.982Z  |  warped 2026-12-16T04:04:30.281Z (+00:00:16.084)  |  5.0x  |  saved 16.084s  |  real 00:00:08.042  |  modelled 00:00:24.126  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

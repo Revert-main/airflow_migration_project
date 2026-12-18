@@ -23,4 +23,4 @@ console.log('----');
 console.log(fail === 0 ? 'CLICKABLE_OK' : 'CLICKABLE_FAIL=' + fail);
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-12-11T07:27:44.697Z  |  warped 2026-12-11T07:27:45.789Z (+00:00:00.461)  |  5.0x  |  saved 0.461s  |  real 00:00:00.230  |  modelled 00:00:00.691  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.649Z  |  warped 2026-12-16T04:04:26.283Z (+00:00:13.418)  |  5.0x  |  saved 13.418s  |  real 00:00:06.709  |  modelled 00:00:20.127  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

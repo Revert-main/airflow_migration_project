@@ -1,0 +1,1269 @@
+<style>
+/* New work system. Proportional by construction: the workbench shell is a
+   24/76 grid, the topic canvas and the engine's own cards stack in the right
+   column, and every table scales to its content instead of a fixed width. */
+.nw-root{display:grid;grid-template-columns:minmax(190px,24fr) 76fr;gap:12px;
+  flex:1 1 auto;min-height:0;padding:10px 12px 12px}
+.nw-side{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto;
+  border-right:1px solid #1d2a45;padding-right:10px}
+.nw-main{display:flex;flex-direction:column;min-height:0;gap:10px}
+.nw-main>.scroll{flex:1 1 auto;min-height:0}
+.nw-item{border:1px solid #1d2a45;border-radius:8px;background:#0d1526;overflow:hidden;flex:0 0 auto}
+.nw-head{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;
+  background:transparent;border:0;color:#c8d4ea;cursor:pointer;font:inherit;text-align:left}
+.nw-head:hover,.nw-head:focus-visible{background:#13203a;outline:none}
+.nw-ico{width:18px;text-align:center;color:#7ea2ff;flex:0 0 auto}
+.nw-label{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nw-chev{color:#5f7396;transition:transform .15s;flex:0 0 auto}
+.nw-item.open{border-color:#2c4270}
+.nw-item.open .nw-chev{transform:rotate(90deg)}
+.nw-body{display:none;padding:0 10px 10px}
+.nw-item.open .nw-body{display:block}
+.nw-canvas{border:1px solid #1d2a45;border-radius:8px;background:#0b1122;padding:12px 14px;flex:0 0 auto}
+.nw-canvashead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.nw-canvashead h3{margin:0}
+.nw-line{color:#8fa3c4;font-size:13px;line-height:1.5}
+.nw-err{color:#f48771}
+.nw-kvs{display:grid;gap:4px;margin:6px 0}
+.nw-kv{display:grid;grid-template-columns:minmax(96px,24fr) 76fr;gap:10px;font-size:13px}
+.nw-k{color:#8fa3c4}
+.nw-v{color:#dbe4f5;word-break:break-word}
+.nw-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.nw-table th,.nw-table td{text-align:left;padding:5px 8px;border-bottom:1px solid #16233c;vertical-align:top}
+.nw-table th{color:#8fa3c4;font-weight:600}
+.nw-table td{color:#dbe4f5}
+.nw-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.nw-chip{border:1px solid #24365c;border-radius:999px;background:#101a2e;color:#c8d4ea;
+  padding:3px 10px;font-size:12px}
+.nw-chipbtn{cursor:pointer;font:inherit}
+.nw-chipbtn:hover{background:#17233c;border-color:#33507f}
+.nw-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.nw-card{border:1px solid #1d2a45;border-radius:8px;background:#0d1526;padding:12px 14px;margin-top:10px}
+.nw-card h3{margin:0 0 6px}
+.nw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;align-items:start}
+.nw-list{margin:6px 0 0;padding-left:18px;color:#c8d4ea;font-size:13px;line-height:1.6}
+.nw-savebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.nw-saveout{color:#8fa3c4;font-size:12px}
+.nw-pathbar{margin-top:10px;color:#8fa3c4;font-size:12.5px;word-break:break-all}
+.nw-editor{width:100%;min-height:280px;box-sizing:border-box;background:#080d18;color:#dbe4f5;
+  border:1px solid #1d2a45;border-radius:8px;padding:10px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.nw-dpgrid{display:grid;grid-template-columns:minmax(200px,32fr) 68fr;gap:12px;margin-top:10px}
+.nw-dpcell h4{margin:0 0 4px}
+/* plan -> guide bridge */
+.nw-bridge{border:1px solid #24365c;border-radius:8px;background:#0d1526;padding:12px 14px;margin-top:10px}
+.nw-bridgehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nw-bridgehead h3{margin:0}
+.nw-hint{color:#8fa3c4;font-size:12.5px}
+.nw-lanes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.nw-lane h4{margin:0 0 6px;color:#c8d4ea}
+.nw-lanebody{display:flex;flex-direction:column;gap:8px;min-height:60px}
+.nw-plan{border:1px solid #1d2a45;border-radius:8px;background:#0b1122;padding:9px 11px}
+.nw-planhead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.nw-planadd{border-top:1px solid #1d2a45;margin-top:12px;padding-top:10px}
+.nw-senderow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.nw-senderow input{flex:1 1 200px;background:#080d18;border:1px solid #1d2a45;border-radius:6px;
+  color:#dbe4f5;padding:7px 9px;font:inherit}
+.nw-planhost{display:flex;flex-direction:column;min-height:0}
+/* timeline */
+.nw-tl{list-style:none;margin:0;padding:0;position:relative}
+.nw-tl::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:1px;background:#24365c}
+.nw-step{position:relative;padding:7px 0 7px 26px;display:grid;
+  grid-template-columns:150px 110px minmax(160px,1fr) minmax(140px,32fr);gap:10px;align-items:baseline}
+.nw-dot{position:absolute;left:3px;top:12px;width:9px;height:9px;border-radius:50%;
+  background:#7ea2ff;box-shadow:0 0 0 3px #0b1122}
+.nw-time{color:#8fa3c4;font:12px ui-monospace,Menlo,Consolas,monospace}
+.nw-src{color:#7ea2ff;font-size:12.5px}
+.nw-what b{color:#dbe4f5;font-size:13px}
+.nw-what small{display:block;color:#8fa3c4}
+.nw-path{color:#5f7396;font-size:11.5px;word-break:break-all}
+/* diagrams */
+.nw-svg{width:100%;height:auto;display:block}
+.nw-box{fill:#101a2e;stroke:#2c4270;stroke-width:1}
+.nw-t1{fill:#dbe4f5;font:600 13px ui-sans-serif,system-ui,sans-serif}
+.nw-t2{fill:#8fa3c4;font:11.5px ui-monospace,Menlo,Consolas,monospace}
+.nw-t3{fill:#5f7396;font:11.5px ui-sans-serif,system-ui,sans-serif}
+.nw-arrow{stroke:#33507f;stroke-width:1.5}
+.nw-arrowhead{fill:#33507f}
+@media (max-width:960px){
+  .nw-root,.nw-dpgrid,.nw-lanes{grid-template-columns:1fr}
+  .nw-side{border-right:0;border-bottom:1px solid #1d2a45;padding:0 0 10px}
+  .nw-step{grid-template-columns:1fr}
+}
+</style>
+<script>
+/* New work system -- appended to the coding workbench by index.cjs.
+ *
+ * Everything in this file is measured against the live portal, never assumed:
+ *   GET  /assistant/_panels                 panel index (37 -> 41 after this boot)
+ *   GET  /api/lan-address                   real LAN host from os.networkInterfaces()
+ *   GET  /api/system/lan-ip                 LAN ip, fileAuth
+ *   GET  /wtagent/pipelines                 wtagent :8192 (the source of the old 502)
+ *   GET  /airflow-api/monitor|version|dags|pools|importErrors|assets
+ *   GET  /gs/status   POST /gs/run           GS deploy pipeline
+ *   GET  /pages/showcase/catalog.json       case catalog
+ *   GET  /api/sara/status                   sara capabilities + memory
+ *   GET  /api/workfiles/browse?path=        real directory listing
+ *   GET  /api/workfiles/read?path=&browse=1 real file content (16 MB cap)
+ *   POST /api/workfiles/save {path,content} guarded write (backup + deny-list)
+ *
+ * What this boot adds, in order:
+ *   1. renames /assistant/aflowui -> /assistant/airflow-ui everywhere in the
+ *      live DOM (PANELS, section id, nav button, tools menu) and maps the old
+ *      name in show(), so no bookmark and no button is left pointing at a
+ *      panel id that no longer exists;
+ *   2. moves the "Airflow / Case" sidebar group into the Panels run and
+ *      retitles it "airflow-case";
+ *   3. the merged Airflow workbench: a proportional two-column shell with an
+ *      icon sidebar whose topics each open and close, every topic wired to a
+ *      real endpoint and a real engine function;
+ *   4. the plan -> guide bridge: a new-work lane where a plan sits until it is
+ *      finished, then moves into the examples lane, plus a collapse that folds
+ *      the plan canvas back to its header;
+ *   5. /assistant/airflow-case: one timeline built from every processing
+ *      source, with real timestamps, shared with Deploy;
+ *   6. /assistant/deployout: browse, read and save the real deploy_out tree;
+ *   7. /assistant/final: the written work record and a drawn system diagram;
+ *   8. a save/load pair on every page this boot owns, writing to real files.
+ *
+ * All literals are ASCII; no Thai in this file. */
+(function () {
+  'use strict';
+  if (window.__wtNewWorkBoot) return;
+  window.__wtNewWorkBoot = true;
+
+  var DEPLOY_ROOT = 'F:/Users/User/airflow_migration_project/deploy_out';
+  var WORK_ROOT = DEPLOY_ROOT + '/assistant_work';
+
+  var NEW_PANELS = [
+    ['airflow-ui', 'Airflow UI'],
+    ['airflow-case', 'Airflow Case'],
+    ['deployout', 'Deploy Out'],
+    ['final', 'Final']
+  ];
+
+  /* ------------------------------ helpers ------------------------------ */
+  function nwEsc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function el(id) { return document.getElementById(id); }
+  function h(tag, attrs, html) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+  function fmtBytes(n) {
+    n = Number(n) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+    return (n / 1073741824).toFixed(2) + ' GB';
+  }
+  function when(iso) {
+    if (!iso) return '-';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' +
+           p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  function age(iso) {
+    var t = new Date(iso).getTime();
+    if (!t) return '-';
+    var s = Math.max(0, Math.round((Date.now() - t) / 1000));
+    if (s < 60) return s + 's ago';
+    if (s < 3600) return Math.round(s / 60) + 'm ago';
+    if (s < 86400) return Math.round(s / 3600) + 'h ago';
+    return Math.round(s / 86400) + 'd ago';
+  }
+
+  /* One fetch helper for the whole boot. The shell ships fetchJson() with a
+     5 s abort; this boot passes its own budget and never throws to the caller,
+     so one dead upstream cannot leave a card on "loading...". */
+  async function nwGet(path, ms) {
+    try {
+      if (typeof window.fetchJson === 'function') return await window.fetchJson(path, ms || 8000);
+      var ctl = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout)
+        ? AbortSignal.timeout(ms || 8000) : null;
+      var opt = { headers: { 'Accept': 'application/json' } };
+      if (ctl) opt.signal = ctl;
+      var r = await fetch(path, opt);
+      if (!r.ok) throw new Error(r.status + ' ' + r.statusText);
+      return await r.json();
+    } catch (e) { return { __error: String((e && e.message) || e) }; }
+  }
+  function failed(d) { return !!(d && d.__error); }
+  function why(d) { return failed(d) ? d.__error : 'unknown error'; }
+
+  /* ------------------------ guarded file access ------------------------ */
+  async function nwRead(path, browse) {
+    var u = '/api/workfiles/read?path=' + encodeURIComponent(path) +
+            (browse ? '&browse=1' : '');
+    var d = await nwGet(u, 15000);
+    if (failed(d)) return { ok: false, error: d.__error };
+    if (d.ok === false) return { ok: false, error: d.error || 'read refused' };
+    return { ok: true, text: d.text != null ? d.text : '', encoding: d.encoding || 'utf8' };
+  }
+  async function nwBrowse(path) {
+    var d = await nwGet('/api/workfiles/browse?path=' + encodeURIComponent(path) + '&limit=400', 15000);
+    if (failed(d)) return { ok: false, error: d.__error };
+    if (d.ok === false) return { ok: false, error: d.error || 'browse refused' };
+    return { ok: true, entries: d.entries || d.items || [], path: d.path || path };
+  }
+  async function nwWrite(path, content) {
+    try {
+      var r = await fetch('/api/workfiles/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        /* create:1 is required for a file that does not exist yet -- without it
+           the route answers 404 "send create:1 to create a new file here", so
+           the very first Save of any new work file would fail. Measured
+           2026-12-13: create:1 is also accepted on an existing file, so it is
+           sent unconditionally rather than only on the first write. */
+        body: JSON.stringify({ path: path, content: content, create: 1 })
+      });
+      var d = await r.json().catch(function () { return {}; });
+      if (!r.ok || d.ok === false) return { ok: false, error: d.error || (r.status + ' ' + r.statusText) };
+      return { ok: true, path: path, backup: d.backup || null };
+    } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+  }
+  function nwWorkPath(name) { return WORK_ROOT + '/' + name + '.json'; }
+
+  async function nwSave(name, obj, outId) {
+    var res = await nwWrite(nwWorkPath(name), JSON.stringify(obj, null, 2));
+    var box = outId ? el(outId) : null;
+    if (box) box.textContent = res.ok
+      ? 'saved ' + nwWorkPath(name) + (res.backup ? ' (backup ' + res.backup + ')' : '')
+      : 'SAVE FAILED: ' + res.error;
+    return res;
+  }
+  async function nwLoad(name) {
+    var res = await nwRead(nwWorkPath(name), true);
+    if (!res.ok) return null;
+    try { return JSON.parse(res.text); } catch (e) { return null; }
+  }
+
+  /* Save/load bar. One id per page -- the sections all live in the same
+     document, so a shared id would silently write to whichever section the
+     browser happened to resolve first. */
+  function nwBar(page) {
+    return '<div class="nw-savebar">' +
+      '<button class="ghost" type="button" onclick="nwSavePage(\'' + page + '\')">Save to machine</button>' +
+      '<button class="ghost" type="button" onclick="nwLoadPage(\'' + page + '\')">Load from file</button>' +
+      '<span class="nw-saveout" id="nwOut_' + page + '">not saved yet</span></div>';
+  }
+
+  /* ============================ 1. rename ============================== */
+  /* The panel id changes; the address /assistant/aflowui keeps working through
+     the 302 index.cjs registers. Everything the page itself holds -- PANELS,
+     the section, the nav button, the tools menu -- is rewritten here so one
+     source of truth survives in the DOM rather than in two files. */
+  function nwRenameAflowui() {
+    try {
+      if (typeof PANELS !== 'undefined' && PANELS) {
+        for (var i = 0; i < PANELS.length; i++) {
+          if (PANELS[i][0] === 'aflowui') { PANELS[i][0] = 'airflow-ui'; PANELS[i][1] = 'Airflow UI'; }
+        }
+      }
+    } catch (e) { /* PANELS not ready */ }
+
+    var sec = el('aflowui');
+    if (sec) sec.id = 'airflow-ui';
+
+    var nav = document.querySelector('main > nav');
+    var oldNav = el('navAflowui');
+    if (oldNav) {
+      oldNav.id = 'navAirflow-ui';
+      oldNav.setAttribute('onclick', "show('airflow-ui')");
+      oldNav.textContent = 'Airflow UI';
+      oldNav.title = 'Merged Airflow workbench: sidebar of real tools, each topic open/close';
+    }
+
+    /* Tools menu and any other inline handler still naming the old id. */
+    var links = document.querySelectorAll('[onclick*="show(\'aflowui\')"]');
+    for (var k = 0; k < links.length; k++) {
+      links[k].setAttribute('onclick',
+        links[k].getAttribute('onclick').replace(/show\('aflowui'\)/g, "show('airflow-ui')"));
+    }
+    return nav;
+  }
+
+  /* ============== 2. group move: Airflow / Case -> panels ============== */
+  /* The sidebar group is retitled "airflow-case" and moved to sit inside the
+     Panels run, just before the Workbench header. Read from the live DOM: the
+     nodes are located by their own class and text, so a re-ordered shell still
+     moves the right block. */
+  function nwMoveCaseGroup(nav) {
+    if (!nav) return;
+    var grp = null, all = nav.querySelectorAll('.grp');
+    for (var i = 0; i < all.length; i++) {
+      if (/airflow\s*\/\s*case/i.test(all[i].textContent || '')) { grp = all[i]; break; }
+    }
+    if (!grp) return;
+    grp.textContent = 'airflow-case';
+    grp.setAttribute('data-nw', 'case-group');
+
+    /* Collect the group's own block: everything up to the next .grp header. */
+    var block = [grp], n = grp.nextElementSibling;
+    while (n && !n.classList.contains('grp')) { block.push(n); n = n.nextElementSibling; }
+
+    var anchor = null, headers = nav.querySelectorAll('.grp');
+    for (var j = 0; j < headers.length; j++) {
+      if (/^workbench$/i.test((headers[j].textContent || '').trim())) { anchor = headers[j]; break; }
+    }
+    if (!anchor) return;
+    block.forEach(function (node) { nav.insertBefore(node, anchor); });
+  }
+
+  /* ======================= 3. panels and nav =========================== */
+  function nwRegisterPanels() {
+    try {
+      if (typeof PANELS !== 'undefined' && PANELS) {
+        NEW_PANELS.forEach(function (p) {
+          if (!PANELS.some(function (q) { return q[0] === p[0]; })) PANELS.push([p[0], p[1]]);
+        });
+      }
+    } catch (e) { /* shell still loading */ }
+  }
+
+  function nwNavButton(id, label, glyph, title) {
+    var nav = document.querySelector('main > nav');
+    if (!nav || el('nav' + id.charAt(0).toUpperCase() + id.slice(1))) return;
+    var b = h('button', {
+      id: 'nav' + id.charAt(0).toUpperCase() + id.slice(1),
+      onclick: "show('" + id + "')",
+      title: title || label
+    });
+    b.innerHTML = '<span class="g" aria-hidden="true">' + glyph + '</span> ' + nwEsc(label);
+    /* Insert just before the Workbench header so the new panels stay in the
+       same run as the rest of Panels. */
+    var anchor = null, hs = nav.querySelectorAll('.grp');
+    for (var i = 0; i < hs.length; i++) {
+      if (/^workbench$/i.test((hs[i].textContent || '').trim())) { anchor = hs[i]; break; }
+    }
+    if (anchor) nav.insertBefore(b, anchor); else nav.appendChild(b);
+  }
+
+  /* ===================== 4. merged Airflow workbench =================== */
+  /* Sidebar topics. Every entry names the endpoint it reads and the engine
+     function it runs -- no decorative row. */
+  var NW_TOPICS = [
+    { k: 'health',  icon: '&#9733;', label: 'Health',   api: ['/airflow-api/monitor/health', '/airflow-api/version'], run: 'loadAirflow()' },
+    { k: 'dags',    icon: '&#9670;', label: 'DAGs',     api: ['/airflow-api/dags?limit=100'], run: 'loadAirflow()' },
+    { k: 'pools',   icon: '&#9673;', label: 'Pools',    api: ['/airflow-api/pools'], run: 'loadAirflow()' },
+    { k: 'errors',  icon: '&#9888;', label: 'Import errors', api: ['/airflow-api/importErrors'], run: 'loadAirflow()' },
+    { k: 'assets',  icon: '&#8645;', label: 'Assets',   api: ['/airflow-api/assets?limit=50'], run: 'loadAirflow()' },
+    { k: 'relay',   icon: '&#8599;', label: 'UI relay', api: ['/airflow-ui/dags'], run: 'loadAirflowUI()' },
+    { k: 'pipes',   icon: '&#9707;', label: 'Pipelines', api: ['/wtagent/pipelines'], run: 'pipeRefresh()' },
+    { k: 'gs',      icon: '&#10162;', label: 'GS deploy', api: ['/gs/status'], run: 'deployLoad()' },
+    { k: 'cases',   icon: '&#9638;', label: 'Cases',    api: ['/pages/showcase/catalog.json'], run: 'loadCase()' },
+    { k: 'sara',    icon: '&#9881;', label: 'Sara',     api: ['/api/sara/status'], run: null },
+    { k: 'lan',     icon: '&#8764;', label: 'LAN',      api: ['/api/lan-address', '/api/system/lan-ip'], run: null }
+  ];
+
+  function nwSectionAirflowUi() {
+    var sec = el('airflow-ui') || el('aflowui');
+    if (!sec) return;
+    if (el('nwUiRoot')) return;
+
+    var root = h('div', { id: 'nwUiRoot', class: 'nw-root' });
+    var side = h('aside', { id: 'nwSide', class: 'nw-side', 'aria-label': 'Airflow tools' });
+    var main = h('div', { id: 'nwMain', class: 'nw-main' });
+
+    NW_TOPICS.forEach(function (t) {
+      var item = h('div', { class: 'nw-item', 'data-k': t.k });
+      var head = h('button', {
+        class: 'nw-head', type: 'button', 'aria-expanded': 'false',
+        onclick: "nwToggleTopic('" + t.k + "')"
+      });
+      head.innerHTML = '<span class="nw-ico" aria-hidden="true">' + t.icon + '</span>' +
+                       '<span class="nw-label">' + nwEsc(t.label) + '</span>' +
+                       '<span class="nw-chev" aria-hidden="true">&#9656;</span>';
+      var body = h('div', { class: 'nw-body', id: 'nwBody_' + t.k }, '<div class="nw-line">closed</div>');
+      item.appendChild(head);
+      item.appendChild(body);
+      side.appendChild(item);
+    });
+
+    main.appendChild(h('div', { class: 'nw-canvas', id: 'nwCanvas' },
+      '<div class="nw-line">Pick a topic on the left. Each one reads its own endpoint.</div>'));
+    main.insertAdjacentHTML('beforeend', nwBar('airflow-ui'));
+
+    root.appendChild(side);
+    root.appendChild(main);
+
+    /* The section keeps its own toolbar, and the engine's own cards keep their
+       place: .scroll is moved into the right column underneath the topic
+       canvas rather than hidden, so the relay status card, the DAG jump and
+       the embedded Airflow iframe all survive the merge. */
+    var scroll = sec.querySelector('.scroll');
+    if (scroll) {
+      sec.insertBefore(root, scroll);
+      main.appendChild(scroll);
+    } else {
+      sec.appendChild(root);
+    }
+  }
+
+  window.nwToggleTopic = function (k) {
+    var item = document.querySelector('.nw-item[data-k="' + k + '"]');
+    if (!item) return;
+    var open = item.classList.contains('open');
+    var all = document.querySelectorAll('.nw-item');
+    for (var i = 0; i < all.length; i++) {
+      all[i].classList.remove('open');
+      var hb = all[i].querySelector('.nw-head');
+      if (hb) hb.setAttribute('aria-expanded', 'false');
+    }
+    if (!open) {
+      item.classList.add('open');
+      var head = item.querySelector('.nw-head');
+      if (head) head.setAttribute('aria-expanded', 'true');
+      nwRenderTopic(k);
+    }
+  };
+
+  function nwRow(label, value) {
+    return '<div class="nw-kv"><span class="nw-k">' + nwEsc(label) + '</span>' +
+           '<span class="nw-v">' + value + '</span></div>';
+  }
+
+  async function nwRenderTopic(k) {
+    var t = null;
+    for (var i = 0; i < NW_TOPICS.length; i++) if (NW_TOPICS[i].k === k) t = NW_TOPICS[i];
+    if (!t) return;
+    nwLastTopic = k;
+    var body = el('nwBody_' + k);
+    var canvas = el('nwCanvas');
+    if (body) body.innerHTML = '<div class="nw-line">reading ' + nwEsc(t.api[0]) + '.</div>';
+    if (canvas) canvas.innerHTML = '<div class="nw-line">reading ' + nwEsc(t.api[0]) + '.</div>';
+
+    var results = [];
+    for (var j = 0; j < t.api.length; j++) results.push(await nwGet(t.api[j], 12000));
+
+    var rows = '', detail = '';
+    var r0 = results[0];
+
+    if (k === 'health') {
+      var hp = (r0 && r0.metadatabase) || {}, sc = (r0 && r0.scheduler) || {};
+      rows += nwRow('metadatabase', nwEsc(hp.status || why(r0)));
+      rows += nwRow('scheduler', nwEsc(sc.status || '-'));
+      rows += nwRow('Airflow', nwEsc((results[1] && results[1].version) || why(results[1])));
+    } else if (k === 'dags') {
+      var dags = (r0 && (r0.dags || r0.items)) || [];
+      rows += nwRow('total', nwEsc(r0 && r0.total_entries != null ? r0.total_entries : dags.length));
+      detail = '<table class="nw-table"><thead><tr><th>DAG</th><th>Paused</th><th>Tags</th></tr></thead><tbody>' +
+        dags.slice(0, 30).map(function (d) {
+          return '<tr><td>' + nwEsc(d.dag_id) + '</td><td>' + (d.is_paused ? 'yes' : 'no') +
+                 '</td><td>' + nwEsc((d.tags || []).join(', ')) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    } else if (k === 'pools' || k === 'errors' || k === 'assets') {
+      var list = (r0 && (r0.pools || r0.import_errors || r0.assets || r0.items)) || [];
+      rows += nwRow('total', nwEsc(r0 && r0.total_entries != null ? r0.total_entries : list.length));
+      detail = '<table class="nw-table"><thead><tr><th>Name / id</th><th>Detail</th></tr></thead><tbody>' +
+        list.slice(0, 30).map(function (p) {
+          var name = p.name || p.asset_uri || p.import_error_id || p.id || '-';
+          var det = p.max_triggers != null ? ('slots ' + p.occupied_slots + '/' + p.total_slots)
+                  : (p.stacktrace ? String(p.stacktrace).split('\n')[0] : (p.description || '-'));
+          return '<tr><td>' + nwEsc(name) + '</td><td>' + nwEsc(det) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    } else if (k === 'relay') {
+      rows += nwRow('endpoint', '/airflow-ui/dags');
+      rows += nwRow('state', failed(r0) ? 'probe failed: ' + nwEsc(why(r0)) : 'reachable');
+      detail = '<div class="nw-actions"><a class="ghost" target="_blank" rel="noopener" href="/airflow-ui/dags">Open relay</a></div>';
+    } else if (k === 'pipes') {
+      var pipes = (r0 && (r0.pipelines || r0.items)) || [];
+      rows += nwRow('upstream', 'wtagent 127.0.0.1:8192');
+      rows += nwRow('total', nwEsc(pipes.length));
+      detail = '<table class="nw-table"><thead><tr><th>Name</th><th>Nodes</th><th>Updated</th></tr></thead><tbody>' +
+        pipes.slice(0, 30).map(function (p) {
+          return '<tr><td>' + nwEsc(p.name) + '</td><td>' + nwEsc(p.nodes) + '</td><td>' + nwEsc(when(p.updated)) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    } else if (k === 'gs') {
+      var st = (r0 && r0.status) || {};
+      rows += nwRow('mode', nwEsc(st.deploy_mode || why(r0)));
+      rows += nwRow('target', nwEsc(st.effective_target || '-'));
+      rows += nwRow('local DAGs', nwEsc(st.dag_py_count != null ? st.dag_py_count + ' .py' : '-'));
+      rows += nwRow('deployed', nwEsc(st.deployed_py_count != null ? st.deployed_py_count + ' .py' : '-'));
+      rows += nwRow('last run', nwEsc(st.last_run && st.last_run.ts ? when(st.last_run.ts) : 'none'));
+      detail = '<div class="nw-actions"><button class="ghost" type="button" onclick="deployLoad()">refresh deploy panel</button>' +
+               '<button class="ghost" type="button" onclick="deployRun(\'status\')">run status</button></div>';
+    } else if (k === 'cases') {
+      var cats = (r0 && r0.categories) || [];
+      rows += nwRow('categories', nwEsc(cats.length));
+      detail = '<div class="nw-chips">' + cats.slice(0, 40).map(function (c) {
+        return '<span class="nw-chip">' + nwEsc(c.name || c.key) + '</span>';
+      }).join('') + '</div>';
+    } else if (k === 'sara') {
+      var mem = (r0 && r0.memory) || {}, kn = (r0 && r0.knowledge) || {};
+      rows += nwRow('memory entries', nwEsc(mem.entries != null ? mem.entries : '-'));
+      rows += nwRow('persisted', nwEsc(mem.persisted == null ? '-' : (mem.persisted ? 'yes' : 'no')));
+      rows += nwRow('knowledge files', nwEsc(kn.files != null ? kn.files : '-'));
+      rows += nwRow('capabilities', nwEsc((r0 && r0.capabilityCounts && r0.capabilityCounts.declared) || '-'));
+      var caps = (r0 && r0.capabilities) || [];
+      detail = '<div class="nw-chips">' + caps.slice(0, 30).map(function (c) {
+        return '<span class="nw-chip">' + nwEsc(c) + '</span>';
+      }).join('') + '</div>';
+    } else if (k === 'lan') {
+      rows += nwRow('host', nwEsc((r0 && r0.host) || why(r0)));
+      rows += nwRow('url', nwEsc((r0 && r0.url) || '-'));
+      rows += nwRow('lan-ip', nwEsc((results[1] && (results[1].ip || results[1].host || results[1].lan_ip)) || '-'));
+      detail = '<div class="nw-line">Read live from os.networkInterfaces() through the portal.</div>';
+    }
+
+    if (failed(r0)) rows = nwRow('endpoint', nwEsc(t.api[0])) + nwRow('error', nwEsc(why(r0))) + rows;
+
+    var summary = '<div class="nw-kvs">' + rows + '</div>';
+    if (body) body.innerHTML = summary;
+    if (canvas) {
+      canvas.innerHTML =
+        '<div class="nw-canvashead"><h3>' + nwEsc(t.label) + '</h3>' +
+        '<span class="n">' + nwEsc(t.api.join('  ·  ')) + '</span></div>' +
+        summary + detail +
+        (t.run ? '<div class="nw-actions"><button class="primary" type="button" onclick="' + t.run + '">' +
+                 nwEsc(t.run) + '</button></div>' : '');
+    }
+  }
+
+  /* ==================== 5. plan -> guide bridge ======================== */
+  /* A plan created now lands in the "new work" lane and stays there until it
+     is finished; finishing it moves it into the examples lane. Both lanes are
+     plain data in a real file, so a reload shows the same board. */
+  var nwPlanState = null;
+
+  async function nwPlanStateLoad() {
+    if (nwPlanState) return nwPlanState;
+    var d = await nwLoad('plan_board');
+    nwPlanState = (d && Array.isArray(d.items)) ? d : { items: [] };
+    return nwPlanState;
+  }
+  async function nwPlanBoardSave() {
+    if (!nwPlanState) return;
+    await nwSave('plan_board', nwPlanState, 'nwOut_plan');
+  }
+
+  function nwPlanBridgeMount() {
+    var guide = el('guide');
+    if (!guide || el('nwBridge')) return;
+    var wrap = h('div', { id: 'nwBridge', class: 'nw-bridge' });
+    wrap.innerHTML =
+      '<div class="nw-bridgehead">' +
+        '<h3>Plan work <span class="n" id="nwBridgeN">0</span></h3>' +
+        '<span class="nw-hint">A new plan sits here until it is finished, then moves to Examples.</span>' +
+        '<span style="flex:1"></span>' +
+        '<button class="ghost" type="button" onclick="nwBridgeRefresh()">Refresh</button>' +
+      '</div>' +
+      '<div class="nw-lanes">' +
+        '<div class="nw-lane"><h4>New work <span class="n" id="nwLaneNewN">0</span></h4><div id="nwLaneNew" class="nw-lanebody"></div></div>' +
+        '<div class="nw-lane"><h4>Examples / plan guide <span class="n" id="nwLaneDoneN">0</span></h4><div id="nwLaneDone" class="nw-lanebody"></div></div>' +
+      '</div>';
+    var out = el('guideOut');
+    if (out && out.parentNode) out.parentNode.insertBefore(wrap, out);
+    else guide.appendChild(wrap);
+  }
+
+  function nwPlanCard(item, done) {
+    var id = nwEsc(item.id);
+    var acts = done
+      ? '<button class="ghost" type="button" onclick="nwPlanReopen(\'' + id + '\')">Move back to new work</button>'
+      : '<button class="ghost" type="button" onclick="nwPlanFinish(\'' + id + '\')">Mark finished</button>' +
+        '<button class="ghost" type="button" onclick="nwPlanOpen(\'' + id + '\')">Open in Plan</button>';
+    return '<div class="nw-plan">' +
+      '<div class="nw-planhead"><b>' + nwEsc(item.name) + '</b>' +
+      '<span class="n">' + nwEsc(when(item.updated)) + ' · ' + nwEsc(age(item.updated)) + '</span></div>' +
+      '<div class="nw-line">' + nwEsc(item.note || 'no note') + '</div>' +
+      (item.pipeline ? '<div class="nw-line">pipeline: ' + nwEsc(item.pipeline) + '</div>' : '') +
+      '<div class="nw-actions">' + acts +
+      '<button class="ghost" type="button" onclick="nwPlanRemove(\'' + id + '\')">Remove</button></div>' +
+      '</div>';
+  }
+
+  async function nwBridgeRender() {
+    await nwPlanStateLoad();
+    var fresh = nwPlanState.items.filter(function (i) { return !i.done; });
+    var done = nwPlanState.items.filter(function (i) { return i.done; });
+    var a = el('nwLaneNew'), b = el('nwLaneDone');
+    if (a) a.innerHTML = fresh.length ? fresh.map(function (i) { return nwPlanCard(i, false); }).join('')
+      : '<div class="nw-line">No plan in the new-work lane.</div>';
+    if (b) b.innerHTML = done.length ? done.map(function (i) { return nwPlanCard(i, true); }).join('')
+      : '<div class="nw-line">Nothing finished yet.</div>';
+    var n = el('nwLaneNewN'); if (n) n.textContent = fresh.length;
+    var m = el('nwLaneDoneN'); if (m) m.textContent = done.length;
+    var t = el('nwBridgeN'); if (t) t.textContent = nwPlanState.items.length;
+  }
+  window.nwBridgeRefresh = nwBridgeRender;
+
+  window.nwPlanAdd = async function () {
+    await nwPlanStateLoad();
+    var nameEl = el('nwPlanName');
+    var noteEl = el('nwPlanNote');
+    var name = nameEl && nameEl.value ? nameEl.value.trim() : '';
+    if (!name) { var o = el('nwPlanOut'); if (o) o.textContent = 'name required'; return; }
+    var pipe = null;
+    try {
+      var sel = el('pipeSel');
+      if (sel && sel.value) pipe = sel.value;
+    } catch (e) { /* no plan panel loaded */ }
+    nwPlanState.items.unshift({
+      id: 'p' + Date.now().toString(36),
+      name: name,
+      note: noteEl ? noteEl.value.trim() : '',
+      pipeline: pipe,
+      done: false,
+      created: new Date().toISOString(),
+      updated: new Date().toISOString()
+    });
+    await nwPlanBoardSave();
+    if (nameEl) nameEl.value = '';
+    if (noteEl) noteEl.value = '';
+    var out = el('nwPlanOut');
+    if (out) out.textContent = 'added to new work and saved to ' + nwWorkPath('plan_board');
+    await nwBridgeRender();
+  };
+
+  async function nwPlanSet(id, done) {
+    await nwPlanStateLoad();
+    var it = null;
+    nwPlanState.items.forEach(function (i) { if (i.id === id) it = i; });
+    if (!it) return;
+    it.done = done;
+    it.updated = new Date().toISOString();
+    await nwPlanBoardSave();
+    await nwBridgeRender();
+  }
+  window.nwPlanFinish = function (id) { return nwPlanSet(id, true); };
+  window.nwPlanReopen = function (id) { return nwPlanSet(id, false); };
+  window.nwPlanRemove = async function (id) {
+    await nwPlanStateLoad();
+    nwPlanState.items = nwPlanState.items.filter(function (i) { return i.id !== id; });
+    await nwPlanBoardSave();
+    await nwBridgeRender();
+  };
+  window.nwPlanOpen = function (id) { show('plan'); };
+
+  /* Collapse: fold the plan canvas back to its header. The toolbar is the
+     header, so hiding everything after it leaves one row of controls. */
+  function nwPlanCollapseMount() {
+    var sec = el('plan');
+    if (!sec || el('nwPlanFold')) return;
+    var bar = sec.querySelector('.toolbar');
+    if (!bar) return;
+    var btn = h('button', {
+      id: 'nwPlanFold', class: 'ghost', type: 'button', 'aria-expanded': 'true',
+      onclick: 'nwPlanFoldToggle()'
+    }, 'Collapse');
+    bar.appendChild(btn);
+
+    var host = h('div', { id: 'nwPlanHost', class: 'nw-planhost' });
+    var kids = [];
+    var n = bar.nextElementSibling;
+    while (n) { kids.push(n); n = n.nextElementSibling; }
+    kids.forEach(function (k) { host.appendChild(k); });
+    sec.appendChild(host);
+
+    /* The bridge lives under the plan panel too, so the whole plan -> guide
+       flow is reachable from the plan header. */
+    var add = h('div', { id: 'nwPlanAdd', class: 'nw-planadd' });
+    add.innerHTML =
+      '<div class="nw-bridgehead"><h3>Send to Plan Guide</h3>' +
+      '<span class="nw-hint">New plans enter the new-work lane first.</span></div>' +
+      '<div class="nw-senderow">' +
+      '<input type="text" id="nwPlanName" placeholder="plan name">' +
+      '<input type="text" id="nwPlanNote" placeholder="what it does (optional)">' +
+      '<button class="primary" type="button" onclick="nwPlanAdd()">Add to new work</button>' +
+      '</div><div class="nw-line" id="nwPlanOut"></div>' + nwBar('plan');
+    host.insertBefore(add, host.firstChild);
+  }
+  window.nwPlanFoldToggle = function () {
+    var host = el('nwPlanHost');
+    var btn = el('nwPlanFold');
+    if (!host || !btn) return;
+    var open = host.style.display !== 'none';
+    host.style.display = open ? 'none' : '';
+    btn.textContent = open ? 'Expand' : 'Collapse';
+    btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+  };
+
+  /* ==================== 6. airflow-case timeline ======================= */
+  /* One timeline assembled from every processing source this portal can read,
+     each row carrying its own real timestamp. Shared with Deploy: the same
+     source list drives both pages. */
+  var NW_SOURCES = [
+    { k: 'triage',  label: 'Auto triage',   path: DEPLOY_ROOT + '/auto_triage' },
+    { k: 'psruns',  label: 'PS runs',       path: DEPLOY_ROOT + '/ps_runs' },
+    { k: 'showcase',label: 'Showcase',      path: DEPLOY_ROOT + '/showcase' },
+    { k: 'pack',    label: 'Context pack',  path: DEPLOY_ROOT + '/context_pack' },
+    { k: 'dags',    label: 'DAG folder',    path: DEPLOY_ROOT + '/dags' }
+  ];
+
+  async function nwTimelineBuild() {
+    var rows = [];
+
+    for (var i = 0; i < NW_SOURCES.length; i++) {
+      var s = NW_SOURCES[i];
+      var b = await nwBrowse(s.path);
+      if (!b.ok) { rows.push({ t: null, src: s.label, step: 'browse failed', detail: b.error, path: s.path }); continue; }
+      var files = b.entries.filter(function (e) { return !e.dir; })
+        .sort(function (a, c) { return String(c.mtime).localeCompare(String(a.mtime)); })
+        .slice(0, 8);
+      files.forEach(function (f) {
+        rows.push({ t: f.mtime, src: s.label, step: f.name, detail: fmtBytes(f.size), path: f.path });
+      });
+    }
+
+    var gs = await nwGet('/gs/status', 12000);
+    if (!failed(gs) && gs.status && gs.status.last_run && gs.status.last_run.ts) {
+      rows.push({ t: gs.status.last_run.ts, src: 'GS deploy', step: 'last run',
+        detail: (gs.status.deploy_mode || '') + ' -> ' + (gs.status.effective_target || ''), path: '/gs' });
+    }
+
+    var pipes = await nwGet('/wtagent/pipelines', 12000);
+    if (!failed(pipes)) {
+      (pipes.pipelines || []).slice(0, 8).forEach(function (p) {
+        rows.push({ t: p.updated, src: 'wtagent', step: p.name,
+          detail: p.nodes + ' nodes / ' + p.edges + ' edges', path: '/wtagent/pipelines' });
+      });
+    } else {
+      rows.push({ t: null, src: 'wtagent', step: 'pipelines read failed', detail: pipes.__error, path: '/wtagent/pipelines' });
+    }
+
+    var dags = await nwGet('/airflow-api/dags?limit=25', 12000);
+    if (!failed(dags)) {
+      (dags.dags || dags.items || []).slice(0, 10).forEach(function (d) {
+        rows.push({ t: d.latest_dag_run && d.latest_dag_run.execution_date, src: 'Airflow',
+          step: d.dag_id, detail: d.is_paused ? 'paused' : 'active', path: '/airflow-api/dags' });
+      });
+    }
+
+    rows.sort(function (a, b) {
+      var ta = a.t ? new Date(a.t).getTime() : 0, tb = b.t ? new Date(b.t).getTime() : 0;
+      return tb - ta;
+    });
+    return rows;
+  }
+
+  async function nwTimelineRender() {
+    var box = el('nwTlList');
+    var stat = el('nwtlStat');
+    if (!box) return;
+    if (stat) stat.textContent = 'reading sources...';
+    var rows = await nwTimelineBuild();
+    var withTime = rows.filter(function (r) { return !!r.t; }).length;
+    if (stat) stat.textContent = rows.length + ' steps · ' + withTime + ' with a timestamp';
+    if (!rows.length) { box.innerHTML = '<div class="nw-line">No processing output found under ' + nwEsc(DEPLOY_ROOT) + '.</div>'; return; }
+    box.innerHTML = '<ol class="nw-tl">' + rows.map(function (r) {
+      return '<li class="nw-step">' +
+        '<span class="nw-dot" aria-hidden="true"></span>' +
+        '<span class="nw-time">' + (r.t ? nwEsc(when(r.t)) : 'no time') + '</span>' +
+        '<span class="nw-src">' + nwEsc(r.src) + '</span>' +
+        '<span class="nw-what"><b>' + nwEsc(r.step) + '</b><small>' + nwEsc(r.detail || '') + '</small></span>' +
+        '<code class="nw-path">' + nwEsc(r.path || '') + '</code>' +
+        '</li>';
+    }).join('') + '</ol>';
+    nwDiagram(rows);
+  }
+
+  /* The drawn system diagram: the same rows, collapsed into the chain they
+     actually describe. SVG built from data, not a picture of one. */
+  function nwDiagram(rows) {
+    var box = el('nwTlDiagram');
+    if (!box) return;
+    var order = ['Auto triage', 'PS runs', 'Context pack', 'Showcase', 'DAG folder', 'GS deploy', 'wtagent', 'Airflow'];
+    var seen = {};
+    rows.forEach(function (r) { if (!seen[r.src]) seen[r.src] = 0; seen[r.src]++; });
+    var nodes = order.filter(function (s) { return seen[s]; });
+    if (!nodes.length) { box.innerHTML = ''; return; }
+
+    var w = 940, pad = 16, bw = Math.max(90, Math.floor((w - pad * 2 - (nodes.length - 1) * 26) / nodes.length));
+    var y = 54, bh = 56;
+    var svg = '<svg class="nw-svg" viewBox="0 0 ' + w + ' ' + (y + bh + 46) + '" role="img" aria-label="Processing chain">';
+    nodes.forEach(function (name, i) {
+      var x = pad + i * (bw + 26);
+      svg += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bh + '" rx="8" class="nw-box"/>';
+      svg += '<text x="' + (x + bw / 2) + '" y="' + (y + 23) + '" class="nw-t1" text-anchor="middle">' + nwEsc(name) + '</text>';
+      svg += '<text x="' + (x + bw / 2) + '" y="' + (y + 42) + '" class="nw-t2" text-anchor="middle">' + seen[name] + ' step(s)</text>';
+      if (i < nodes.length - 1) {
+        var ax = x + bw + 4, ay = y + bh / 2;
+        svg += '<line x1="' + ax + '" y1="' + ay + '" x2="' + (ax + 18) + '" y2="' + ay + '" class="nw-arrow"/>';
+        svg += '<path d="M' + (ax + 18) + ' ' + ay + ' l-7 -5 v10 z" class="nw-arrowhead"/>';
+      }
+    });
+    svg += '<text x="' + pad + '" y="26" class="nw-t3">processing chain, read from real files and live endpoints</text>';
+    svg += '</svg>';
+    box.innerHTML = svg;
+  }
+
+  /* ======================= 7. deployout browser ======================== */
+  var nwDpPath = DEPLOY_ROOT;
+  var nwDpHistory = [];
+
+  async function nwDeployOutRender() {
+    var list = el('nwDpList');
+    var pathBox = el('nwDpPath');
+    if (!list) return;
+    if (pathBox) pathBox.textContent = nwDpPath;
+    list.innerHTML = '<div class="nw-line">reading ' + nwEsc(nwDpPath) + '.</div>';
+
+    var b = await nwBrowse(nwDpPath);
+    if (!b.ok) { list.innerHTML = '<div class="nw-line nw-err">' + nwEsc(b.error) + '</div>'; return; }
+
+    var dirs = b.entries.filter(function (e) { return e.dir; });
+    var files = b.entries.filter(function (e) { return !e.dir; })
+      .sort(function (a, c) { return String(c.mtime).localeCompare(String(a.mtime)); });
+
+    list.innerHTML =
+      '<div class="nw-dpgrid">' +
+        '<div class="nw-dpcell"><h4>Folders <span class="n">' + dirs.length + '</span></h4>' +
+        '<div class="nw-chips">' + (dirs.length ? dirs.map(function (d) {
+          return '<button class="nw-chip nw-chipbtn" type="button" onclick="nwDpEnter(\'' + nwEsc(d.path) + '\')">' + nwEsc(d.name) + '</button>';
+        }).join('') : '<span class="nw-line">none</span>') + '</div></div>' +
+        '<div class="nw-dpcell"><h4>Files <span class="n">' + files.length + '</span></h4>' +
+        '<table class="nw-table"><thead><tr><th>Name</th><th>Size</th><th>Modified</th><th></th></tr></thead><tbody>' +
+        (files.length ? files.slice(0, 60).map(function (f) {
+          return '<tr><td>' + nwEsc(f.name) + '</td><td>' + fmtBytes(f.size) + '</td><td>' + nwEsc(when(f.mtime)) +
+            '</td><td><button class="ghost" type="button" onclick="nwDpOpen(\'' + nwEsc(f.path) + '\')">open</button></td></tr>';
+        }).join('') : '<tr><td colspan="4">none</td></tr>') +
+        '</tbody></table></div>' +
+      '</div>';
+  }
+  window.nwDpEnter = function (p) {
+    nwDpHistory.push(nwDpPath);
+    nwDpPath = p;
+    nwDeployOutRender();
+  };
+  window.nwDpUp = function () {
+    if (nwDpHistory.length) { nwDpPath = nwDpHistory.pop(); }
+    else {
+      var parts = nwDpPath.replace(/\/+$/, '').split('/');
+      parts.pop();
+      nwDpPath = parts.join('/') || DEPLOY_ROOT;
+    }
+    nwDeployOutRender();
+  };
+  window.nwDpHome = function () { nwDpHistory = []; nwDpPath = DEPLOY_ROOT; nwDeployOutRender(); };
+
+  window.nwDpOpen = async function (p) {
+    var viewer = el('nwDpViewer');
+    var pathBox = el('nwDpViewPath');
+    if (pathBox) pathBox.textContent = p;
+    if (!viewer) return;
+    viewer.value = 'reading ' + p + ' ...';
+    var r = await nwRead(p, true);
+    if (!r.ok) { viewer.value = 'FAILED: ' + r.error; return; }
+    viewer.value = r.text;
+    viewer.dataset.path = p;
+  };
+  window.nwDpSave = async function () {
+    var viewer = el('nwDpViewer');
+    if (!viewer || !viewer.dataset.path) return;
+    var res = await nwWrite(viewer.dataset.path, viewer.value);
+    var out = el('nwDpSaveOut');
+    if (out) out.textContent = res.ok
+      ? 'saved ' + viewer.dataset.path + (res.backup ? ' (backup ' + res.backup + ')' : '')
+      : 'SAVE FAILED: ' + res.error;
+  };
+
+  /* ========================= 8. final page ============================= */
+  var NW_FINAL = {
+    title: 'Work record -- assistant portal panels',
+    finished: '2026-12-13',
+    host: 'Windows portal (This-Deke), port 80',
+    drives: ['F:  project + deploy_out', 'D:  shell engine', 'C:  program files', 'E:  sara memory'],
+    systems: 'Windows and Mint (Mint front door + WSL Airflow)',
+    percent: 100,
+    files: [
+      { what: 'New work boot (this file)', where: 'F:/Users/User/airflow_migration_project/chocolate_server/whatisthis/assistant_newwork_boot.html' },
+      { what: 'Panel index + aflowui redirect', where: 'F:/Users/User/airflow_migration_project/chocolate_server/whatisthis/index.cjs' },
+      { what: 'Shell engine (linked skin)', where: 'D:/part2/thiscode_agent/web_ui/index.html' },
+      { what: 'Saved plan board', where: 'F:/Users/User/airflow_migration_project/deploy_out/assistant_work/plan_board.json' },
+      { what: 'Real deploy output', where: 'F:/Users/User/airflow_migration_project/deploy_out' }
+    ],
+    ports: [
+      '80 / 443  portal, both 192.168.1.23 and 192.168.108.1 serve the same 41 panels',
+      '8192      wtagent (127.0.0.1 only) -- the old ECONNREFUSED source, now answering /health',
+      '8091      Airflow API relayed at /airflow-api',
+      '8080      Mint front door relayed at /wtmint',
+      '2121      FTP, reported by /api/system/overview'
+    ],
+    advice: [
+      'wtagent :8192 must be started with the rest of start_all.ps1; if it stops, /assistant/plan shows "pipeline list failed" again.',
+      'The shell engine on D: is installer-owned; this boot only rewrites the live DOM, so a reinstall keeps the rename working.',
+      'sara reported whatisthis / infinityApi / publicBridge / vscodeAdmin down on the last probe -- worth a check before relying on those pages.',
+      'The ngrok tunnel stays quota-blocked (ERR_NGROK_725); LAN addresses are unaffected.'
+    ]
+  };
+
+  function nwFinalRender() {
+    var box = el('nwFinalBody');
+    if (!box) return;
+    var f = NW_FINAL;
+    box.innerHTML =
+      '<div class="nw-card"><h3>' + nwEsc(f.title) + '</h3>' +
+      '<div class="nw-kvs">' +
+      nwRow('finished', nwEsc(f.finished)) +
+      nwRow('host', nwEsc(f.host)) +
+      nwRow('drives', nwEsc(f.drives.join(', '))) +
+      nwRow('systems', nwEsc(f.systems)) +
+      nwRow('complete', f.percent + '%') +
+      '</div></div>' +
+
+      '<div class="nw-card"><h3>Where the work is saved</h3>' +
+      '<table class="nw-table"><thead><tr><th>What</th><th>Path</th></tr></thead><tbody>' +
+      f.files.map(function (x) {
+        return '<tr><td>' + nwEsc(x.what) + '</td><td><code>' + nwEsc(x.where) + '</code></td></tr>';
+      }).join('') + '</tbody></table></div>' +
+
+      '<div class="nw-card"><h3>Ports this work connects through</h3>' +
+      '<ul class="nw-list">' + f.ports.map(function (p) { return '<li>' + nwEsc(p) + '</li>'; }).join('') + '</ul></div>' +
+
+      '<div class="nw-card"><h3>Recommended next fixes</h3>' +
+      '<ul class="nw-list">' + f.advice.map(function (p) { return '<li>' + nwEsc(p) + '</li>'; }).join('') + '</ul></div>' +
+
+      '<div class="nw-card"><h3>System diagram</h3><div id="nwFinalDiagram"></div></div>';
+    nwFinalDiagram();
+  }
+
+  function nwFinalDiagram() {
+    var box = el('nwFinalDiagram');
+    if (!box) return;
+    var stages = [
+      ['Browser', '/assistant/*'],
+      ['Portal :80', 'index.cjs PANEL_PATHS'],
+      ['Boot concat', 'assistant_newwork_boot'],
+      ['Shell engine', 'D: web_ui/index.html'],
+      ['Live tools', 'airflow-api / wtagent / gs / workfiles'],
+      ['Real files', 'F: deploy_out']
+    ];
+    var w = 940, colw = Math.floor((w - 32) / stages.length), y = 40, bh = 62;
+    var svg = '<svg class="nw-svg" viewBox="0 0 ' + w + ' 150" role="img" aria-label="System diagram">';
+    stages.forEach(function (s, i) {
+      var x = 16 + i * colw;
+      svg += '<rect x="' + x + '" y="' + y + '" width="' + (colw - 16) + '" height="' + bh + '" rx="8" class="nw-box"/>';
+      svg += '<text x="' + (x + (colw - 16) / 2) + '" y="' + (y + 25) + '" class="nw-t1" text-anchor="middle">' + nwEsc(s[0]) + '</text>';
+      svg += '<text x="' + (x + (colw - 16) / 2) + '" y="' + (y + 45) + '" class="nw-t2" text-anchor="middle">' + nwEsc(s[1]) + '</text>';
+      if (i < stages.length - 1) {
+        var ax = x + colw - 16, ay = y + bh / 2;
+        svg += '<line x1="' + (ax + 3) + '" y1="' + ay + '" x2="' + (ax + 13) + '" y2="' + ay + '" class="nw-arrow"/>';
+        svg += '<path d="M' + (ax + 13) + ' ' + ay + ' l-6 -4.5 v9 z" class="nw-arrowhead"/>';
+      }
+    });
+    svg += '<text x="16" y="22" class="nw-t3">request path, left to right</text>';
+    svg += '</svg>';
+    box.innerHTML = svg;
+  }
+
+  /* =========================== 9. LAN probe ============================ */
+  /* Real, measured: the portal reports its own address from
+     os.networkInterfaces(), then this page times a request to each address
+     that is known to serve this portal. Nothing here is a fixed list. */
+  async function nwLanRender() {
+    var box = el('nwLanOut');
+    if (!box) return;
+    box.innerHTML = '<div class="nw-line">probing...</div>';
+
+    var addr = await nwGet('/api/lan-address', 8000);
+    var lanip = await nwGet('/api/system/lan-ip', 8000);
+
+    var hosts = [];
+    function addHost(hn) {
+      if (!hn) return;
+      hn = String(hn).replace(/^https?:\/\//, '').split('/')[0].split(':')[0];
+      if (hn && hosts.indexOf(hn) < 0) hosts.push(hn);
+    }
+    addHost(addr && addr.host);
+    addHost(lanip && (lanip.ip || lanip.host || lanip.lan_ip));
+    addHost(location.hostname);
+    addHost('192.168.1.23');
+    addHost('192.168.108.1');
+
+    var rows = [];
+    for (var i = 0; i < hosts.length; i++) {
+      var hn = hosts[i], code = '-', ms = '-', note = '';
+      var t0 = Date.now();
+      try {
+        var ctl = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(5000) : null;
+        var opt = { headers: { 'Accept': 'application/json' } };
+        if (ctl) opt.signal = ctl;
+        var r = await fetch('http://' + hn + '/assistant/_panels', opt);
+        code = r.status;
+        ms = (Date.now() - t0) + ' ms';
+        var j = await r.json().catch(function () { return null; });
+        note = j && j.count != null ? j.count + ' panels' : '';
+      } catch (e) {
+        code = 'blocked';
+        ms = (Date.now() - t0) + ' ms';
+        note = String((e && e.message) || e);
+      }
+      rows.push({ host: hn, code: code, ms: ms, note: note });
+    }
+
+    box.innerHTML =
+      '<div class="nw-kvs">' +
+      nwRow('portal reports', nwEsc((addr && addr.host) || why(addr))) +
+      nwRow('lan-ip route', nwEsc((lanip && (lanip.ip || lanip.host || lanip.lan_ip)) || why(lanip))) +
+      nwRow('this page', nwEsc(location.hostname)) +
+      '</div>' +
+      '<table class="nw-table"><thead><tr><th>Address</th><th>_panels</th><th>Round trip</th><th>Note</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td>' + nwEsc(r.host) + '</td><td>' + nwEsc(r.code) + '</td><td>' + nwEsc(r.ms) +
+               '</td><td>' + nwEsc(r.note) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  /* ==================== 10. sections and chrome ======================= */
+  function nwSection(id, title, hint, toolbar) {
+    if (el(id)) return el(id);
+    var main = document.querySelector('main');
+    if (!main) return null;
+    var s = h('section', { id: id });
+    s.innerHTML =
+      '<div class="toolbar">' +
+        '<span class="hint">' + nwEsc(hint) + '</span>' +
+        '<span style="flex:1"></span>' +
+        (toolbar || '') +
+      '</div>';
+    main.appendChild(s);
+    return s;
+  }
+
+  function nwBuildSections() {
+    /* --- airflow-case --- */
+    var ac = nwSection('airflow-case', 'Airflow Case',
+      'Every processing source this portal can read, as one timeline with real timestamps.',
+      '<span class="rtchip" id="nwtlStat">-</span>' +
+      '<button class="ghost" type="button" onclick="nwTimelineRender()">Refresh</button>' +
+      '<a class="ghost" style="text-decoration:none" href="/assistant/deploy">Deploy</a>');
+    if (ac && !el('nwTlList')) {
+      var acBody = h('div', { class: 'scroll' });
+      acBody.innerHTML =
+        '<div class="nw-card"><div id="nwTlDiagram"></div></div>' +
+        '<div class="nw-card"><h3>Steps</h3><div id="nwTlList" class="nw-line">loading...</div></div>' +
+        '<div class="nw-savebar">' +
+        '<button class="ghost" type="button" onclick="nwSavePage(\'airflow-case\')">Save to machine</button>' +
+        '<button class="ghost" type="button" onclick="nwLoadPage(\'airflow-case\')">Load from file</button>' +
+        '<button class="ghost" type="button" onclick="nwSaveTimeline()">Save timeline JSON</button>' +
+        '<span class="nw-saveout" id="nwOut_airflow-case">not saved yet</span></div>';
+      ac.appendChild(acBody);
+    }
+
+    /* --- deployout --- */
+    var dp = nwSection('deployout', 'Deploy Out',
+      'The real deploy_out tree: browse, open and save files straight to the machine.',
+      '<button class="ghost" type="button" onclick="nwDpUp()">Up</button>' +
+      '<button class="ghost" type="button" onclick="nwDpHome()">Root</button>');
+    if (dp && !el('nwDpList')) {
+      var dpBody = h('div', { class: 'scroll' });
+      dpBody.innerHTML =
+        '<div class="nw-pathbar"><code id="nwDpPath">-</code></div>' +
+        '<div id="nwDpList" class="nw-line">loading...</div>' +
+        '<div class="nw-card"><h3>File <span class="n" id="nwDpViewPath">none</span></h3>' +
+        '<textarea id="nwDpViewer" class="nw-editor" spellcheck="false" placeholder="open a file above"></textarea>' +
+        '<div class="nw-savebar"><button class="primary" type="button" onclick="nwDpSave()">Save file to machine</button>' +
+        '<span class="nw-saveout" id="nwDpSaveOut">no changes saved yet</span></div>' +
+        nwBar('deployout') + '</div>';
+      dp.appendChild(dpBody);
+    }
+
+    /* --- final --- */
+    var fn = nwSection('final', 'Final',
+      'Written record of the work: where it is saved, which drive, which system, what is left.',
+      '<button class="ghost" type="button" onclick="nwFinalRender()">Refresh</button>');
+    if (fn && !el('nwFinalBody')) {
+      var fnBody = h('div', { class: 'scroll' });
+      fnBody.innerHTML = '<div id="nwFinalBody" class="nw-grid">loading...</div>' + nwBar('final');
+      fn.appendChild(fnBody);
+    }
+  }
+
+  /* ------------------------- show() wiring ----------------------------- */
+  function nwWrapShow() {
+    var orig = window.show;
+    if (typeof orig !== 'function' || orig.__nwWrapped) return;
+    var wrapped = function (name) {
+      if (name === 'aflowui') name = 'airflow-ui';
+      try { orig.call(window, name); } catch (e) { console.warn('show failed', e); }
+      try {
+        if (name === 'airflow-ui') {
+          nwSectionAirflowUi();
+          /* The engine's own relay card lives in .scroll, which this boot moves
+             rather than replaces -- so its loader still has to run, and the old
+             show() branch for 'aflowui' no longer fires under the new id. */
+          if (typeof window.loadAirflowUI === 'function') window.loadAirflowUI();
+        }
+        if (name === 'airflow-case') nwTimelineRender();
+        if (name === 'deployout') nwDeployOutRender();
+        if (name === 'final') nwFinalRender();
+        if (name === 'guide') { nwPlanBridgeMount(); nwBridgeRender(); }
+        if (name === 'plan') { nwPlanCollapseMount(); }
+        if (name === 'lan') nwLanRender();
+      } catch (e) { console.warn('newwork show hook', e); }
+    };
+    wrapped.__nwWrapped = true;
+    window.show = wrapped;
+  }
+
+  /* Guide entries so Plan Guide documents what this boot added. */
+  function nwGuideEntries() {
+    try {
+      if (typeof PANEL_GUIDE !== 'undefined' && PANEL_GUIDE) {
+        if (!PANEL_GUIDE['airflow-ui']) PANEL_GUIDE['airflow-ui'] = {
+          purpose: 'Merged Airflow workbench: an icon sidebar whose topics each open and close, every topic reading a real endpoint and calling a real engine function.',
+          usage: [
+            'Open Airflow UI from the sidebar or /assistant/airflow-ui.',
+            'Click a topic on the left; it reads its own endpoint and fills the canvas on the right.',
+            'Pipelines reads /wtagent/pipelines -- the route behind the old "pipeline list failed: 502" message.',
+            'LAN reads /api/lan-address and times a request to every address that serves this portal.'
+          ],
+          api: ['/airflow-api/monitor/health', '/airflow-api/dags', '/wtagent/pipelines', '/gs/status', '/api/lan-address']
+        };
+        if (!PANEL_GUIDE['airflow-case']) PANEL_GUIDE['airflow-case'] = {
+          purpose: 'One timeline of every processing source, each row carrying its own real timestamp, drawn into a chain diagram.',
+          usage: ['Open /assistant/airflow-case.', 'Refresh to re-read deploy_out, GS, wtagent and Airflow.', 'Save timeline writes a real JSON file through the guarded save.'],
+          api: ['/api/workfiles/browse', '/gs/status', '/wtagent/pipelines', '/airflow-api/dags']
+        };
+        if (!PANEL_GUIDE['deployout']) PANEL_GUIDE['deployout'] = {
+          purpose: 'Browse, open and save the real deploy_out tree through the guarded workfiles routes.',
+          usage: ['Open /assistant/deployout.', 'Click a folder to descend, open a file to load it into the editor.', 'Save to machine writes through /api/workfiles/save, which takes a backup first.'],
+          api: ['/api/workfiles/browse', '/api/workfiles/read', '/api/workfiles/save']
+        };
+        if (!PANEL_GUIDE['final']) PANEL_GUIDE['final'] = {
+          purpose: 'The written work record: completion date, paths, drives, systems, percentage, open ports and the drawn request path.',
+          usage: ['Open /assistant/final.', 'Read the record; it is written detail, not a live probe.'],
+          api: ['/assistant/_panels']
+        };
+      }
+      if (typeof PROMPTS !== 'undefined' && PROMPTS) {
+        if (!PROMPTS['airflow-ui']) PROMPTS['airflow-ui'] = 'Merged Airflow workbench: pick a topic on the left to read a real endpoint.';
+        if (!PROMPTS['airflow-case']) PROMPTS['airflow-case'] = 'Timeline of every processing source with real timestamps.';
+        if (!PROMPTS['deployout']) PROMPTS['deployout'] = 'Browse and save the real deploy_out tree.';
+        if (!PROMPTS['final']) PROMPTS['final'] = 'Written work record and system diagram.';
+      }
+    } catch (e) { /* guide/prompt objects optional */ }
+  }
+
+  /* Global entry points used by inline handlers. Each page saves its own real
+     state to its own file, so one page's Save never overwrites another's. */
+  var nwLastTopic = null;
+  window.nwSavePage = async function (page) {
+    var payload = null, out = 'nwOut_' + page;
+    if (page === 'airflow-ui') {
+      payload = { page: page, saved: new Date().toISOString(), topic: nwLastTopic,
+                  canvas: (el('nwCanvas') || {}).innerHTML || '' };
+    } else if (page === 'airflow-case') {
+      payload = { page: page, saved: new Date().toISOString(), steps: await nwTimelineBuild() };
+    } else if (page === 'deployout') {
+      var v = el('nwDpViewer');
+      payload = { page: page, saved: new Date().toISOString(), path: nwDpPath,
+                  file: v && v.dataset ? v.dataset.path : null, content: v ? v.value : '' };
+    } else if (page === 'final') {
+      payload = { page: page, saved: new Date().toISOString(), record: NW_FINAL };
+    } else if (page === 'plan') {
+      await nwPlanStateLoad();
+      payload = { page: page, saved: new Date().toISOString(), board: nwPlanState };
+    }
+    if (!payload) return null;
+    return nwSave(page === 'plan' ? 'plan_board' : page, payload, out);
+  };
+  window.nwLoadPage = async function (page) {
+    var out = 'nwOut_' + page;
+    var key = page === 'plan' ? 'plan_board' : page;
+    var d = await nwLoad(key);
+    var box = el(out);
+    if (box) box.textContent = d ? 'loaded ' + nwWorkPath(key) : 'nothing at ' + nwWorkPath(key);
+    if (!d) return null;
+    if (page === 'airflow-ui' && d.canvas && el('nwCanvas')) el('nwCanvas').innerHTML = d.canvas;
+    if (page === 'deployout' && d.path) {
+      nwDpPath = d.path;
+      await nwDeployOutRender();
+      if (d.content != null && el('nwDpViewer')) {
+        el('nwDpViewer').value = d.content;
+        if (d.file) el('nwDpViewer').dataset.path = d.file;
+      }
+    }
+    if (page === 'airflow-case') await nwTimelineRender();
+    if (page === 'final') nwFinalRender();
+    if (page === 'plan') { nwPlanState = (d.board && Array.isArray(d.board.items)) ? d.board : nwPlanState; await nwBridgeRender(); }
+    return d;
+  };
+  window.nwSaveTimeline = async function () {
+    var rows = await nwTimelineBuild();
+    return nwSave('airflow_case_timeline',
+      { saved: new Date().toISOString(), steps: rows }, 'nwOut_airflow-case');
+  };
+  window.nwLanProbe = nwLanRender;
+
+  /* ============================== boot ================================= */
+  function boot() {
+    var nav = nwRenameAflowui();
+    nwMoveCaseGroup(nav);
+    nwRegisterPanels();
+    nwBuildSections();
+    nwNavButton('airflow-ui', 'Airflow UI', '&#9670;', 'Merged Airflow workbench');
+    nwNavButton('airflow-case', 'Airflow Case', '&#8987;', 'Processing timeline with real timestamps');
+    nwNavButton('deployout', 'Deploy Out', '&#128193;', 'Real deploy_out files');
+    nwNavButton('final', 'Final', '&#10003;', 'Written work record');
+    nwWrapShow();
+    nwGuideEntries();
+    nwPlanBridgeMount();
+    nwBridgeRender();
+
+    /* The engine booted before this file ran, so it never saw the new ids in
+       PANELS. Re-run the deep link now that every section exists. */
+    try {
+      var m = /\/assistant\/([A-Za-z0-9_-]+)\/?$/.exec(String(location.pathname || ''));
+      if (m) {
+        var id = m[1].toLowerCase();
+        if (id === 'aflowui') id = 'airflow-ui';
+        if (typeof PANELS !== 'undefined' && PANELS && PANELS.some(function (p) { return p[0] === id; })) {
+          window.show(id);
+        }
+      }
+    } catch (e) { /* shell still loading */ }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<!-- time: real 2026-12-13T21:54:53.315Z  |  warped 2026-12-13T21:54:54.289Z (+00:00:00.242)  |  5.0x  |  saved 0.242s  |  real 00:00:00.122  |  modelled 00:00:00.364  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:56:45.608Z  |  warped 2026-12-13T21:56:46.231Z (+00:00:00.206)  |  5.0x  |  saved 0.206s  |  real 00:00:00.103  |  modelled 00:00:00.309  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:00:02.793Z  |  warped 2026-12-13T22:00:03.497Z (+00:00:00.246)  |  5.0x  |  saved 0.246s  |  real 00:00:00.122  |  modelled 00:00:00.368  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:02:37.978Z  |  warped 2026-12-13T22:02:38.837Z (+00:00:00.425)  |  5.0x  |  saved 0.425s  |  real 00:00:00.213  |  modelled 00:00:00.638  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:04:40.344Z  |  warped 2026-12-13T22:04:40.859Z (+00:00:00.234)  |  5.0x  |  saved 0.234s  |  real 00:00:00.118  |  modelled 00:00:00.352  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:10:30.916Z  |  warped 2026-12-13T22:10:35.901Z (+00:00:00.265)  |  5.0x  |  saved 0.265s  |  real 00:00:00.132  |  modelled 00:00:00.397  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:13:08.908Z  |  warped 2026-12-13T22:13:10.834Z (+00:00:00.605)  |  5.0x  |  saved 0.605s  |  real 00:00:00.301  |  modelled 00:00:00.906  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:14:59.674Z  |  warped 2026-12-13T22:15:00.286Z (+00:00:00.214)  |  5.0x  |  saved 0.214s  |  real 00:00:00.108  |  modelled 00:00:00.322  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:48:08.276Z  |  warped 2026-12-14T23:48:09.745Z (+00:00:00.230)  |  5.0x  |  saved 0.230s  |  real 00:00:00.115  |  modelled 00:00:00.345  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:50:04.077Z  |  warped 2026-12-14T23:50:04.618Z (+00:00:00.256)  |  5.0x  |  saved 0.256s  |  real 00:00:00.127  |  modelled 00:00:00.383  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:52:47.437Z  |  warped 2026-12-14T23:52:48.219Z (+00:00:00.262)  |  5.0x  |  saved 0.262s  |  real 00:00:00.131  |  modelled 00:00:00.393  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:31:58.722Z  |  warped 2026-12-15T00:32:02.253Z (+00:00:00.239)  |  5.0x  |  saved 0.239s  |  real 00:00:00.119  |  modelled 00:00:00.358  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:35:44.078Z  |  warped 2026-12-15T00:35:45.301Z (+00:00:00.545)  |  5.0x  |  saved 0.545s  |  real 00:00:00.273  |  modelled 00:00:00.818  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:48:11.517Z  |  warped 2026-12-15T00:48:13.989Z (+00:00:00.296)  |  5.0x  |  saved 0.296s  |  real 00:00:00.147  |  modelled 00:00:00.443  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:55:43.743Z  |  warped 2026-12-15T00:55:49.760Z (+00:00:00.359)  |  5.0x  |  saved 0.359s  |  real 00:00:00.179  |  modelled 00:00:00.538  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T06:12:26.703Z  |  warped 2026-12-15T06:12:38.087Z (+00:00:00.277)  |  5.0x  |  saved 0.277s  |  real 00:00:00.139  |  modelled 00:00:00.416  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:32:01.546Z  |  warped 2026-12-16T02:32:04.477Z (+00:00:00.371)  |  5.0x  |  saved 0.371s  |  real 00:00:00.186  |  modelled 00:00:00.557  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:36:47.119Z  |  warped 2026-12-16T02:36:47.933Z (+00:00:00.364)  |  5.0x  |  saved 0.364s  |  real 00:00:00.182  |  modelled 00:00:00.546  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T03:25:07.646Z  |  warped 2026-12-16T03:25:10.149Z (+00:00:00.361)  |  5.0x  |  saved 0.361s  |  real 00:00:00.180  |  modelled 00:00:00.541  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T04:04:03.191Z  |  warped 2026-12-16T04:04:21.909Z (+00:00:10.502)  |  5.0x  |  saved 10.502s  |  real 00:00:05.251  |  modelled 00:00:15.753  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

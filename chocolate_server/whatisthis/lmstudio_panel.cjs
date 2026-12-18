@@ -310,4 +310,4 @@ const main = {
 // serves both the require() in ./index.cjs and any ESM importer via interop.
 module.exports = { fileOperations, webSearch, codeOperations, airflow, music, adobe, lmStudio, main };
 
-// time: real 2026-12-11T07:27:44.589Z  |  warped 2026-12-11T07:27:45.466Z (+00:00:00.246)  |  5.0x  |  saved 0.246s  |  real 00:00:00.122  |  modelled 00:00:00.368  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:03.251Z  |  warped 2026-12-16T04:04:22.091Z (+00:00:10.624)  |  5.0x  |  saved 10.624s  |  real 00:00:05.311  |  modelled 00:00:15.935  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

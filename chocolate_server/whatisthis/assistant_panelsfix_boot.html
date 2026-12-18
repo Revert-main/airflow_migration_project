@@ -1,0 +1,461 @@
+<script>
+/* Panels fix boot -- appended to the coding workbench by index.cjs.
+ *
+ * Three measured panel defects, fixed at the boot layer so the engine
+ * file on D: stays untouched (the same layering the OK boot uses):
+ *
+ * 1. Case: the engine loadCase() fetches /pages/showcase/catalog.json
+ *    with fetchJson default 5 s abort. Under portal load that fetch can
+ *    exceed 5 s in the browser (measured 2026-12-13: curl answers in
+ *    83 ms while the panel sticks on "could not read catalog.json: The
+ *    operation timed out") and nothing ever retries. When the Case
+ *    panel opens (or on deep link) and the error text is present, call
+ *    the engine loadCase() once more.
+ * 2. Guide: the menu button calls show('guide') + renderGuide(), but
+ *    the nav button (navGuide) and deep links call show('guide') only,
+ *    landing on empty guide cards. Re-run renderGuide() after show.
+ * 3. Address consistency: the engine links http://localhost:8080/profile
+ *    (Mint front door) which only resolves on this host browser. The
+ *    portal panel /assistant/profile is the same data proxied to this
+ *    origin, so rewrite that exact link family to the relative panel.
+ *
+ * All literals are ASCII; no Thai in this file. */
+(function () {
+  'use strict';
+  if (window.__wtPanelsFixBoot) return;
+  window.__wtPanelsFixBoot = true;
+
+  var casePatched = false;
+  function patchLoadCase() {
+    /* Engine loadCase fetches the catalog with fetchJson's default 5 s
+       abort; under portal load the browser fetch exceeds that even
+       though the file answers in ~100 ms, and the panel then sticks on
+       the error text. Replace it with a 20 s version that fills the same
+       engine objects (CASE.data / FLOW.caseKey) and re-renders through
+       the engine renderers. */
+    if (casePatched || typeof window.loadCase !== 'function') return;
+    window.loadCase = async function () {
+      try {
+        var ctrl = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(20000) : null;
+        var opt = { headers: { 'Accept': 'application/json' } };
+        if (ctrl) opt.signal = ctrl;
+        var r = await fetch('/pages/showcase/catalog.json', opt);
+        if (!r.ok) throw new Error(r.status + ' ' + r.statusText);
+        var d = await r.json();
+        try { CASE.data = d; } catch (e) {}
+        try {
+          if (!CASE.selected && typeof FLOW !== 'undefined' && FLOW.caseKey)
+            CASE.selected = (d.categories || []).find(function (c) { return c.key === FLOW.caseKey; }) || null;
+        } catch (e) {}
+        var chip = document.getElementById('caseChip');
+        if (chip) chip.textContent = (d.categories || []).length + ' cases';
+        if (typeof window.renderCase === 'function') window.renderCase();
+        if (typeof window.renderFlowSide === 'function') window.renderFlowSide();
+      } catch (e) {
+        var chip2 = document.getElementById('caseChip');
+        if (chip2) chip2.textContent = 'unreachable';
+        var cc = document.getElementById('caseCats');
+        if (cc) cc.textContent = 'could not read catalog.json: ' + e.message;
+      }
+    };
+    casePatched = true;
+  }
+
+  function caseRetry() {
+    patchLoadCase();
+    var el = document.getElementById('caseCats');
+    if (el && typeof window.loadCase === 'function' &&
+        /could not read catalog/.test(el.textContent || '')) {
+      try { window.loadCase(); } catch (e) { /* engine still booting */ }
+    }
+  }
+
+  function guideRender() {
+    if (typeof window.renderGuide === 'function') {
+      try { window.renderGuide(); } catch (e) { /* engine still booting */ }
+    }
+  }
+
+  function fixLinks() {
+    var links = document.querySelectorAll('a[href^="http://localhost:8080/"],a[href^="https://localhost:8080/"]');
+    Array.prototype.forEach.call(links, function (a) {
+      var href = a.getAttribute('href') || '';
+      var p = href.replace(/^https?:\/\/localhost:8080/, '');
+      if (p.indexOf('/profile') === 0) a.setAttribute('href', '/assistant/profile');
+    });
+    /* Mint VM DHCP drift: engine links hardcode stale guest IPs
+       (.128/.129/.130 over time); the guest answered on .131 on
+       2026-12-13 (vmnetdhcp.leases, MAC 00:0c:29:0f:5e:48). Rewriting the
+       host only preserves path and port on the same Mint front door. */
+    var mintLinks = document.querySelectorAll('a[href^="http://192.168.108."],a[href^="https://192.168.108."]');
+    Array.prototype.forEach.call(mintLinks, function (a) {
+      var href = a.getAttribute('href') || '';
+      a.setAttribute('href', href.replace(/192\.168\.108\.(128|129|130)\b/, '192.168.108.131'));
+    });
+  }
+
+  /* ---- bot work inputs (added 2026-12-13) -------------------------------
+     Typed inputs only where work actually needs typing, wired to routes
+     that already exist and are guarded server-side:
+     - Airflow: dag_id input -> engine selectDag (read-only REST via the
+       portal /airflow-api proxy), or fill the chat composer.
+     - Case: text filter over the rendered catalog cards (DOM only).
+     - Duo pane: session who/reason + start/stop and clipboard get/set
+       through the relative /api/wt/duo proxy (screensys stays loopback;
+       the same calls work from every portal address).
+     Read-only panels keep Refresh only - a free-text box there would
+     fake a control that does nothing. */
+
+  function proxyJson(url, body) {
+    var ctrl = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(15000) : null;
+    var opt = { headers: { 'Accept': 'application/json' } };
+    if (ctrl) opt.signal = ctrl;
+    if (body !== undefined) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+    return fetch(url, opt).then(function (r) { return r.text().then(function (t) {
+      var j; try { j = JSON.parse(t); } catch (e) { throw new Error('HTTP ' + r.status + ' ' + t.slice(0, 120)); }
+      if (!r.ok && !(j && j.ok === true)) throw new Error((j && j.error) || ('HTTP ' + r.status));
+      return j;
+    }); });
+  }
+
+  function rowStyle() {
+    return 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:12px';
+  }
+
+  function injectAirflow() {
+    var sec = document.getElementById('airflow');
+    if (!sec || document.getElementById('botAirflowRow')) return;
+    var row = document.createElement('div');
+    row.id = 'botAirflowRow';
+    row.style.cssText = rowStyle();
+    row.innerHTML = '<input id="botDagInput" list="botDagList" placeholder="dag_id (type or pick)" style="flex:1;min-width:220px">' +
+      '<datalist id="botDagList"></datalist>' +
+      '<button id="botDagGo">Load DAG</button>' +
+      '<button id="botDagAsk">Ask chat</button>' +
+      '<span id="botDagStat" style="color:var(--dim,#93a4bd)"></span>';
+    var host = sec.querySelector('.scroll') || sec;
+    host.insertBefore(row, host.firstChild);
+    proxyJson('/airflow.json').then(function (j) {
+      var dl = document.getElementById('botDagList');
+      if (dl && j && Array.isArray(j.dags)) {
+        dl.innerHTML = j.dags.map(function (d) { return '<option value="' + String(d.dag_id || '').replace(/"/g, '&quot;') + '"></option>'; }).join('');
+      }
+    }, function () {});
+    document.getElementById('botDagGo').addEventListener('click', function () {
+      var id = (document.getElementById('botDagInput').value || '').trim();
+      var st = document.getElementById('botDagStat');
+      if (!id) { if (st) st.textContent = 'type a dag_id first'; return; }
+      if (typeof window.selectDag === 'function') {
+        try { window.selectDag(id); if (st) st.textContent = 'loading ' + id; }
+        catch (e) { if (st) st.textContent = 'error: ' + e.message; }
+      } else if (st) st.textContent = 'engine selectDag unavailable';
+    });
+    document.getElementById('botDagAsk').addEventListener('click', function () {
+      var id = (document.getElementById('botDagInput').value || '').trim();
+      var line = id ? ('DAG ' + id + ': summarize its tasks, recent runs and failures, with evidence.')
+                    : 'Summarize Airflow health and failing DAGs, with evidence.';
+      var input = document.getElementById('input');
+      if (input) input.value = line;
+      if (typeof window.show === 'function') window.show('chat');
+      if (input) input.focus();
+    });
+    document.getElementById('botDagInput').addEventListener('input', function () { saveWorkInputs({ airflow: { dag_id: this.value } }); });
+  }
+
+  function injectCase() {
+    var sec = document.getElementById('case');
+    if (!sec || document.getElementById('botCaseRow')) return;
+    var row = document.createElement('div');
+    row.id = 'botCaseRow';
+    row.style.cssText = rowStyle();
+    row.innerHTML = '<input id="botCaseFilter" placeholder="filter cases by title, dag or verdict" style="flex:1;min-width:220px">' +
+      '<span id="botCaseStat" style="color:var(--dim,#93a4bd)"></span>';
+    var host = sec.querySelector('.scroll') || sec;
+    host.insertBefore(row, host.firstChild);
+    document.getElementById('botCaseFilter').addEventListener('input', function () {
+      var q = this.value.trim().toLowerCase();
+      var grid = document.getElementById('caseCats');
+      var shown = 0;
+      if (grid) {
+        Array.prototype.forEach.call(grid.children, function (card) {
+          var on = !q || String(card.textContent || '').toLowerCase().indexOf(q) >= 0;
+          card.style.display = on ? '' : 'none';
+          if (on) shown++;
+        });
+      }
+      var st = document.getElementById('botCaseStat');
+      if (st) st.textContent = q ? (shown + ' shown') : '';
+      saveWorkInputs({ case: { filter: q } });
+    });
+  }
+
+  function injectScreenRow() {
+    var pane = document.getElementById('wtDuoPane');
+    if (!pane || document.getElementById('botScreenRow')) return;
+    var row = document.createElement('div');
+    row.id = 'botScreenRow';
+    row.style.cssText = rowStyle() + ';border-top:1px solid var(--line,#1e293b);padding-top:8px';
+    row.innerHTML =
+      '<input id="botWho" value="bot" title="who (session label)" style="width:80px">' +
+      '<input id="botReason" placeholder="reason" style="flex:1;min-width:140px">' +
+      '<button id="botSessionStart">Start session</button>' +
+      '<button id="botSessionStop">Stop session</button>' +
+      '<span id="botScreenStat" style="color:var(--dim,#93a4bd)"></span>' +
+      '<textarea id="botClipText" placeholder="clipboard text (get fills it, set replaces it)" style="flex-basis:100%;min-height:44px"></textarea>' +
+      '<button id="botClipGet">Get clipboard</button>' +
+      '<button id="botClipSet">Set clipboard</button>' +
+      '<button id="botLiveBtn">Live view</button>' +
+      '<img id="botLiveImg" alt="live screensys frame" style="flex-basis:100%;width:100%;border:1px solid var(--line,#1e293b);border-radius:6px;display:none">';
+    pane.appendChild(row);
+    var stat = function (t) { var e = document.getElementById('botScreenStat'); if (e) e.textContent = t; };
+    document.getElementById('botWho').addEventListener('input', function () { saveWorkInputs({ duo: { who: this.value } }); });
+    document.getElementById('botReason').addEventListener('input', function () { saveWorkInputs({ duo: { reason: this.value } }); });
+    document.getElementById('botSessionStart').addEventListener('click', function () {
+      stat('starting session...');
+      proxyJson('/api/wt/duo/session/start', { who: (document.getElementById('botWho').value || 'bot'), reason: document.getElementById('botReason').value || '' })
+        .then(function (j) { stat(j.ok ? 'session on' : ('error: ' + (j.error || 'unknown'))); }, function (e) { stat('error: ' + e.message); });
+    });
+    document.getElementById('botSessionStop').addEventListener('click', function () {
+      stat('stopping session...');
+      proxyJson('/api/wt/duo/session/stop', {})
+        .then(function (j) { stat(j.ok ? 'session off' : ('error: ' + (j.error || 'unknown'))); }, function (e) { stat('error: ' + e.message); });
+    });
+    document.getElementById('botClipGet').addEventListener('click', function () {
+      proxyJson('/api/wt/duo/clipboard').then(function (j) {
+        document.getElementById('botClipText').value = (j && j.text) || '';
+        stat('clipboard read (' + ((j && j.text || '').length) + ' chars)');
+      }, function (e) { stat('error: ' + e.message); });
+    });
+    document.getElementById('botClipSet').addEventListener('click', function () {
+      var txt = document.getElementById('botClipText').value || '';
+      proxyJson('/api/wt/duo/clipboard', { text: txt })
+        .then(function (j) { stat(j.ok ? ('clipboard set (' + (j.chars == null ? txt.length : j.chars) + ' chars)') : ('error: ' + (j.error || 'unknown'))); }, function (e) { stat('error: ' + e.message); });
+    });
+    /* Live view (added 2026-12-13): poll the relative duo proxy shot
+       endpoint while toggled on. Default off - it streams the owner's
+       screen into this panel, so turning it on is the operator's
+       explicit act. The interval self-clears when the pane row is
+       rebuilt away by a panel re-render. */
+    /* Live view (MJPEG stream, added 2026-12-13; polling replaced): one
+       long-lived request to the relative duo proxy stream endpoint -
+       the browser renders each JPEG part as it arrives, no timer loop.
+       Default off - it streams the owner's screen into this panel, so
+       turning it on is the operator's explicit act. Removing the src
+       on toggle-off closes the portal proxy pipe and the screensys
+       handler thread exits on the broken pipe. */
+    var liveOn = false;
+    document.getElementById('botLiveBtn').addEventListener('click', function () {
+      var img = document.getElementById('botLiveImg');
+      if (liveOn) {
+        liveOn = false;
+        if (img) { img.style.display = 'none'; img.removeAttribute('src'); }
+        stat('live view off');
+        return;
+      }
+      liveOn = true;
+      if (img) { img.style.display = ''; img.src = '/api/wt/duo/stream.mjpg'; }
+      stat('live view on (MJPEG stream via /api/wt/duo/stream.mjpg)');
+    });
+  }
+
+  function injectWorkInputs() {
+    injectAirflow();
+    injectCase();
+    injectScreenRow();
+    wireModesNote();
+  }
+
+  function ensureCss() {
+    /* The panel accept button ("OK / ...", Thai label) is squeezed by the
+       flex toolbar until its text clips (measured 2026-12-13 in the
+       Airflow/Case headers). Keep primary toolbar buttons unwrapped and
+       unshrunk; the toolbar scrolls instead of clipping. */
+    if (document.getElementById('wtPanelsFixCss')) return;
+    var st = document.createElement('style');
+    st.id = 'wtPanelsFixCss';
+    st.textContent = '.toolbar button.primary{white-space:nowrap;flex:0 0 auto}' +
+      /* Welcome geometry restore (2026-12-13): the 01:38 engine update
+         shrank #welcomeBox 760px -> 560px via style blocks after
+         </html>; the owner asked for the old centred track back.
+         Geometry only - the new mint colours stay. */
+      '#welcomeBox{width:min(760px,94vw) !important;padding:20px 22px !important}' +
+      '#welcomeBox .banner{padding:12px 14px !important;font-size:12px !important}' +
+      '#welcomeBox .actions{margin-top:14px !important;gap:8px !important}';
+    document.head.appendChild(st);
+  }
+
+  /* ---- work-input memory (added 2026-12-13) -----------------------------
+     Typed work values from every panel (dag_id, case filter, duo
+     who/reason, modes note) are kept in ONE server-side store,
+     C:\sara\memory\status\work_inputs.json, through the guarded
+     workfiles routes - so they survive reloads and are identical from
+     every portal address (page-local storage would be per-host).
+     Clipboard text is deliberately NEVER stored: it can be a secret. */
+  var WORK_FILE = 'C:\\sara\\memory\\status\\work_inputs.json';
+  var workMem = null;
+  var workSaveTimer = null;
+  function workReadFresh() {
+    return proxyJson('/api/workfiles/read?path=' + encodeURIComponent(WORK_FILE) + '&browse=1').then(function (j) {
+      if (j && j.text) { try { var p = JSON.parse(j.text); if (p && p.sections) return p.sections; } catch (e) {} }
+      return {};
+    }, function () { return null; });
+  }
+  var pendingPatch = {};
+  function saveWorkInputs(patch) {
+    Object.keys(patch).forEach(function (sec) {
+      pendingPatch[sec] = Object.assign({}, pendingPatch[sec] || {}, patch[sec]);
+    });
+    if (workSaveTimer) clearTimeout(workSaveTimer);
+    workSaveTimer = setTimeout(function () {
+      var toSend = pendingPatch;
+      pendingPatch = {};
+      workReadFresh().then(function (fresh) {
+        if (fresh === null && !workMem) return; /* read failed, no cache: retry on next input instead of clobbering */
+        var merged = fresh || workMem || {};
+        Object.keys(toSend).forEach(function (sec) {
+          merged[sec] = Object.assign({}, merged[sec] || {}, toSend[sec]);
+        });
+        workMem = merged;
+        var doc = { version: 1, updated_at: new Date().toISOString(), by: 'assistant-panelsfix', sections: merged };
+        proxyJson('/api/workfiles/save', { path: WORK_FILE, content: JSON.stringify(doc, null, 2) + '\n', create: '1' }).then(function () {}, function () {});
+      });
+    }, 600);
+  }
+  function loadWorkInputs() {
+    return workReadFresh().then(function (sections) {
+      workMem = sections || {};
+      var af = workMem.airflow || {};
+      var dagInput = document.getElementById('botDagInput');
+      if (dagInput && af.dag_id && !dagInput.value) dagInput.value = af.dag_id;
+      var cf = workMem.case || {};
+      var caseInput = document.getElementById('botCaseFilter');
+      if (caseInput && cf.filter && !caseInput.value) {
+        caseInput.value = cf.filter;
+        caseInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      var duo = workMem.duo || {};
+      var who = document.getElementById('botWho');
+      if (who && duo.who) who.value = duo.who;
+      var reason = document.getElementById('botReason');
+      if (reason && duo.reason) reason.value = duo.reason;
+      var note = document.getElementById('modesNote');
+      var mn = workMem.modes || {};
+      if (note && mn.note && !note.value) note.value = mn.note;
+      return workMem;
+    });
+  }
+  function wireModesNote() {
+    var n = document.getElementById('modesNote');
+    if (!n || n.dataset.memWired) return;
+    n.dataset.memWired = '1';
+    n.addEventListener('input', function () { saveWorkInputs({ modes: { note: this.value } }); });
+  }
+
+  function wrapShow() {
+    if (window.__wtPanelsFixShowWrapped) return;
+    var original = window.show;
+    if (typeof original !== 'function') return;
+    window.show = function (name) {
+      var out = original.apply(this, arguments);
+      if (name === 'case') setTimeout(caseRetry, 1200);
+      if (name === 'guide') setTimeout(guideRender, 300);
+      return out;
+    };
+    window.__wtPanelsFixShowWrapped = true;
+  }
+
+  function boot(retry) {
+    if (typeof window.show !== 'function' || !document.querySelector('main > nav')) {
+      if ((retry || 0) < 240) setTimeout(function () { boot((retry || 0) + 1); }, 250); /* up to ~60 s: engine boot under load can exceed the old 10 s budget, silently skipping every inject (measured 2026-12-13) */
+      return;
+    }
+    wrapShow();
+    ensureCss();
+    patchLoadCase();
+    injectWorkInputs();
+    loadWorkInputs();
+    fixLinks();
+    setTimeout(fixLinks, 3000);
+    setTimeout(fixLinks, 10000);
+    setTimeout(caseRetry, 6000);
+    setTimeout(guideRender, 1500);
+    setTimeout(injectWorkInputs, 3000);
+    setTimeout(injectWorkInputs, 10000);
+    setInterval(injectScreenRow, 4000);
+    var want = String(location.pathname || '');
+    try {
+      var navEntry = (performance.getEntriesByType('navigation') || [])[0];
+      if (navEntry && navEntry.name) {
+        want = String(navEntry.name).replace(/^https?:\/\/[^/]+/, '').split('#')[0].split('?')[0];
+      }
+    } catch (e) { /* older engine: pathname is the only signal */ }
+    if (/\/assistant\/case\/?$/.test(want)) setTimeout(caseRetry, 1500);
+    if (/\/assistant\/guide\/?$/.test(want)) setTimeout(guideRender, 800);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); });
+  else boot(0);
+})();
+</script>
+
+<!-- time: real 2026-12-13T01:44:43.012Z  |  warped 2026-12-13T01:44:45.368Z (+00:00:00.271)  |  5.0x  |  saved 0.271s  |  real 00:00:00.136  |  modelled 00:00:00.407  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:47:10.825Z  |  warped 2026-12-13T01:47:11.535Z (+00:00:00.230)  |  5.0x  |  saved 0.230s  |  real 00:00:00.115  |  modelled 00:00:00.345  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:56:27.591Z  |  warped 2026-12-13T01:56:29.102Z (+00:00:00.269)  |  5.0x  |  saved 0.269s  |  real 00:00:00.135  |  modelled 00:00:00.404  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:00:32.395Z  |  warped 2026-12-13T02:00:32.749Z (+00:00:00.310)  |  5.0x  |  saved 0.310s  |  real 00:00:00.155  |  modelled 00:00:00.465  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:02:04.863Z  |  warped 2026-12-13T02:02:05.701Z (+00:00:00.307)  |  5.0x  |  saved 0.307s  |  real 00:00:00.153  |  modelled 00:00:00.460  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:47:35.690Z  |  warped 2026-12-13T02:47:37.521Z (+00:00:00.226)  |  5.0x  |  saved 0.226s  |  real 00:00:00.113  |  modelled 00:00:00.339  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:51:55.091Z  |  warped 2026-12-13T02:51:56.825Z (+00:00:00.472)  |  5.0x  |  saved 0.472s  |  real 00:00:00.236  |  modelled 00:00:00.708  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:53:52.654Z  |  warped 2026-12-13T02:53:53.306Z (+00:00:00.220)  |  5.0x  |  saved 0.220s  |  real 00:00:00.110  |  modelled 00:00:00.330  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:56:47.507Z  |  warped 2026-12-13T02:56:48.336Z (+00:00:00.274)  |  5.0x  |  saved 0.274s  |  real 00:00:00.137  |  modelled 00:00:00.411  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:01:26.798Z  |  warped 2026-12-13T03:01:28.572Z (+00:00:00.288)  |  5.0x  |  saved 0.288s  |  real 00:00:00.145  |  modelled 00:00:00.433  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:36:29.191Z  |  warped 2026-12-13T03:36:31.699Z (+00:00:00.370)  |  5.0x  |  saved 0.370s  |  real 00:00:00.186  |  modelled 00:00:00.556  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:54:53.321Z  |  warped 2026-12-13T21:54:54.307Z (+00:00:00.255)  |  5.0x  |  saved 0.255s  |  real 00:00:00.128  |  modelled 00:00:00.383  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:56:45.612Z  |  warped 2026-12-13T21:56:46.244Z (+00:00:00.216)  |  5.0x  |  saved 0.216s  |  real 00:00:00.107  |  modelled 00:00:00.323  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:00:02.803Z  |  warped 2026-12-13T22:00:03.525Z (+00:00:00.264)  |  5.0x  |  saved 0.264s  |  real 00:00:00.132  |  modelled 00:00:00.396  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:02:37.984Z  |  warped 2026-12-13T22:02:38.853Z (+00:00:00.436)  |  5.0x  |  saved 0.436s  |  real 00:00:00.219  |  modelled 00:00:00.655  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:04:40.349Z  |  warped 2026-12-13T22:04:40.876Z (+00:00:00.246)  |  5.0x  |  saved 0.246s  |  real 00:00:00.123  |  modelled 00:00:00.369  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:10:30.953Z  |  warped 2026-12-13T22:10:36.013Z (+00:00:00.339)  |  5.0x  |  saved 0.339s  |  real 00:00:00.169  |  modelled 00:00:00.508  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:13:08.914Z  |  warped 2026-12-13T22:13:10.850Z (+00:00:00.615)  |  5.0x  |  saved 0.615s  |  real 00:00:00.307  |  modelled 00:00:00.922  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:14:59.678Z  |  warped 2026-12-13T22:15:00.298Z (+00:00:00.222)  |  5.0x  |  saved 0.222s  |  real 00:00:00.112  |  modelled 00:00:00.334  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:48:08.281Z  |  warped 2026-12-14T23:48:09.758Z (+00:00:00.238)  |  5.0x  |  saved 0.238s  |  real 00:00:00.120  |  modelled 00:00:00.358  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:50:04.082Z  |  warped 2026-12-14T23:50:04.633Z (+00:00:00.266)  |  5.0x  |  saved 0.266s  |  real 00:00:00.132  |  modelled 00:00:00.398  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:52:47.442Z  |  warped 2026-12-14T23:52:48.234Z (+00:00:00.272)  |  5.0x  |  saved 0.272s  |  real 00:00:00.136  |  modelled 00:00:00.408  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:31:58.726Z  |  warped 2026-12-15T00:32:02.265Z (+00:00:00.247)  |  5.0x  |  saved 0.247s  |  real 00:00:00.123  |  modelled 00:00:00.370  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:35:44.086Z  |  warped 2026-12-15T00:35:45.326Z (+00:00:00.562)  |  5.0x  |  saved 0.562s  |  real 00:00:00.281  |  modelled 00:00:00.843  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:48:11.528Z  |  warped 2026-12-15T00:48:14.023Z (+00:00:00.318)  |  5.0x  |  saved 0.318s  |  real 00:00:00.158  |  modelled 00:00:00.476  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:55:43.748Z  |  warped 2026-12-15T00:55:49.776Z (+00:00:00.370)  |  5.0x  |  saved 0.370s  |  real 00:00:00.184  |  modelled 00:00:00.554  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T06:12:26.707Z  |  warped 2026-12-15T06:12:38.100Z (+00:00:00.286)  |  5.0x  |  saved 0.286s  |  real 00:00:00.143  |  modelled 00:00:00.430  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:32:01.555Z  |  warped 2026-12-16T02:32:04.504Z (+00:00:00.389)  |  5.0x  |  saved 0.389s  |  real 00:00:00.195  |  modelled 00:00:00.584  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T02:36:47.127Z  |  warped 2026-12-16T02:36:47.958Z (+00:00:00.381)  |  5.0x  |  saved 0.381s  |  real 00:00:00.190  |  modelled 00:00:00.571  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T03:25:07.657Z  |  warped 2026-12-16T03:25:10.181Z (+00:00:00.383)  |  5.0x  |  saved 0.383s  |  real 00:00:00.191  |  modelled 00:00:00.574  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-16T04:04:03.206Z  |  warped 2026-12-16T04:04:21.955Z (+00:00:10.533)  |  5.0x  |  saved 10.533s  |  real 00:00:05.266  |  modelled 00:00:15.799  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

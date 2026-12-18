@@ -62,6 +62,10 @@
 
   function mount() {
     if (document.querySelector('[data-sara-tool-status]')) return;
+    /* In the embedded Sara modal the floating strip would sit on top of the
+       modal shell; sara-tool-cards.js paints the same counts into the header
+       chip (#regChip) instead, so do not mount a second copy there. */
+    if (document.body && document.body.classList.contains('embed')) return;
     var root = document.createElement('aside');
     root.setAttribute('data-sara-tool-status', '1');
     root.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:9999;max-width:330px;' +

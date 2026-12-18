@@ -198,4 +198,4 @@ function refresh6() { return current6(true); }
 
 module.exports = { current, refresh, url, current6, refresh6, CACHE_MS };
 
-// time: real 2026-12-13T03:36:29.531Z  |  warped 2026-12-13T03:36:32.720Z (+00:00:01.050)  |  5.0x  |  saved 1.050s  |  real 00:00:00.526  |  modelled 00:00:01.577  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.968Z  |  warped 2026-12-16T04:04:30.239Z (+00:00:16.055)  |  5.0x  |  saved 16.055s  |  real 00:00:08.028  |  modelled 00:00:24.083  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

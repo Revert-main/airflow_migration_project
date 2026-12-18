@@ -26,4 +26,4 @@ for (const [key, occ] of dups) {
   for (const o of occ) console.log('   L' + o.line + ': ' + o.text);
 }
 
-// time: real 2026-12-11T07:27:44.753Z  |  warped 2026-12-11T07:27:45.958Z (+00:00:00.574)  |  5.0x  |  saved 0.574s  |  real 00:00:00.286  |  modelled 00:00:00.860  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.397Z  |  warped 2026-12-16T04:04:28.527Z (+00:00:14.914)  |  5.0x  |  saved 14.914s  |  real 00:00:07.457  |  modelled 00:00:22.371  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

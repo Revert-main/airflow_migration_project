@@ -73,4 +73,4 @@ console.log('  stamp them all with:');
 console.log('    node data/cd_airflow.cjs -t 300 stamp_session.cjs');
 process.exit(unstamped.length ? 1 : 0);
 
-// time: real 2026-12-11T07:27:44.914Z  |  warped 2026-12-11T07:27:46.441Z (+00:00:00.896)  |  5.0x  |  saved 0.896s  |  real 00:00:00.447  |  modelled 00:00:01.343  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.145Z  |  warped 2026-12-16T04:04:30.773Z (+00:00:16.411)  |  5.0x  |  saved 16.411s  |  real 00:00:08.206  |  modelled 00:00:24.617  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

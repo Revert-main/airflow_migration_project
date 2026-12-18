@@ -34,4 +34,4 @@ if ($srcText -match '"airflow"' -and $srcText -match 'Airflow UI') {
 }
 Write-Host 'ALL_OK'
 
-# time: real 2026-12-11T07:27:44.995Z  |  warped 2026-12-11T07:27:46.683Z (+00:00:01.057)  |  5.0x  |  saved 1.057s  |  real 00:00:00.528  |  modelled 00:00:01.585  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:06.467Z  |  warped 2026-12-16T04:04:31.737Z (+00:00:17.054)  |  5.0x  |  saved 17.054s  |  real 00:00:08.527  |  modelled 00:00:25.581  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

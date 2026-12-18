@@ -11,7 +11,10 @@ import sys
 import time
 import urllib.request
 
-ROOT = r"F:\Users\User\airflow_migration_project"
+# Derived from this file instead of a literal: measured 2026-12-17, the hardcoded
+# F:\ root pointed at a copy that no longer has .venv/infinity_memory, so every
+# path below (ledger, domain, respawn state) silently went to a dead tree.
+ROOT = os.path.dirname(os.path.abspath(__file__))
 MEM = os.path.join(ROOT, "infinity_memory")
 DEBUG_LOG = os.path.join(ROOT, "debug.log")
 LEDGER = os.path.join(MEM, "ngrok_ledger.jsonl")
@@ -147,7 +150,7 @@ WTAGENT_PY = os.path.join(ROOT, ".venv", "Scripts", "python.exe")
 # built-ins while the D: tree reported 95 (85 markdown + 10 python).
 # Measured 2026-12-08; do not point this back at ROOT/thiscode_agent
 # unless that copy is re-synced from D: first.
-WTAGENT_WD = r"D:\part2\thiscode_agent"
+WTAGENT_WD = os.path.join(ROOT, "thiscode_agent")
 FTP_SRV = os.path.join(ROOT, "chocolate_server", "ftp_server.cjs")
 FTP_CTRL, FTP_DATA, FTP_DATA_TLS = 2121, 2122, 2124
 TCP_DENIED = os.path.join(MEM, "ngrok_tcp_denied")
@@ -167,7 +170,7 @@ _lock_handle = None
 
 # The assistant service on :8788, the installed program rather than the dev tree.
 WT_PORT = 8788
-WT_DIR = r"F:\Program Files\whatisthis"
+WT_DIR = r"C:\Program Files\whatisthis"
 WT_NODE = os.path.join(WT_DIR, "app", "node.exe")
 WT_STANDALONE = os.path.join(WT_DIR, "app", "whatisthis", "standalone.cjs")
 WT_START_GRACE = 90
@@ -472,33 +475,16 @@ def ensure_whatisthis():
     with no listener at all.
     """
     global _wt_spawned_at
-    if port_open(WT_PORT):
-        return True
-    now = time.time()
-    wait = _respawn_backoff("whatisthis")
-    if wait > 0:
-        log("WT", "whatisthis backoff: respawn held for {:.0f}s more".format(wait), False)
-        return False
-    if _wt_spawned_at and (now - _wt_spawned_at) < WT_START_GRACE:
-        return False
-    _wt_spawned_at = now
-    try:
-        env = dict(os.environ)
-        env["WT_HOST"] = "0.0.0.0"
-        proc = subprocess.Popen([WT_NODE, WT_STANDALONE], cwd=WT_DIR, env=env,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        register_spawn("whatisthis", proc.pid)
-        for _ in range(30):
-            time.sleep(2)
-            if port_open(WT_PORT):
-                break
-        ok = port_open(WT_PORT)
-        log("WT", "whatisthis assistant on :{} (pid {})".format(WT_PORT, proc.pid), ok)
-        return ok
-    except Exception as e:
-        log("WT", "failed to start whatisthis: {}".format(e), False)
-        return False
+    # Ownership (changed 2026-12-13): start_all.ps1 and the watchdog own
+    # the PROJECT standalone (chocolate_server/whatisthis/standalone.cjs)
+    # since 2026-11-26. This keeper spawning the INSTALLED copy
+    # (F:\Program Files\whatisthis\app\...) made two owners for :8788:
+    # whichever won the bind served a different code and index snapshot,
+    # so /assistant on :8788 drifted from the portal panels (measured
+    # 2026-12-13: modes/duoinfinity/panelsfix missing there, health
+    # flapping while both copies were alive). Observe only now.
+    log("WT", "whatisthis owned by start_all/watchdog; keeper observes only (port_open={})".format(port_open(WT_PORT)), True)
+    return port_open(WT_PORT)
 
 
 def tunnels_info():

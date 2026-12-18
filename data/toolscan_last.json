@@ -2,7 +2,7 @@
   "at": "2026-10-27T16:25:15",
   "machines": {
     "windows": {
-      "label": "Windows 11 host (192.168.1.10)",
+      "label": "Windows 11 host (THIS-DEKE)",
       "tools": {
         "thiscode": {
           "in_registry": true,

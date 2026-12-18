@@ -12,4 +12,4 @@ try {
   process.exit(1);
 }
 
-// time: real 2026-12-11T07:27:44.699Z  |  warped 2026-12-11T07:27:45.795Z (+00:00:00.465)  |  5.0x  |  saved 0.465s  |  real 00:00:00.232  |  modelled 00:00:00.697  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.004Z  |  warped 2026-12-16T04:04:27.349Z (+00:00:14.129)  |  5.0x  |  saved 14.129s  |  real 00:00:07.064  |  modelled 00:00:21.193  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

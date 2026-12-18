@@ -82,7 +82,7 @@ async function whoGroundedReply(message, pageCtx){
         if (isToken||isAccess){
             lines.push((lines.length?'\n':'')+'การเข้าถึง (localhost:80 / ทุกเครื่อง LAN เดียวกัน)');
             lines.push('- สาเหตุ "token required from internet": ระบบเดิมถือว่า request ที่มี forwarded header = internet เสมอ; แก้แล้วให้เชื่อ client IP จาก forwarded เฉพาะเมื่อ peer ตรง ๆ เป็น local proxy ที่เชื่อถือได้ (loopback/เครื่องเอง) — LAN/WiFi/localhost จึงไม่โดนบังคับ token; peer remote (ngrok) ยังต้องใช้ token (ปลอดภัย). ครอบคลุม LAN ranges รวม 100.64/10.');
-            lines.push('- localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://this-pc/ หรือ http://192.168.1.10/ (แนะนำ IP). :80 ฟัง 0.0.0.0 และมีกฎไฟร์วอลล์ Portal HTTP 80 LAN (LocalSubnet, profiles Domain/Private/Public).');
+            lines.push('- localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://this-pc/ หรือ http://<LAN IP จริง>/ (วัดจาก /api/system/lan-ip ตอนนี้ 192.168.108.1 ตอบได้ทุกเครือข่าย — ห้ามใช้ 192.168.1.10 มันดับ). :80 ฟัง 0.0.0.0 และมีกฎไฟร์วอลล์ Portal HTTP 80 LAN (LocalSubnet, profiles Domain/Private/Public).');
             lines.push('- showcase: :80/:8081/:8088/airflow-showcase; catalog /pages/showcase/catalog.json; step model /pages/showcase/upskill/report.json');
             metaBits.push('access/token/LAN grounded');
         }
@@ -129,4 +129,4 @@ else:
 P.write_text(s, encoding='utf-8')
 print('wrote', len(s))
 
-# time: real 2026-12-11T07:27:44.655Z  |  warped 2026-12-11T07:27:45.664Z (+00:00:00.378)  |  5.0x  |  saved 0.378s  |  real 00:00:00.188  |  modelled 00:00:00.566  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:04.449Z  |  warped 2026-12-16T04:04:25.683Z (+00:00:13.018)  |  5.0x  |  saved 13.018s  |  real 00:00:06.509  |  modelled 00:00:19.527  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

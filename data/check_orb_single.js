@@ -45,4 +45,4 @@ const { chromium } = require('playwright');
   process.exit(verdict === 'PHOTAL_SINGLE_OK' ? 0 : 1);
 })();
 
-// time: real 2026-12-11T07:27:44.710Z  |  warped 2026-12-11T07:27:45.830Z (+00:00:00.489)  |  5.0x  |  saved 0.489s  |  real 00:00:00.243  |  modelled 00:00:00.732  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:05.129Z  |  warped 2026-12-16T04:04:27.723Z (+00:00:14.379)  |  5.0x  |  saved 14.379s  |  real 00:00:07.189  |  modelled 00:00:21.568  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

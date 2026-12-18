@@ -721,4 +721,4 @@ latencyPath, legacyLatencyPath, latencySource, LATENCY_DIR,
     HTTP_TIMEOUT_DEFAULT: 8000
 };
 
-// time: real 2026-12-11T07:27:44.634Z  |  warped 2026-12-11T07:27:45.600Z (+00:00:00.335)  |  5.0x  |  saved 0.335s  |  real 00:00:00.167  |  modelled 00:00:00.502  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:04.421Z  |  warped 2026-12-16T04:04:25.598Z (+00:00:12.961)  |  5.0x  |  saved 12.961s  |  real 00:00:06.481  |  modelled 00:00:19.442  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -53,4 +53,4 @@ async function get(path) {
   console.log('I18N_OK');
 })().catch(e => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-12-11T07:27:45.019Z  |  warped 2026-12-11T07:27:46.755Z (+00:00:01.105)  |  5.0x  |  saved 1.105s  |  real 00:00:00.552  |  modelled 00:00:01.657  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:06.514Z  |  warped 2026-12-16T04:04:31.877Z (+00:00:17.147)  |  5.0x  |  saved 17.147s  |  real 00:00:08.574  |  modelled 00:00:25.721  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

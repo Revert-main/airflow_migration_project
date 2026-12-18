@@ -1264,4 +1264,4 @@ module.exports = {
     gatewayModelContexts, DEFAULT_MAX_TOKENS, DEFAULT_ASK_MS
 };
 
-// time: real 2026-12-11T07:27:44.570Z  |  warped 2026-12-11T07:27:45.409Z (+00:00:00.208)  |  5.0x  |  saved 0.208s  |  real 00:00:00.103  |  modelled 00:00:00.311  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-16T04:04:03.222Z  |  warped 2026-12-16T04:04:22.002Z (+00:00:10.564)  |  5.0x  |  saved 10.564s  |  real 00:00:05.282  |  modelled 00:00:15.846  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

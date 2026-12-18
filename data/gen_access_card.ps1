@@ -95,4 +95,4 @@ Set-Content -Path $card -Value $text -Encoding UTF8
 "refresh = $refresh"
 "password length = $($pw.Length)   sha256 = $pwHash"
 
-# time: real 2026-12-11T07:27:44.776Z  |  warped 2026-12-11T07:27:46.027Z (+00:00:00.620)  |  5.0x  |  saved 0.620s  |  real 00:00:00.309  |  modelled 00:00:00.930  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-16T04:04:05.924Z  |  warped 2026-12-16T04:04:30.107Z (+00:00:15.968)  |  5.0x  |  saved 15.968s  |  real 00:00:07.984  |  modelled 00:00:23.952  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
