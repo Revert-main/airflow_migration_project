@@ -23,7 +23,7 @@ function readServerMap() {
 
 const KNOWN_PAGES = [
     { route: '/', file: 'whatisthis.html', name: 'Home', desc: 'landing page' },
-    { route: '/hub', file: 'hub.html', name: 'Page Hub', desc: 'all local tools + pages index' },
+    { route: '/hub', file: 'index.html', name: 'Page Hub', desc: 'all local tools + pages index' },
     { route: '/tools', file: 'tools.html', name: 'Ops Toolbox', desc: 'health · ports · scan · logs' },
     { route: '/system', file: 'system.html', name: 'System Dashboard', desc: 'health · skills · inventory' },
     { route: '/whoisthis', file: 'whoisthis.html', name: 'WhoisThis AI', desc: 'token-free dark chat bot' },

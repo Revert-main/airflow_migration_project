@@ -276,6 +276,22 @@ section.group.hide{display:none}
   a.card{padding:11px}
   a.card .desc{display:none}
 }
+
+/* --- dev round 2026-12-27: collapsible groups + live toolbar status + empty search ---
+   Collapse is CSS-driven (section.group.closed hides its grid) so landHash, the
+   scroll-spy and /api/hub/run keep working on a folded section; while a search
+   query is active the fold is overridden (body.searching) or a filtered match
+   would stay invisible behind a closed heading. Chevron rides h3's flex row. */
+section.group h3{cursor:pointer;user-select:none}
+section.group h3::after{content:'▾';font-size:9px;color:var(--dim);opacity:.55;transition:.2s}
+section.group.closed h3::after{transform:rotate(-90deg);opacity:.9}
+section.group.closed .grid{display:none}
+body.searching section.group.closed .grid{display:grid}
+#hubStatus b{color:var(--text);font-weight:600}
+#hubStatus .dot{display:inline-block;width:7px;height:7px;border-radius:50%;vertical-align:-1px}
+#findEmpty{display:none;text-align:center;color:var(--dim);font-size:13px;padding:44px 0;line-height:1.9}
+#findEmpty.show{display:block}
+#findEmpty b{color:var(--yellow);font-weight:400}
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
@@ -619,6 +635,7 @@ const HEADINGS = {
   "/memory":"BOT MEMORY — Sara Infinity",
   "/tododata":"TODODATA — daily +1% · ~2 months",
   "/airflow":"Airflow (local :8091)",
+  "/airflow-showcase/simulator":"DAG SIMULATOR — pick a DAG · watch it run step by step · live REST",
   "/control":"AIRFLOW CONTROL",
   "/airflow-board":"Airflow Board (:8091)",
   "/airflow-toolkit":"Airflow Toolkit (:8091)",
@@ -704,7 +721,8 @@ const GROUPS = [
     card('layers','Bot Memory','/memory','bot key-value store','token'),
     card('layers','TodoData','/tododata','+1%/day progress · ~2 months · PC check','token'),
     card('flow','Airflow','/airflow','UI · board · toolkit · control · showcase in one tab · 127.0.0.1:8091','open'),
-    card('flow','DAG Showcase','/airflow-showcase','real DAGs from dags/ · simulated runs','token')
+    card('flow','DAG Showcase','/airflow-showcase','real DAGs from dags/ · simulated runs','token'),
+    card('cpu','DAG Simulator','/airflow-showcase/simulator','pick a DAG · watch it run step by step · live REST','open')
   ]},
   { id: 'media', title: 'Mail & media', icon: 'mail', color: 'var(--pink)', cards: [
     card('mail','Mail','/mail','inbox · outbox · local accounts · gateway','token'),
@@ -819,7 +837,7 @@ const GROUPS = [
     '<div class="stat"><span class="si" aria-hidden="true">▦</span><div class="k">pages</div><div class="v">' + total + ' <small>linked</small></div></div>' +
     '<div class="stat"><span class="si" aria-hidden="true">⧉</span><div class="k">groups</div><div class="v">' + GROUPS.length + ' <small>sections</small></div></div>' +
     '<div class="stat"><span class="si" aria-hidden="true">◎</span><div class="k">open access</div><div class="v">' + openCount + ' <small>no token</small></div></div>' +
-    '<div class="stat"><span class="si" aria-hidden="true">◈</span><div class="k">server</div><div class="v">:80 <small>online</small></div></div>';
+    '<div class="stat"><span class="si" aria-hidden="true">◈</span><div class="k">server</div><div class="v" id="statServer">:80 <small>online</small></div></div>';
 
   let n = 0;
   $('groups').innerHTML = GROUPS.map(g => {
@@ -828,7 +846,10 @@ const GROUPS = [
       '<h3><span class="gi">' + icon(g.icon) + '</span><span class="gt">' + g.title + '</span>' +
       '<span class="line"></span><span class="n">' + g.cards.length + '</span></h3>' +
 '<div class="grid">' + cards + '</div></section>';
-  }).join('');
+  }).join('') +
+  /* shown only while a query matches nothing — an all-hidden grid used to leave
+     a blank page under the hero with no hint that the filter was the cause */
+  '<div id="findEmpty">no page matches the search — clear the box or try another word<br><b id="findEmptyQ"></b></div>';
 
   /* Native hash scrolling runs before this innerHTML exists, so /hub#g-ai used
      to land at scrollY=0 while its heading sat 1000px down. Re-apply the anchor
@@ -914,12 +935,36 @@ const GROUPS = [
       if (link) link.style.opacity = gs === 0 ? '.35' : '';
     });
     if (cnt) cnt.textContent = q ? (shown + ' / ' + total + ' pages') : (total + ' pages');
+    /* a folded group must unmask its matches while filtering (see CSS
+       body.searching), and an empty result says so instead of going blank */
+    document.body.classList.toggle('searching', !!q);
+    var em = document.getElementById('findEmpty');
+    if (em) {
+      em.classList.toggle('show', !!q && shown === 0);
+      var eq = document.getElementById('findEmptyQ');
+      if (eq) eq.textContent = q ? '“' + box.value.trim() + '”' : '';
+    }
   }
   box.addEventListener('input', apply);
   apply();
   document.addEventListener('keydown', e => {
     if (e.key === '/' && document.activeElement !== box) { e.preventDefault(); box.focus(); }
     if (e.key === 'Escape' && document.activeElement === box) { box.value = ''; apply(); box.blur(); }
+  });
+})();
+
+(function collapse(){
+  /* fold a group by clicking its heading — remembered per group across visits
+     (localStorage 'hub.g.<id>'), so the 120+ cards can be tucked away without
+     losing the layout. Applied after render(): this script runs below it. */
+  document.querySelectorAll('section.group').forEach(function (sec) {
+    try { if (localStorage.getItem('hub.g.' + sec.id) === 'closed') sec.classList.add('closed'); } catch (e) {}
+    var h3 = sec.querySelector('h3');
+    if (!h3) return;
+    h3.addEventListener('click', function () {
+      var closed = sec.classList.toggle('closed');
+      try { localStorage.setItem('hub.g.' + sec.id, closed ? 'closed' : 'open'); } catch (e) {}
+    });
   });
 })();
 
@@ -959,7 +1004,34 @@ const GROUPS = [
   const c = new Date(Date.now() - 4 * 3600000).toISOString().slice(0,19).replace('T',' ');
   const b = new Date(Date.now() + 7 * 3600000).toISOString().slice(0,19).replace('T',' ');
   $('times').textContent = 'Time  ' + a + ' UTC-5  |  ' + c + ' UTC-4  |  ' + b + ' UTC+7';
-  $('hubStatus').textContent = '— ' + 'open · no token';
+})();
+
+/* Live toolbar status + server stat (2026-12-27): one light poll of
+   /tools/health (a single netstat under the hood) right away, then every 60 s.
+   The old static "open · no token" never told anyone whether the box was
+   actually healthy; this prints mem free, uptime, tracked-port count and the
+   ngrok dot, and feeds the server stat tile the same numbers. */
+(function liveStatus(){
+  var el = $('hubStatus');
+  if (!el) return;
+  function tick(){
+    fetch('/tools/health', { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var h = j.health || {}, ports = j.ports || [];
+        var up = ports.filter(function (p) { return p.listening; }).length;
+        el.innerHTML = 'open · no token &nbsp;·&nbsp; mem <b>' + h.mem_free_pct + '%</b> free' +
+          ' &nbsp;·&nbsp; up <b>' + h.uptime_h + 'h</b>' +
+          ' &nbsp;·&nbsp; ports <b>' + up + '/' + ports.length + '</b>' +
+          ' &nbsp;·&nbsp; ngrok <span class="dot" style="background:' + (h.ngrok_running ? 'var(--green)' : 'var(--red)') + '"></span>';
+        el.title = (h.hostname || '') + ' · ' + (h.local_ip || '');
+        var s = document.getElementById('statServer');
+        if (s) s.innerHTML = ':80 <small>online · mem ' + h.mem_free_pct + '% · ' + up + '/' + ports.length + ' ports</small>';
+      })
+      .catch(function () { el.textContent = '— open · no token'; });
+  }
+  tick();
+  setInterval(tick, 60000);
 })();
 </script>
 <script src="/airflow-client.js"></script>
