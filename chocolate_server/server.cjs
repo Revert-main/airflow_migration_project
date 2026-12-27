@@ -5041,7 +5041,13 @@ app.get('/api/vmmint/space', fileAuth, (req, res) => {
  * adds the two things the inventory has no field for: the model each bot side is
  * actually using, and the live session it is bound to. Everything is read-only;
  * nothing here mutates a pod, a session or a task. */
-const PODSCAN_MINT_BASE = String(process.env.PODSCAN_MINT_BASE || 'http://192.168.108.130:18080');
+/* The old default (192.168.108.130:18080) is doubly dead since 2026-12-27:
+   DHCP moved the guest to 192.168.196.128 and nginx/18080 is not installed on
+   it (see PORTMAP_MINT_PORTS). Pointing at the live lease keeps the base honest
+   for the day the inventory service is restored; until then every fetch fails
+   soft (fetchJsonTimeout never throws) and the page shows mint.reachable=false
+   instead of a 500. Override with PODSCAN_MINT_BASE when the service returns. */
+const PODSCAN_MINT_BASE = String(process.env.PODSCAN_MINT_BASE || 'http://192.168.196.128:18080');
 function podscanStability(check) {
     const status = String((check && check.status) || '').toUpperCase();
     const ms = Number((check && check.ms) || 0);
@@ -12223,9 +12229,13 @@ app.get('/tools/portscan', fileAuth, async (req, res) => {
    192.168.108.128 -> .129 on 2026-12-08 (mint/index.cjs) and both still answer,
    with .128 serving a different front page. Read-only: one connect+close per
    port, short timeout, so a guest that is off costs a timeout, not a hung request. */
+/* DHCP moved the guest again: both 192.168.108.x leases are dead as of
+   2026-12-27 (measured: .130:80 and .129:80 refuse), the live lease is
+   192.168.196.128 (ssh + `tailscale ip -4` agree). The tailscale address is
+   probed too: it survives DHCP renewal and answers the same listeners. */
 const PORTMAP_MINT_HOSTS = [
-    { host: '192.168.108.130', label: 'mint (current lease, 2026-12-12)' },
-    { host: '192.168.108.129', label: 'mint (previous lease, 2026-12-08)' }
+    { host: '192.168.196.128', label: 'mint (current lease, 2026-12-27)' },
+    { host: '100.113.151.120', label: 'mint (tailscale, dhcp-proof)' }
 ];
 const PORTMAP_MINT_PORTS = [
     { port: 22, service: 'ssh' },
@@ -12239,7 +12249,13 @@ const PORTMAP_MINT_PORTS = [
     { port: 8091, service: 'airflow api (mint)' },
     { port: 8443, service: 'localhtml (https)' },
     { port: 8788, service: 'whatisthis (mint)' },
-    { port: 18080, service: 'podscan nginx' }
+    /* 18080 (podscan nginx) dropped 2026-12-27: nginx is not installed on the
+       guest at all (no unit, no /etc/nginx/sites-enabled), so the probe could
+       only ever report a false negative. Replaced with listeners measured live
+       on the guest the same day. */
+    { port: 445, service: 'smbd (ThisGood share)' },
+    { port: 5900, service: 'x11vnc (desktop)' },
+    { port: 8086, service: 'whatisthis front (mint)' }
 ];
 /* Probed with a plain GET, not fetchJsonTimeout's json parse: an html door is a
    perfectly good answer here, and the status code is the whole point. */
@@ -19963,6 +19979,10 @@ app.get('/airflow_toolkit', fileAuth, (req, res) => res.sendFile(path.join(PAGES
 app.get('/airflow-board', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_board.html')));
 app.get('/airflow-showcase', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_showcase.html')));
 app.get('/airflow-showcase/airflowplan', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_showcase_plan.html')));
+/* 02 Simulator — real program page (2026-12-27): pick a DAG, watch it step by
+   step from the live Airflow REST API (tasks graph, dagRuns, taskInstances)
+   plus the Showcase catalog's real report. Separate page per Plan topic. */
+app.get('/airflow-showcase/simulator', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'simulator.html')));
 app.get('/airflowplan', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_showcase_plan.html')));
 app.get('/showcase', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'showcase', 'index.html')));
 app.get('/airflow/dags/:dagId', fileAuth, (req, res) => res.redirect(307, '/airflow-ui/dags/' + encodeURIComponent(req.params.dagId)));

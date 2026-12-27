@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulator — ระบบจำลองภาพจริง | Airflow Showcase</title>
+<script src="/thai-text.js"></script>
+<style>
+:root{--bg:#0b0f16;--panel:#111823;--line:#1f2b3a;--ink:#e6edf5;--dim:#9fb0c4;--faint:#6b7d92;--accent:#4fd6c8;--hot:#ff7a9c;--good:#7ee0a6;--warn:#ffd479;--bad:#ff8b8b;--run:#7cc0ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,"Noto Sans Thai",sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;font-weight:650}header .sub{color:var(--dim);font-size:12px}
+main{display:grid;grid-template-columns:320px 1fr;gap:14px;padding:14px 18px;max-width:1500px;margin:0 auto}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card h2{font-size:13px;margin:0 0 8px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+input,select,button{background:#0e1522;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font:13px inherit}
+button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:#12352f;border-color:var(--accent);color:var(--good)}
+button:disabled{opacity:.45;cursor:default}
+#dagList{max-height:46vh;overflow:auto;margin-top:8px}
+.dagRow{display:flex;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;border:1px solid transparent}
+.dagRow:hover{background:#152033}.dagRow.sel{border-color:var(--accent);background:#12352f}
+.dagRow .id{font:12px ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.dagRow .tag{font-size:10px;color:var(--faint);white-space:nowrap}
+.pill{display:inline-block;font-size:10px;padding:1px 7px;border-radius:9px;border:1px solid var(--line);color:var(--dim)}
+.pill.cat{border-color:#2a5a52;color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1180px){grid2,.grid2{grid-template-columns:1fr}}
+#graphBox{min-height:240px;overflow:auto}
+svg .node rect{fill:#152033;stroke:var(--line);stroke-width:1.5;rx:8}
+svg .node.cur rect{stroke:var(--accent);stroke-width:2.5;fill:#12352f}
+svg .node.done rect{stroke:var(--good)}
+svg .node text{fill:var(--ink);font:11px ui-monospace,Menlo,Consolas,monospace}
+svg .node .st{font-size:9px}
+svg .edge{stroke:#31465f;stroke-width:1.6;fill:none;marker-end:url(#ar)}
+svg .edge.hot{stroke:var(--accent)}
+.chain{list-style:none;margin:8px 0 0;padding:0;max-height:300px;overflow:auto}
+.chain li{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:7px;border:1px solid var(--line);margin-bottom:5px;cursor:pointer;background:#0e1522}
+.chain li.cur{border-color:var(--accent);background:#12352f}
+.chain li .n{color:var(--faint);width:20px;text-align:right;font-size:11px}
+.chain li .t{font:12px ui-monospace,Menlo,Consolas,monospace;flex:1;word-break:break-all}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--faint)}
+.dot.success{background:var(--good)}.dot.failed{background:var(--bad)}.dot.running{background:var(--run)}
+.dot.queued{background:var(--warn)}.dot.up_for_retry{background:var(--warn)}
+#stepDetail{margin-top:10px;font-size:13px;color:var(--dim)}
+#stepDetail b{color:var(--ink)}
+#preview h3{margin:10px 0 6px;font-size:14px;color:var(--accent)}
+#preview ol,#preview ul{margin:4px 0 10px;padding-left:20px;color:var(--dim);font-size:13px}
+#preview .metric{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:4px 0;font-size:13px}
+#preview .metric b{color:var(--ink);font-family:ui-monospace,Menlo,monospace}
+#preview img{max-width:100%;border-radius:8px;border:1px solid var(--line);margin-top:6px}
+.bar{height:8px;background:#0e1522;border-radius:6px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2a5a52,var(--accent))}
+.hint{color:var(--faint);font-size:12px}
+.err{color:var(--bad);font-size:12px;white-space:pre-wrap}
+#runSel{width:100%;margin-top:6px}
+.stepbar{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.stepbar .pos{font:12px ui-monospace,monospace;color:var(--dim)}
+footer{color:var(--faint);font-size:11px;text-align:center;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Simulator — ระบบจำลองภาพจริง</h1>
+    <div class="sub">กดเลือก DAG แล้วดูการทำงานทีละขั้น — task chain, กราฟ, ภาพที่ pipeline สร้างจริงแบบจำลอง — ข้อมูลสดจาก Airflow API จริง</div>
+  </div>
+  <div style="margin-left:auto;display:flex;gap:10px">
+    <a href="/airflow-showcase">← Showcase</a>
+    <a href="/airflow-showcase/airflowplan">Plan</a>
+    <span class="pill" id="apiPill">API …</span>
+  </div>
+</header>
+
+<main>
+  <!-- 1) เลือก DAG -->
+  <section class="card" id="picker">
+    <h2>1 · เลือก DAG</h2>
+    <input id="q" type="search" placeholder="ค้นชื่อ DAG…" style="width:100%">
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <select id="catFilter" style="flex:1"><option value="">ทุกหมวด (catalog)</option></select>
+      <label class="hint" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="onlyRuns"> มี run ล่าสุด</label>
+    </div>
+    <div id="dagList"></div>
+    <div class="hint" id="dagCount"></div>
+  </section>
+
+  <div>
+    <!-- 2) กราฟ + ขั้นตอน -->
+    <div class="grid2">
+      <section class="card">
+        <h2>2 · กราฟการทำงาน (task dependencies จริง)</h2>
+        <div id="graphBox"><div class="hint">เลือก DAG เพื่อวาดกราฟจาก <code>/dags/{id}/tasks</code></div></div>
+      </section>
+      <section class="card">
+        <h2>3 · ดูทีละขั้นตอน (run จริง)</h2>
+        <select id="runSel"><option value="">— เลือก run —</option></select>
+        <ul class="chain" id="chain"></ul>
+        <div class="stepbar">
+          <button id="prevBtn">◀ ขั้นก่อน</button>
+          <button id="nextBtn" class="primary">ขั้นถัดไป ▶</button>
+          <button id="playBtn">▶ เล่นอัตโนมัติ</button>
+          <span class="pos" id="stepPos"></span>
+        </div>
+        <div id="stepDetail" class="hint">ยังไม่ได้เลือกขั้น</div>
+      </section>
+    </div>
+
+    <!-- 4) ภาพจำลอง pipeline -->
+    <section class="card" id="preview" style="margin-top:14px">
+      <h2>4 · ภาพจำลอง — สิ่งที่ pipeline สร้างจริง (จาก catalog / report จริง)</h2>
+      <div class="hint" id="previewBody">เลือก DAG — ถ้าอยู่ใน Showcase catalog จะแสดง how_it_works, metrics และไฟล์จริงที่ pipeline เขียน</div>
+    </section>
+  </div>
+</main>
+
+<footer>Simulator · โปรแกรมจริงหัวข้อ 02 จาก Airflow Plan · ทุกค่ามาจาก Airflow REST API v2 จริง (/airflow-api) + showcase catalog จริง — ไม่มีข้อมูลจำลองปลอม</footer>
+
+<script src="/airflow-client.js"></script>
+<script>
+(function(){
+'use strict';
+var DAGS=[], CATS={}, CATBYDAG={}, selected=null, tasks=[], runs=[], tis=[], step=-1, playTimer=null;
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function api(path){
+  return fetch('/airflow-api/'+String(path).replace(/^\//,''),{credentials:'same-origin'})
+    .then(function(r){return r.json().then(function(j){ if(!r.ok){ var d=(j&&j.detail)||j.error||r.status; throw new Error(typeof d==='string'?d:JSON.stringify(d)); } return j;});});
+}
+
+/* ---------- 1) DAG list ---------- */
+function loadCatalog(){
+  return fetch('/pages/showcase/catalog.json').then(function(r){return r.json();}).then(function(c){
+    (c.categories||[]).forEach(function(cat){
+      CATS[cat.key]=cat;
+      if(cat.dag_id) CATBYDAG[cat.dag_id]=cat;
+    });
+    var sel=$('catFilter');
+    (c.categories||[]).forEach(function(cat){
+      var o=document.createElement('option'); o.value=cat.key; o.textContent=cat.title; sel.appendChild(o);
+    });
+  }).catch(function(){ /* catalog ไม่ใช่เงื่อนไขบังคับ */ });
+}
+
+function dagRow(d){
+  var cat=CATBYDAG[d.dag_id];
+  var el=document.createElement('div');
+  el.className='dagRow'+(selected&&selected.dag_id===d.dag_id?' sel':'');
+  el.innerHTML='<span class="id">'+esc(d.dag_id)+'</span>'+
+    '<span class="tag">'+(cat?'<span class="pill cat">'+esc(cat.title)+'</span> ':'')+
+    (d.is_paused?'<span class="pill">paused</span>':'')+'</span>';
+  el.onclick=function(){ selectDag(d); };
+  return el;
+}
+function renderList(){
+  var q=$('q').value.toLowerCase(), ck=$('catFilter').value, only=$('onlyRuns').checked;
+  var box=$('dagList'); box.innerHTML='';
+  var list=DAGS.filter(function(d){
+    if(q && d.dag_id.toLowerCase().indexOf(q)<0) return false;
+    if(ck){ var c=CATBYDAG[d.dag_id]; if(!c||c.key!==ck) return false; }
+    if(only && !(d.latest_dag_run && Object.keys(d.latest_dag_run).length)) return false;
+    return true;
+  });
+  list.forEach(function(d){ box.appendChild(dagRow(d)); });
+  $('dagCount').textContent='แสดง '+list.length+' / '+DAGS.length+' DAG (จาก Airflow จริง)';
+}
+
+/* ---------- 2) graph ---------- */
+function levelTasks(ts){
+  var byId={}; ts.forEach(function(t){byId[t.task_id]=t;});
+  var incoming={}; ts.forEach(function(t){incoming[t.task_id]=0;});
+  ts.forEach(function(t){(t.downstream_task_ids||[]).forEach(function(d){ if(incoming[d]!=null) incoming[d]++; });});
+  var level={}, queue=[];
+  ts.forEach(function(t){ if(incoming[t.task_id]===0){level[t.task_id]=0; queue.push(t.task_id);} });
+  while(queue.length){
+    var id=queue.shift();
+    var t=byId[id]; if(!t) continue;
+    (t.downstream_task_ids||[]).forEach(function(d){
+      if(incoming[d]==null) return;
+      level[d]=Math.max(level[d]||0,(level[id]||0)+1);
+      incoming[d]--;
+      if(incoming[d]===0) queue.push(d);
+    });
+  }
+  ts.forEach(function(t){ if(level[t.task_id]==null) level[t.task_id]=0; });
+  return level;
+}
+function stateOf(taskId){
+  for(var i=0;i<tis.length;i++) if(tis[i].task_id===taskId) return tis[i].state||'none';
+  return 'none';
+}
+function drawGraph(){
+  var box=$('graphBox');
+  if(!tasks.length){ box.innerHTML='<div class="hint">DAG นี้ไม่มี task definitions จาก API</div>'; return; }
+  var level=levelTasks(tasks), cols={}, maxL=0;
+  tasks.forEach(function(t){ var L=level[t.task_id]; cols[L]=(cols[L]||0)+1; maxL=Math.max(maxL,L); });
+  var NW=176, NH=46, GX=60, GY=26, W=(maxL+1)*(NW+GX)+30, H=Math.max.apply(null,Object.keys(cols).map(function(k){return cols[k];}))*(NH+GY)+40;
+  var pos={}, used={};
+  tasks.slice().sort(function(a,b){return level[a.task_id]-level[b.task_id];}).forEach(function(t){
+    var L=level[t.task_id]; used[L]=(used[L]||0);
+    pos[t.task_id]={x:20+L*(NW+GX), y:20+used[L]*(NH+GY)}; used[L]++;
+  });
+  var edges='';
+  tasks.forEach(function(t){
+    (t.downstream_task_ids||[]).forEach(function(d){
+      if(!pos[t.task_id]||!pos[d]) return;
+      var a=pos[t.task_id], b=pos[d];
+      var x1=a.x+NW, y1=a.y+NH/2, x2=b.x, y2=b.y+NH/2;
+      var mx=(x1+x2)/2;
+      var hot=(step>=0 && tis[step] && (tis[step].task_id===t.task_id||tis[step].task_id===d))?' hot':'';
+      edges+='<path class="edge'+hot+'" d="M'+x1+','+y1+' C'+mx+','+y1+' '+mx+','+y2+' '+x2+','+y2+'"/>';
+    });
+  });
+  var nodes='';
+  tasks.forEach(function(t){
+    var p=pos[t.task_id]; if(!p) return;
+    var st=stateOf(t.task_id);
+    var cur=(step>=0&&tis[step]&&tis[step].task_id===t.task_id)?' cur':(st==='success'?' done':'');
+    nodes+='<g class="node'+cur+'" transform="translate('+p.x+','+p.y+')">'+
+      '<rect width="'+NW+'" height="'+NH+'" rx="8"/>'+
+      '<text x="10" y="19">'+esc(String(t.task_id).slice(0,24))+'</text>'+
+      '<text class="st" x="10" y="35" fill="'+(st==='success'?'#7ee0a6':st==='failed'?'#ff8b8b':'#9fb0c4')+'">'+esc(st)+'</text>'+
+      '</g>';
+  });
+  box.innerHTML='<svg width="'+W+'" height="'+H+'" style="max-width:100%">'+
+    '<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#31465f"/></marker></defs>'+
+    edges+nodes+'</svg>';
+}
+
+/* ---------- 3) steps ---------- */
+function renderChain(){
+  var ul=$('chain'); ul.innerHTML='';
+  tis.forEach(function(ti,i){
+    var li=document.createElement('li');
+    if(i===step) li.className='cur';
+    li.innerHTML='<span class="n">'+(i+1)+'</span><span class="dot '+esc(ti.state||'')+'"></span>'+
+      '<span class="t">'+esc(ti.task_id)+'</span><span class="pill">'+esc(ti.state||'-')+'</span>';
+    li.onclick=function(){ gotoStep(i); };
+    ul.appendChild(li);
+  });
+  $('stepPos').textContent=tis.length?('ขั้น '+(step+1)+' / '+tis.length):'';
+}
+function fmtDur(s){ if(s==null) return '—'; s=Number(s); if(s<60) return s.toFixed(1)+' วิ'; if(s<3600) return (s/60).toFixed(1)+' นาที'; return (s/3600).toFixed(1)+' ชม.';}
+function gotoStep(i){
+  if(!tis.length) return;
+  step=Math.max(0,Math.min(i,tis.length-1));
+  var ti=tis[step];
+  $('stepDetail').innerHTML=
+    '<b>ขั้น '+(step+1)+' · '+esc(ti.task_id)+'</b><br>'+
+    'สถานะ: <b>'+esc(ti.state||'-')+'</b> · ลองครั้งที่ '+esc(ti.try_number==null?'-':ti.try_number)+
+    ' · ใช้เวลา <b>'+fmtDur(ti.duration)+'</b><br>'+
+    'เริ่ม: '+esc(ti.start_date||'-')+'<br>จบ: '+esc(ti.end_date||'-')+
+    (ti.map_index!=null&&ti.map_index>=0?' · map_index '+ti.map_index:'');
+  renderChain(); drawGraph();
+}
+
+/* ---------- preview: catalog + report จริง ---------- */
+function loadPreview(dagId){
+  var cat=CATBYDAG[dagId], box=$('previewBody');
+  if(!cat){ box.innerHTML='<div class="hint">DAG นี้ไม่อยู่ใน Showcase catalog — ดูภาพจำลองได้จาก report ของ DAG เองถ้ามี หรือดูที่ <a href="/airflow-showcase">Showcase</a></div>'; return; }
+  var html='<div class="hint"><span class="pill cat">'+esc(cat.title)+'</span> '+esc(cat.description||'')+'</div>';
+  if(cat.how_it_works&&cat.how_it_works.length){
+    html+='<h3>ทำงานอย่างไร (ขั้นจริงในโค้ด)</h3><ol>'+cat.how_it_works.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol>';
+  }
+  if(cat.web_report){
+    html+='<div class="hint">รายงานจริงจาก pipeline: <a href="'+esc(cat.web_report)+'" target="_blank">'+esc(cat.web_report)+'</a></div>';
+    fetch(cat.web_report).then(function(r){return r.ok?r.json():null;}).then(function(rep){
+      if(!rep) return;
+      var m=rep.metrics||rep.summary||rep, keys=Object.keys(m).slice(0,14);
+      if(keys.length){
+        var mh='<h3> Metrics ที่วัดได้จริง</h3>';
+        keys.forEach(function(k){
+          var v=m[k]; if(v==null||typeof v==='object') return;
+          mh+='<div class="metric"><span>'+esc(k)+'</span><b>'+esc(typeof v==='number'?(Math.round(v*1000)/1000):v)+'</b></div>';
+        });
+        box.insertAdjacentHTML('beforeend',mh);
+      }
+    }).catch(function(){});
+  }
+  if(cat.examples&&cat.examples.length){
+    html+='<h3>ตัวอย่างที่รันได้จริง ('+cat.examples.length+')</h3><ul>'+
+      cat.examples.slice(0,6).map(function(e){return '<li>'+esc(typeof e==='string'?e:(e.title||JSON.stringify(e).slice(0,90)))+'</li>';}).join('')+'</ul>';
+  }
+  box.innerHTML=html;
+}
+
+/* ---------- select DAG ---------- */
+function selectDag(d){
+  selected=d; step=-1; tis=[]; tasks=[]; runs=[];
+  renderList();
+  $('chain').innerHTML=''; $('stepDetail').textContent='กำลังดึง task chain จาก Airflow จริง…';
+  $('runSel').innerHTML='<option value="">กำลังโหลด runs…</option>';
+  drawGraph(); loadPreview(d.dag_id);
+  api('dags/'+encodeURIComponent(d.dag_id)+'/tasks').then(function(j){
+    tasks=j.tasks||[]; drawGraph();
+  }).catch(function(e){ $('graphBox').innerHTML='<div class="err">tasks API: '+esc(e.message)+'</div>'; });
+  api('dags/'+encodeURIComponent(d.dag_id)+'/dagRuns?limit=20').then(function(j){
+    runs=j.dag_runs||[];
+    var sel=$('runSel'); sel.innerHTML='';
+    if(!runs.length){ sel.innerHTML='<option value="">ไม่มี run ใน DAG นี้</option>'; return; }
+    runs.forEach(function(r,i){
+      var o=document.createElement('option');
+      o.value=r.dag_run_id; o.textContent=(r.state||'?')+' · '+(r.dag_run_id||'').slice(0,60);
+      sel.appendChild(o);
+    });
+    sel.onchange=function(){ loadRun(sel.value); };
+    loadRun(runs[0].dag_run_id);
+  }).catch(function(e){ $('runSel').innerHTML='<option value="">runs API: '+esc(e.message)+'</option>'; });
+}
+function loadRun(runId){
+  if(!runId||!selected) return;
+  step=-1;
+  api('dags/'+encodeURIComponent(selected.dag_id)+'/dagRuns/'+encodeURIComponent(runId)+'/taskInstances').then(function(j){
+    tis=(j.task_instances||[]).slice().sort(function(a,b){
+      var ta=a.start_date||'', tb=b.start_date||'';
+      return ta<tb?-1:ta>tb?1:0;
+    });
+    if(!tis.length){ $('chain').innerHTML='<li class="hint">run นี้ไม่มี task instances</li>'; $('stepDetail').textContent=''; drawGraph(); return; }
+    gotoStep(0);
+  }).catch(function(e){ $('chain').innerHTML=''; $('stepDetail').innerHTML='<div class="err">'+esc(e.message)+'</div>'; });
+}
+
+/* ---------- controls ---------- */
+$('prevBtn').onclick=function(){ if(step>0) gotoStep(step-1); };
+$('nextBtn').onclick=function(){ if(step<tis.length-1) gotoStep(step+1); };
+$('playBtn').onclick=function(){
+  if(playTimer){ clearInterval(playTimer); playTimer=null; $('playBtn').textContent='▶ เล่นอัตโนมัติ'; return; }
+  $('playBtn').textContent='⏸ หยุด';
+  playTimer=setInterval(function(){
+    if(step>=tis.length-1){ clearInterval(playTimer); playTimer=null; $('playBtn').textContent='▶ เล่นอัตโนมัติ'; return; }
+    gotoStep(step+1);
+  },1600);
+};
+$('q').oninput=renderList; $('catFilter').onchange=renderList; $('onlyRuns').onchange=renderList;
+
+/* ---------- boot ---------- */
+loadCatalog().then(function(){
+  return AIRFLOW.dags(300);
+}).then(function(j){
+  DAGS=(j.dags||[]).slice().sort(function(a,b){return a.dag_id<b.dag_id?-1:1;});
+  renderList();
+  $('apiPill').textContent='API จริง · '+DAGS.length+' DAGs';
+}).catch(function(e){
+  $('dagList').innerHTML='<div class="err">AIRFLOW API: '+esc(e.message)+'</div>';
+  $('apiPill').textContent='API ผิด';
+});
+})();
+</script>
+</body>
+</html>

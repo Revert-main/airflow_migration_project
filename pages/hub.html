@@ -1,46 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
-  <link rel="stylesheet" href="fonts/jbmono.css">
 <head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HOME — Page Hub</title>
+<link rel="stylesheet" href="fonts/jbmono.css">
 <style>
-:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c}
+:root{--bg:#171718;--panel:#212123;--side:#141415;--accent:#0e639c;--accent2:#4aa8e8;--text:#d4d4d4;--dim:#8a8a8d;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#2e2e31;--card:#1f1f22}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;min-height:100vh}
-#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:8px 14px;flex-wrap:wrap}
-#toolbar .title{font-weight:600;letter-spacing:.3px;font-size:13px;color:var(--dim)}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;min-height:100vh;
+  background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(74,168,232,.06),transparent)}
+#toolbar{position:sticky;top:0;z-index:30;background:rgba(23,23,24,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:9px 16px;flex-wrap:wrap;overflow:visible}
+#toolbar .title{font-weight:600;letter-spacing:.4px;font-size:13px;color:var(--dim)}
 #toolbar .title span{color:var(--green);font-weight:400}
-#toolbar small{display:none}
-#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.7}
-.wrap{max-width:1100px;width:100%;margin:0 auto;padding:18px 16px}
-h3{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;margin:18px 0 10px}
-h3:first-child{margin-top:0}
+#toolbar a.nav{font-size:12px;color:var(--dim);text-decoration:none;margin-left:6px;padding:3px 8px;border-radius:5px;border:1px solid transparent;transition:.15s}
+#toolbar a.nav:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+#q{background:#101011;border:1px solid var(--border);color:var(--text);border-radius:6px;padding:6px 10px 6px 28px;width:min(300px,40vw);font-size:12px;outline:none;transition:.15s;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8a8d' stroke-width='2.4'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:8px center}
+#q::placeholder{color:#5f5f63}
+#q:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(74,168,232,.14)}
+#status{margin-left:auto;font-size:11px;color:var(--dim);display:flex;align-items:center;gap:7px;background:#101011;border:1px solid var(--border);padding:5px 12px;border-radius:999px;white-space:nowrap}
+#status b{color:var(--text);font-weight:600}
+#status i{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--red);transition .3s}
+#status i.on{background:var(--green);box-shadow:0 0 6px rgba(78,201,176,.85)}
+#chips{display:flex;gap:7px;padding:12px 16px 0;max-width:1100px;margin:0 auto;flex-wrap:wrap}
+.chip{font-size:11px;color:var(--dim);background:var(--panel);border:1px solid var(--border);padding:4px 11px;border-radius:999px;cursor:pointer;text-decoration:none;transition:.15s}
+.chip:hover{color:var(--text);border-color:var(--accent2);transform:translateY(-1px)}
+.chip .n{color:#5f5f63;margin-left:4px}
+.wrap{max-width:1100px;width:100%;margin:0 auto;padding:14px 16px 30px}
+.sec{margin-top:6px}
+.sec.hide{display:none}
+h3{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1.2px;margin:18px 0 10px;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+h3:hover{color:var(--text)}
+h3::after{content:'▾';font-size:9px;color:#5f5f63;transition:.2s}
+.sec.closed h3::after{transform:rotate(-90deg)}
+.sec.closed .grid{display:none}
+h3 .count{font-size:10px;color:var(--dim);background:#101011;border:1px solid var(--border);padding:1px 8px;border-radius:999px;font-weight:400;letter-spacing:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-a.card{display:block;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:12px;text-decoration:none;color:var(--text);transition:border-color .12s,background .12s}
-a.card:hover{border-color:#4a4a4a;background:#222}
+a.card{display:block;position:relative;overflow:hidden;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:13px 14px;text-decoration:none;color:var(--text);transition:border-color .15s,background .15s,transform .15s,box-shadow .15s;animation:cardIn .3s ease both}
+a.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--accent2),transparent);opacity:0;transition:.18s}
+a.card:hover{border-color:#4a4a4d;background:#26262a;transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+a.card:hover::before{opacity:1}
 a.card .ico{color:var(--dim);margin-bottom:8px;display:block;height:20px;transition:transform .2s,color .2s}
-a.card .ico .ico{transition:transform .2s}
 a.card:hover .ico{color:var(--accent2);transform:translateY(-1px) scale(1.08)}
 a.card:hover .ico .ico{transform:rotate(-6deg)}
 a.card .name{font-weight:500;font-size:13px;margin-bottom:3px}
-a.card .path{font-size:11px;color:var(--dim);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace}
-a.card .desc{font-size:11px;color:var(--dim);margin-top:5px;line-height:1.4;opacity:.75}
+a.card .path{font-size:11px;color:var(--dim);word-break:break-all}
+a.card .desc{font-size:11px;color:var(--dim);margin-top:5px;line-height:1.45;opacity:.78}
 @keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-a.card{animation:cardIn .28s ease both}
-.grid a.card:nth-child(1){animation-delay:.02s}
-.grid a.card:nth-child(2){animation-delay:.06s}
-.grid a.card:nth-child(3){animation-delay:.1s}
-.grid a.card:nth-child(4){animation-delay:.14s}
-.grid a.card:nth-child(5){animation-delay:.18s}
-.grid a.card:nth-child(6){animation-delay:.22s}
-#toolbar{position:relative;overflow:hidden}
-#toolbar::after{
-  content:'';position:absolute;left:0;right:0;bottom:0;height:1px;
-  background:linear-gradient(90deg,transparent,var(--accent2),transparent);
-  opacity:.35;animation:slideLine 6s linear infinite
-}
+#toolbar::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--accent2),transparent);opacity:.3;animation:slideLine 6s linear infinite}
 @keyframes slideLine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 .brandpulse{display:inline-block;animation:pulseSoft 3s ease-in-out infinite}
 @keyframes pulseSoft{0%,100%{opacity:1}50%{opacity:.65}}
@@ -48,8 +57,15 @@ a.card{animation:cardIn .28s ease both}
 .badge.lan{background:transparent;color:var(--yellow);border:1px solid rgba(220,220,170,.35)}
 .badge.token{background:transparent;color:var(--dim);border:1px solid var(--border)}
 .badge.open{background:transparent;color:var(--green);border:1px solid rgba(78,201,176,.4)}
-.foot{margin-top:22px;font-size:12px;color:var(--dim);line-height:1.6}
+#empty{display:none;text-align:center;color:var(--dim);font-size:13px;padding:56px 0;line-height:1.8}
+#empty.show{display:block}
+#empty b{color:var(--yellow);font-weight:400}
+.foot{margin-top:26px;font-size:12px;color:var(--dim);line-height:1.8;border-top:1px solid var(--border);padding-top:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .foot b{color:var(--yellow);font-weight:400}
+.foot a{color:var(--dim);text-decoration:none;border-bottom:1px dotted #4a4a4d}
+.foot a:hover{color:var(--accent2)}
+kbd{font-size:9px;background:#101011;border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:1px 5px;color:var(--dim)}
+@media (max-width:640px){#status{display:none}#q{width:100%;order:3}}
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
@@ -57,24 +73,19 @@ a.card{animation:cardIn .28s ease both}
 <body>
 <div id="toolbar">
   <div class="title">SARA <span class="brandpulse">hub</span></div>
-  <a href="/" style="font-size:12px;color:var(--dim);text-decoration:none;margin-left:8px">← home</a>
-  <a href="/hub" style="font-size:12px;color:var(--dim);text-decoration:none;margin-left:8px">hub (เก่า)</a>
-  <a href="/guide" style="font-size:12px;color:var(--dim);text-decoration:none;margin-left:10px">วิธีใช้งาน</a>
-  <div id="status">— ready</div>
+  <a class="nav" href="/">← home</a>
+  <a class="nav" href="/hub">hub (เก่า)</a>
+  <a class="nav" href="/guide">วิธีใช้งาน</a>
+  <input id="q" type="search" placeholder="ค้นหาหน้า / search pages…" autocomplete="off" spellcheck="false">
+  <div id="status">— loading</div>
 </div>
+<nav id="chips"></nav>
 <div class="wrap">
-  <h3 id="tools">Core tools</h3>
-  <div class="grid" id="core"></div>
-  <h3>AI &amp; Models</h3>
-  <div class="grid" id="ai"></div>
-  <h3>Files &amp; deploy</h3>
-  <div class="grid" id="files"></div>
-  <h3>Chat &amp; bots</h3>
-  <div class="grid" id="chat"></div>
-  <h3>LAN only</h3>
-  <div class="grid" id="lan"></div>
+  <div id="sections"></div>
+  <div id="empty">ไม่พบหน้าที่ค้นหา — ลองคำอื่น<br>no card matches <b id="emptyq"></b></div>
   <div class="foot">
     <span id="times"></span>
+    <span>LAN free · no token — <a href="/#account">My Account</a> · <a href="/guide">guide</a></span>
   </div>
 </div>
 <script src="/sara-icons.js"></script>
@@ -88,14 +99,13 @@ const $ = id => document.getElementById(id);
 })();
 let TOKEN = '';
 
-function href(p){
-  return p;
-}
+function href(p){ return p; }
 function icon(key){
   try { if (window.ICO && ICO[key]) return ICO[key]; } catch(e){}
   try { if (window.SI && SI[key]) return SI[key]; } catch(e){}
   return 'ว·';
 }
+/* the page title each route shows in its own <head> — printed under the path */
 const HEADINGS = {
   "/mixed":"Mixed · all-in-one",
   "/tools":"OPS TOOLBOX",
@@ -131,83 +141,152 @@ const HEADINGS = {
   "/mode-chat":"Mode Code Chat — Sara Infinity",
   "/chat":"OUR CHAT",
   "/botflow":"BOTFLOW — Sara Infinity",
-  "/dashboard":"Dashboard"
+  "/dashboard":"Dashboard",
+  "/podscan":"PODSCAN — fleet stability",
+  "/workfiles":"WORKFILES — active work"
 };
-function card(key, name, path, desc, access){
-  /* 'token' is what the old call sites still pass; the gate is retired, so
-     anything that is not LAN-only is simply OPEN now. */
-  const badge = access === 'lan' ? '<span class="badge lan">LAN</span>'
-    : '<span class="badge open">OPEN</span>';
-  return '<a class="card" href="'+href(path)+'">'+
-    '<span class="ico">'+icon(key)+'</span>'+
-    '<div class="name">'+name+badge+'</div>'+
-    '<div class="path">'+path+'</div>'+
-    '<div class="desc">'+desc+'</div>'+(HEADINGS[path]?'<div class="pghead">'+HEADINGS[path]+'</div>':'')+'</a>';
+/* every card lives here: add a route once and search, chips, counts follow */
+const SECTIONS = [
+  { id:'core', title:'Core tools', cards:[
+    {ico:'spark',   name:'Ops Toolbox',      path:'/tools',        desc:'health · ports · scan · logs'},
+    {ico:'cpu',     name:'System Dashboard', path:'/system',       desc:'health · skills · inventory · activity'},
+    {ico:'git',     name:'File Search',      path:'/files',        desc:'search + rebuild index'},
+    {ico:'layers',  name:'Bot Memory',       path:'/memory',       desc:'bot key-value store'},
+    {ico:'mail',    name:'Mail',             path:'/mail',         desc:'inbox · outbox · local accounts'},
+    {ico:'debug',   name:'Dev Console',      path:'/dev',          desc:'scan · certify · multi-dim · GS+PS1 rebuild'},
+    {ico:'rocket',  name:'GS Pipeline',      path:'/gs',           desc:'deploy · check · status'},
+    {ico:'layers',  name:'GS + MS + PS1',    path:'/stack',        desc:'combined stack · search · network · links'},
+    {ico:'terminal',name:'JS Runner',        path:'/runjs',        desc:'run node code · 5s timeout'},
+    {ico:'book',    name:'Guide วิธีใช้งาน', path:'/guide',        desc:'manual TH/EN · access · 3 tools'},
+    {ico:'lock',    name:'Security Scan',    path:'/security-scan',desc:'malware + tracker sweep · auto-repair'},
+    {ico:'layers',  name:'TodoData',         path:'/tododata',     desc:'+1%/day progress · ~2 months · PC check'},
+    {ico:'folderPlus',name:'E: Storage',     path:'/estore',       desc:'E:\\whoisthis_db\\storage · update files + JSON via server'},
+    {ico:'clock',   name:'Daily Timestamp',  path:'/timestamp',    desc:'anchor 23:30 UTC+7 · every 24h · memory+tododata+PC'},
+    {ico:'clock',   name:'Online Time',      path:'/time',         desc:'triple TZ live · primary UTC-5 · UTC-4 · UTC+7'},
+    {ico:'globe',   name:'API Dashboard',    path:'/dashboard',    desc:'infinity dashboard', access:'open'}
+  ]},
+  { id:'airflow', title:'Airflow', cards:[
+    {ico:'flow',     name:'Airflow',          path:'/airflow',                   desc:'UI · board · toolkit · control · showcase รวมใน tab เดียว · embedded api-server', access:'open'},
+    {ico:'flow',     name:'DAG Showcase',     path:'/airflow-showcase',          desc:'DAG จริงจาก dags/ · จำลองการรัน · มี Tools ซ่อม/รัน'},
+    {ico:'cpu',      name:'DAG Simulator',    path:'/airflow-showcase/simulator',desc:'pick a DAG · watch it run step by step · live REST', access:'open'},
+    {ico:'terminal', name:'Airflow Control',  path:'/control',                   desc:'start · stop · trigger · clear tasks'},
+    {ico:'flow',     name:'Airflow Board',    path:'/airflow-board',             desc:'dag runs · grid · gantt (api :8091)'},
+    {ico:'terminal', name:'Airflow Toolkit',  path:'/airflow-toolkit',           desc:'rebuild · logs · backfill helpers'}
+  ]},
+  { id:'ai', title:'AI & Models', cards:[
+    {ico:'code', name:'opencode',        path:'/assistant/opencode',            desc:'AI agent gateway · sessions · rename · delete'},
+    {ico:'spark',name:'opencode Chat',   path:'/assistant/opencode?tab=chat',   desc:'agent chat · space bunny free model'},
+    {ico:'code', name:'opencode Bot',    path:'/assistant/opencode?tab=sessions',desc:'agent bot · 3 panes (chat · tools · files)'},
+    {ico:'msg',  name:'Resume Chat',     path:'/resume-chat',                   desc:'reopen the last session of opencode · whoisthis · bot · idchat'},
+    {ico:'spark',name:'WhoisThis AI',    path:'/whoisthis',                     desc:'token-free chat · avatar · skills memory'},
+    {ico:'wand', name:'Mode Code Chat',  path:'/mode-chat',                     desc:'system ops · generate · start · stop'}
+  ]},
+  { id:'files', title:'Files & deploy', cards:[
+    {ico:'folderPlus',name:'FTP Manager',   path:'/ftp',      desc:'browse · edit · upload · download'},
+    {ico:'code',      name:'SARA IDE',      path:'/ide',      desc:'full code studio · icons + motion'},
+    {ico:'debug',     name:'Codex Editor',  path:'/codex',    desc:'code editor + AI helpers', access:'lan'},
+    {ico:'file',      name:'Workfiles',     path:'/workfiles',desc:'active work files · notes · scripts'},
+    {ico:'file',      name:'Binary Extract',path:'/binary',   desc:'extract code blobs', access:'lan'},
+    {ico:'file',      name:'Lex Parser',    path:'/lex',      desc:'lexical utilities', access:'lan'}
+  ]},
+  { id:'chat', title:'Chat & bots', cards:[
+    {ico:'msg',  name:'ID Chat',        path:'/idchat',    desc:'search ID · DM · image · camera · voice'},
+    {ico:'code', name:'Code Gallery',   path:'/codegallery',desc:'snippets · classify · flash · send to AI'},
+    {ico:'msg',  name:'Our Chat',       path:'/chat',      desc:'persistent user ↔ sara log'},
+    {ico:'image',name:'Flash Photobooth',path:'/photo',    desc:'FX camera — one-tap shoot'},
+    {ico:'term', name:'Bot VS Code',    path:'/bot-vscode',desc:'simulated workspace', access:'open'},
+    {ico:'term', name:'Botflow',        path:'/botflow',   desc:'message flow designer', access:'open'}
+  ]},
+  { id:'net', title:'Network & fleet', cards:[
+    {ico:'key',   name:'VPN · Tailscale', path:'/vpn',    desc:'tailnet status · connect · peers · 3 time zones'},
+    {ico:'cpu',   name:'Podscan Fleet',   path:'/podscan',desc:'pod stability · models · sessions · channel ledger'},
+    {ico:'key',   name:'My Account',      path:'/#account',desc:'login · token ของฉัน', access:'mine'}
+  ]}
+];
+
+function card(c){
+  const badge = c.access === 'lan'  ? '<span class="badge lan">LAN</span>'
+              : c.access === 'mine' ? '<span class="badge token">MINE</span>'
+              : '<span class="badge open">OPEN</span>';
+  const head = HEADINGS[c.path] || '';
+  const hay = (c.name + ' ' + c.path + ' ' + c.desc + ' ' + head).toLowerCase();
+  return '<a class="card" href="' + href(c.path) + '" data-search="' + hay.replace(/"/g,'&quot;') + '">' +
+    '<span class="ico">' + icon(c.ico) + '</span>' +
+    '<div class="name">' + c.name + badge + '</div>' +
+    '<div class="path">' + c.path + '</div>' +
+    '<div class="desc">' + c.desc + '</div>' +
+    (head ? '<div class="pghead">' + head + '</div>' : '') + '</a>';
 }
-/* the token bar is gone: every route on this server is open, and a paste box
-   that can only ever fail is worse than no box at all */
 
-$('core').innerHTML = [
-  card('spark','Mixed · all-in-one','/mixed','hub + airflow + dev console ครบในหน้าเดียว · alt+1-5','token'),
-  card('cpu','Ops Toolbox','/tools','health · ports · scan · logs','token'),
-  card('rocket','GS Pipeline','/gs','deploy · check · status','token'),
-  card('git','File Search','/files','search + rebuild index','token'),
-  card('layers','Bot Memory','/memory','bot key-value store','token'),
-  card('spark','Full Bot Chat','/assistant/opencode?tab=memory','chat · tools · memory · history','token'),
-  card('mail','Mail','/mail','inbox · outbox · local accounts','token'),
-  card('cpu','System Dashboard','/system','health · skills · inventory · activity','token'),
-  card('mail','VPN · Tailscale','/vpn','tailnet status · connect · peers · 3 time zones','token'),
-  card('debug','Dev Console','/dev','scan · certify · multi-dim · GS+PS1 rebuild','token'),
-  card('layers','GS + MS + PS1','/stack','combined stack · search · network · links','token'),
-  card('layers','TodoData','/tododata','+1%/day progress · ~2 months · PC check','token'),
-  card('folderPlus','E: Storage','/estore','E:\\whoisthis_db\\storage · update files + JSON via server','token'),
-  card('clock','Daily Timestamp','/timestamp','anchor 23:30 UTC+7 · every 24h · memory+tododata+PC','token'),
-  card('clock','Online Time','/time','triple TZ live · primary UTC-5 · UTC-4 · UTC+7','token'),
-  card('flow','Airflow','/airflow','UI · board · toolkit · control · showcase รวมใน tab เดียว · embedded api-server','open'),
-  card('flow','DAG Showcase','/airflow-showcase','DAG จริงจาก dags/ · จำลองการรัน · มี Tools ซ่อม/รัน','token'),
-  card('terminal','JS Runner','/runjs','run node code · 5s timeout','token'),
-  card('book','Guide วิธีใช้งาน','/guide','manual TH/EN · access · 3 tools','token'),
+/* render sections + jump chips from one source */
+$('sections').innerHTML = SECTIONS.map(sec =>
+  '<section class="sec" id="sec-' + sec.id + '">' +
+    '<h3 data-sec="' + sec.id + '">' + sec.title + '<span class="count">' + sec.cards.length + '</span></h3>' +
+    '<div class="grid">' + sec.cards.map(card).join('') + '</div>' +
+  '</section>').join('');
+$('chips').innerHTML = SECTIONS.map(sec =>
+  '<a class="chip" href="#sec-' + sec.id + '">' + sec.title + '<span class="n">' + sec.cards.length + '</span></a>').join('');
 
-  card('lock','Security Scan','/security-scan','malware + tracker sweep · auto-repair','token'),
-].join('');
+/* collapse a section — remembered across visits */
+document.querySelectorAll('h3[data-sec]').forEach(h => {
+  const id = h.dataset.sec, sec = document.getElementById('sec-' + id);
+  if (localStorage.getItem('hub.sec.' + id) === 'closed') sec.classList.add('closed');
+  h.addEventListener('click', () => {
+    const closed = sec.classList.toggle('closed');
+    localStorage.setItem('hub.sec.' + id, closed ? 'closed' : 'open');
+  });
+});
 
-$('ai').innerHTML = [
-  card('code','opencode','/assistant/opencode','AI agent gateway · sessions · rename · delete','token'),
-  card('spark','opencode Chat','/assistant/opencode?tab=chat','agent chat · space bunny free model','token'),
-  card('code','opencode Bot','/assistant/opencode?tab=sessions','agent bot · 3 panes (chat · tools · files)','token'),
-  card('msg','Resume Chat','/resume_chat','reopen the last session of opencode · whoisthis · bot · idchat','token'),
-].join('');
+/* live filter: matches name, path, description and the route's own title */
+const q = $('q'), empty = $('empty');
+q.addEventListener('input', () => {
+  const v = q.value.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll('a.card').forEach(a => {
+    const hit = !v || a.dataset.search.indexOf(v) !== -1;
+    a.style.display = hit ? '' : 'none';
+    if (hit) shown++;
+  });
+  document.querySelectorAll('.sec').forEach(s => {
+    const n = Array.from(s.querySelectorAll('a.card')).filter(a => a.style.display !== 'none').length;
+    s.classList.toggle('hide', n === 0);
+  });
+  empty.classList.toggle('show', shown === 0);
+  if (shown === 0) $('emptyq').textContent = '“' + q.value + '”';
+});
+/* "/" focuses search from anywhere, Esc clears it */
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== q && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
+    e.preventDefault(); q.focus(); q.select();
+  } else if (e.key === 'Escape' && document.activeElement === q) {
+    q.value = ''; q.dispatchEvent(new Event('input')); q.blur();
+  }
+});
 
-$('files').innerHTML = [
-  card('folderPlus','FTP Manager','/ftp','browse · edit · upload · download','token'),
-  card('code','SARA IDE','/ide','full code studio · icons + motion','token'),
-  card('debug','Codex Editor','/codex','code editor + AI helpers','lan'),
-  card('file','Binary Extract','/binary','extract code blobs','lan'),
-  card('file','Lex Parser','/lex','lexical utilities','lan'),
-].join('');
-
-$('chat').innerHTML = [
-  card('spark','WhoisThis AI','/whoisthis','token-free chat · avatar · skills memory','token'),
-  card('msg','ID Chat','/idchat','search ID · DM · image · camera · voice','token'),
-  card('code','Code Gallery','/codegallery','snippets · classify · flash · send to AI','token'),
-  card('wand','Mode Code Chat','/mode-chat','system ops · generate · start · stop','token'),
-  card('msg','Our Chat','/chat','persistent user ↔ sara log','token'),
-  card('image','Flash Photobooth','/photo','FX camera — one-tap shoot','token'),
-  card('term','Bot VS Code','/bot-vscode','simulated workspace','open'),
-  card('term','Botflow','/botflow','message flow designer','open'),
-  card('globe','API Dashboard','/dashboard','infinity dashboard','open'),
-].join('');
-
-$('lan').innerHTML = [
-  card('key','My Account','/#account','login · token ของฉัน','mine'),
-].join('');
+/* live status pill: one light poll now, then every 60 s */
+async function statusPill(){
+  const pill = $('status');
+  try {
+    const r = await fetch('/tools/health', { headers: { Accept: 'application/json' } });
+    const j = await r.json();
+    const h = j.health || {}, ports = j.ports || [];
+    const up = ports.filter(p => p.listening).length;
+    pill.innerHTML = 'mem <b>' + h.mem_free_pct + '%</b> free · up <b>' + h.uptime_h + 'h</b>' +
+      ' · ngrok <i class="' + (h.ngrok_running ? 'on' : '') + '"></i>' +
+      ' · ports <b>' + up + '/' + ports.length + '</b>';
+    pill.title = (h.hostname || '') + ' · ' + (h.local_ip || '');
+  } catch (e) {
+    pill.textContent = 'status n/a';
+  }
+}
+statusPill();
+setInterval(statusPill, 60000);
 
 (function times(){
   const a = new Date(Date.now() - 5 * 3600000).toISOString().slice(0,19).replace('T',' ');
   const c = new Date(Date.now() - 4 * 3600000).toISOString().slice(0,19).replace('T',' ');
   const b = new Date(Date.now() + 7 * 3600000).toISOString().slice(0,19).replace('T',' ');
   $('times').textContent = 'Time  ' + a + ' UTC-5  |  ' + c + ' UTC-4  |  ' + b + ' UTC+7';
-  $('status').textContent = '— ' + (TOKEN ? 'token ok' : 'LAN free · no token');
 })();
 </script>
 <script src="sara-side.js"></script>
@@ -248,4 +327,3 @@ $('lan').innerHTML = [
 </script>
 </body>
 </html>
-
