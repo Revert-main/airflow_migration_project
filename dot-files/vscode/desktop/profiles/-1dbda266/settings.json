@@ -1,0 +1,80 @@
+{
+    "markdown-preview-enhanced.revealjsTheme": "night.css",
+    "workbench.editorLargeFileConfirmation": 512,
+    "workbench.editor.alwaysShowEditorActions": true,
+    "workbench.editor.autoLockGroups": {
+        "default": true,
+        "workbench.editor.chatSession": true,
+        "workbench.editor.chatDebug": true,
+        "workbench.editorinputs.searchEditorInput": true,
+        "agentSessionsWelcomePage": true,
+        "notebookOutputEditor": true,
+        "workbench.editor.browser": true,
+        "repl": true,
+        "jupyter-notebook": true,
+        "workbench.editors.gettingStartedInput": true,
+        "imagePreview.previewEditor": true,
+        "vscode.markdown.editor": true,
+        "vscode.audioPreview": true,
+        "vscode.videoPreview": true,
+        "jsProfileVisualizer.heapprofile.table": true,
+        "jsProfileVisualizer.cpuprofile.table": true,
+        "markdown-preview-enhanced": true,
+        "jsProfileVisualizer.heapsnapshot.table": true,
+        "workbench.input.interactive": true,
+        "mainThreadWebview-markdown.preview": true
+    },
+    "workbench.editor.centeredLayoutFixedWidth": true,
+    "workbench.editor.closeOnFileDelete": true,
+    "workbench.editor.enablePreviewFromCodeNavigation": true,
+    "workbench.editor.enablePreviewFromQuickOpen": true,
+    "workbench.editor.highlightModifiedTabs": true,
+    "workbench.editor.limit.enabled": true,
+    "workbench.editor.limit.excludeDirty": true,
+    "workbench.editor.limit.perEditorGroup": true,
+    "workbench.editor.limit.value": 35,
+    "workbench.editor.pinnedTabsOnSeparateRow": true,
+    "workbench.editor.preferHistoryBasedLanguageDetection": true,
+    "workbench.editor.revealIfOpen": true,
+    "workbench.editor.scrollToSwitchTabs": true,
+    "workbench.editor.sharedViewState": true,
+    "workbench.editor.showTabIndex": true,
+    "workbench.editor.tabSizing": "fixed",
+    "workbench.editor.wrapTabs": true,
+    "terminal.integrated.commandsToSkipShell": [
+        "/home"
+    ],
+    "files.exclude": {
+        "**\\//::": true
+    },
+    "window.density.layout": "compact",
+    "terminal.integrated.initialHint": false,
+    "editor.wordWrap": "on",
+    "chat.agent.sandbox.enabled": "on",
+    "chat.agent.sandbox.network.allowLocalNetwork": true,
+    "chat.agent.sandbox.fileSystem.mac": {
+        "denyRead": [],
+        "allowRead": [],
+        "allowWrite": [],
+        "denyWrite": []
+    },
+    "workbench.secondarySideBar.defaultVisibility": "hidden",
+    "editor.unicodeHighlight.allowedCharacters": {
+        "ิ": true,
+        "ว": true
+    },
+    "workbench.browser.enableRemoteProxy": true,
+    "workbench.browser.experimentalUserTools.enabled": true,
+    "workbench.notifications.position": "bottom-left",
+    "editor.hover.showLongLineWarning": false,
+    "editor.unicodeHighlight.nonBasicASCII": false,
+    "google.cloud.project": "gen-lang-client-0558049573",
+    "google.cloud.region": "europe-west3",
+    "jupyter.jupyterLaunchTimeout": 300000,
+    "azureResourceGroups.selectedSubscriptions": [],
+    "diffEditor.hideUnchangedRegions.enabled": true,
+    "files.associations": {
+        "*.table": "dataplex-bigquery-graph"
+    },
+    "workbench.editor.empty.hint": "hidden"
+}

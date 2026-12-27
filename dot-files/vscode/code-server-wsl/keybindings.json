@@ -1,0 +1,14 @@
+[
+    {
+        "key": "shift+enter",
+        "command": "workbench.action.terminal.sendSequence",
+        "when": "terminalFocus",
+        "args": {
+            "text": "\u001b\r"
+        }
+    },
+    {
+        "key": "ctrl+5",
+        "command": "geminicodeassist.showGeminiCodeAssistWelcome"
+    }
+]

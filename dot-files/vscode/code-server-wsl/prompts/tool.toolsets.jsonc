@@ -1,0 +1,12 @@
+{
+	"funtion": {
+		"tools": [
+			"read",
+			"search",
+			"web"
+			"status_code": 200,
+		],
+		"description": "",
+		"icon": "tools"
+	}
+}

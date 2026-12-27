@@ -1,0 +1,448 @@
+{
+	"google.cloud.region": "europe-west3",
+	"google.cloud.project": "gen-lang-client-0774241769",
+	"jupyter.runStartupCommands": [
+		"import bigframes",
+		"%load_ext bigframes",
+		"bigframes.options.bigquery.project = \"gen-lang-client-0774241769\"",
+		"bigframes.options.bigquery.application_name = \"datacloud.visual studio code\""
+	],
+	"jupyter.jupyterLaunchTimeout": 300000,
+	"geminicodeassist.project": "gen-lang-client-0774241769",
+	"chat.agent.collapseCompletedResponses": true,
+	"chat.agent.networkFilter": true,
+	"chat.checkpoints.showFileChanges": true,
+	"chat.agent.sandbox.enabled": "on",
+	"chat.agent.sandbox.enabledWindows": "on",
+	"chat.unifiedAgentsBar.enabled": true,
+	"chat.viewProgressBadge.enabled": true,
+	"chat.exitAfterDelegation": true,
+	"chat.agentSessionProjection.enabled": true,
+    "chat.tools.compressOutput.enabled": true,
+	"chat.tools.terminal.ignoreDefaultAutoApproveRules": true,
+	"chat.tools.terminal.outputDeltas": true,
+	"chat.tools.terminal.outputLocation": "terminal",
+	"chat.mcp.discovery.enabled": {
+		"claude-desktop": true,
+		"windsurf": true,
+		"cursor-global": true,
+		"cursor-workspace": true
+	},
+	"chat.mcp.gallery.enabled": true,
+	"chat.mcp.assisted.nuget.enabled": true,
+	"http.electronFetch": true,
+	"[css]": {
+		"editor.suggest.insertMode": "replace"
+	},
+	"files.associations": {
+		"*.css": "python",
+		"*.lock": "bat",
+		"*.vsix": "code-text-binary",
+		"*.md": "bibtex",
+		".bash_history": "chatagent",
+		"*.ps1": "powershell"
+	},
+	"notebook.lineNumbers": "on",
+	"chat.mcp.serverSampling": {
+		"Global in Code: datacloud_bigquery_toolbox": {
+			"allowedModels": [
+				"copilotcli/auto"
+			]
+		},
+		"Global in Code: oraios/serena": {
+			"allowedModels": [
+				"copilotcli/auto"
+			]
+		}
+	},
+	"js/ts.experimental.useTsgo": true,
+	"git.openRepositoryInParentFolders": "always",
+	"git.autofetch": "all",
+	"editor.unicodeHighlight.nonBasicASCII": false,
+	"diffEditor.renderSideBySide": true,
+	"aws.suppressPrompts": {
+		"samcliConfirmDevStack": true
+	},
+	"yaml.customTags": [
+		"!And",
+		"!And sequence",
+		"!If",
+		"!If sequence",
+		"!Not",
+		"!Not sequence",
+		"!Equals",
+		"!Equals sequence",
+		"!Or",
+		"!Or sequence",
+		"!FindInMap",
+		"!FindInMap sequence",
+		"!Base64",
+		"!Join",
+		"!Join sequence",
+		"!Cidr",
+		"!Ref",
+		"!Sub",
+		"!Sub sequence",
+		"!GetAtt",
+		"!GetAZs",
+		"!ImportValue",
+		"!ImportValue sequence",
+		"!Select",
+		"!Select sequence",
+		"!Split",
+		"!Split sequence"
+	],
+	"git.ignoreMissingGitWarning": true,
+	"dev.containers.executeInWSL": true,
+	"editor.unicodeHighlight.invisibleCharacters": false,
+	"databricks.sensitiveValueStore": "VSCodeSettings",
+	"editor.defaultFormatter": "dbaeumer.vscode-eslint",
+	"cody.debug.verbose": true,
+	"chat.agentSessions.showExternal": "none",
+	"workbench.editorLargeFileConfirmation": 1000000,
+	"[typst]": {
+		"editor.wordSeparators": "`~!@#$%^&*()=+[{]}\\|;:'\",.<>/?"
+	},
+	"[typst-code]": {
+		"editor.wordSeparators": "`~!@#$%^&*()=+[{]}\\|;:'\",.<>/?"
+	},
+	"editor.multiCursorModifier": "ctrlCmd",
+	"window.menuBarVisibility": "visible",
+	"chat.agentHost.sdkSandbox.enabledWindows": "on",
+    "chat.agent.maxRequests": 555555,
+	"workbench.settings.applyToAllProfiles": [
+		"chat.agent.sandbox.advanced.runtime",
+		"notebook.markdown.lineHeight",
+		"chat.sessionSync.enabled"
+    ],
+	"chat.editor.lineHeight": 1,
+	"chat.inlineReferences.style": "link",
+	"chat.notifyWindowOnResponseReceived": "always",
+	"chat.editing.explainChanges.enabled": true,
+	"chat.editor.codex.preferAgentHost": true,
+	"github.copilot.chat.agentDebugLog.fileLogging.enabled": true,
+	"remote.tunnels.access.preventSleep": true,
+	"remote.tunnels.access.enableMicrosoftAuth": true,
+	"google.datacloud.spark.notebooks.inCellMonitoringEnabled": true,
+	"workbench.browser.maxHistoryEntries": 1000,
+	"redhat.telemetry.enabled": true,
+	"docker.extension.enableComposeLanguageServer": true,
+	"workbench.secondarySideBar.showLabels": false,
+	"security.workspace.trust.banner": "always",
+	"security.workspace.trust.startupPrompt": "always",
+	"security.workspace.trust.untrustedFiles": "open",
+	"explorer.fileNesting.patterns": {
+		"*.ts": "${capture}.js",
+		"*.js": "${capture}.js.map, ${capture}.min.js, ${capture}.d.ts",
+		"*.jsx": "${capture}.js",
+		"*.tsx": "${capture}.ts",
+		"tsconfig.json": "tsconfig.*.json",
+		"package.json": "package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb, bun.lock",
+		"*.sqlite": "${capture}.${extname}-*",
+		"*.db": "${capture}.${extname}-*",
+		"*.sqlite3": "${capture}.${extname}-*",
+		"*.db3": "${capture}.${extname}-*",
+		"*.sdb": "${capture}.${extname}-*",
+		"*.s3db": "${capture}.${extname}-*"
+	},
+	"grunt.autoDetect": "on",
+	"terminal.integrated.initialHint": false,
+	"diffEditor.useInlineViewWhenSpaceIsLimited": true,
+	"hexeditor.columnWidth": 16,
+	"hexeditor.showDecodedText": true,
+	"hexeditor.defaultEndianness": "little",
+	"hexeditor.inspectorType": "aside",
+	"chat.byokUtilityModelDefault": "mainAgent",
+	"chat.utilityModel": "",
+	"chat.utilitySmallModel": "",
+	"python.analysis.typeCheckingMode": "standard",
+	"window.autoDetectColorScheme": true,
+	"chat.editing.autoAcceptDelay": 100,
+	"chat.editor.wordWrap": "on",
+	"chat.experimental.useSkillAdherencePrompt": true,
+	"chat.useNestedAgentsMdFiles": true,
+	"inlineChat.notebookAgent": true,
+	"lmstudioCode.permissionMode": "default",
+	"lmstudioCode.minContextLength": 131072,
+	"lmStudioCopilot.allowFileModifications": false,
+	"lmStudioCopilot.enableLogging": true,
+	"lmStudioCopilot.preserveOriginalCode": true,
+	"lmStudioCopilot.autoLoadProject": true,
+	"lmStudioCopilot.realTimeWatch": false,
+	"lmStudioCopilot.terminalProtection": true,
+	"lmStudioCopilot.autoScrollChat": true,
+	"lmStudioCopilot.autoScrollLogs": true,
+	"lmStudioCopilot.timestampsLogs": true,
+	"lmStudioCopilot.serverUrl": "http://localhost:1234",
+	"lmStudioCopilot.model": "",
+	"lmStudioCopilot.modelIndex": 0,
+	"lmStudioCopilot.language": "py",
+	"lmStudioCopilot.languageIndex": 2,
+	"lmStudioCopilot.projectType": "library",
+	"lmStudioCopilot.projectTypeIndex": 2,
+	"lmStudioCopilot.intent": "modify",
+	"lmStudioCopilot.intentIndex": 1,
+	"copilot-custom-provider.providers": [
+		{
+			"id": "w29lv57jiu94",
+			"type": "openai-compatible",
+			"name": "OpenAI",
+			"description": "",
+			"baseUrl": "https://api.openai.com/v1",
+			"keyStorage": "settings",
+			"presetId": "openai",
+			"models": [
+				{
+					"id": "new-model",
+					"displayName": "New Model",
+					"version": "1",
+					"maxInputTokens": 128000,
+					"maxOutputTokens": 4096,
+					"capabilities": {
+						"toolCalling": true,
+						"imageInput": true,
+						"thinking": true
+					}
+				}
+			]
+		}
+	],
+	"copilot-custom-provider.apiKeys": {
+		"w29lv57jiu94": "d2fede5c7b92a74605277f8017b0cb64"
+	},
+	"python.analysis.excludeLibraryDiagnostics": true,
+	"workbench.startupEditor": "none",
+	"editor.unicodeHighlight.ambiguousCharacters": false,
+	"liveServer.settings.donotShowInfoMsg": true,
+	"yaml.disableSchemaDetection": [
+		"**/.github/workflows/*.yml",
+		"**/.github/workflows/*.yaml",
+		"**/.gitea/workflows/*.yml",
+		"**/.gitea/workflows/*.yaml",
+		"**/.forgejo/workflows/*.yml",
+		"**/.forgejo/workflows/*.yaml",
+		"**/docker-compose.yml",
+		"**/docker-compose.yaml",
+		"**/docker-compose.*.yml",
+		"**/docker-compose.*.yaml",
+		"**/compose.yml",
+		"**/compose.yaml",
+		"**/compose.*.yml",
+		"**/compose.*.yaml"
+	],
+	"workbench.editor.alwaysShowEditorActions": true,
+	"workbench.editor.autoLockGroups": {
+		"default": true,
+		"hexEditor.hexedit": true,
+		"sqlite-viewer.option": true,
+		"sqlite-viewer.readonly": true,
+		"workbench.editor.chatSession": true,
+		"workbench.editor.chatDebug": true,
+		"workbench.input.interactive": true,
+		"agentSessionsWelcomePage": true,
+		"workbench.editorinputs.searchEditorInput": true,
+		"workbench.editor.browser": true,
+		"notebookOutputEditor": true,
+		"jupyter-notebook": true,
+		"polyglot-notebook": true,
+		"luna.editor": true,
+		"github-issues": true,
+		"ijnb-notebook": true,
+		"databricks-notebook": true,
+		"mfcobol-notebook": true,
+		"repl": true,
+		"workbench.editors.gettingStartedInput": true,
+		"vscode.markdown.editor": true,
+		"drawio-inline-editor.markdownEditor": true,
+		"imagePreview.previewEditor": true,
+		"vscode.audioPreview": true,
+		"vscode.videoPreview": true,
+		"jsProfileVisualizer.cpuprofile.table": true,
+		"jsProfileVisualizer.heapprofile.table": true,
+		"jsProfileVisualizer.heapsnapshot.table": true,
+		"phpprofiler.cachegrind": true,
+		"gitlens.rebase": true,
+		"demoTime.configEditor": true,
+		"datacloud.dataplexCustomEditor": true,
+		"mainThreadWebview-markdown.preview": true,
+		"snippetsmanager.codeSnippetsEditorView": true,
+		"java.formatterSettingsEditor": true,
+		"markdown-preview-enhanced": true,
+		"brightscript.perfettoViewer": true,
+		"decompiled.javaClass": true,
+		"sqlite-viewer.view": true,
+		"drawio-inline-editor.drawioEditor": true,
+		"datacloud.sparkCustomEditor": true,
+		"gc-excelviewer-csv-editor": true,
+		"gc-excelviewer-excel-editor": true,
+		"hediet.vscode-drawio": true,
+		"hediet.vscode-drawio-text": true
+	},
+	"workbench.editor.centeredLayoutFixedWidth": true,
+	"workbench.editor.enablePreviewFromQuickOpen": true,
+	"workbench.editor.enablePreviewFromCodeNavigation": true,
+	"window.density.editorTabHeight": "compact",
+	"workbench.iconTheme": "material-icon-theme",
+	"workbench.preferredDarkColorTheme": "Visual Studio Dark",
+	"markdown-preview-enhanced.previewTheme": "atom-dark.css",
+	"remote.SSH.remotePlatform": {
+		"ubuntu-vm": "linux",
+		"mint": "linux"
+	},
+	"chat.agent.sandbox.network.allowedDomains": [
+		"C:\\User\\OneDrive\\เอกสาร(1)\\GitHub\\T-R0052\\CLI-TR"
+	],
+	"chat.agent.sandbox.network.deniedDomains": [
+		"C:\\User\\OneDrive\\เอกสาร(1)\\GitHub\\T-R0052\\CLI-TR",
+		"gemini.cmd"
+    ],
+    "chat.agent.sandbox.network.allowNetwork": true,
+    "google.datacloud.executeCellToolForNotebookMCP": true,
+	"chat.agent.sandbox.network.allowLocalNetwork": true,
+    "update.restartWhenIdle": true,
+	"chat.agentHost.remoteConnections": "devTunnel",
+	"gulp.autoDetect": "on",
+	"jdk.telemetry.enabled": true,
+	"editor.formatOnSave": true,
+	"files.autoSave": "afterDelay",
+	"editor.wordWrap": "wordWrapColumn",
+	"notebook.consolidatedRunButton": true,
+	"notebook.diff.overviewRuler": true,
+	"notebook.globalToolbarShowLabel": "dynamic",
+	"notebook.insertFinalNewline": true,
+	"remote.SSH.configFile": "F:\\Users\\User\\.ssh\\config",
+	"remote.SSH.useCurlAndWgetConfigurationFiles": true,
+	"chat.viewSessions.orientation": "stacked",
+	"workbench.editorAssociations": {
+		"*.copilotmd": "vscode.markdown.preview.editor",
+		"{git,gitlens}:/**/*.{yml,json,yaml}": "default",
+		"*.html": "workbench.editor.browser",
+		"*.md": "vscode.markdown.editor"
+	},
+	"markdown-preview-enhanced.enablePreviewZenMode": false,
+	"gitlens.menus": {
+		"editor": {
+			"blame": true,
+			"clipboard": true,
+			"compare": true,
+			"history": true,
+			"remote": true
+		},
+		"editorGroup": {
+			"blame": true,
+			"compare": true
+		},
+		"editorGutter": {
+			"compare": true,
+			"remote": true,
+			"share": true
+		},
+		"editorTab": {
+			"clipboard": true,
+			"compare": true,
+			"history": true,
+			"remote": true
+		},
+		"explorer": {
+			"clipboard": true,
+			"compare": true,
+			"history": true,
+			"remote": true
+		},
+		"ghpr": {
+			"worktree": true
+		},
+		"scm": {
+			"graph": true,
+			"visualHistory": true
+		},
+		"scmRepositoryInline": {
+			"generateCommitMessage": true,
+			"graph": true,
+			"stash": true,
+			"visualHistory": true
+		},
+		"scmRepository": {
+			"authors": true,
+			"generateCommitMessage": true,
+			"graph": true,
+			"patch": true,
+			"visualHistory": true
+		},
+		"scmGroupInline": {
+			"stash": true
+		},
+		"scmGroup": {
+			"compare": true,
+			"openClose": true,
+			"patch": true,
+			"stash": true
+		},
+		"scmItemInline": {
+			"stash": true
+		},
+		"scmItem": {
+			"clipboard": true,
+			"compare": true,
+			"history": true,
+			"patch": true,
+			"remote": true,
+			"share": true,
+			"stash": true
+		}
+	},
+	"gitlens.graph.scrollMarkers.additionalTypes": [
+		"localBranches",
+		"remoteBranches",
+		"tags",
+		"wip"
+	],
+	"gitlens.graph.minimap.additionalTypes": [
+		"localBranches",
+		"stashes",
+		"worktree",
+		"remoteBranches",
+		"pullRequests",
+		"tags"
+	],
+	"gitlens.graph.dimMergeCommits": true,
+	"gitlens.graph.showRemoteNames": true,
+	"gitlens.graph.dateStyle": "relative",
+	"gitlens.views.scm.grouped.views": {
+		"commits": true,
+		"worktrees": true,
+		"branches": true,
+		"remotes": true,
+		"stashes": true,
+		"tags": true,
+		"contributors": true,
+		"repositories": true,
+		"fileHistory": true,
+		"launchpad": true,
+		"searchAndCompare": true
+	},
+	"gitlens.views.scm.grouped.default": "contributors",
+	"gitlens.views.scm.grouped.hiddenViews": {
+		"commits": false,
+		"worktrees": false,
+		"branches": false,
+		"remotes": false,
+		"stashes": false,
+		"tags": false,
+		"contributors": false,
+		"repositories": false,
+		"fileHistory": false,
+		"launchpad": false,
+		"searchAndCompare": false
+	},
+	"gitlens.views.formats.commits.label": "${agoAndDateBothSources}${agoAndDateBothSources}${agoAndDateBothSources}",
+	"gitlens.views.formats.stashes.label": "${message}${id}",
+	"gitlens.views.formats.stashes.description": "${agoOrDateShort}${stashOnRef, }${agoOrDate}",
+	"gitlens.graph.changesColumn.enabled": true,
+	"gitlens.views.patchDetails.files.layout": "list",
+	"gitlens.ai.model": "gitkraken",
+	"gitlens.ai.gitkraken.model": "gemini:gemini-3-flash-preview",
+	"gitlens.graph.details.location": "auto",
+	"gitlens.worktrees.openAfterCreate": "currentWindow",
+	"git.autofetchPeriod": 222
+}

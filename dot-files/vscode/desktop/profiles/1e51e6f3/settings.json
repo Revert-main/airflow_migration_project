@@ -1,0 +1,292 @@
+{
+    "explorer.fileNesting.patterns": {
+        "*.ts": "${capture}.js",
+        "*.js": "${capture}.js.map, ${capture}.min.js, ${capture}.d.ts",
+        "*.jsx": "${capture}.js",
+        "*.tsx": "${capture}.ts",
+        "tsconfig.json": "tsconfig.*.json",
+        "package.json": "package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb, bun.lock",
+        "*.sqlite": "${capture}.${extname}-*",
+        "*.db": "${capture}.${extname}-*",
+        "*.sqlite3": "${capture}.${extname}-*",
+        "*.db3": "${capture}.${extname}-*",
+        "*.sdb": "${capture}.${extname}-*",
+        "*.s3db": "${capture}.${extname}-*"
+    },
+    "aws.suppressPrompts": {
+        "samcliConfirmDevStack": true
+    },
+    "workbench.editorAssociations": {
+        "*.copilotmd": "vscode.markdown.preview.editor",
+        "*.lnk": "default",
+        "*.txt": "default",
+        "*.dataset": "datacloud.dataplexCustomEditor",
+        "*.sqlite": "default",
+        "*.{jpg,jpe,jpeg,png,bmp,gif,ico,webp,avif,svg}": "default"
+    },
+    "markdown-preview-enhanced.revealjsTheme": "vscode.css",
+    "markdown-preview-enhanced.previewTheme": "vscode.css",
+    "markdown-preview-enhanced.enablePreviewZenMode": true,
+    "git.enableSmartCommit": true,
+    "editor.fontSize": 16,
+    "editor.formatOnSave": true,
+    "files.autoSave": "onWindowChange",
+    "workbench.settings.alwaysShowAdvancedSettings": true,
+    "chat.agent.networkFilter": true,
+    "chat.agent.thinking.phrases": {
+        "mode": "append",
+        "phrases": []
+    },
+    "chat.mcp.discovery.enabled": {
+        "claude-desktop": true,
+        "windsurf": true,
+        "cursor-global": true,
+        "cursor-workspace": true,
+        "copilot": true
+    },
+    "chat.agentSessions.showExternal": "none",
+    "[css]": {
+        "editor.fontSize": 16,
+        "editor.formatOnSave": true
+    },
+    "google.cloud.project": "gen-lang-client-0774241769",
+    "git.autofetch": true,
+    "files.associations": {
+        "Visit": "code-text-binary",
+        "*.coffeescrip": "typescriptreact"
+    },
+    "git.confirmSync": false,
+    "editor.unicodeHighlight.allowedCharacters": {
+        "️": true
+    },
+    "scm.repositories.selectionMode": "single",
+    "terminal.integrated.profiles.linux": {
+        "bash": {
+            "path": "bash",
+            "icon": "terminal-bash"
+        },
+        "zsh": {
+            "path": "zsh"
+        },
+        "fish": {
+            "path": "fish"
+        },
+        "tmux": {
+            "path": "/usr/bin/tmux"
+        },
+        "pwsh": {
+            "path": "pwsh",
+            "icon": "terminal-powershell"
+        }
+    },
+    "terminal.integrated.defaultProfile.linux": "tmux",
+    "workbench.editor.enablePreviewFromCodeNavigation": true,
+    "workbench.editor.enablePreviewFromQuickOpen": true,
+    "[jsonc]": {
+        "editor.defaultFormatter": "vscode.json-language-features"
+    },
+    "screencastMode.keyboardOptions": {
+        "showCommandGroups": true
+    },
+    "workbench.browser.enableRemoteProxy": true,
+    "workbench.editor.alwaysShowEditorActions": true,
+    "workbench.editor.autoLockGroups": {
+        "mainThreadWebview-markdown.preview": true,
+        "default": true,
+        "sqlite-viewer.option": true,
+        "sqlite-viewer.readonly": true,
+        "workbench.editor.chatDebug": true,
+        "workbench.editorinputs.searchEditorInput": true,
+        "agentSessionsWelcomePage": true,
+        "notebookOutputEditor": true,
+        "workbench.editor.browser": true,
+        "jupyter-notebook": true,
+        "repl": true,
+        "workbench.editors.gettingStartedInput": true,
+        "imagePreview.previewEditor": true,
+        "vscode.markdown.editor": true,
+        "vscode.audioPreview": true,
+        "vscode.videoPreview": true,
+        "jsProfileVisualizer.cpuprofile.table": true,
+        "jsProfileVisualizer.heapprofile.table": true,
+        "jsProfileVisualizer.heapsnapshot.table": true,
+        "sqlite-viewer.view": true,
+        "workbench.input.interactive": true,
+        "workbench.editor.chatSession": true,
+        "datacloud.dataplexCustomEditor": true,
+        "datacloud.sparkCustomEditor": true,
+        "markdown-preview-enhanced": true,
+        "github-issues": true,
+        "gitlens.rebase": true
+    },
+    "workbench.editor.centeredLayoutFixedWidth": true,
+    "workbench.editor.defaultBinaryEditor": "default",
+    "workbench.editor.limit.value": 200,
+    "workbench.productIconTheme": "undoDebugger",
+    "workbench.iconTheme": "material-icon-theme",
+    "containers.containers.label": "CreatedTime",
+    "udb.enableOnboarding": false,
+    "chat.agentHost.sdkSandbox.enabledWindows": "on",
+    "google.datacloud.agent.skills.installLocation": "workspace",
+    "google.datacloud.agent.skills.autoUpdate": true,
+    "workbench.editorLargeFileConfirmation": 5000,
+    "workbench.editor.closeOnFileDelete": true,
+    "workbench.editor.limit.perEditorGroup": true,
+    "workbench.editor.limit.excludeDirty": true,
+    "workbench.editor.limit.enabled": true,
+    "workbench.editor.pinnedTabsOnSeparateRow": true,
+    "workbench.editor.preferHistoryBasedLanguageDetection": true,
+    "workbench.editor.revealIfOpen": true,
+    "workbench.editor.scrollToSwitchTabs": true,
+    "workbench.editor.sharedViewState": true,
+    "workbench.editor.showTabIndex": true,
+    "workbench.editor.wrapTabs": true,
+    "google.cloud.region": "africa-south1",
+    "jupyter.jupyterLaunchTimeout": 300000,
+    "[markdown]": {
+        "editor.unicodeHighlight.ambiguousCharacters": false,
+        "editor.unicodeHighlight.invisibleCharacters": false,
+        "diffEditor.ignoreTrimWhitespace": false,
+        "editor.wordWrap": "on",
+        "editor.quickSuggestions": {
+            "comments": "off",
+            "strings": "off",
+            "other": "off"
+        }
+    },
+    "remoteHub.commitDirectlyWarning": "off",
+    "google.datacloud.executeCellToolForNotebookMCP": true,
+    "google.datacloud.expandMenus": true,
+    "liveServer.settings.donotShowInfoMsg": true,
+    "git.openRepositoryInParentFolders": "always",
+    "inlineChat.notebookAgent": true,
+    "google.datacloud.bigqueryRegion": "us-west3",
+    "git.blame.editorDecoration.disableHover": true,
+    "git.blame.editorDecoration.enabled": true,
+    "git.blame.ignoreWhitespace": true,
+    "editor.wordWrap": "on",
+    "chat.mcp.gallery.enabled": true,
+    "editor.largeFileOptimizations": false,
+    "google.cloud.billingQuotaProject": "level-slate-444520-t2",
+    "notebook.lineNumbers": "on",
+    "notebook.cellFocusIndicator": "border",
+    "notebook.consolidatedRunButton": true,
+    "notebook.diff.overviewRuler": true,
+    "notebook.formatOnSave.enabled": true,
+    "notebook.insertFinalNewline": true,
+    "notebook.markup.fontFamily": "Verdana",
+    "notebook.output.fontFamily": "Verdana",
+    "notebook.output.fontSize": 16,
+    "notebook.output.lineHeight": 4,
+    "notebook.output.scrolling": true,
+    "notebook.output.textLineLimit": 100,
+    "notebook.output.wordWrap": true,
+    "notebook.stickyScroll.enabled": true,
+    "workbench.panel.showLabels": false,
+    "workbench.editor.tabSizingFixedMinWidth": 41,
+    "workbench.editor.tabSizing": "fixed",
+    "workbench.editor.highlightModifiedTabs": true,
+    "workbench.editor.useModal": "all",
+    "workbench.editor.tabSizingFixedMaxWidth": 41,
+    "terminal.integrated.initialHint": false,
+    "notebook.showCellStatusBar": "visibleAfterExecute",
+    "notebook.showFoldingControls": "always",
+    "notebook.stickyScroll.mode": "flat",
+    "notebook.cellToolbarLocation": {
+        "default": "right",
+        "jupyter-notebook": "right"
+    },
+    "workbench.editor.empty.hint": "hidden",
+    "editor.unicodeHighlight.ambiguousCharacters": false,
+    "remote.portsAttributes": {
+        "64512": {
+            "protocol": "https"
+        }
+    },
+    "workbench.browser.experimentalUserTools.enabled": true,
+    "[snippets]": {
+        "editor.quickSuggestions": {
+            "strings": true
+        },
+        "editor.suggest.insertMode": "replace"
+    },
+    "terminal.integrated.accessibleViewFocusOnCommandExecution": true,
+    "terminal.integrated.allowInUntrustedWorkspace": true,
+    "terminal.integrated.allowMnemonics": true,
+    "terminal.integrated.confirmOnKill": "always",
+    "terminal.integrated.copyOnSelection": true,
+    "terminal.integrated.cursorBlinking": true,
+    "terminal.integrated.cursorStyle": "line",
+    "terminal.integrated.cursorWidth": 10000,
+    "terminal.integrated.cwd": "CWD",
+    "terminal.integrated.defaultProfile.windows": "Windows PowerShell",
+    "terminal.integrated.developer.devMode": true,
+    "chat.agent.maxRequests": 36000,
+    "chat.editRequests": "input",
+    "chat.requestQueuing.defaultAction": "queue",
+    "chat.agent.sandbox.enabledWindows": "on",
+    "chat.checkpoints.showFileChanges": true,
+    "chat.editor.wordWrap": "on",
+    "chat.editorAssociations": {
+        ".md": "Ctrl+0"
+    },
+    "chat.inlineReferences.style": "link",
+    "chat.notifyWindowOnConfirmation": "always",
+    "chat.notifyWindowOnResponseReceived": "always",
+    "chat.editing.explainChanges.enabled": true,
+    "chat.editor.codex.preferAgentHost": true,
+    "markdown-preview-enhanced.codeBlockTheme": "vscode.css",
+    "[json]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[xml]": {},
+    "diffEditor.ignoreTrimWhitespace": false,
+    "git.ignoreMissingGitWarning": true,
+    "workbench.colorTheme": "Dark Gopher HC",
+    "containers.images.description": "Registry",
+    "chat.mcp.collisionBehavior": "suffix",
+    "chat.mcp.assisted.nuget.enabled": true,
+    "inlineChat.affordance": "editor",
+    "chat.exitAfterDelegation": true,
+    "chat.agentSessionProjection.enabled": true,
+    "chat.editor.preferCopilotHarness": true,
+    "chat.unifiedAgentsBar.enabled": true,
+    "chat.agent.sandbox.enabled": "on",
+    "azureResourceGroups.selectedSubscriptions": [],
+    "terminal.integrated.profiles.windows": {
+        "PowerShell": {
+            "source": "PowerShell",
+            "icon": "terminal-powershell"
+        },
+        "Command Prompt": {
+            "path": [
+                "${env:windir}\\Sysnative\\cmd.exe",
+                "${env:windir}\\System32\\cmd.exe"
+            ],
+            "args": [],
+            "icon": "terminal-cmd"
+        },
+        "Git Bash": {
+            "source": "Git Bash",
+            "icon": "terminal-git-bash"
+        },
+        "Windows PowerShell": {
+            "path": "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+        }
+    },
+    "gitlens.graph.showRemoteNames": true,
+    "gitlens.graph.scrollMarkers.additionalTypes": [
+        "remoteBranches",
+        "pullRequests",
+        "stashes",
+        "localBranches"
+    ],
+    "gitlens.graph.experimental.visualizations.activityDecay": "30m",
+    "gitlens.graph.layout": "editor",
+    "gitlens.currentLine.format": "${author, }${agoOrDate}${' via  'pullRequest}${ • message|50?}${pullRequestAgoOrDate}",
+    "gitlens.currentLine.dateFormat": "YYYY",
+    "gitlens.currentLine.uncommittedChangesFormat": "✏️ ${ago}",
+    "gitlens.graph.details.location": "auto",
+    "gitlens.views.commitDetails.files.layout": "auto",
+    "chat.agent.sandbox.network.allowNetwork": true
+}
