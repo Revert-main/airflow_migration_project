@@ -229,7 +229,7 @@
     ]
   },
   "mint": {
-    "host": "192.168.108.131",
+    "host": "192.168.196.128",
     "measured_via": "paramiko SSH -> ss -ltn (listing) + ss -ltnp for selected ports",
     "reachable": false,
     "listeners": [],

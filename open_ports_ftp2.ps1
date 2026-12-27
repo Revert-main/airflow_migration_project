@@ -10,7 +10,7 @@
 # Must run elevated. Log: logs\lan_access.log
 
 $ErrorActionPreference = 'Continue'
-$log = 'F:\Users\User\airflow_migration_project\logs\lan_access.log'
+$log = 'C:\Users\User\airflow_migration_project\logs\lan_access.log'
 
 function Log($m) {
     $line = '[{0}] {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m

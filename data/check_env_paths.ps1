@@ -3,9 +3,9 @@ $ErrorActionPreference = 'SilentlyContinue'
 
 $paths = [ordered]@{
     'C project'        = 'C:\Users\User\airflow_migration_project'
-    'F project'        = 'F:\Users\User\airflow_migration_project'
+    'F project'        = 'C:\Users\User\airflow_migration_project'
     'C venv python'    = 'C:\Users\User\airflow_migration_project\.venv\Scripts\python.exe'
-    'F venv python'    = 'F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe'
+    'F venv python'    = 'C:\Users\User\airflow_migration_project\.venv\Scripts\python.exe'
     'C npm tree'       = 'C:\Users\User\AppData\Roaming\npm\node_modules'
     'F npm tree'       = 'F:\Users\User\AppData\Roaming\npm\node_modules'
     'C skills'         = 'C:\Users\User\.config\opencode\skills'
@@ -67,4 +67,4 @@ foreach ($port in @(4097, 4199)) {
     } else { "$port not listening" }
 }
 
-# time: real 2026-12-16T04:04:05.110Z  |  warped 2026-12-16T04:04:27.667Z (+00:00:14.341)  |  5.0x  |  saved 14.341s  |  real 00:00:07.170  |  modelled 00:00:21.511  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.164Z  |  warped 2026-12-26T13:03:20.775Z (+00:00:00.432)  |  5.0x  |  saved 0.432s  |  real 00:00:00.216  |  modelled 00:00:00.648  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

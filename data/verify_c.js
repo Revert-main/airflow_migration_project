@@ -42,7 +42,7 @@ let handleA = '', handleB = '';
 let ownerLoginOk = false;
 
 const PORTAL = 'E:\\whoisthis_db\\portal';
-const PROJECT = 'F:\\Users\\User\\airflow_migration_project';
+const PROJECT = 'C:\\Users\\User\\airflow_migration_project';
 
 function has(hay, needle) { return String(hay || '').indexOf(needle) !== -1; }
 function ids(json) { return ((json && json.todos) || []).map(t => t.id); }
@@ -377,4 +377,4 @@ async function cleanup() {
   process.exit(1);
 });
 
-// time: real 2026-12-16T04:04:06.478Z  |  warped 2026-12-16T04:04:31.769Z (+00:00:17.076)  |  5.0x  |  saved 17.076s  |  real 00:00:08.538  |  modelled 00:00:25.614  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.475Z  |  warped 2026-12-26T13:03:21.709Z (+00:00:01.055)  |  5.0x  |  saved 1.055s  |  real 00:00:00.527  |  modelled 00:00:01.582  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

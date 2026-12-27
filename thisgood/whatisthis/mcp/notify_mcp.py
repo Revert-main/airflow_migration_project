@@ -36,7 +36,7 @@ VERSION = "1.0.0"
 # (E:\agent_memory\shared.md) does not exist — the real file is
 # data\agent_memory\shared.md inside the project (190 KB, read by every agent).
 _SHARED_PRIMARY = {
-    "nt": r"F:\Users\User\airflow_migration_project\data\agent_memory\shared.md",
+    "nt": r"C:\Users\User\airflow_migration_project\data\agent_memory\shared.md",
     "nix": "/mnt/c/Users/User/airflow_migration_project/data/agent_memory/shared.md",
 }
 _SHARED_FALLBACK = {
@@ -99,7 +99,7 @@ def log_to_web(message, level="info"):
     ts = time.strftime("%Y-%m-%d %H:%M:%S")
     line = f"{ts} [{level.upper()}] notify: {message}\n"
     candidates = [
-        r"F:\Users\User\airflow_migration_project\web.log",
+        r"C:\Users\User\airflow_migration_project\web.log",
         "/mnt/c/Users/User/airflow_migration_project/web.log",
         "/home/mint/whatisthis/web.log",
         "/home/this-project/whatisthis/web.log",

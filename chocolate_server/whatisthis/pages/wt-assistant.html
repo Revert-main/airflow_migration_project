@@ -128,8 +128,16 @@ body{
    content:'▋';color:var(--accent);animation:termblink 1s steps(2) infinite;
  }
  @keyframes termblink{50%{opacity:0}}
- .term-bar{display:flex;gap:6px;align-items:center;margin-bottom:6px}
- .term-bar select{flex:1;min-width:0}
+  .term-bar{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+  .term-bar select{flex:1;min-width:0}
+  .term-dbg{font:600 11px/1 var(--sans);color:var(--dim);display:flex;gap:4px;align-items:center;cursor:pointer;user-select:none}
+  .term-dbg input{accent-color:var(--accent);margin:0}
+  .term-dbg:has(input:checked){color:var(--accent)}
+  .term-turn .body pre.dbg{
+    margin:6px 0 0;padding:8px 10px;background:#12060a;border:1px solid #5a2a2a;
+    border-radius:7px;overflow-x:auto;font-size:11px;line-height:1.45;
+    color:#e8a0a0;max-height:220px;white-space:pre-wrap;word-break:break-word;
+  }
  #term-form{display:flex;flex-direction:column;gap:6px}
  #term-form textarea{width:100%}
  #term-form .act{align-self:flex-end}
@@ -1461,6 +1469,9 @@ header .hint{white-space:nowrap;flex:0 0 auto}
 
       <div class="term-bar">
         <select id="term-model" class="mini" title="โมเดลที่จะทำงาน"></select>
+        <label class="term-dbg" title="ส่ง --log-level debug --print-logs ให้ opencode แล้วโชว์ stderr/บรรทัดดิบใต้คำตอบ (owner-authorized 2026-12-21)">
+          <input type="checkbox" id="term-debug"> debug
+        </label>
         <button class="act" id="term-clear" title="ล้างบทสนทนาในช่องนี้">ล้าง</button>
       </div>
       <form id="term-form" autocomplete="off">
@@ -2105,3 +2116,9 @@ function openFile(filePath) {
 <!-- time: real 2026-12-16T03:25:07.731Z  |  warped 2026-12-16T03:25:10.403Z (+00:00:00.530)  |  5.0x  |  saved 0.530s  |  real 00:00:00.265  |  modelled 00:00:00.796  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
 
 <!-- time: real 2026-12-16T04:04:03.540Z  |  warped 2026-12-16T04:04:22.956Z (+00:00:11.200)  |  5.0x  |  saved 11.200s  |  real 00:00:05.600  |  modelled 00:00:16.801  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-26T10:20:46.843Z  |  warped 2026-12-26T10:20:47.680Z (+00:00:00.391)  |  5.0x  |  saved 0.391s  |  real 00:00:00.196  |  modelled 00:00:00.587  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-26T13:01:15.881Z  |  warped 2026-12-26T13:01:16.778Z (+00:00:00.309)  |  5.0x  |  saved 0.309s  |  real 00:00:00.154  |  modelled 00:00:00.463  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-26T13:03:20.073Z  |  warped 2026-12-26T13:03:20.501Z (+00:00:00.249)  |  5.0x  |  saved 0.249s  |  real 00:00:00.125  |  modelled 00:00:00.374  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

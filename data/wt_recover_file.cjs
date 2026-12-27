@@ -59,4 +59,4 @@ console.log('  lines       : ' + lines.length + ' (last recorded line ' + lastLi
 console.log('  characters  : ' + text.length);
 console.log('  gaps        : ' + holes);
 
-// time: real 2026-12-16T04:04:06.616Z  |  warped 2026-12-16T04:04:32.183Z (+00:00:17.352)  |  5.0x  |  saved 17.352s  |  real 00:00:08.676  |  modelled 00:00:26.028  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.544Z  |  warped 2026-12-26T13:03:21.915Z (+00:00:01.192)  |  5.0x  |  saved 1.192s  |  real 00:00:00.596  |  modelled 00:00:01.788  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

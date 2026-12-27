@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$j = Get-Content -LiteralPath 'F:\Users\User\airflow_migration_project\file_inventory.json' -Raw | ConvertFrom-Json
+$j = Get-Content -LiteralPath 'C:\Users\User\airflow_migration_project\file_inventory.json' -Raw | ConvertFrom-Json
 $m = $j.meta
 Write-Output ('tool=' + $m.tool)
 Write-Output ('scanned=' + $m.scanned_utc)
@@ -47,4 +47,4 @@ try {
     Write-Output ('POST rebuild -> ERR ' + $code + ' ' + $_.Exception.Message)
 }
 
-# time: real 2026-12-16T04:04:06.489Z  |  warped 2026-12-16T04:04:31.802Z (+00:00:17.097)  |  5.0x  |  saved 17.097s  |  real 00:00:08.549  |  modelled 00:00:25.646  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.479Z  |  warped 2026-12-26T13:03:21.721Z (+00:00:01.063)  |  5.0x  |  saved 1.063s  |  real 00:00:00.531  |  modelled 00:00:01.594  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

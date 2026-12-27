@@ -7,7 +7,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$ProjectRoot = 'F:\Users\User\airflow_migration_project'
+$ProjectRoot = 'C:\Users\User\airflow_migration_project'
 $LogFile = Join-Path $ProjectRoot 'data\gs_inventory.log'
 $StateFile = Join-Path $ProjectRoot 'data\gs_inventory_state.json'
 $JsonOut = Join-Path $ProjectRoot 'file_inventory.json'

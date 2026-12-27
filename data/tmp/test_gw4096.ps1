@@ -11,4 +11,4 @@ try {
   "ERR $($_.Exception.Message)"
 }
 
-# time: real 2026-12-16T04:04:06.383Z  |  warped 2026-12-16T04:04:31.486Z (+00:00:16.887)  |  5.0x  |  saved 16.887s  |  real 00:00:08.443  |  modelled 00:00:25.330  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.442Z  |  warped 2026-12-26T13:03:21.608Z (+00:00:00.987)  |  5.0x  |  saved 0.987s  |  real 00:00:00.494  |  modelled 00:00:01.481  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

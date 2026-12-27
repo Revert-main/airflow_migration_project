@@ -9,4 +9,4 @@ Get-NetTCPConnection -LocalPort 8097 -State Listen -ErrorAction SilentlyContinue
 $log = 'K:\VSCODE0_LOCALHOST_UI\logs\server.log'
 if (Test-Path $log) { "size=$((Get-Item $log).Length)"; Get-Content $log -Tail 12 } else { "no log" }
 
-# time: real 2026-12-16T04:04:06.048Z  |  warped 2026-12-16T04:04:30.480Z (+00:00:16.216)  |  5.0x  |  saved 16.216s  |  real 00:00:08.108  |  modelled 00:00:24.324  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.321Z  |  warped 2026-12-26T13:03:21.247Z (+00:00:00.747)  |  5.0x  |  saved 0.747s  |  real 00:00:00.373  |  modelled 00:00:01.120  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

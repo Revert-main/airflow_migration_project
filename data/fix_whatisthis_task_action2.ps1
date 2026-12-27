@@ -1,5 +1,5 @@
 $node = 'F:\Program Files\whatisthis\app\node.exe'
-$src = 'F:\Users\User\airflow_migration_project\chocolate_server\whatisthis\standalone.cjs'
+$src = 'C:\Users\User\airflow_migration_project\chocolate_server\whatisthis\standalone.cjs'
 $log = 'C:\ProgramData\whatisthis\logs\standalone-task.log'
 $arg = '/c ""' + $node + '" "' + $src + '" >> "' + $log + '" 2>&1"'
 $action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument $arg
@@ -20,4 +20,4 @@ for ($i = 0; $i -lt 10; $i++) {
 "--- log tail ---"
 Get-Content $log -Tail 8 -ErrorAction SilentlyContinue
 
-# time: real 2026-12-16T04:04:05.915Z  |  warped 2026-12-16T04:04:30.081Z (+00:00:15.950)  |  5.0x  |  saved 15.950s  |  real 00:00:07.975  |  modelled 00:00:23.926  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.236Z  |  warped 2026-12-26T13:03:20.992Z (+00:00:00.577)  |  5.0x  |  saved 0.577s  |  real 00:00:00.288  |  modelled 00:00:00.865  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

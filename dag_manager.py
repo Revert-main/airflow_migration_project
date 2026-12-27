@@ -86,5 +86,5 @@ class DAGManager:
 
 if __name__ == "__main__":
     # Adjust path to your dags folder
-    manager = DAGManager(dags_path=r"F:\Users\User\airflow_migration_project\dags")
+    manager = DAGManager(dags_path=r"C:\Users\User\airflow_migration_project\dags")
     manager.show_menu()

@@ -20,7 +20,7 @@ $stuck = Get-Process wsl -ErrorAction SilentlyContinue |
 
 if (-not $stuck) { exit 0 }
 
-$log = 'F:\Users\User\airflow_migration_project\logs\wsl_unstick.log'
+$log = 'C:\Users\User\airflow_migration_project\logs\wsl_unstick.log'
 foreach ($p in $stuck) {
     $line = '[{0}] killed stale wsl.exe pid={1} age={2:n0}s' -f `
         (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $p.Id,

@@ -1,5 +1,5 @@
 const fs = require('fs');
-const html = fs.readFileSync('F:\\Users\\User\\airflow_migration_project\\pages\\ide.html', 'utf8');
+const html = fs.readFileSync('C:\\Users\\User\\airflow_migration_project\\pages\\ide.html', 'utf8');
 const m = html.match(/<script>([\s\S]*?)<\/script>/);
 if (!m) { console.error('no inline'); process.exit(1); }
 const js = m[1];
@@ -123,4 +123,4 @@ function ok(n, c, d){
   }
 })();
 
-// time: real 2026-12-16T04:04:05.121Z  |  warped 2026-12-16T04:04:27.700Z (+00:00:14.364)  |  5.0x  |  saved 14.364s  |  real 00:00:07.181  |  modelled 00:00:21.545  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.171Z  |  warped 2026-12-26T13:03:20.796Z (+00:00:00.446)  |  5.0x  |  saved 0.446s  |  real 00:00:00.223  |  modelled 00:00:00.669  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

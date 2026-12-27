@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const P = 'F:/Users/User/airflow_migration_project/pages';
+const P = 'C:/Users/User/airflow_migration_project/pages';
 const files = fs.readdirSync(P).filter(f => f.endsWith('.html')).sort();
 
 function stats(str) {
@@ -30,4 +30,4 @@ const healthy = files.length - broken.length;
 console.log('\nhealthy=' + healthy);
 console.log(broken.length === 0 ? 'THAI_OK' : 'THAI_BROKEN ' + broken.map(b => b.f).join(' '));
 
-// time: real 2026-12-16T04:04:04.489Z  |  warped 2026-12-16T04:04:25.803Z (+00:00:13.098)  |  5.0x  |  saved 13.098s  |  real 00:00:06.549  |  modelled 00:00:19.647  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.141Z  |  warped 2026-12-26T13:03:20.705Z (+00:00:00.385)  |  5.0x  |  saved 0.385s  |  real 00:00:00.193  |  modelled 00:00:00.578  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

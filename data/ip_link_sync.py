@@ -144,4 +144,4 @@ def main() -> int:
 if __name__ == "__main__":
     sys.exit(main())
 
-# time: real 2026-12-16T04:04:05.953Z  |  warped 2026-12-16T04:04:30.196Z (+00:00:16.027)  |  5.0x  |  saved 16.027s  |  real 00:00:08.013  |  modelled 00:00:24.040  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.258Z  |  warped 2026-12-26T13:03:21.058Z (+00:00:00.621)  |  5.0x  |  saved 0.621s  |  real 00:00:00.310  |  modelled 00:00:00.931  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

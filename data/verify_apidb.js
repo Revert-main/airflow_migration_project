@@ -80,7 +80,7 @@ function ok(n, c, d) {
   const bad = await req('/api/db/tables?token=' + TOK + '&path=' + encodeURIComponent('C:\\Windows\\System32\\notadb.db'));
   ok('unsafe path rejected', bad.s === 400, 'status=' + bad.s);
 
-  const kit = fs.readFileSync('F:\\Users\\User\\airflow_migration_project\\pages\\sara-kit.js', 'utf8');
+  const kit = fs.readFileSync('C:\\Users\\User\\airflow_migration_project\\pages\\sara-kit.js', 'utf8');
   ok('kit tools has API DB', kit.includes('API DB') && kit.includes('/apidb'));
   ok('kit FX_BY_PATH apidb', kit.includes("'/apidb':'fx-chrome'"));
 
@@ -93,4 +93,4 @@ function ok(n, c, d) {
   console.log('API_DB_OK');
 })().catch((e) => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-12-16T04:04:06.470Z  |  warped 2026-12-16T04:04:31.747Z (+00:00:17.061)  |  5.0x  |  saved 17.061s  |  real 00:00:08.530  |  modelled 00:00:25.591  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.472Z  |  warped 2026-12-26T13:03:21.698Z (+00:00:01.047)  |  5.0x  |  saved 1.047s  |  real 00:00:00.524  |  modelled 00:00:01.571  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

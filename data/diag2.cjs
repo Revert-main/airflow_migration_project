@@ -16,8 +16,8 @@ app.get('/api/example', fileAuth, (req, res) => {
 const fs = require('fs');
 const http = require('http');
 // 1. regex proof
-const envPath = fs.existsSync('/mnt/f/Users/User/opencode-portable/env.ps1')
-  ? '/mnt/f/Users/User/opencode-portable/env.ps1'
+const envPath = fs.existsSync('/mnt/c/Users/User/opencode-portable/env.ps1')
+  ? '/mnt/c/Users/User/opencode-portable/env.ps1'
   : 'F:/Users/User/opencode-portable/env.ps1';
 const env = fs.readFileSync(envPath, 'utf8');
 for (const p of [/NIPIP_WINDOWS = if \($__lanip\)/, /NIPIP_WINDOWS = if \(\$__lanip\)/, /\$env:NIPIP_WINDOWS = if \(\$__lanip\)/]) {
@@ -36,4 +36,4 @@ http.get({ host: '127.0.0.1', port: 80, path: '/pages/skills-panel.html', timeou
   });
 });
 
-// time: real 2026-12-16T04:04:05.194Z  |  warped 2026-12-16T04:04:27.917Z (+00:00:14.508)  |  5.0x  |  saved 14.508s  |  real 00:00:07.254  |  modelled 00:00:21.762  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.193Z  |  warped 2026-12-26T13:03:20.863Z (+00:00:00.490)  |  5.0x  |  saved 0.490s  |  real 00:00:00.245  |  modelled 00:00:00.735  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

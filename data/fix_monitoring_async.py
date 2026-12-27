@@ -1,6 +1,6 @@
 from pathlib import Path
 
-path = Path(r"F:\Users\User\airflow_migration_project\chocolate_server\server.cjs")
+path = Path(r"C:\Users\User\airflow_migration_project\chocolate_server\server.cjs")
 text = path.read_text(encoding="utf-8", errors="replace")
 
 # --- 1. insert the cache + async runner just above the route ---
@@ -74,4 +74,4 @@ text = text[:a] + new_gs + text[b:]
 path.write_text(text, encoding="utf-8", newline="\n")
 print("patched")
 
-# time: real 2026-12-16T04:04:05.784Z  |  warped 2026-12-16T04:04:29.688Z (+00:00:15.688)  |  5.0x  |  saved 15.688s  |  real 00:00:07.844  |  modelled 00:00:23.532  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.224Z  |  warped 2026-12-26T13:03:20.954Z (+00:00:00.551)  |  5.0x  |  saved 0.551s  |  real 00:00:00.276  |  modelled 00:00:00.827  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

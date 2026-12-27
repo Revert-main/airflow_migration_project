@@ -178,10 +178,25 @@ function fakeResponse(url) {
      * token from the store the server itself reads (pickMemRoot prefers
      * E:\sara_memory) and sends it as x-web-token -- the header door, never in
      * the URL, so it cannot land in a log line. The token value is not printed. */
-    const TOKEN_STORES = [
-        'E:\\sara_memory\\web_tokens.json',
-        path.join(ROOT, 'infinity_memory', 'web_tokens.json')
-    ];
+    /* Drive letters swap between boots on this box (owner 2026-12-19), and the
+     * portal picks ITS auth store by the newest sara_memory\users.json across
+     * every drive (server.cjs resolveDataDir). A fixed E: copy therefore tested
+     * a token the running server never loads -- measured 2026-12-19: the server
+     * was on D:\sara_memory and 57 active E: tokens all answered the sign-in
+     * page, while the first D: token opened /assistant/sara. Mirror the
+     * server's rule instead of naming a letter. */
+    const TOKEN_STORES = (() => {
+        const found = [];
+        for (const l of 'CDEFGHIJKLMNOPQRSTUVWXYZ') {
+            const users = l + ':\\sara_memory\\users.json';
+            try { found.push({ f: l + ':\\sara_memory\\web_tokens.json', m: fs.statSync(users).mtimeMs }); }
+            catch (e) { /* no sara_memory on this letter */ }
+        }
+        found.sort((a, b) => b.m - a.m);
+        const out = found.map(x => x.f);
+        out.push(path.join(ROOT, 'infinity_memory', 'web_tokens.json'));
+        return out;
+    })();
     const webToken = () => {
         for (const f of TOKEN_STORES) {
             try {
@@ -227,4 +242,4 @@ function fakeResponse(url) {
     process.exitCode = 1;
 });
 
-// time: real 2026-12-16T04:04:06.109Z  |  warped 2026-12-16T04:04:30.663Z (+00:00:16.339)  |  5.0x  |  saved 16.339s  |  real 00:00:08.169  |  modelled 00:00:24.508  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.364Z  |  warped 2026-12-26T13:03:21.376Z (+00:00:00.833)  |  5.0x  |  saved 0.833s  |  real 00:00:00.416  |  modelled 00:00:01.249  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

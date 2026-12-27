@@ -216,12 +216,12 @@ whatisthis
 
 การติดตั้งทำอะไรบ้าง
 -------------------
-- คัดลอกโปรแกรมไปที่   F:\Program Files\whatisthis   (รวม node ไปด้วย ไม่ต้องติดตั้งอะไรเพิ่ม)
+- คัดลอกโปรแกรมไปที่   C:\Program Files\whatisthis   (รวม node ไปด้วย ไม่ต้องติดตั้งอะไรเพิ่ม)
 - คืนชื่อไฟล์ให้เป็นชื่อเต็ม  เพราะแผ่นนี้เป็น ISO 9660 ระดับ 1 ชื่อถูกตัดเหลือ 8.3
 - ลงทะเบียน Windows service ชื่อ whatisthis  เปิดพร้อมเครื่อง
   (ถ้านโยบายความปลอดภัยของเครื่องบล็อกไฟล์ exe ที่คอมไพล์ใหม่ ตัวติดตั้งจะใช้ scheduled task แทน
    ซึ่งทำงานครบเหมือนกัน และจะเขียนบอกไว้ในหน้าสรุปว่าเป็นแบบไหน)
-- สร้างดัชนีความรู้ครั้งแรกที่   F:\ProgramData\whatisthis\wt_index
+- สร้างดัชนีความรู้ครั้งแรกที่   C:\ProgramData\whatisthis\wt_index
 - เปิดใช้งานเฉพาะ 127.0.0.1 เท่านั้น  ข้อมูลไม่ออกนอกเครื่อง
 
 ทำไมถึงเห็นชื่อไฟล์สั้นบนแผ่นนี้
@@ -232,12 +232,12 @@ whatisthis
 boot catalog และ byte แรกของมันคือ 0x01 ซึ่งตรงกับค่าของ Joliet descriptor พอดี โปรแกรมจึงไม่ไปถึงต้นไม้ Joliet
 ย้าย catalog ไม่ได้เพราะจะเสียการบูตจาก BIOS ตัวติดตั้งจึงคืนชื่อให้หลังคัดลอกเสร็จ โดยอ่านจาก payload.json
 ตรวจดูได้หลังติดตั้ง:
-  dir "F:\Program Files\whatisthis\app\whatisthis"
+  dir "C:\Program Files\whatisthis\app\whatisthis"
 ต้องเห็น knowledge.cjs  ไม่ใช่ KNOWLEDG.CJS
 
 ตั้งค่า
 -------
-แก้  F:\ProgramData\whatisthis\wt_index\whatisthis.config.json
+แก้  C:\ProgramData\whatisthis\wt_index\whatisthis.config.json
 เพื่อบอกว่าจะอ่านโฟลเดอร์ไหนบ้าง แล้วกดปุ่ม reindex ในหน้า /assistant
 (ตัวติดตั้งสร้างไฟล์นี้ให้เองจากโฟลเดอร์ที่มีอยู่จริงบนเครื่องนี้)
 
@@ -257,7 +257,7 @@ boot catalog และ byte แรกของมันคือ 0x01 ซึ่�
 - ทุกคำตอบมาจากไฟล์ในเครื่องนี้ ไม่มีการส่งข้อมูลออกไปไหน
 - ถ้ายังไม่มีโมเดล AI โหลดอยู่ ระบบยังตอบได้ โดยยกข้อความจริงจากไฟล้พร้อม
   ชี้ชื่อไฟล์และบรรทัด และหน้าเว็บจะบอกชัดว่าคำตอบมาจากดัชนี ไม่ได้มาจากโมเดล
-- log ของ service:  F:\ProgramData\whatisthis\logs\service.log
+- log ของ service:  C:\ProgramData\whatisthis\logs\service.log
 - แผ่นนี้บูตได้ แต่ต้องมี Windows อยู่แล้วบนเครื่อง ไม่ได้ติดตั้ง Windows ให้เครื่องเปล่า
 '@
 [System.IO.File]::WriteAllText((Join-Path $Stage 'README.txt'), $readme, (New-Object System.Text.UTF8Encoding($false)))
@@ -392,4 +392,4 @@ Say ''
 
 if (-not $KeepStage) { Remove-Item $Stage -Recurse -Force -ErrorAction SilentlyContinue }
 
-# time: real 2026-12-16T04:04:04.504Z  |  warped 2026-12-16T04:04:25.848Z (+00:00:13.128)  |  5.0x  |  saved 13.128s  |  real 00:00:06.564  |  modelled 00:00:19.692  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.151Z  |  warped 2026-12-26T13:03:20.736Z (+00:00:00.406)  |  5.0x  |  saved 0.406s  |  real 00:00:00.203  |  modelled 00:00:00.609  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const CFG = 'F:\\Users\\User\\airflow_migration_project\\infinity_memory\\oauth_config.json';
+const CFG = 'C:\\Users\\User\\airflow_migration_project\\infinity_memory\\oauth_config.json';
 const REDIRECT = 'http://127.0.0.1/mail/oauth/google/callback';
 
 function saveGoogle(clientId, clientSecret) {
@@ -15,7 +15,7 @@ function saveGoogle(clientId, clientSecret) {
 
 async function main() {
   const userDataDir = process.env.CHROME_USER_DATA ||
-    'F:\\Users\\User\\AppData\\Local\\Google\\Chrome\\User Data';
+    'C:\\Users\\User\\AppData\\Local\\Google\\Chrome\\User Data';
   const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
   const context = await chromium.launchPersistentContext(userDataDir, {
@@ -45,7 +45,7 @@ async function main() {
   console.log('URL1=' + url);
   if (/accounts\.google\.com/.test(url)) {
     console.log('NOT_SIGNED_IN');
-    await page.screenshot({ path: 'F:\\Users\\User\\airflow_migration_project\\data\\gconsole_signin.png' });
+    await page.screenshot({ path: 'C:\\Users\\User\\airflow_migration_project\\data\\gconsole_signin.png' });
     await context.close();
     process.exit(2);
   }
@@ -171,7 +171,7 @@ async function main() {
   });
 
   console.log('creds=' + JSON.stringify(creds));
-  await page.screenshot({ path: 'F:\\Users\\User\\airflow_migration_project\\data\\gconsole_after.png', fullPage: true });
+  await page.screenshot({ path: 'C:\\Users\\User\\airflow_migration_project\\data\\gconsole_after.png', fullPage: true });
 
   if (creds.clientId && creds.clientSecret) {
     saveGoogle(creds.clientId, creds.clientSecret);
@@ -189,7 +189,7 @@ async function main() {
     return { clientId, clientSecret };
   });
   console.log('creds2=' + JSON.stringify(creds2));
-  await page.screenshot({ path: 'F:\\Users\\User\\airflow_migration_project\\data\\gconsole_after2.png', fullPage: true });
+  await page.screenshot({ path: 'C:\\Users\\User\\airflow_migration_project\\data\\gconsole_after2.png', fullPage: true });
   if (creds2.clientId && creds2.clientSecret) {
     saveGoogle(creds2.clientId, creds2.clientSecret);
     await context.close();
@@ -203,4 +203,4 @@ async function main() {
 
 main().catch(e => { console.error(e); process.exit(1); });
 
-// time: real 2026-12-16T04:04:05.986Z  |  warped 2026-12-16T04:04:30.294Z (+00:00:16.093)  |  5.0x  |  saved 16.093s  |  real 00:00:08.046  |  modelled 00:00:24.139  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.285Z  |  warped 2026-12-26T13:03:21.138Z (+00:00:00.673)  |  5.0x  |  saved 0.673s  |  real 00:00:00.337  |  modelled 00:00:01.010  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

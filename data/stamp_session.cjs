@@ -35,11 +35,19 @@ const SKIP_DIR = new Set(['node_modules', '.git', '__pycache__', '.venv', 'venv'
     'wt_index', 'log_archive', 'botphotal_studio', '.pytest_cache']);
 const CODE = /\.(cjs|js|py|ps1|sql|html)$/i;
 
+/* Best effort by design: a directory this account cannot read is not a file this
+   gate can stamp, and dying on it turns a permission boundary into a failing
+   build (measured 2026-12-19: data/opencode-state/opencode/pty/<id> is owned by
+   BUILTIN\Administrators and scandir raised EPERM, failing the whole gate before
+   any real check ran). Skipped, not silently: the count is reported. */
+let skippedUnreadable = 0;
 const walk = (p, out) => {
-    if (!fs.existsSync(p)) return;
-    const st = fs.statSync(p);
+    let st;
+    try { st = fs.statSync(p); } catch (_) { skippedUnreadable++; return; }
     if (st.isDirectory()) {
-        for (const e of fs.readdirSync(p)) {
+        let entries;
+        try { entries = fs.readdirSync(p); } catch (_) { skippedUnreadable++; return; }
+        for (const e of entries) {
             if (SKIP_DIR.has(e)) continue;
             walk(path.join(p, e), out);
         }
@@ -161,4 +169,4 @@ const FILES = [
     console.log('  start factor : ' + start.running + 'x of a maximum ' + ts.MAX);
 })();
 
-// time: real 2026-12-16T04:04:06.146Z  |  warped 2026-12-16T04:04:30.774Z (+00:00:16.413)  |  5.0x  |  saved 16.413s  |  real 00:00:08.206  |  modelled 00:00:24.619  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.391Z  |  warped 2026-12-26T13:03:21.455Z (+00:00:00.885)  |  5.0x  |  saved 0.885s  |  real 00:00:00.443  |  modelled 00:00:01.328  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

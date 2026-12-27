@@ -54,4 +54,4 @@ Write-Host ''
 Write-Host 'ถอนการติดตั้งเรียบร้อย' -ForegroundColor Green
 Write-Host ''
 
-# time: real 2026-12-16T04:04:03.248Z  |  warped 2026-12-16T04:04:22.079Z (+00:00:10.615)  |  5.0x  |  saved 10.615s  |  real 00:00:05.308  |  modelled 00:00:15.923  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.065Z  |  warped 2026-12-26T13:03:20.479Z (+00:00:00.235)  |  5.0x  |  saved 0.235s  |  real 00:00:00.117  |  modelled 00:00:00.352  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

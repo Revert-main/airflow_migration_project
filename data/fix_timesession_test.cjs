@@ -45,4 +45,4 @@ c = c.replace("const { TimeSession } = require('./timesession.cjs');",
 fs.writeFileSync(P, c);
 console.log('  ' + n + ' of ' + edits.length + ' assertions corrected');
 
-// time: real 2026-12-16T04:04:05.910Z  |  warped 2026-12-16T04:04:30.067Z (+00:00:15.942)  |  5.0x  |  saved 15.942s  |  real 00:00:07.970  |  modelled 00:00:23.912  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.232Z  |  warped 2026-12-26T13:03:20.981Z (+00:00:00.568)  |  5.0x  |  saved 0.568s  |  real 00:00:00.285  |  modelled 00:00:00.853  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

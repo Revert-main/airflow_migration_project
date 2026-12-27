@@ -5,12 +5,12 @@
 # os.Open works -> every manifest rejected -> /api/tags empty. Measured 2026-12-11.
 # The junction target on N: is never modified; rmdir removes only the reparse point.
 $ErrorActionPreference = 'Continue'
-$log = 'F:\Users\User\airflow_migration_project\logs\sym_swap.log'
+$log = 'C:\Users\User\airflow_migration_project\logs\sym_swap.log'
 function Log($m) { $line = "$(Get-Date -Format 'HH:mm:ss') $m"; Add-Content -Path $log -Value $line; $line }
 
 Set-Content -Path $log -Value "=== sym swap started $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') (elevated) ==="
 
-$probe = 'F:\Users\User\airflow_migration_project\junctest\symprobe.exe'
+$probe = 'C:\Users\User\airflow_migration_project\junctest\symprobe.exe'
 $link  = 'C:\Users\This-Project\AppData\Local\Temp\symtest\link'
 $target = 'N:\Users\This-Project\.ollama\models'
 

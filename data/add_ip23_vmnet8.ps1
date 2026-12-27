@@ -12,7 +12,9 @@ $ErrorActionPreference = 'Stop'
 $TargetIp  = '192.168.1.23'
 $PrefixLen = 24
 $Iface     = 'VMware Network Adapter VMnet8'
-$Log       = 'F:\Users\User\airflow_migration_project\data\add_ip23_vmnet8.log'
+# Log beside this script (derived, not a drive literal: the F: copy died in the
+# 2026-12 move and Add-Content to a dead path throws under $ErrorActionPreference=Stop).
+$Log       = Join-Path $PSScriptRoot 'add_ip23_vmnet8.log'
 
 function Log([string]$Msg) {
     $line = "$(Get-Date -Format o) $Msg"
@@ -47,4 +49,4 @@ Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias $Iface |
     Format-Table IPAddress, PrefixLength, PrefixOrigin, AddressState, SkipAsSource -AutoSize |
     Out-String | ForEach-Object { Log $_ }
 
-# time: real 2026-12-16T04:04:04.452Z  |  warped 2026-12-16T04:04:25.691Z (+00:00:13.023)  |  5.0x  |  saved 13.023s  |  real 00:00:06.512  |  modelled 00:00:19.535  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.116Z  |  warped 2026-12-26T13:03:20.632Z (+00:00:00.336)  |  5.0x  |  saved 0.336s  |  real 00:00:00.168  |  modelled 00:00:00.504  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

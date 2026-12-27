@@ -1,6 +1,6 @@
 # fetch_plugins.ps1 — pull the live plugin list from the portal's opencode proxy.
 $ErrorActionPreference = 'Stop'
-$out = 'F:\Users\User\airflow_migration_project\data\plugin_api_scan.json'
+$out = 'C:\Users\User\airflow_migration_project\data\plugin_api_scan.json'
 
 $r = Invoke-WebRequest 'http://127.0.0.1/opencode-api/api/plugin' -UseBasicParsing -TimeoutSec 25
 $j = $r.Content | ConvertFrom-Json
@@ -26,4 +26,4 @@ $j.data | Where-Object { $_.state.status -ne 'active' } |
 
 '=== saved to ' + $out
 
-# time: real 2026-12-16T04:04:05.391Z  |  warped 2026-12-16T04:04:28.508Z (+00:00:14.901)  |  5.0x  |  saved 14.901s  |  real 00:00:07.451  |  modelled 00:00:22.352  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.212Z  |  warped 2026-12-26T13:03:20.918Z (+00:00:00.527)  |  5.0x  |  saved 0.527s  |  real 00:00:00.264  |  modelled 00:00:00.791  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,5 +1,5 @@
 const fs = require('fs');
-const root = 'F:/Users/User/airflow_migration_project';
+const root = 'C:/Users/User/airflow_migration_project';
 const server = fs.readFileSync(root + '/chocolate_server/server.cjs', 'utf8');
 const help = fs.readFileSync(root + '/chocolate_server/helpbot_knowledge.cjs', 'utf8');
 const kit = fs.readFileSync(root + '/pages/sara-kit.js', 'utf8');
@@ -29,4 +29,4 @@ for (const [n, v] of checks) {
 console.log(ok ? 'WIRE_ALL_OK' : 'WIRE_ALL_FAIL');
 process.exit(ok ? 0 : 1);
 
-// time: real 2026-12-16T04:04:05.138Z  |  warped 2026-12-16T04:04:27.751Z (+00:00:14.397)  |  5.0x  |  saved 14.397s  |  real 00:00:07.198  |  modelled 00:00:21.595  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.179Z  |  warped 2026-12-26T13:03:20.820Z (+00:00:00.462)  |  5.0x  |  saved 0.462s  |  real 00:00:00.231  |  modelled 00:00:00.693  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

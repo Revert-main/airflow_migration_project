@@ -2,17 +2,17 @@
 $ErrorActionPreference = 'SilentlyContinue'
 
 '=== ACL access: pages/opencode.html ==='
-$a = Get-Acl 'F:\Users\User\airflow_migration_project\pages\opencode.html'
+$a = Get-Acl 'C:\Users\User\airflow_migration_project\pages\opencode.html'
 $a.Access | ForEach-Object { '   {0,-45} {1,-12} {2}' -f $_.IdentityReference, $_.AccessControlType, $_.FileSystemRights }
 
 '=== ACL access: LOCALHOST_MAP.md ==='
-$a2 = Get-Acl 'F:\Users\User\airflow_migration_project\LOCALHOST_MAP.md'
+$a2 = Get-Acl 'C:\Users\User\airflow_migration_project\LOCALHOST_MAP.md'
 $a2.Access | ForEach-Object { '   {0,-45} {1,-12} {2}' -f $_.IdentityReference, $_.AccessControlType, $_.FileSystemRights }
 
 '=== can we actually write? (append-free probe) ==='
 foreach ($p in @(
-        'F:\Users\User\airflow_migration_project\pages\opencode.html',
-        'F:\Users\User\airflow_migration_project\LOCALHOST_MAP.md'
+        'C:\Users\User\airflow_migration_project\pages\opencode.html',
+        'C:\Users\User\airflow_migration_project\LOCALHOST_MAP.md'
     )) {
     try {
         $fs = [System.IO.File]::Open($p, 'Open', 'Write', 'None')
@@ -49,4 +49,4 @@ foreach ($u in @('http://127.0.0.1/opencode-api/api/model', 'http://127.0.0.1/op
     }
 }
 
-# time: real 2026-12-16T04:04:04.446Z  |  warped 2026-12-16T04:04:25.673Z (+00:00:13.011)  |  5.0x  |  saved 13.011s  |  real 00:00:06.506  |  modelled 00:00:19.517  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.113Z  |  warped 2026-12-26T13:03:20.623Z (+00:00:00.330)  |  5.0x  |  saved 0.330s  |  real 00:00:00.165  |  modelled 00:00:00.495  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

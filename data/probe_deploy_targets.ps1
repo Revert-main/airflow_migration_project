@@ -4,12 +4,12 @@ $ErrorActionPreference = 'SilentlyContinue'
 $checks = [ordered]@{
     'node (C:/Program Files)'     = 'C:\Program Files\nodejs\node.exe'
     'pwsh (C:/Program Files)'     = 'C:\Program Files\PowerShell\7\pwsh.exe'
-    'pyright in F npm tree'       = 'F:\Users\User\AppData\Roaming\npm\node_modules\pyright\langserver.index.js'
-    'bash-ls in F npm tree'       = 'F:\Users\User\AppData\Roaming\npm\node_modules\bash-language-server\out\cli.js'
-    'ts-ls in F npm tree'         = 'F:\Users\User\AppData\Roaming\npm\node_modules\typescript-language-server\lib\cli.mjs'
-    'latency F: readalso'         = 'F:\Program Files\whatisthis\app\whatisthis\thiscode\lib\latency.json'
+    'pyright in F npm tree'       = 'C:\Users\User\AppData\Roaming\npm\node_modules\pyright\langserver.index.js'
+    'bash-ls in F npm tree'       = 'C:\Users\User\AppData\Roaming\npm\node_modules\bash-language-server\out\cli.js'
+    'ts-ls in F npm tree'         = 'C:\Users\User\AppData\Roaming\npm\node_modules\typescript-language-server\lib\cli.mjs'
+    'latency F: readalso'         = 'C:\Program Files\whatisthis\app\whatisthis\thiscode\lib\latency.json'
     'latency C: readalso'         = 'C:\Program Files\whatisthis\app\whatisthis\thiscode\lib\latency.json'
-    'thiscode mcp F:'             = 'F:\Users\User\airflow_migration_project\chocolate_server\whatisthis\thiscode\mcp.cjs'
+    'thiscode mcp F:'             = 'C:\Users\User\airflow_migration_project\chocolate_server\whatisthis\thiscode\mcp.cjs'
     'vm_mcp F:'                   = 'F:\Users\User\vm_mcp.py'
     'dot_mcp F:'                  = 'F:\Users\User\whatisthis\dot_mcp.py'
     'wit-core F:'                 = 'F:\Users\User\wit-core'
@@ -21,7 +21,7 @@ foreach ($k in $checks.Keys) {
 
 Write-Output ''
 Write-Output '=== registered plugin sources (non-builtin) + inactive ==='
-$json = Get-Content 'F:\Users\User\airflow_migration_project\data\plugin_api_scan.json' -Raw | ConvertFrom-Json
+$json = Get-Content 'C:\Users\User\airflow_migration_project\data\plugin_api_scan.json' -Raw | ConvertFrom-Json
 $nb = @($json.data | Where-Object { $_.source.type -ne 'builtin' })
 $ina = @($json.data | Where-Object { $_.state.status -ne 'active' })
 'non-builtin: ' + $nb.Count
@@ -44,4 +44,4 @@ Write-Output '=== opencode version on PATH (the user-facing CLI) ==='
 $cmd = Get-Command opencode -ErrorAction SilentlyContinue
 if ($cmd) { 'source = ' + $cmd.Source } else { 'opencode not on PATH' }
 
-# time: real 2026-12-16T04:04:06.056Z  |  warped 2026-12-16T04:04:30.504Z (+00:00:16.232)  |  5.0x  |  saved 16.232s  |  real 00:00:08.116  |  modelled 00:00:24.348  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.327Z  |  warped 2026-12-26T13:03:21.264Z (+00:00:00.758)  |  5.0x  |  saved 0.758s  |  real 00:00:00.379  |  modelled 00:00:01.137  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

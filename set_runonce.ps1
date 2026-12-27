@@ -6,7 +6,7 @@
 # even when the key was never written.
 $ErrorActionPreference = 'Stop'
 
-$SyncScript = "F:\Users\User\airflow_migration_project\post_restart_sync.ps1"
+$SyncScript = "C:\Users\User\airflow_migration_project\post_restart_sync.ps1"
 $RunOncePath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce"
 
 Write-Host "🔑 [REGISTRY] Registering One-Time Update Trigger..." -ForegroundColor Cyan

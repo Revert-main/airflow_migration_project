@@ -30,4 +30,4 @@ function get(url) {
     }
 })();
 
-// time: real 2026-12-16T04:04:03.893Z  |  warped 2026-12-16T04:04:24.016Z (+00:00:11.907)  |  5.0x  |  saved 11.907s  |  real 00:00:05.953  |  modelled 00:00:17.860  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.081Z  |  warped 2026-12-26T13:03:20.527Z (+00:00:00.266)  |  5.0x  |  saved 0.266s  |  real 00:00:00.133  |  modelled 00:00:00.399  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

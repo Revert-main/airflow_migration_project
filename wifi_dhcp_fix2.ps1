@@ -20,7 +20,7 @@
 #
 # ELEVATED. Logs to logs/wifi_dhcp_fix.log (appends, same file as round 1).
 $ErrorActionPreference = 'Continue'
-$root = 'F:\Users\User\airflow_migration_project'
+$root = 'C:\Users\User\airflow_migration_project'
 $log  = Join-Path $root 'logs\wifi_dhcp_fix.log'
 $IF   = 'Wi-Fi'
 $IP_PERM = '192.168.1.23'

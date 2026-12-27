@@ -131,7 +131,7 @@
   if (window.__wtNewWorkBoot) return;
   window.__wtNewWorkBoot = true;
 
-  var DEPLOY_ROOT = 'F:/Users/User/airflow_migration_project/deploy_out';
+  var DEPLOY_ROOT = 'C:/Users/User/airflow_migration_project/deploy_out';
   var WORK_ROOT = DEPLOY_ROOT + '/assistant_work';
 
   var NEW_PANELS = [
@@ -874,14 +874,14 @@
     systems: 'Windows and Mint (Mint front door + WSL Airflow)',
     percent: 100,
     files: [
-      { what: 'New work boot (this file)', where: 'F:/Users/User/airflow_migration_project/chocolate_server/whatisthis/assistant_newwork_boot.html' },
-      { what: 'Panel index + aflowui redirect', where: 'F:/Users/User/airflow_migration_project/chocolate_server/whatisthis/index.cjs' },
+      { what: 'New work boot (this file)', where: 'C:/Users/User/airflow_migration_project/chocolate_server/whatisthis/assistant_newwork_boot.html' },
+      { what: 'Panel index + aflowui redirect', where: 'C:/Users/User/airflow_migration_project/chocolate_server/whatisthis/index.cjs' },
       { what: 'Shell engine (linked skin)', where: 'D:/part2/thiscode_agent/web_ui/index.html' },
-      { what: 'Saved plan board', where: 'F:/Users/User/airflow_migration_project/deploy_out/assistant_work/plan_board.json' },
-      { what: 'Real deploy output', where: 'F:/Users/User/airflow_migration_project/deploy_out' }
+      { what: 'Saved plan board', where: 'C:/Users/User/airflow_migration_project/deploy_out/assistant_work/plan_board.json' },
+      { what: 'Real deploy output', where: 'C:/Users/User/airflow_migration_project/deploy_out' }
     ],
     ports: [
-      '80 / 443  portal, both 192.168.1.23 and 192.168.108.1 serve the same 41 panels',
+      '80 / 443  portal, both 192.168.1.23 and 192.168.196.1 serve the same 41 panels',
       '8192      wtagent (127.0.0.1 only) -- the old ECONNREFUSED source, now answering /health',
       '8091      Airflow API relayed at /airflow-api',
       '8080      Mint front door relayed at /wtmint',
@@ -976,7 +976,7 @@
     addHost(lanip && (lanip.ip || lanip.host || lanip.lan_ip));
     addHost(location.hostname);
     addHost('192.168.1.23');
-    addHost('192.168.108.1');
+    addHost('192.168.196.1');
 
     var rows = [];
     for (var i = 0; i < hosts.length; i++) {
@@ -1267,3 +1267,9 @@
 <!-- time: real 2026-12-16T03:25:07.646Z  |  warped 2026-12-16T03:25:10.149Z (+00:00:00.361)  |  5.0x  |  saved 0.361s  |  real 00:00:00.180  |  modelled 00:00:00.541  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
 
 <!-- time: real 2026-12-16T04:04:03.191Z  |  warped 2026-12-16T04:04:21.909Z (+00:00:10.502)  |  5.0x  |  saved 10.502s  |  real 00:00:05.251  |  modelled 00:00:15.753  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-26T10:20:46.765Z  |  warped 2026-12-26T10:20:47.448Z (+00:00:00.237)  |  5.0x  |  saved 0.237s  |  real 00:00:00.118  |  modelled 00:00:00.356  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-26T13:01:15.835Z  |  warped 2026-12-26T13:01:16.640Z (+00:00:00.218)  |  5.0x  |  saved 0.218s  |  real 00:00:00.108  |  modelled 00:00:00.326  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-26T13:03:20.038Z  |  warped 2026-12-26T13:03:20.398Z (+00:00:00.181)  |  5.0x  |  saved 0.181s  |  real 00:00:00.090  |  modelled 00:00:00.271  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

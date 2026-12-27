@@ -1,9 +1,9 @@
 import shutil
 from pathlib import Path
 TARGETS = [
-    Path(r"F:\Users\User\airflow_migration_project\thisgood\whatisthis\notify\notify_mcp.py"),
-    Path(r"F:\Users\User\airflow_migration_project\thisgood\whatisthis\mcp\notify_mcp.py"),
-    Path(r"F:\Users\User\airflow_migration_project\thisgood\whatisthis-web\notify_mcp.py"),
+    Path(r"C:\Users\User\airflow_migration_project\thisgood\whatisthis\notify\notify_mcp.py"),
+    Path(r"C:\Users\User\airflow_migration_project\thisgood\whatisthis\mcp\notify_mcp.py"),
+    Path(r"C:\Users\User\airflow_migration_project\thisgood\whatisthis-web\notify_mcp.py"),
 ]
 OLD_PORTAL = '''# Portal notification endpoint. SARA_BASE always wins. The old default
 # (192.168.108.1) was a this-host adapter address, not an address of this host's
@@ -60,7 +60,7 @@ NEW_LOG = '''def log_to_web(message, level="info"):
     ts = time.strftime("%Y-%m-%d %H:%M:%S")
     line = f"{ts} [{level.upper()}] notify: {message}\\n"
     candidates = [
-        r"F:\\Users\\User\\airflow_migration_project\\web.log",
+        r"C:\\Users\\User\\airflow_migration_project\\web.log",
         "/mnt/c/Users/User/airflow_migration_project/web.log",
         "/home/mint/whatisthis/web.log",
         "/home/this-project/whatisthis/web.log",
@@ -101,4 +101,4 @@ for p in TARGETS:
         print("nochange", p, "PORTAL_BASES=", "PORTAL_BASES" in s)
 print("patched_count", patched)
 
-# time: real 2026-12-16T04:04:05.906Z  |  warped 2026-12-16T04:04:30.055Z (+00:00:15.933)  |  5.0x  |  saved 15.933s  |  real 00:00:07.966  |  modelled 00:00:23.899  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.227Z  |  warped 2026-12-26T13:03:20.964Z (+00:00:00.558)  |  5.0x  |  saved 0.558s  |  real 00:00:00.279  |  modelled 00:00:00.837  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -22,10 +22,25 @@ const ORIGIN = process.argv[2] || 'http://127.0.0.1:8788';
 /* The portal (:80) guards /assistant with fileAuth; the standalone (:8788)
  * does not. A web token is read from the live token file and used only in
  * the URL -- never printed. */
-const TOKEN_FILES = [
-    'E:\\sara_memory\\web_tokens.json',
-    path.join(__dirname, '..', '..', 'infinity_memory', 'web_tokens.json')
-];
+/* page-globals: palOpen openModal closeModal */
+/* Those three are top-level functions of the page this probe drives
+   (thiscode_agent/web_ui/index.html -- palOpen at :5999) and are called only
+   inside page.evaluate, so they resolve in the page's scope, never in Node's. */
+/* Drive letters swap between boots on this box (owner 2026-12-19), and the
+   portal picks its auth store by the newest sara_memory\users.json across
+   drives (server.cjs resolveDataDir), so the token file is found the same way
+   instead of naming one letter. */
+const TOKEN_FILES = (() => {
+    const found = [];
+    for (const l of 'CDEFGHIJKLMNOPQRSTUVWXYZ') {
+        try {
+            found.push({ f: l + ':\\sara_memory\\web_tokens.json',
+                m: fs.statSync(l + ':\\sara_memory\\users.json').mtimeMs });
+        } catch (e) { /* no sara_memory on this letter */ }
+    }
+    found.sort((a, b) => b.m - a.m);
+    return found.map(x => x.f).concat([path.join(__dirname, '..', '..', 'infinity_memory', 'web_tokens.json')]);
+})();
 function readToken() {
     for (const f of TOKEN_FILES) {
         try {
@@ -290,3 +305,5 @@ const ok = (label, cond, extra) => {
     console.error('RUNNER ERROR: ' + (e && e.stack ? e.stack : e));
     process.exit(2);
 });
+
+// time: real 2026-12-26T13:03:20.104Z  |  warped 2026-12-26T13:03:20.597Z (+00:00:00.313)  |  5.0x  |  saved 0.313s  |  real 00:00:00.156  |  modelled 00:00:00.469  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

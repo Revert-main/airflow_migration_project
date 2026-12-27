@@ -33,7 +33,7 @@ $results | ForEach-Object { Write-Host '   ' + $_ }
 
 '=== 2. OPencode VERSION STATUS ==='
 Write-Host 'PATH shim: ' + (& 'C:\\Users\\This-Project\\AppData\\Roaming\\npm\\opencode.cmd' --version 2>&1 | Select-Object -First 1)
-Write-Host 'F: binary: ' + (& 'F:\\Users\\User\\AppData\\Roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe' --version 2>&1 | Select-Object -First 1)
+Write-Host 'F: binary: ' + (& 'C:\\Users\\User\\AppData\\Roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe' --version 2>&1 | Select-Object -First 1)
 
 '=== 3. GATEWAY & PLUGIN STATUS ==='
 try { $h = Invoke-WebRequest 'http://127.0.0.1/opencode-api/global/health' -UseBasicParsing -TimeoutSec 20; Write-Host 'gateway health (portal proxy): ' + $h.Content } catch { Write-Host 'gateway health (portal proxy): failed' }
@@ -137,4 +137,4 @@ Write-Host 'RAM: 0.59 GB free (after killing 2 leaked MCP generations); 72 pytho
 Write-Host 'MCP tools (airflow-api, box-state, browse, dag, disk-health, notify, win-*, workfiles, vm-files, dot-files, thiscode): died with cleanup; not respawned (user declined desktop restart)'
 Write-Host 'backlog: C closed (sweep gone); E done; F1-F4 done; A pending; F3 pending; D pending reboot; auto-supervisor pending path fix'
 
-# time: real 2026-12-16T04:04:05.192Z  |  warped 2026-12-16T04:04:27.912Z (+00:00:14.504)  |  5.0x  |  saved 14.504s  |  real 00:00:07.252  |  modelled 00:00:21.756  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.192Z  |  warped 2026-12-26T13:03:20.859Z (+00:00:00.487)  |  5.0x  |  saved 0.487s  |  real 00:00:00.244  |  modelled 00:00:00.731  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,5 +1,5 @@
 from pathlib import Path
-p=Path(r"F:\Users\User\airflow_migration_project\chocolate_server\server.cjs")
+p=Path(r"C:\Users\User\airflow_migration_project\chocolate_server\server.cjs")
 s=p.read_text(encoding='utf-8',errors='replace')
 # 1) add CGNAT 100.64/10 to isPrivateAddr
 old = '    if (parts[0] === 192 && parts[1] === 168) return true;\n    if (parts[0] === 169 && parts[1] === 254) return true;\n    return false;'
@@ -50,4 +50,4 @@ s=s.replace(old2,new2)
 p.write_text(s,encoding='utf-8')
 print('ok')
 
-# time: real 2026-12-16T04:04:05.619Z  |  warped 2026-12-16T04:04:29.192Z (+00:00:15.357)  |  5.0x  |  saved 15.357s  |  real 00:00:07.679  |  modelled 00:00:23.036  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.223Z  |  warped 2026-12-26T13:03:20.952Z (+00:00:00.550)  |  5.0x  |  saved 0.550s  |  real 00:00:00.275  |  modelled 00:00:00.825  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

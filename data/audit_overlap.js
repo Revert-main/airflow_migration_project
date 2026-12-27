@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const P = 'F:/Users/User/airflow_migration_project/pages';
+const P = 'C:/Users/User/airflow_migration_project/pages';
 const files = fs.readdirSync(P).filter(f => f.endsWith('.html')).sort();
 
 const issues = [];
@@ -46,4 +46,4 @@ issues.forEach(i => {
 const bad = issues.filter(i => i.dup.length);
 console.log(bad.length ? 'OVERLAP_ISSUES ' + bad.length : 'OVERLAP_CLEAN (no duplicate z-index collisions)');
 
-// time: real 2026-12-16T04:04:04.486Z  |  warped 2026-12-16T04:04:25.794Z (+00:00:13.092)  |  5.0x  |  saved 13.092s  |  real 00:00:06.546  |  modelled 00:00:19.638  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.139Z  |  warped 2026-12-26T13:03:20.699Z (+00:00:00.381)  |  5.0x  |  saved 0.381s  |  real 00:00:00.191  |  modelled 00:00:00.572  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

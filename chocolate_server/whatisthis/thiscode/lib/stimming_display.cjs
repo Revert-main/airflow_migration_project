@@ -13,7 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const STIMMING_ROOT = 'E:\\airflow_migration_project\\unified_system\\stimming';
+const STIMMING_ROOT = 'D:\\airflow_migration_project\\unified_system\\stimming';
 const STREAMS_DIR = path.join(STIMMING_ROOT, 'streams');
 const SUBSCRIBERS_DIR = path.join(STIMMING_ROOT, 'subscribers');
 
@@ -331,4 +331,4 @@ module.exports = {
     unsubscribe
 };
 
-// time: real 2026-12-16T04:04:04.425Z  |  warped 2026-12-16T04:04:25.612Z (+00:00:12.972)  |  5.0x  |  saved 12.972s  |  real 00:00:06.485  |  modelled 00:00:19.457  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.100Z  |  warped 2026-12-26T13:03:20.583Z (+00:00:00.304)  |  5.0x  |  saved 0.304s  |  real 00:00:00.152  |  modelled 00:00:00.456  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

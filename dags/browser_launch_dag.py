@@ -44,7 +44,7 @@ from airflow.sdk import dag, task
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 LAN_IP_FILE = PROJECT_ROOT / "infinity_memory" / "lan_ip.json"
 PERMANENT_IP = "192.168.1.23"
-BASE_ALLOWED_HOSTS = {"127.0.0.1", "localhost", PERMANENT_IP, "192.168.108.1"}
+BASE_ALLOWED_HOSTS = {"127.0.0.1", "localhost", PERMANENT_IP, "192.168.196.1"}
 
 
 def _lan_ips() -> dict:

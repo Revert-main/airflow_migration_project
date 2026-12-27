@@ -15,7 +15,7 @@
 #
 # ELEVATED. Exits 0 only if go.exe actually printed a version.
 $ErrorActionPreference = 'Continue'
-$root = 'F:\Users\User\airflow_migration_project'
+$root = 'C:\Users\User\airflow_migration_project'
 $log  = Join-Path $root 'logs\sac_off.log'
 $CIPDIR  = 'C:\Windows\System32\CodeIntegrity\CIPolicies\Active'
 $GUID    = '{0283AC0F-FFF1-49AE-ADA1-8A933130CAD6}'

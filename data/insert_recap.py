@@ -1,6 +1,6 @@
 """Insert the plugin_api scan result into the opencode section of the backlog.
 
-Target: F:/Users/User/airflow_migration_project/infinity_memory/INTERRUPT_RECAP.md
+Target: C:/Users/User/airflow_migration_project/infinity_memory/INTERRUPT_RECAP.md
 Section 1 ("work left") gets a new subsection F, placed right before the
 "## 2" divider. A copy of the original is written to the approved temp folder
 first, never next to the source (data-loss rule).
@@ -10,7 +10,7 @@ from pathlib import Path
 import shutil
 import time
 
-REC = Path(r"F:\Users\User\airflow_migration_project\infinity_memory\INTERRUPT_RECAP.md")
+REC = Path(r"C:\Users\User\airflow_migration_project\infinity_memory\INTERRUPT_RECAP.md")
 BACKUP_DIR = Path(r"C:\Users\This-Project\AppData\Local\Temp\opencode\recap_backups")
 
 SECTION = """### F. opencode / plugin_api - scan 2026-11-20 (measured)
@@ -82,4 +82,4 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 
-# time: real 2026-12-16T04:04:05.947Z  |  warped 2026-12-16T04:04:30.178Z (+00:00:16.015)  |  5.0x  |  saved 16.015s  |  real 00:00:08.007  |  modelled 00:00:24.022  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.254Z  |  warped 2026-12-26T13:03:21.046Z (+00:00:00.613)  |  5.0x  |  saved 0.613s  |  real 00:00:00.306  |  modelled 00:00:00.919  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

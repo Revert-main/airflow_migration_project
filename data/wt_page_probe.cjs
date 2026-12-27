@@ -3,7 +3,7 @@
 /* Reads the real /assistant page in a browser and reports what the rail panels
    actually contain, plus every console message. Run: node data/wt_page_probe.cjs [url] */
 
-const { chromium } = require('F:/Users/User/airflow_migration_project/node_modules/playwright');
+const { chromium } = require('C:/Users/User/airflow_migration_project/node_modules/playwright');
 const URL = process.argv[2] || 'http://127.0.0.1/assistant';
 
 (async () => {
@@ -48,4 +48,4 @@ const URL = process.argv[2] || 'http://127.0.0.1/assistant';
     await b.close();
 })().catch(e => { console.error('probe failed: ' + e.message); process.exit(2); });
 
-// time: real 2026-12-16T04:04:06.615Z  |  warped 2026-12-16T04:04:32.181Z (+00:00:17.350)  |  5.0x  |  saved 17.350s  |  real 00:00:08.675  |  modelled 00:00:26.025  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.543Z  |  warped 2026-12-26T13:03:21.913Z (+00:00:01.191)  |  5.0x  |  saved 1.191s  |  real 00:00:00.595  |  modelled 00:00:01.786  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

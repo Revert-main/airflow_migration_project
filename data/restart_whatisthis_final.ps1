@@ -11,4 +11,4 @@ for ($i = 0; $i -lt 8; $i++) {
 "listeners: " + (((@(Get-NetTCPConnection -LocalPort 8788 -State Listen -ErrorAction SilentlyContinue)) | ForEach-Object { $_.OwningProcess }) -join ',')
 "task state: " + (Get-ScheduledTask -TaskName 'whatisthis').State
 
-# time: real 2026-12-16T04:04:06.102Z  |  warped 2026-12-16T04:04:30.642Z (+00:00:16.324)  |  5.0x  |  saved 16.324s  |  real 00:00:08.162  |  modelled 00:00:24.486  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.360Z  |  warped 2026-12-26T13:03:21.363Z (+00:00:00.823)  |  5.0x  |  saved 0.823s  |  real 00:00:00.412  |  modelled 00:00:01.235  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

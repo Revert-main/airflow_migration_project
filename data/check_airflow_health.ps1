@@ -32,9 +32,9 @@ Get-CimInstance Win32_Process | Where-Object {
   )
 } | ForEach-Object { Write-Host ('PID=' + $_.ProcessId) }
 Write-Host '--- api server logs tail ---'
-$api = 'F:\Users\User\airflow_migration_project\logs\airflow_api_server.err.log'
+$api = 'C:\Users\User\airflow_migration_project\logs\airflow_api_server.err.log'
 if (Test-Path $api) { Get-Content $api -Tail 30 } else { Write-Host 'no err log' }
-$apiOut = 'F:\Users\User\airflow_migration_project\logs\airflow_api_server.log'
+$apiOut = 'C:\Users\User\airflow_migration_project\logs\airflow_api_server.log'
 if (Test-Path $apiOut) { Write-Host '--- out ---'; Get-Content $apiOut -Tail 20 }
 
-# time: real 2026-12-16T04:04:04.510Z  |  warped 2026-12-16T04:04:25.866Z (+00:00:13.140)  |  5.0x  |  saved 13.140s  |  real 00:00:06.570  |  modelled 00:00:19.710  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.156Z  |  warped 2026-12-26T13:03:20.750Z (+00:00:00.415)  |  5.0x  |  saved 0.415s  |  real 00:00:00.208  |  modelled 00:00:00.623  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

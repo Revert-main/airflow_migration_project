@@ -30,7 +30,7 @@ from airflow.sdk import dag, task
 # (measured 2026-12-10). Derive from this file, F: root as fallback.
 PROJECT = Path(__file__).resolve().parent.parent
 if not (PROJECT / "dags").is_dir():
-    PROJECT = Path("/mnt/f/Users/User/airflow_migration_project")
+    PROJECT = Path("/mnt/c/Users/User/airflow_migration_project")
 STATUS = PROJECT / "data" / "mint_status.json"
 SHARED = PROJECT / "data" / "agent_memory" / "shared.md"
 MAX_AGE_S = 900          # push ทุก 5 นาที -> เกิน 15 นาที = timer พัง

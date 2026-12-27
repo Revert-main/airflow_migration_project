@@ -126,4 +126,4 @@ const painted = (info) => !noColor(info.bgColor) || !noImage(info.bgImage) ||
     process.exit(1);
 });
 
-// time: real 2026-12-16T04:04:06.020Z  |  warped 2026-12-16T04:04:30.395Z (+00:00:16.159)  |  5.0x  |  saved 16.159s  |  real 00:00:08.080  |  modelled 00:00:24.239  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.304Z  |  warped 2026-12-26T13:03:21.194Z (+00:00:00.711)  |  5.0x  |  saved 0.711s  |  real 00:00:00.356  |  modelled 00:00:01.067  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

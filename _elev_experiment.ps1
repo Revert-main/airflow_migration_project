@@ -21,7 +21,7 @@
 # Ends in a working state either way: dhcp Enabled and the lease renewed, so the
 # box is never left without a default route.
 $ErrorActionPreference = 'Continue'
-$root = 'F:\Users\User\airflow_migration_project'
+$root = 'C:\Users\User\airflow_migration_project'
 $out  = Join-Path $root '_elev_experiment.txt'
 $IP   = '192.168.1.23'
 $PFX  = 24

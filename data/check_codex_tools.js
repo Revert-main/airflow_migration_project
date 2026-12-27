@@ -136,4 +136,4 @@ function ok(name, cond, detail) {
   console.log('CODEX_TOOLS_OK');
 })().catch(e => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-12-16T04:04:05.046Z  |  warped 2026-12-16T04:04:27.474Z (+00:00:14.213)  |  5.0x  |  saved 14.213s  |  real 00:00:07.106  |  modelled 00:00:21.319  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.161Z  |  warped 2026-12-26T13:03:20.767Z (+00:00:00.427)  |  5.0x  |  saved 0.427s  |  real 00:00:00.213  |  modelled 00:00:00.640  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

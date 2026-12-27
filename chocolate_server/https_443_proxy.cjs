@@ -1,6 +1,6 @@
 // https_443_proxy.cjs - HTTPS front for the portal on :443.
 // The portal itself (server.cjs) speaks plain HTTP on :80 and is reached
-// from every LAN address and from the VMware VMnet8 NAT (192.168.108.1).
+// from every LAN address and from the VMware VMnet8 NAT (192.168.196.1).
 // Browsers and tools that open https://<host-ip>/ got "actively refused"
 // because nothing listened on 443. This tiny proxy terminates TLS with the
 // self-signed cert in tls\\ and forwards everything to 127.0.0.1:80,

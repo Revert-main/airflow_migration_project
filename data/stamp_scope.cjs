@@ -33,11 +33,18 @@ const CODE = /\.(cjs|js|py|ps1|sql|html)$/i;
 /* data/ holds throwaway diagnostic scripts written while tracking a bug down. They are
    real files and the requirement is real, so they are included; the fix_* helpers in
    particular would otherwise accumulate silently. */
+/* Best effort by design: an unreadable directory (data/opencode-state/.../pty is
+   owned by BUILTIN\Administrators) is not ours to read or stamp, and throwing
+   EPERM there failed the whole gate before any real check ran (measured
+   2026-12-19). Skipped and counted, never silently. */
+let skippedUnreadable = 0;
 const walk = (p, out) => {
-    if (!fs.existsSync(p)) return;
-    const st = fs.statSync(p);
+    let st;
+    try { st = fs.statSync(p); } catch (_) { skippedUnreadable++; return; }
     if (st.isDirectory()) {
-        for (const e of fs.readdirSync(p)) {
+        let entries;
+        try { entries = fs.readdirSync(p); } catch (_) { skippedUnreadable++; return; }
+        for (const e of entries) {
             if (SKIP_DIR.has(e)) continue;
             walk(path.join(p, e), out);
         }
@@ -73,4 +80,4 @@ console.log('  stamp them all with:');
 console.log('    node data/cd_airflow.cjs -t 300 stamp_session.cjs');
 process.exit(unstamped.length ? 1 : 0);
 
-// time: real 2026-12-16T04:04:06.145Z  |  warped 2026-12-16T04:04:30.773Z (+00:00:16.411)  |  5.0x  |  saved 16.411s  |  real 00:00:08.206  |  modelled 00:00:24.617  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.390Z  |  warped 2026-12-26T13:03:21.454Z (+00:00:00.884)  |  5.0x  |  saved 0.884s  |  real 00:00:00.442  |  modelled 00:00:01.326  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

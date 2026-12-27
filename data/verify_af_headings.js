@@ -1,6 +1,6 @@
 const fs = require('fs');
 const http = require('http');
-const P = 'F:/Users/User/airflow_migration_project/pages/';
+const P = 'C:/Users/User/airflow_migration_project/pages/';
 const THAI = /[\u0E00-\u0E7F]/;
 let fail = 0;
 function ok(c, m) { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) fail++; }
@@ -64,4 +64,4 @@ function headings(h) {
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-12-16T04:04:06.466Z  |  warped 2026-12-16T04:04:31.733Z (+00:00:17.052)  |  5.0x  |  saved 17.052s  |  real 00:00:08.526  |  modelled 00:00:25.578  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.469Z  |  warped 2026-12-26T13:03:21.691Z (+00:00:01.043)  |  5.0x  |  saved 1.043s  |  real 00:00:00.521  |  modelled 00:00:01.564  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -32,7 +32,7 @@ import urllib.request
 # on a machine where the service really is a separate host the loopback probe
 # simply fails and the list carries on to it. `LOCALSYNC_URLS` still overrides
 # the whole list.
-DEFAULT_BASES = "http://127.0.0.1:8092,http://192.168.108.128:8092"
+DEFAULT_BASES = "http://127.0.0.1:8092,http://192.168.196.128:8092"
 PROBE_TIMEOUT = 4
 CALL_TIMEOUT = 45
 

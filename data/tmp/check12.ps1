@@ -10,7 +10,7 @@ try {
 } catch { "  FAIL: " + $_.Exception.Message.Substring(0, [Math]::Min(100, $_.Exception.Message.Length)) }
 
 "== B. ngrok_url.json =="
-$f = 'F:\Users\User\airflow_migration_project\infinity_memory\ngrok_url.json'
+$f = 'C:\Users\User\airflow_migration_project\infinity_memory\ngrok_url.json'
 if (Test-Path $f) { Get-Content $f -Raw | ForEach-Object { "  " + $_.TrimEnd() } }
 
 "== C. public URL reachable? =="
@@ -35,4 +35,4 @@ Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Objec
   catch { "  http://$ip/vmmint FAIL: " + $_.Exception.Message.Substring(0, [Math]::Min(80, $_.Exception.Message.Length)) }
 }
 
-# time: real 2026-12-16T04:04:06.338Z  |  warped 2026-12-16T04:04:31.350Z (+00:00:16.796)  |  5.0x  |  saved 16.796s  |  real 00:00:08.398  |  modelled 00:00:25.194  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.416Z  |  warped 2026-12-26T13:03:21.532Z (+00:00:00.937)  |  5.0x  |  saved 0.937s  |  real 00:00:00.468  |  modelled 00:00:01.405  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

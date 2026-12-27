@@ -42,13 +42,15 @@ const exists = (p) => { try { fs.accessSync(p); return true; } catch (e) { retur
 
 /* Whose opencode to run. The installed service runs as SYSTEM (scheduled task),
    whose profile has neither the binary nor the config: both live in a real user's
-   profile. The localhost gateway on 4096 runs from F:\Users\User, which owns the
-   matching opencode.json, so that profile is the default command-run profile.
-   WT_COMMAND_PROFILE overrides it without a code edit. C:\Users is still scanned
-   as a fallback for dev boxes. The npm package moved from opencode-ai to
-   @opencode/cli, so both layouts are accepted. Read-only checks, no registry.
+   profile. C:\Users\User is the live profile on this box (measured 2026-12-19:
+   F:\Users\User holds only airflow_migration_project, its stale copy, AppData
+   and .wslconfig -- no npm opencode install and no .config\opencode\opencode.json),
+   so it is the default command-run profile. WT_COMMAND_PROFILE overrides it
+   without a code edit. The rest of C:\Users is still scanned as a fallback for
+   dev boxes. The npm package moved from opencode-ai to @opencode/cli, so both
+   layouts are accepted. Read-only checks, no registry.
    Returns { home, bin } or null. */
-const PREFERRED_PROFILE = process.env.WT_COMMAND_PROFILE || 'F:\\Users\\User';
+const PREFERRED_PROFILE = process.env.WT_COMMAND_PROFILE || 'C:\\Users\\User';
 const BIN_UNDER_APPDATA = [
     ['npm', 'node_modules', '@opencode', 'cli', 'bin', 'opencode.exe'],
     ['npm', 'node_modules', 'opencode-ai', 'bin', 'opencode.exe']
@@ -189,8 +191,12 @@ const modelKnown = async (bin, id, refresh) => {
 };
 
 /* One run. Resolves, never rejects: a failed agent loop is an answer (the error),
-   not a dropped connection. */
-function runOpencode(bin, prompt, model, timeoutMs) {
+   not a dropped connection.
+   opts.debug (owner-authorized 2026-12-21, choice A): pass --log-level debug
+   --print-logs and return the stderr / non-JSON stdout so the page can show why
+   a run hung or failed. Off by default — the normal answer stays clean. */
+function runOpencode(bin, prompt, model, timeoutMs, opts) {
+    const debug = !!(opts && opts.debug);
     const t0 = Date.now();
     /* The caller's deadline, when it has one, and never more than this file's own.
      *
@@ -208,12 +214,16 @@ function runOpencode(bin, prompt, model, timeoutMs) {
            environment is touched, never this process's. */
         let env = terminalEnv();
         let child;
+        const argv = ['run', prompt, '-m', model, '--format', 'json'];
+        /* Global flags, measured present on `opencode run --help` (2026-12-21):
+           --log-level all|…|debug and --print-logs (logs → stderr). */
+        if (debug) argv.push('--log-level', 'debug', '--print-logs');
         try {
             child = spawn(bin,
                 /* v2.0.32 dropped --dir (measured: "Unrecognized flag: --dir" killed
                    every bot answer with no model error visible on the page). The
                    working directory is cwd, set below — same tree, no flag. */
-                ['run', prompt, '-m', model, '--format', 'json'],
+                argv,
                 /* stdin MUST be ignore, not a pipe: with a pipe held open and nothing
                    written, opencode waits for EOF forever and the run sits silent until
                    the timeout kills it — which is exactly the 240s of nothing this
@@ -247,6 +257,8 @@ function runOpencode(bin, prompt, model, timeoutMs) {
         }, limit);
         if (hardKill.unref) hardKill.unref();
         let out = '', errText = '', tooBig = false;
+        const errCap = debug ? 8000 : 2000;
+        const rawLines = debug ? [] : null;
         const take = (s) => {
             if (out.length + s.length > MAX_OUTPUT) { tooBig = true; return; }
             out += s;
@@ -257,11 +269,31 @@ function runOpencode(bin, prompt, model, timeoutMs) {
            split sequence over instead. */
         child.stdout.setEncoding('utf8');
         child.stderr.setEncoding('utf8');
-        child.stdout.on('data', d => take(String(d)));
-        child.stderr.on('data', d => { errText += String(d).slice(0, 2000); });
+        child.stdout.on('data', d => {
+            const s = String(d);
+            if (rawLines) {
+                /* Non-JSON lines are usually CLI chatter or a crash trace —
+                   exactly what a debug run is for. parseOutput skips them. */
+                for (const line of s.split(/\r?\n/)) {
+                    const t = line.trim();
+                    if (t && t[0] !== '{' && rawLines.length < 40) rawLines.push(t.slice(0, 300));
+                }
+            }
+            take(s);
+        });
+        child.stderr.on('data', d => {
+            if (errText.length < errCap) errText += String(d).slice(0, errCap - errText.length);
+        });
+        const debugMeta = () => debug ? {
+            argv: [path.basename(bin)].concat(argv),
+            logLevel: 'print-logs',
+            stderr: errText,
+            rawLines,
+            outBytes: out.length
+        } : undefined;
         child.on('error', (e) => {
             clearTimeout(hardKill);
-            done({ ok: false, error: 'เริ่ม opencode ไม่ได้: ' + e.message });
+            done({ ok: false, error: 'เริ่ม opencode ไม่ได้: ' + e.message, debug: debugMeta() });
         });
         child.on('close', (code, signal) => {
             clearTimeout(hardKill);
@@ -269,16 +301,22 @@ function runOpencode(bin, prompt, model, timeoutMs) {
                 return done({
                     ok: false,
                     error: 'รันเกิน ' + Math.round(limit / 1000) + ' วินาที หนูหยุดให้แล้ว',
-                    partial: parseOutput(out).text
+                    partial: parseOutput(out).text,
+                    debug: Object.assign({ exitCode: code, signal, killed: true }, debugMeta() || {})
                 });
             }
             const parsed = parseOutput(out);
             if (code !== 0 && !parsed.text) {
-                return done({ ok: false, error: (errText || ('opencode จบด้วยรหัส ' + code)).slice(0, 300) });
+                return done({
+                    ok: false,
+                    error: (errText || ('opencode จบด้วยรหัส ' + code)).slice(0, 300),
+                    debug: Object.assign({ exitCode: code, signal }, debugMeta() || {})
+                });
             }
             done({
                 ok: true, output: parsed.text, sessionId: parsed.sessionId,
-                usage: parsed.usage, truncated: tooBig || undefined
+                usage: parsed.usage, truncated: tooBig || undefined,
+                debug: debugMeta()
             });
         });
     });
@@ -394,7 +432,16 @@ function registerTerminal({ app, fileAuth, pageGet, pagePost }) {
          * for an alias, which is why the whole resolution happens here rather than after
          * the check that would refuse it. */
         const set = registry.readModelSet(model);
-        const wanted = set ? set.default : registry.resolveModelName(model);
+        let wanted = set ? set.default : registry.resolveModelName(model);
+        /* Nothing named: use the project's default instead of refusing. The page's
+         * picker offers `default` from /opencode/models, so an empty field is the
+         * normal case, and a 400 "must be provider/model" for it taught nothing
+         * (measured 2026-12-19: POST {"prompt":...} with no model answered 400). */
+        if (!wanted) {
+            for (const s of Object.values(registry.readModelSets())) {
+                if (s.default) { wanted = s.default; break; }
+            }
+        }
         if (!validModelShape(wanted)) {
             return res.status(400).json({ ok: false, error: 'ชื่อโมเดลต้องเป็นแบบ provider/model ค่ะ' });
         }
@@ -405,7 +452,14 @@ function registerTerminal({ app, fileAuth, pageGet, pagePost }) {
         if (!await modelKnown(bin, wanted, false) && !await modelKnown(bin, wanted, true)) {
             return res.status(400).json({ ok: false, error: 'โมเดลนี้ไม่มีใน `opencode models` ค่ะ ดูรายชื่อจากปุ่มด้านบนได้' });
         }
-        const r = await runOpencode(bin, prompt, wanted);
+        /* Pass the caller's deadline through when the page sends one: the /assistant
+           workbench budget is shorter than TERM_TIMEOUT_MS, and a child that outlives
+           its request keeps holding the account's queue. runOpencode clamps it (5s
+           floor, TERM_TIMEOUT_MS cap), so a silly value cannot shorten a real run.
+           debug:true (choice A, owner-authorized 2026-12-21) → CLI --log-level
+           debug --print-logs + a `debug` object on the response (stderr, raw
+           non-JSON lines, argv, exit code). */
+        const r = await runOpencode(bin, prompt, wanted, b.timeoutMs, { debug: b.debug === true });
         if (!r.ok && !r.partial) return res.status(r.error.indexOf('เกิน ') !== -1 ? 504 : 500).json(r);
         res.json(r);
     };
@@ -420,4 +474,4 @@ module.exports = {
     WORKDIR, TERM_TIMEOUT_MS, MAX_PROMPT
 };
 
-// time: real 2026-12-16T04:04:04.413Z  |  warped 2026-12-16T04:04:25.576Z (+00:00:12.947)  |  5.0x  |  saved 12.947s  |  real 00:00:06.473  |  modelled 00:00:19.420  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.090Z  |  warped 2026-12-26T13:03:20.552Z (+00:00:00.283)  |  5.0x  |  saved 0.283s  |  real 00:00:00.142  |  modelled 00:00:00.425  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

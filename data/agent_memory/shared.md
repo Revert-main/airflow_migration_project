@@ -20964,3 +20964,3731 @@ Notes: vmrun creds mint/Mint1234, each op ~22s; elevated PS needs UAC Yes, parse
 [2026-12-18 21:21:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
 [2026-12-18 21:21:41] [WARN] mint_unit_guard: mint available memory 301MB (<700MB)
 [2026-12-18 21:22:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.67 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T16:13:59.390Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-18T16:13:59.390Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-18T16:28:51.466Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-18T16:28:51.466Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-18T16:42:13.221Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-18T16:42:13.221Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-18T16:57:05.414Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-18T16:57:05.414Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-18T17:11:25.513Z] [WARN] [notify-dispatcher] memory_high:90.9%
+[2026-12-18T17:11:25.513Z] [WARN] [notify-dispatcher] memory_high:90.9%
+[2026-12-18T17:26:19.541Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-18T17:26:19.541Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-19 00:27:51] [WARN] mint_unit_guard: status is stale (age=11373.500125s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 00:27:52] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 00:27:59] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-19 00:28:06] [WARN] win_task_guard: 35 scheduled task(s) failing: amd-llm(1), GPU Tweak III(2147942402), OllamaStart(2147942402), opencode-serve-watch(2147946720), SaraInfinity-Ngrok(103), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(267014), SARA_TUNNEL_LOGON(1)
+[2026-12-19 00:29:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G-T ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 00:30:09] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 00:30:09] [WARN] mint_unit_guard: status is stale (age=11511.661924s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 00:30:14] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-19 00:30:15] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-19 00:30:18] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-19 00:30:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G-T ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 00:36:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G-T ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T17:42:12.597Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T17:42:12.597Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T17:42:12.750Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-18T17:42:12.750Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-19 00:42:33] [WARN] mint_unit_guard: status is stale (age=12255.785452s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 00:46:13] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 00:46:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G-T ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 00:50:47] [WARN] mint_unit_guard: status is stale (age=12749.653247s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 00:51:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G-T ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T17:56:56.677Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-18T17:56:56.677Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-19 00:57:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G-T ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 01:00:35] [WARN] mint_unit_guard: status is stale (age=13337.926817s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 01:00:36] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-19 01:00:43] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 01:00:47] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-19 01:00:47] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-19 01:01:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G-T ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 01:08:07] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G-T ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T18:08:24.789Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-18T18:08:24.789Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-19 01:11:41] [WARN] mint_unit_guard: status is stale (age=14003.472692s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 01:12:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G-T ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 01:18:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G-T ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 01:22:57] [WARN] mint_unit_guard: status is stale (age=14679.047565s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-18T18:23:17.434Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-18T18:23:17.434Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-19 01:24:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.16.146.1 gateways=[{'next_hop': '172.16.146.249', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T18:38:18.034Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-18T18:38:18.034Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-19 01:38:24] [WARN] mint_unit_guard: status is stale (age=15606.817935s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 01:39:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 01:40:06] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 01:40:15] [WARN] mint_unit_guard: status is stale (age=15717.431044s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 01:40:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-19 01:52:46] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-19 01:52:48] [WARN] mint_unit_guard: status is stale (age=16470.790598s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 01:54:00] [WARN] windows: portal :80 dead
+[2026-12-18T18:54:44.075Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T18:54:44.075Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T18:54:44.127Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-18T18:54:44.127Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-19 01:56:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 01:56:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-19 02:01:50] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-19 02:02:15] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-19 02:04:07] [WARN] mint_unit_guard: status is stale (age=17149.041073s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 02:09:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T19:09:40.708Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-18T19:09:40.708Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-19 02:10:56] [WARN] mint_unit_guard: status is stale (age=17558.29271s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-18T19:11:34.838Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-18T19:11:34.838Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-19 02:12:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 02:22:10] [WARN] mint_unit_guard: status is stale (age=18232.824229s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-18T19:26:29.318Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T19:26:29.318Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T19:26:29.366Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-18T19:26:29.366Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-19 02:30:56] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-19 02:30:58] [WARN] mint_unit_guard: status is stale (age=18760.623781s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 02:31:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 02:32:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T19:41:29.139Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-18T19:41:29.139Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-19 02:41:43] [WARN] mint_unit_guard: status is stale (age=19405.262961s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 02:43:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 02:47:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T19:51:47.299Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T19:51:47.299Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T19:51:47.320Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-18T19:51:47.320Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-19 02:51:50] [WARN] mint_unit_guard: status is stale (age=20012.491954s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 02:52:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 03:00:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 03:02:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-19 03:02:15] [WARN] mint_unit_guard: status is stale (age=20637.241401s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-18T20:06:38.599Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-18T20:06:38.599Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-19 03:07:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 03:07:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-19 03:10:54] [WARN] mint_unit_guard: status is stale (age=21156.61891s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 03:11:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 03:16:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T20:21:35.319Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-18T20:21:35.319Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-19 03:22:51] [WARN] mint_unit_guard: status is stale (age=21873.586612s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 03:23:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 03:29:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 03:33:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-19 03:33:15] [WARN] mint_unit_guard: status is stale (age=22497.303248s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 03:36:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 03:36:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-18T20:36:36.555Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-18T20:36:36.555Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-19 03:41:23] [WARN] mint_unit_guard: status is stale (age=22985.837671s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 03:43:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 03:49:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.39 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T20:53:07.365Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T20:53:07.365Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T20:53:07.498Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-18T20:53:07.498Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-19 03:55:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.69 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 03:55:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.69 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-19 04:02:53] [WARN] mint_unit_guard: status is stale (age=24275.576178s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 04:02:54] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-19 04:04:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.69 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T21:04:32.913Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T21:04:32.913Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T21:04:32.983Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-18T21:04:32.983Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-19 04:07:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.69 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T21:10:41.673Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T21:10:41.673Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T21:10:41.700Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-18T21:10:41.700Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-19 04:13:34] [WARN] mint_unit_guard: status is stale (age=24916.841896s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 04:13:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.69 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 04:17:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.69 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 04:20:57] [WARN] mint_unit_guard: status is stale (age=25359.451345s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 04:21:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.69 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T21:25:35.159Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-18T21:25:35.159Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-19 04:30:23] [WARN] mint_unit_guard: status is stale (age=25925.370749s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 04:30:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.16.146.167 gateways=[{'next_hop': '172.16.146.249', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 04:31:12] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-19 04:31:12] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-19 04:31:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.16.146.167 gateways=[{'next_hop': '172.16.146.249', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 04:38:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.16.146.167 gateways=[{'next_hop': '172.16.146.249', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T21:40:35.879Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-18T21:40:35.879Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-19 04:42:25] [WARN] mint_unit_guard: status is stale (age=26647.374157s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 04:43:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.16.146.167 gateways=[{'next_hop': '172.16.146.249', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 04:51:28] [WARN] mint_unit_guard: status is stale (age=27190.156039s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 04:52:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.16.146.167 gateways=[{'next_hop': '172.16.146.249', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T21:55:37.149Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-18T21:55:37.149Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-19 05:02:24] [WARN] mint_unit_guard: status is stale (age=27846.140743s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 05:07:23] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 'timed out'}
+[2026-12-19 05:07:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.16.146.167 gateways=[{'next_hop': '172.16.146.249', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 05:08:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.16.146.167 gateways=[{'next_hop': '172.16.146.249', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-18T22:10:36.224Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-18T22:10:36.224Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-19 05:17:45] [WARN] mint_unit_guard: status is stale (age=28767.131601s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 05:21:54] [WARN] mint_unit_guard: status is stale (age=29016.21576s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-18T22:23:07.791Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-18T22:38:03.575Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T22:38:03.828Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-19 05:41:48] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19 05:43:01] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-19 05:43:04] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-19 05:43:04] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 05:43:04] [WARN] mint_unit_guard: mint available memory 566MB (<700MB)
+[2026-12-19 05:43:05] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-19 05:43:05] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 05:43:05] [WARN] mint_unit_guard: mint available memory 566MB (<700MB)
+[2026-12-19 05:43:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.16.146.162 gateways=[{'next_hop': '172.16.146.249', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=None
+[2026-12-19 05:51:25] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-19 05:51:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 05:51:25] [WARN] mint_unit_guard: mint available memory 657MB (<700MB)
+[2026-12-19 05:51:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.16.146.162 gateways=[{'next_hop': '172.16.146.249', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-18T22:52:22.907Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-18T22:52:23.060Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-18T23:07:15.728Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-18T23:22:16.985Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-19 06:36:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.67 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=None
+[2026-12-19 06:36:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.67 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-18T23:37:11.092Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-18T23:51:58.764Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-18T23:51:58.893Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-18T23:51:58.964Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-19 06:57:57] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19T00:04:33.173Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-19T00:04:33.253Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-19T00:04:33.284Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-19T00:04:33.315Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-19T00:19:48.026Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T00:19:48.131Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-19T00:34:45.009Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-19T00:49:46.746Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-19 07:52:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-19 07:58:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.29.229.1 gateways=[{'next_hop': '10.29.229.100', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=None
+[2026-12-19T01:00:19.740Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-19T01:15:17.072Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T01:15:17.189Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-19 08:22:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-19 08:22:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 08:23:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}, {'next_hop': '10.29.229.100', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-19 08:29:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-19 08:29:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19T01:30:24.923Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-19 08:34:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}, {'next_hop': '10.29.229.100', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-19 08:36:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-19 08:41:13] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-19 08:41:13] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 08:41:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-19T01:45:13.240Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-19 08:46:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-19 08:52:39] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-19 08:52:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 08:52:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-19 08:56:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-19T02:00:14.633Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-19 09:03:09] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-19 09:03:11] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19 09:04:30] [WARN] mint_unit_guard: failed units on mint: whatisthis-verify.service
+[2026-12-19 09:04:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 09:04:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 09:05:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 09:10:34] [WARN] mint_unit_guard: failed units on mint: whatisthis-verify.service
+[2026-12-19 09:10:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 09:10:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T02:15:14.105Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-19 09:23:14] [WARN] mint_unit_guard: failed units on mint: whatisthis-verify.service
+[2026-12-19 09:23:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 09:23:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 09:25:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 09:30:11] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19T02:30:13.248Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-19 09:30:32] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-19 09:30:32] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 09:30:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 09:36:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 09:40:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-19 09:40:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 09:40:37] [WARN] mint_unit_guard: mint available memory 579MB (<700MB)
+[2026-12-19 09:40:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T02:45:17.124Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-19 09:51:23] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-19 09:51:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 09:51:23] [WARN] mint_unit_guard: mint available memory 552MB (<700MB)
+[2026-12-19 09:51:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 09:56:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T03:00:14.058Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-19 10:02:38] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-19 10:03:52] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, router-mac-watch.service
+[2026-12-19 10:03:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 10:03:52] [WARN] mint_unit_guard: mint available memory 539MB (<700MB)
+[2026-12-19 10:04:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 10:05:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 10:10:35] [WARN] mint_unit_guard: failed units on mint: whatisthis-verify.service
+[2026-12-19 10:10:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 10:10:35] [WARN] mint_unit_guard: mint available memory 679MB (<700MB)
+[2026-12-19 10:11:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T03:15:18.254Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T03:15:18.442Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-19 10:16:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 10:21:03] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, router-mac-watch.service
+[2026-12-19 10:21:03] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 10:21:03] [WARN] mint_unit_guard: mint available memory 604MB (<700MB)
+[2026-12-19 10:21:06] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 10:25:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-19T03:30:16.515Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-19 10:31:44] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19 10:32:10] [WARN] mint_unit_guard: failed units on mint: whatisthis-verify.service
+[2026-12-19 10:32:10] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 10:32:10] [WARN] mint_unit_guard: mint available memory 695MB (<700MB)
+[2026-12-19 10:32:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp= lease=None gateways=[] ssid= ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 10:37:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-19 10:41:43] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-19 10:41:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 10:41:43] [WARN] mint_unit_guard: mint available memory 616MB (<700MB)
+[2026-12-19 10:44:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T03:45:13.416Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-19 10:52:50] [WARN] mint_unit_guard: failed units on mint: whatisthis-verify.service
+[2026-12-19 10:52:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 10:52:50] [WARN] mint_unit_guard: mint available memory 574MB (<700MB)
+[2026-12-19 10:53:02] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T04:00:15.356Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-19 11:01:54] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-19 11:03:52] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-19 11:03:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 11:04:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 11:06:41] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-19T04:15:19.497Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-19 11:15:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 11:20:39] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-19 11:20:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 11:20:39] [WARN] mint_unit_guard: mint available memory 592MB (<700MB)
+[2026-12-19 11:26:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T04:30:23.121Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T04:30:23.513Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-19T04:45:25.912Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-19 11:48:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T05:00:28.289Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T05:00:28.414Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-19 12:13:00] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-19T05:15:24.695Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-19 12:22:34] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-19 12:22:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 12:22:34] [WARN] mint_unit_guard: mint available memory 546MB (<700MB)
+[2026-12-19T05:30:31.003Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T05:30:31.276Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-19 12:34:11] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-19 12:40:39] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-19 12:40:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19T05:45:27.863Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-19 12:45:39] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-19 12:49:00] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-19 12:49:27] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-19T06:00:31.022Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T06:00:31.295Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-19 13:07:16] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-19 13:07:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 13:13:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-19 13:13:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 13:13:16] [WARN] mint_unit_guard: mint available memory 496MB (<700MB)
+[2026-12-19 13:14:01] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-19T06:15:41.659Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-19T06:30:42.370Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T06:30:42.650Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-19 13:33:31] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, whatisthis-tunnel-keeper.service
+[2026-12-19 13:33:31] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 13:33:31] [WARN] mint_unit_guard: mint available memory 544MB (<700MB)
+[2026-12-19 13:34:08] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-19 13:37:16] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (19148 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-19T06:45:37.082Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-19T06:45:37.172Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-19T06:45:37.244Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-19T06:45:37.309Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-19 13:50:39] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-19 13:50:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 13:50:39] [WARN] mint_unit_guard: mint available memory 400MB (<700MB)
+[2026-12-19 13:50:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-19 13:57:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.56 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T07:01:03.335Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T07:01:03.551Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-19 14:01:33] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-19 14:02:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-19 14:02:35] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-19 14:02:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-19 14:02:35] [WARN] mint_unit_guard: mint available memory 345MB (<700MB)
+[2026-12-19 14:06:21] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-19 15:01:14] [WARN] mint_unit_guard: status is stale (age=3196.104596s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 15:01:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-19 15:01:25] [WARN] windows: portal :80 dead
+[2026-12-19 15:01:30] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-19 15:01:31] [WARN] mint_unit_guard: status is stale (age=3212.372998s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19T08:01:34.676Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-19T08:01:34.676Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-19 15:03:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 15:03:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-19 15:05:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T08:05:58.600Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-19T08:05:58.600Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-19 15:10:58] [WARN] mint_unit_guard: status is stale (age=3779.873392s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 15:11:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 15:15:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 15:20:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T08:20:50.610Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-19T08:20:50.610Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-19 15:26:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 15:31:32] [WARN] mint_unit_guard: status is stale (age=5013.710728s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 15:31:36] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19 15:31:52] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 15:32:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T08:35:53.076Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-19T08:35:53.076Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-19 15:36:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 15:40:50] [WARN] mint_unit_guard: status is stale (age=5571.63787s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19T08:41:58.111Z] [WARN] [notify-dispatcher] memory_high:90.0%
+[2026-12-19T08:41:58.111Z] [WARN] [notify-dispatcher] memory_high:90.0%
+[2026-12-19 15:41:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 15:46:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 15:50:43] [WARN] mint_unit_guard: status is stale (age=6165.187618s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 15:51:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 15:56:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T08:56:49.995Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-19T08:56:49.995Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-19 16:00:26] [WARN] mint_unit_guard: status is stale (age=6747.538723s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 16:00:26] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19 16:01:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 16:05:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 16:11:10] [WARN] mint_unit_guard: status is stale (age=7392.258962s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 16:11:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T09:11:53.860Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-19T09:11:53.860Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-19 16:15:59] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 16:21:16] [WARN] mint_unit_guard: status is stale (age=7997.604373s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 16:21:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 16:27:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T09:29:24.969Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T09:29:24.969Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T09:29:24.991Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-19T09:29:24.991Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-19 16:32:26] [WARN] mint_unit_guard: status is stale (age=8667.612997s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 16:32:26] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-19 16:33:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 16:36:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 16:41:37] [WARN] mint_unit_guard: status is stale (age=9218.870434s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 16:41:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T09:44:16.251Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-19T09:44:16.251Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-19 16:45:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 16:52:12] [WARN] mint_unit_guard: status is stale (age=9854.195141s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 16:52:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 16:56:06] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T09:59:12.436Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-19T09:59:12.436Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-19 17:01:55] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 17:02:54] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19 17:03:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 17:06:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 17:11:22] [WARN] mint_unit_guard: status is stale (age=11003.746151s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19T10:14:13.634Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-19T10:14:13.634Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-19 17:18:44] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 17:18:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 17:22:11] [WARN] mint_unit_guard: status is stale (age=11652.883241s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 17:22:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 17:27:04] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T10:29:17.369Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T10:29:17.369Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T10:29:17.442Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-19T10:29:17.442Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-19 17:30:32] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-19 17:31:38] [WARN] mint_unit_guard: status is stale (age=12219.653101s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 17:31:40] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19 17:31:58] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 17:41:29] [WARN] mint_unit_guard: status is stale (age=12810.323911s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 17:41:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T10:44:12.650Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-19T10:44:12.650Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-19 17:47:35] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 17:47:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 17:50:24] [WARN] mint_unit_guard: status is stale (age=13346.21358s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 17:50:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 17:56:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T10:59:12.443Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-19T10:59:12.443Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-19 18:01:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19 18:01:26] [WARN] mint_unit_guard: status is stale (age=14007.640489s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 18:01:30] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-19 18:01:59] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 18:04:06] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 18:10:35] [WARN] mint_unit_guard: status is stale (age=14557.167114s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 18:11:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T11:14:12.442Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-19T11:14:12.442Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-19 18:16:46] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 18:16:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 18:21:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 18:23:08] [WARN] win_task_guard: 35 scheduled task(s) failing: amd-llm(1), GPU Tweak III(2147942402), OllamaStart(2147942402), SaraInfinity-Ngrok(103), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(267014), SARA_TUNNEL_LOGON(1), StartCN(1)
+[2026-12-19 18:26:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T11:29:12.914Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-19T11:29:12.914Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-19 18:34:58] [WARN] mint_unit_guard: status is stale (age=16019.312353s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 18:34:58] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19 18:36:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 18:37:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 18:42:19] [WARN] mint_unit_guard: status is stale (age=16461.228521s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 18:43:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T11:44:14.563Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-19T11:44:14.563Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-19 18:46:58] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 18:50:29] [WARN] mint_unit_guard: status is stale (age=16950.304807s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 18:51:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 18:57:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T11:59:13.866Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-19T11:59:13.866Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-19 19:00:57] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19 19:00:59] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-19 19:01:15] [WARN] mint_unit_guard: status is stale (age=17596.81672s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 19:03:19] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 19:04:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 19:07:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 19:10:22] [WARN] mint_unit_guard: status is stale (age=18144.046615s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 19:11:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T12:14:13.695Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-19T12:14:13.695Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-19 19:16:15] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 19:22:32] [WARN] mint_unit_guard: status is stale (age=18873.532425s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 19:23:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 19:27:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T12:29:13.792Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-19T12:29:13.792Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-19 19:33:10] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-19 19:33:37] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19 19:34:21] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 19:38:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 19:42:54] [WARN] mint_unit_guard: status is stale (age=20096.264407s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 19:43:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T12:44:14.164Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-19T12:44:14.164Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-19 19:46:31] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 19:48:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 19:52:27] [WARN] mint_unit_guard: status is stale (age=20668.690538s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 19:53:04] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 19:58:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T12:59:14.664Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-19T12:59:14.664Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-19 20:06:07] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19T13:08:42.165Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-19T13:08:42.165Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-19 20:10:09] [WARN] mint_unit_guard: status is stale (age=21730.820904s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 20:13:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 20:13:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-19 20:16:18] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 20:17:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T13:19:53.192Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-19T13:19:53.192Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-19 20:22:16] [WARN] mint_unit_guard: status is stale (age=22458.214056s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 20:24:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 20:31:47] [WARN] mint_unit_guard: status is stale (age=23028.656569s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 20:31:51] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-19 20:31:59] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-19 20:32:19] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19 20:33:43] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 20:34:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T13:34:49.831Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T13:34:49.831Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T13:34:49.883Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-19T13:34:49.883Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-19 20:35:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 20:41:55] [WARN] mint_unit_guard: status is stale (age=23636.395861s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 20:45:38] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 20:46:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T13:49:45.512Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-19T13:49:45.512Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-19 20:50:46] [WARN] mint_unit_guard: status is stale (age=24167.28541s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 20:51:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 20:58:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 21:00:14] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-19 21:00:19] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-19 21:00:23] [WARN] mint_unit_guard: status is stale (age=24745.155726s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 21:01:32] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 21:02:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T14:04:48.682Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-19T14:04:48.682Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-19 21:08:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 21:11:37] [WARN] mint_unit_guard: status is stale (age=25418.669991s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 21:12:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 21:16:38] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19T14:19:46.069Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-19T14:19:46.069Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-19 21:20:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 21:21:31] [WARN] mint_unit_guard: status is stale (age=26012.658714s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 21:23:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 21:27:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T14:35:29.472Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T14:35:29.472Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T14:35:29.618Z] [INFO] [notify-dispatcher] service_timeout:portal-80
+[2026-12-19T14:35:29.618Z] [INFO] [notify-dispatcher] service_timeout:portal-80
+[2026-12-19T14:35:29.628Z] [INFO] [notify-dispatcher] service_timeout:airflow-8091
+[2026-12-19T14:35:29.628Z] [INFO] [notify-dispatcher] service_timeout:airflow-8091
+[2026-12-19T14:35:29.633Z] [INFO] [notify-dispatcher] service_timeout:proxy-8082
+[2026-12-19T14:35:29.633Z] [INFO] [notify-dispatcher] service_timeout:proxy-8082
+[2026-12-19T14:35:29.635Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-19T14:35:29.635Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-19 21:40:18] [WARN] mint_unit_guard: status is stale (age=27140.04489s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 21:44:56] [WARN] mint_unit_guard: status is stale (age=27418.258096s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 21:44:58] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-19 21:44:58] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19 21:45:41] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 21:46:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 21:47:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T14:50:37.048Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-19T14:50:37.048Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-19 22:00:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 22:01:32] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-19 22:01:40] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-19 22:02:16] [WARN] mint_unit_guard: status is stale (age=28457.716518s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 22:05:10] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 22:06:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 22:06:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-19T15:09:19.291Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T15:09:19.291Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T15:09:19.324Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-19T15:09:19.324Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-19 22:12:02] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 22:15:24] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 22:22:08] [WARN] mint_unit_guard: status is stale (age=29650.232346s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19T15:23:37.330Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-19T15:23:37.330Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-19 22:27:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 22:33:30] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-19 22:33:31] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19 22:33:36] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-19 22:34:25] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 22:37:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T15:38:36.013Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-19T15:38:36.013Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-19 22:42:06] [WARN] mint_unit_guard: status is stale (age=30847.787478s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 22:44:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 22:46:03] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 22:52:18] [WARN] mint_unit_guard: status is stale (age=31460.164874s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19T15:53:36.699Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-19T15:53:36.699Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-19 22:53:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 22:55:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 23:00:16] [WARN] mint_unit_guard: status is stale (age=31937.406987s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 23:00:19] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-19 23:00:29] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-19 23:00:33] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 23:06:18] [WARN] permanent_ip_guard: verify probe failed: 'powershell probe timed out after 120s' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-19 23:09:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T16:10:34.784Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T16:10:34.784Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T16:10:35.787Z] [WARN] [notify-dispatcher] memory_high:99.8%
+[2026-12-19T16:10:35.787Z] [WARN] [notify-dispatcher] memory_high:99.8%
+[2026-12-19 23:10:55] [WARN] mint_unit_guard: status is stale (age=32576.432419s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 23:13:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 23:17:11] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 23:21:09] [WARN] mint_unit_guard: status is stale (age=33190.996761s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 23:21:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 23:24:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 23:30:32] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-19 23:30:43] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-19 23:30:45] [WARN] mint_unit_guard: status is stale (age=33766.712115s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 23:32:22] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 23:33:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=actuator-timeout
+[2026-12-19 23:38:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 23:42:27] [WARN] mint_unit_guard: status is stale (age=34468.907932s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19 23:45:59] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-19 23:47:32] [WARN] permanent_ip_guard: verify probe failed: 'powershell probe timed out after 120s' ensure={'ok': False, 'error': 'actuator timed out after 180s', 'action': 'actuator-timeout'}
+[2026-12-19 23:50:15] [WARN] mint_unit_guard: status is stale (age=34936.790274s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19T16:50:41.381Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-19T16:50:41.381Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-19 23:51:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19 23:53:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T16:59:08.453Z] [WARN] [notify-dispatcher] memory_high:99.9%
+[2026-12-19T16:59:08.453Z] [WARN] [notify-dispatcher] memory_high:99.9%
+[2026-12-20 00:01:20] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-20 00:01:47] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 00:04:11] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 00:05:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 00:09:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 00:10:55] [WARN] mint_unit_guard: status is stale (age=36176.92148s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 00:11:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T17:13:53.763Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-19T17:13:53.763Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-20 00:18:22] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 00:20:33] [WARN] mint_unit_guard: status is stale (age=36754.74087s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 00:22:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 00:23:56] [WARN] win_task_guard: 41 scheduled task(s) failing: amd-llm(1), GPU Tweak III(2147942402), llama9931-guard(2147946720), OllamaStart(2147942402), opencode-serve-watch(2147946720), SaraInfinity-Ngrok(4294967295), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(267014)
+[2026-12-20 00:26:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T17:28:53.299Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-19T17:28:53.299Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-20 00:31:58] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 00:32:16] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 00:32:30] [WARN] mint_unit_guard: status is stale (age=37471.9991s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 00:32:39] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-20 00:33:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 00:41:03] [WARN] mint_unit_guard: status is stale (age=37984.609882s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19T17:43:54.331Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-19T17:43:54.331Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-20 00:47:08] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 00:50:55] [WARN] mint_unit_guard: status is stale (age=38577.067465s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 00:51:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T17:58:52.772Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-19T17:58:52.772Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-20 00:59:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 01:00:57] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 01:01:00] [WARN] mint_unit_guard: status is stale (age=39181.817076s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 01:01:00] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 01:01:05] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-20 01:02:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 01:05:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 01:10:20] [WARN] mint_unit_guard: status is stale (age=39741.584131s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 01:10:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T18:13:53.339Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-19T18:13:53.339Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-20 01:16:03] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 01:25:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T18:28:53.119Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-19T18:28:53.119Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-20 01:30:36] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 01:30:39] [WARN] mint_unit_guard: status is stale (age=40961.086813s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 01:30:45] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-20 01:30:53] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 01:31:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 01:36:06] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 01:40:12] [WARN] mint_unit_guard: status is stale (age=41534.21883s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 01:41:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T18:43:55.256Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-19T18:43:55.256Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-20 01:45:12] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 01:46:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 01:50:31] [WARN] mint_unit_guard: status is stale (age=42152.51895s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 01:52:02] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 01:57:07] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T18:58:53.132Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-19T18:58:53.132Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-20 02:01:59] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 02:02:58] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-20 02:03:44] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-20 02:03:54] [WARN] mint_unit_guard: status is stale (age=42955.902046s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 02:04:32] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 02:04:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 02:06:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 02:10:54] [WARN] mint_unit_guard: status is stale (age=43376.231504s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 02:11:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T19:13:53.196Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-19T19:13:53.196Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-20 02:15:42] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 02:16:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 02:20:23] [WARN] mint_unit_guard: status is stale (age=43944.911778s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 02:21:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 02:27:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T19:28:53.898Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-19T19:28:53.898Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-20 02:30:39] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}ils
+[2026-12-20 02:30:53] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 02:31:11] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 02:31:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 02:42:57] [WARN] mint_unit_guard: status is stale (age=45298.337237s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 02:43:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T19:43:57.848Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T19:43:57.848Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T19:43:57.894Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-19T19:43:57.894Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-20 02:46:48] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 02:47:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 02:51:30] [WARN] mint_unit_guard: status is stale (age=45811.781507s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 02:56:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T19:58:53.053Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-19T19:58:53.053Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-20 03:01:16] [WARN] mint_unit_guard: status is stale (age=46397.38355s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 03:01:17] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-20 03:01:20] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-20 03:02:12] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 03:04:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 03:06:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 03:10:44] [WARN] mint_unit_guard: status is stale (age=46965.520606s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 03:11:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 03:16:49] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 03:17:02] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 03:20:57] [WARN] mint_unit_guard: status is stale (age=47578.707803s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 03:22:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 03:27:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T20:28:53.671Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-19T20:28:53.671Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-20 03:31:29] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 03:31:30] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-20 03:31:32] [WARN] mint_unit_guard: status is stale (age=48213.888325s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 03:31:40] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 03:32:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 03:36:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 03:41:40] [WARN] mint_unit_guard: status is stale (age=48821.58964s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 03:42:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T20:43:52.774Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-19T20:43:52.774Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-20 03:46:21] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 03:46:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 03:51:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 03:57:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T20:58:54.191Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-19T20:58:54.191Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-20 04:02:30] [WARN] mint_unit_guard: status is stale (age=50071.301594s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 04:02:34] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 04:04:32] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 'timed out'}
+[2026-12-20 04:04:36] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 04:05:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 04:11:49] [WARN] mint_unit_guard: status is stale (age=50630.927544s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 04:12:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T21:13:55.285Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-19T21:13:55.285Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-20 04:22:11] [WARN] mint_unit_guard: status is stale (age=51252.66837s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 04:22:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 04:26:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T21:28:58.510Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T21:28:58.510Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-19T21:28:58.893Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-19T21:28:58.893Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-20 04:32:40] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 04:32:52] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 04:33:05] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-20 04:33:08] [WARN] mint_unit_guard: status is stale (age=51909.651905s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 04:41:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T21:44:05.953Z] [WARN] [notify-dispatcher] memory_high:99.9%
+[2026-12-19T21:44:05.953Z] [WARN] [notify-dispatcher] memory_high:99.9%
+[2026-12-20 04:45:11] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 04:46:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 04:50:40] [WARN] mint_unit_guard: status is stale (age=52961.707799s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 04:51:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 04:56:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T21:58:56.567Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-19T21:58:56.567Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-20 05:00:53] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 05:01:15] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-20 05:01:17] [WARN] mint_unit_guard: status is stale (age=53598.748892s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 05:01:22] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 05:02:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 05:06:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 05:10:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T22:13:56.276Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-19T22:13:56.276Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-20 05:15:37] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 05:21:18] [WARN] mint_unit_guard: status is stale (age=54799.724827s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 05:22:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 05:27:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T22:28:55.861Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-19T22:28:55.861Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-20 05:35:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 05:36:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-20 05:40:07] [WARN] mint_unit_guard: status is stale (age=55928.484773s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 05:41:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T22:44:06.209Z] [WARN] [notify-dispatcher] memory_high:100.0%
+[2026-12-19T22:44:06.209Z] [WARN] [notify-dispatcher] memory_high:100.0%
+[2026-12-20 05:45:06] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 05:46:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 05:50:12] [WARN] mint_unit_guard: status is stale (age=56533.566194s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 05:51:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 05:56:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 06:00:14] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 06:00:17] [WARN] mint_unit_guard: status is stale (age=57138.85765s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 06:00:22] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 06:00:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-20 06:03:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 06:08:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T23:10:10.817Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-19T23:10:10.817Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-20 06:10:57] [WARN] mint_unit_guard: status is stale (age=57778.813363s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 06:11:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 06:16:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 06:21:35] [WARN] mint_unit_guard: status is stale (age=58417.086361s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 06:23:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 06:23:41] [WARN] win_task_guard: 39 scheduled task(s) failing: amd-llm(1), GPU Tweak III(2147942402), llama9931-guard(267014), OllamaStart(2147942402), opencode-serve-watch(2147946720), SaraInfinity-Ngrok(4294967295), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(267014)
+[2026-12-19T23:25:02.276Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-19T23:25:02.276Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-20 06:28:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 06:34:36] [WARN] mint_unit_guard: status is stale (age=59197.856637s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 06:34:42] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-20 06:34:45] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-20 06:34:52] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 06:37:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-19T23:40:15.267Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-19T23:40:15.267Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-20 06:41:56] [WARN] mint_unit_guard: status is stale (age=59637.704908s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 06:42:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 06:49:09] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 06:49:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 06:51:09] [WARN] mint_unit_guard: status is stale (age=60190.610272s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-19T23:55:02.971Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-19T23:55:02.971Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-20 06:56:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T00:10:04.840Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-20T00:10:04.840Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-20 07:10:44] [WARN] mint_unit_guard: status is stale (age=61366.013584s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 07:12:53] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 07:12:54] [WARN] mint_unit_guard: status is stale (age=61495.71928s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 07:15:55] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20T00:16:22.791Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-20T00:16:22.791Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-20 07:22:17] [WARN] mint_unit_guard: status is stale (age=62059.184625s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20T00:27:54.797Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-20T00:27:54.797Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-20 07:28:00] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 07:28:01] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-20 07:28:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 07:28:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-20 07:30:05] [WARN] mint_unit_guard: status is stale (age=62526.336565s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 07:30:14] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 07:30:24] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 07:30:28] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-20 07:30:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 07:35:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T00:42:41.657Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-20T00:42:41.657Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-20T00:42:41.838Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-20T00:42:41.838Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-20 07:46:14] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 07:46:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 07:51:28] [WARN] mint_unit_guard: status is stale (age=63809.43994s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 07:51:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T00:58:05.556Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-20T00:58:05.556Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-20 08:06:15] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 08:06:30] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-20 08:06:32] [WARN] mint_unit_guard: status is stale (age=64713.437438s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 08:07:20] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 08:10:26] [WARN] mint_unit_guard: status is stale (age=64947.347932s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 08:10:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 08:11:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T01:13:29.593Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-20T01:13:29.593Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-20T01:13:29.658Z] [WARN] [notify-dispatcher] memory_high:99.7%
+[2026-12-20T01:13:29.658Z] [WARN] [notify-dispatcher] memory_high:99.7%
+[2026-12-20 08:15:57] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 08:16:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 08:20:55] [WARN] mint_unit_guard: status is stale (age=65577.275541s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 08:26:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T01:28:11.877Z] [WARN] [notify-dispatcher] memory_high:99.6%
+[2026-12-20T01:28:11.877Z] [WARN] [notify-dispatcher] memory_high:99.6%
+[2026-12-20 08:30:33] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': '<urlopen error timed out>', '/w': 'timed out'}
+[2026-12-20 08:30:33] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 08:30:55] [WARN] mint_unit_guard: status is stale (age=66176.728647s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 08:31:33] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 08:36:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 08:39:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 08:40:48] [WARN] mint_unit_guard: status is stale (age=66769.714555s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 08:41:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T01:43:30.964Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-20T01:43:30.964Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-20 08:48:33] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 08:50:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 08:50:33] [WARN] mint_unit_guard: status is stale (age=67355.063396s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 08:51:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T01:58:29.261Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-20T01:58:29.261Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-20T01:58:29.387Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-20T01:58:29.387Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-20 09:03:39] [WARN] mint_unit_guard: status is stale (age=68140.576258s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 09:03:39] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 09:03:52] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 09:03:52] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-20 09:05:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 09:06:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 09:10:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T02:12:48.308Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-20T02:12:48.308Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-20 09:15:16] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 09:15:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 09:20:53] [WARN] mint_unit_guard: status is stale (age=69174.942656s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 09:21:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 09:25:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T02:27:40.692Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-20T02:27:40.692Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-20 09:31:02] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 09:31:14] [WARN] mint_unit_guard: status is stale (age=69795.346199s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 09:31:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 09:31:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 09:35:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 09:41:37] [WARN] mint_unit_guard: status is stale (age=70419.039705s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 09:41:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T02:42:41.959Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-20T02:42:41.959Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-20 09:46:06] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 09:46:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 09:50:38] [WARN] mint_unit_guard: status is stale (age=70959.574293s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 09:51:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 09:55:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T02:57:42.316Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-20T02:57:42.316Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-20 10:00:27] [WARN] mint_unit_guard: status is stale (age=71548.572527s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 10:01:36] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 10:02:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 10:05:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 10:10:25] [WARN] mint_unit_guard: status is stale (age=72147.178556s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 10:10:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T03:12:43.516Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-20T03:12:43.516Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-20 10:16:04] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 10:16:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 10:22:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 10:25:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T03:27:42.533Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-20T03:27:42.533Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-20 10:30:10] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20T03:35:59.428Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-20T03:35:59.428Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-20T03:35:59.438Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-20T03:35:59.438Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-20 10:40:02] [WARN] mint_unit_guard: status is stale (age=73924.177515s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 10:40:51] [WARN] mint_unit_guard: status is stale (age=73973.064719s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 10:41:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 10:41:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-20 10:45:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 10:50:08] [WARN] mint_unit_guard: status is stale (age=74529.984304s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 10:50:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T03:50:51.473Z] [WARN] [notify-dispatcher] memory_high:87.4%
+[2026-12-20T03:50:51.473Z] [WARN] [notify-dispatcher] memory_high:87.4%
+[2026-12-20 10:55:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 11:00:04] [WARN] mint_unit_guard: status is stale (age=75125.360608s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 11:00:18] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 11:00:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 11:05:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T04:05:51.620Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-20T04:05:51.620Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-20 11:10:04] [WARN] mint_unit_guard: status is stale (age=75726.167588s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 11:10:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 11:15:18] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 11:15:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 11:20:05] [WARN] mint_unit_guard: status is stale (age=76326.552581s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 11:20:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-20T04:20:51.646Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-20T04:20:51.646Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-20 11:25:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-20 11:30:04] [WARN] mint_unit_guard: status is stale (age=76925.687087s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 11:30:07] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-20 11:30:31] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 11:30:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-20 11:35:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-20T04:35:51.558Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-20T04:35:51.558Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-20 11:40:08] [WARN] mint_unit_guard: status is stale (age=77529.914352s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 11:40:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-20 11:45:22] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 11:45:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-20 11:50:09] [WARN] mint_unit_guard: status is stale (age=78130.658276s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 11:50:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-20T04:50:51.585Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-20T04:50:51.585Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-20 11:55:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-20 12:00:05] [WARN] mint_unit_guard: status is stale (age=78727.200346s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 12:01:17] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-20 12:01:37] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 12:01:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-20 12:05:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-20T05:05:51.954Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-12-20T05:05:51.954Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-12-20 12:10:05] [WARN] mint_unit_guard: status is stale (age=79326.725094s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 12:10:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-20 12:15:21] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 12:15:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 12:20:07] [WARN] mint_unit_guard: status is stale (age=79928.596143s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 12:20:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T05:20:54.156Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-20T05:20:54.156Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-20 12:23:06] [WARN] win_task_guard: 38 scheduled task(s) failing: amd-llm(1), BingWallpaper_DailyCheck_S-1-5-21-420929422-2569896004-3728267905-1001(267014), GPU Tweak III(2147942402), OllamaStart(2147942402), OneDrive Standalone Update Task-S-1-5-21-420929422-2569896004-3728267905-1001(2147806724), SaraInfinity-Ngrok(4294967295), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(267014)
+[2026-12-20 12:25:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 12:30:05] [WARN] mint_unit_guard: status is stale (age=80526.77661s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 12:30:07] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 12:30:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 12:35:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T05:35:54.226Z] [WARN] [notify-dispatcher] memory_high:89.9%
+[2026-12-20T05:35:54.226Z] [WARN] [notify-dispatcher] memory_high:89.9%
+[2026-12-20 12:40:07] [WARN] mint_unit_guard: status is stale (age=81128.375621s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 12:40:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 12:45:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 12:50:02] [WARN] mint_unit_guard: status is stale (age=81723.952209s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 12:50:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T05:50:54.171Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-20T05:50:54.171Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-20 12:55:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 13:00:04] [WARN] mint_unit_guard: status is stale (age=82325.856978s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 13:00:06] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 13:00:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 13:05:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T06:05:54.166Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-20T06:05:54.166Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-20 13:10:02] [WARN] mint_unit_guard: status is stale (age=82923.725595s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 13:10:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 13:15:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 13:20:02] [WARN] mint_unit_guard: status is stale (age=83524.246973s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 13:20:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T06:20:54.184Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-20T06:20:54.184Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-20 13:25:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 13:30:04] [WARN] mint_unit_guard: status is stale (age=84126.007361s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 13:30:10] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 13:30:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 13:35:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T06:35:54.338Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-20T06:35:54.338Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-20 13:40:06] [WARN] mint_unit_guard: status is stale (age=84728.215425s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 13:40:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 13:45:31] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 13:46:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 13:50:10] [WARN] mint_unit_guard: status is stale (age=85331.694981s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 13:50:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T06:50:54.302Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-20T06:50:54.302Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-20 13:55:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 14:00:04] [WARN] mint_unit_guard: status is stale (age=85925.936518s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 14:00:13] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 14:00:20] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 14:00:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 14:05:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T07:05:54.220Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-20T07:05:54.220Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-20 14:10:16] [WARN] mint_unit_guard: status is stale (age=86537.754916s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 14:10:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 14:15:20] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 14:15:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 14:20:07] [WARN] mint_unit_guard: status is stale (age=87128.945058s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 14:20:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T07:20:54.325Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-20T07:20:54.325Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-20 14:25:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 14:30:34] [WARN] mint_unit_guard: status is stale (age=87755.975655s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 14:30:35] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 14:30:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 14:35:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T07:35:54.265Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-20T07:35:54.265Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-20 14:41:03] [WARN] mint_unit_guard: status is stale (age=88385.118932s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 14:44:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 14:49:38] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 14:49:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 14:50:03] [WARN] mint_unit_guard: status is stale (age=88924.827468s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 14:50:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-20T07:50:54.262Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-20T07:50:54.262Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-20 14:55:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 15:00:07] [WARN] mint_unit_guard: status is stale (age=89528.542604s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 15:00:17] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 15:00:17] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 15:00:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 15:05:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T08:05:54.283Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-20T08:05:54.283Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-20 15:10:13] [WARN] mint_unit_guard: status is stale (age=90134.66997s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 15:10:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 15:15:22] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 15:15:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 15:20:07] [WARN] mint_unit_guard: status is stale (age=90728.61723s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 15:20:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T08:20:55.453Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-20T08:20:55.453Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-20 15:25:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 15:30:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 15:30:12] [WARN] mint_unit_guard: status is stale (age=91333.718911s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 15:30:42] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 15:30:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 15:35:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 15:45:12] [WARN] mint_unit_guard: status is stale (age=92233.978175s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 15:46:26] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 15:46:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 15:46:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-20T08:50:55.674Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-20T08:50:55.674Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-20 15:50:58] [WARN] mint_unit_guard: status is stale (age=92579.559649s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 15:51:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 15:55:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 16:00:13] [WARN] mint_unit_guard: status is stale (age=93134.753377s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 16:00:34] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 16:00:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 16:05:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T09:05:54.536Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-20T09:05:54.536Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-20 16:10:06] [WARN] mint_unit_guard: status is stale (age=93727.387185s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 16:10:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 16:15:16] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 16:15:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 16:20:08] [WARN] mint_unit_guard: status is stale (age=94329.945782s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 16:20:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T09:20:54.621Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-20T09:20:54.621Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-20 16:31:40] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 16:32:38] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 16:32:39] [WARN] mint_unit_guard: status is stale (age=95081.043523s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 16:33:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 16:35:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T09:36:14.809Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-20T09:36:14.809Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-20 16:41:32] [WARN] mint_unit_guard: status is stale (age=95614.168902s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 16:41:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 16:45:18] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 16:45:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 16:50:09] [WARN] mint_unit_guard: status is stale (age=96130.392077s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 16:50:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T09:51:11.409Z] [WARN] [notify-dispatcher] memory_high:91.0%
+[2026-12-20T09:51:11.409Z] [WARN] [notify-dispatcher] memory_high:91.0%
+[2026-12-20 16:55:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 17:00:11] [WARN] mint_unit_guard: status is stale (age=96732.467529s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 17:00:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 17:00:51] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 17:00:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 17:05:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T10:06:11.410Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-20T10:06:11.410Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-20 17:10:08] [WARN] mint_unit_guard: status is stale (age=97329.967411s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 17:10:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 17:15:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 17:17:00] [WARN] gs_inventory_audit: 8 dotless paths never match any extension rule (makefile/dockerfile/Jenkinsfile): === config keys ===, 4096, experiments/VERSION, manifests/registry.ollama.ai/library/gemma4/26b
+[2026-12-20 17:17:00] [WARN] gs_inventory_audit: binary extension rules would be counted as text: .dll, .exe, .jpg, .pdf, .png, .zip
+[2026-12-20 17:20:14] [WARN] mint_unit_guard: status is stale (age=97935.537769s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 17:20:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T10:21:11.365Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-20T10:21:11.365Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-20 17:25:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 17:31:05] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20T10:35:52.410Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-20T10:35:52.410Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-20 17:40:04] [WARN] mint_unit_guard: status is stale (age=99126.056758s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 17:40:48] [WARN] mint_unit_guard: status is stale (age=99170.009018s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 17:40:53] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 17:41:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 17:41:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-20 17:45:18] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 17:45:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 17:50:18] [WARN] mint_unit_guard: status is stale (age=99739.506712s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 17:50:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T10:50:44.433Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-20T10:50:44.433Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-20 17:55:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 18:00:05] [WARN] mint_unit_guard: status is stale (age=100326.444093s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 18:00:16] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 18:00:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 18:05:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T11:05:44.813Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-20T11:05:44.813Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-20 18:10:09] [WARN] mint_unit_guard: status is stale (age=100930.412341s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 18:10:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 18:15:21] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 18:15:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 18:20:05] [WARN] mint_unit_guard: status is stale (age=101526.833652s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 18:20:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T11:20:44.426Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-20T11:20:44.426Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-20 18:23:04] [WARN] win_task_guard: 34 scheduled task(s) failing: amd-llm(1), GPU Tweak III(2147942402), OllamaStart(2147942402), OneDrive Standalone Update Task-S-1-5-21-420929422-2569896004-3728267905-1001(2147806724), SaraInfinity-Ngrok(267009), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(267014), SARA_TUNNEL_LOGON(1)
+[2026-12-20 18:25:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 18:30:05] [WARN] mint_unit_guard: status is stale (age=102127.271455s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 18:30:11] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 18:30:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 18:35:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T11:35:45.060Z] [WARN] [notify-dispatcher] memory_high:89.7%
+[2026-12-20T11:35:45.060Z] [WARN] [notify-dispatcher] memory_high:89.7%
+[2026-12-20 18:40:03] [WARN] mint_unit_guard: status is stale (age=102724.855666s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 18:40:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 18:45:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 18:50:07] [WARN] mint_unit_guard: status is stale (age=103328.771241s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 18:50:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T11:50:44.491Z] [WARN] [notify-dispatcher] memory_high:89.6%
+[2026-12-20T11:50:44.491Z] [WARN] [notify-dispatcher] memory_high:89.6%
+[2026-12-20 18:55:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.41.73.167 gateways=[{'next_hop': '10.41.73.38', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 19:00:07] [WARN] mint_unit_guard: status is stale (age=103928.832492s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 19:00:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 19:01:11] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 19:01:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G-T ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 19:05:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T12:05:52.135Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-20T12:05:52.135Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-20 19:10:10] [WARN] mint_unit_guard: status is stale (age=104532.116573s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 19:10:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 19:15:16] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 19:15:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 19:20:04] [WARN] mint_unit_guard: status is stale (age=105125.621556s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20T12:20:44.578Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-20T12:20:44.578Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-20 19:25:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 19:30:05] [WARN] mint_unit_guard: status is stale (age=105727.072679s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 19:30:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 19:35:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T12:35:44.592Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-20T12:35:44.592Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-20 19:40:05] [WARN] mint_unit_guard: status is stale (age=106327.129458s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 19:40:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 19:45:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 19:50:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 19:55:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 20:00:32] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 20:00:43] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 20:00:47] [WARN] mint_unit_guard: status is stale (age=107568.329331s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 20:01:04] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T13:05:44.779Z] [WARN] [notify-dispatcher] memory_high:89.3%
+[2026-12-20T13:05:44.779Z] [WARN] [notify-dispatcher] memory_high:89.3%
+[2026-12-20 20:10:14] [WARN] mint_unit_guard: status is stale (age=108135.622767s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 20:10:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 20:15:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 20:20:02] [WARN] mint_unit_guard: status is stale (age=108724.043091s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 20:20:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T13:20:46.771Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-20T13:20:46.771Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-20 20:30:02] [WARN] mint_unit_guard: status is stale (age=109324.070899s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 20:30:07] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 20:30:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 20:35:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T13:35:44.826Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-20T13:35:44.826Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-20 20:40:03] [WARN] mint_unit_guard: status is stale (age=109924.610635s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 20:40:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 20:45:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 20:50:04] [WARN] mint_unit_guard: status is stale (age=110525.790989s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 20:50:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T13:50:44.834Z] [WARN] [notify-dispatcher] memory_high:90.9%
+[2026-12-20T13:50:44.834Z] [WARN] [notify-dispatcher] memory_high:90.9%
+[2026-12-20 20:55:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 21:00:05] [WARN] mint_unit_guard: status is stale (age=111126.882125s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 21:00:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 21:00:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 21:05:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T14:05:44.832Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-20T14:05:44.832Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-20 21:10:05] [WARN] mint_unit_guard: status is stale (age=111726.775131s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 21:10:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 21:20:06] [WARN] mint_unit_guard: status is stale (age=112327.54622s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 21:20:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T14:20:44.876Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-12-20T14:20:44.876Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-12-20 21:25:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 21:30:33] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 21:30:35] [WARN] mint_unit_guard: status is stale (age=112956.584913s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 21:30:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 21:35:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T14:35:44.786Z] [WARN] [notify-dispatcher] memory_high:91.4%
+[2026-12-20T14:35:44.786Z] [WARN] [notify-dispatcher] memory_high:91.4%
+[2026-12-20 21:40:04] [WARN] mint_unit_guard: status is stale (age=113525.779025s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 21:40:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 21:50:04] [WARN] mint_unit_guard: status is stale (age=114125.720055s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20T14:50:44.826Z] [WARN] [notify-dispatcher] memory_high:91.7%
+[2026-12-20T14:50:44.826Z] [WARN] [notify-dispatcher] memory_high:91.7%
+[2026-12-20 21:55:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 22:00:04] [WARN] mint_unit_guard: status is stale (age=114725.594244s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 22:00:18] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 22:00:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 22:05:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T15:05:44.814Z] [WARN] [notify-dispatcher] memory_high:88.8%
+[2026-12-20T15:05:44.814Z] [WARN] [notify-dispatcher] memory_high:88.8%
+[2026-12-20 22:10:03] [WARN] mint_unit_guard: status is stale (age=115324.678416s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 22:10:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 22:15:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 22:20:16] [WARN] mint_unit_guard: status is stale (age=115937.779576s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 22:20:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T15:20:44.838Z] [WARN] [notify-dispatcher] memory_high:89.6%
+[2026-12-20T15:20:44.838Z] [WARN] [notify-dispatcher] memory_high:89.6%
+[2026-12-20 22:25:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 22:30:07] [WARN] mint_unit_guard: status is stale (age=116529.280622s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 22:30:11] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 22:30:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 22:35:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T15:35:44.825Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-20T15:35:44.825Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-20 22:40:04] [WARN] mint_unit_guard: status is stale (age=117125.311689s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 22:40:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 22:45:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 22:50:06] [WARN] mint_unit_guard: status is stale (age=117727.59944s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20T15:50:44.867Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-20T15:50:44.867Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-20 22:55:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 23:00:14] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 23:00:24] [WARN] mint_unit_guard: status is stale (age=118345.417902s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 23:00:36] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 23:01:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 23:05:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T16:05:44.847Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-20T16:05:44.847Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-20 23:10:23] [WARN] mint_unit_guard: status is stale (age=118944.798339s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 23:10:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 23:15:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 23:15:22] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 23:20:08] [WARN] mint_unit_guard: status is stale (age=119530.195849s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 23:20:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T16:20:45.053Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-20T16:20:45.053Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-20 23:25:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 23:30:10] [WARN] mint_unit_guard: status is stale (age=120131.76414s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 23:30:12] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-20 23:30:24] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 23:30:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 23:35:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T16:35:45.048Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-20T16:35:45.048Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-20 23:40:05] [WARN] mint_unit_guard: status is stale (age=120726.363405s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 23:40:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-20 23:45:18] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20 23:45:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20 23:50:06] [WARN] mint_unit_guard: status is stale (age=121328.09618s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-20 23:50:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T16:50:45.087Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-20T16:50:45.087Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-20T16:58:20.998Z] [WARN] [notify-dispatcher] memory_high:86.8%
+[2026-12-20T16:58:20.998Z] [WARN] [notify-dispatcher] memory_high:86.8%
+[2026-12-21 00:00:07] [WARN] mint_unit_guard: status is stale (age=121929.07057s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 00:00:15] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 00:00:34] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 00:00:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 00:05:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 00:10:49] [WARN] mint_unit_guard: status is stale (age=122570.699336s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 00:10:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T17:13:15.384Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-20T17:13:15.384Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-21 00:15:25] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 00:15:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 00:20:05] [WARN] mint_unit_guard: status is stale (age=123126.565562s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 00:20:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 00:23:07] [WARN] win_task_guard: 34 scheduled task(s) failing: amd-llm(1), GPU Tweak III(2147942402), OllamaStart(2147942402), OneDrive Standalone Update Task-S-1-5-21-420929422-2569896004-3728267905-1001(2147806724), SaraInfinity-Ngrok(267009), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(267014), SARA_TUNNEL_LOGON(1)
+[2026-12-21 00:25:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T17:28:12.965Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-20T17:28:12.965Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-21 00:30:08] [WARN] mint_unit_guard: status is stale (age=123729.587336s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 00:30:12] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 00:30:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 00:35:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 00:40:16] [WARN] mint_unit_guard: status is stale (age=124338.244284s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 00:40:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T17:43:12.944Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-20T17:43:12.944Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-21 00:45:36] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 00:45:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 00:50:12] [WARN] mint_unit_guard: status is stale (age=124933.928688s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 00:50:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 00:55:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T17:58:13.743Z] [WARN] [notify-dispatcher] memory_high:90.2%
+[2026-12-20T17:58:13.743Z] [WARN] [notify-dispatcher] memory_high:90.2%
+[2026-12-21 01:00:04] [WARN] mint_unit_guard: status is stale (age=125525.862622s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 01:00:34] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 01:00:49] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 01:00:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 01:05:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 01:10:28] [WARN] mint_unit_guard: status is stale (age=126149.609676s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 01:10:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T18:13:13.762Z] [WARN] [notify-dispatcher] memory_high:91.7%
+[2026-12-20T18:13:13.762Z] [WARN] [notify-dispatcher] memory_high:91.7%
+[2026-12-21 01:15:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 01:20:19] [WARN] mint_unit_guard: status is stale (age=126740.744354s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 01:20:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T18:23:34.285Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-20T18:23:34.285Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-21 01:25:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 01:30:08] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-21 01:30:18] [WARN] mint_unit_guard: status is stale (age=127339.312443s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 01:30:21] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 01:30:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 01:35:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T18:38:35.549Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-20T18:38:35.549Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-21 01:40:25] [WARN] mint_unit_guard: status is stale (age=127946.351073s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 01:40:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 01:45:19] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 01:45:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 01:50:57] [WARN] mint_unit_guard: status is stale (age=128578.540135s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 01:51:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T18:52:47.685Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-20T18:52:47.685Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-21 01:55:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 02:01:14] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 02:01:17] [WARN] mint_unit_guard: status is stale (age=129198.770121s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 02:01:46] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 02:02:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 02:05:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T19:07:37.245Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-20T19:07:37.245Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-21 02:10:06] [WARN] mint_unit_guard: status is stale (age=129727.72823s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 02:10:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 02:15:23] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 02:15:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 02:20:18] [WARN] mint_unit_guard: status is stale (age=130339.451699s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 02:20:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-20T19:22:37.570Z] [WARN] [notify-dispatcher] memory_high:99.7%
+[2026-12-20T19:22:37.570Z] [WARN] [notify-dispatcher] memory_high:99.7%
+[2026-12-21 02:25:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.22 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 03:01:58] [WARN] mint_unit_guard: status is stale (age=132840.168884s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 03:02:09] [WARN] windows: portal :80 dead
+[2026-12-21 03:02:17] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 03:02:30] [WARN] windows: portal :80 dead
+[2026-12-21 03:02:31] [WARN] mint_unit_guard: status is stale (age=132872.777686s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 03:02:33] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 03:02:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 03:03:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-20T20:04:09.226Z] [WARN] [notify-dispatcher] memory_high:87.5%
+[2026-12-20T20:04:09.226Z] [WARN] [notify-dispatcher] memory_high:87.5%
+[2026-12-21 03:05:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T20:08:46.946Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-12-20T20:08:46.946Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-12-21 03:10:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 03:15:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 03:20:03] [WARN] mint_unit_guard: status is stale (age=133925.26115s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 03:20:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T20:23:40.348Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-20T20:23:40.348Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-21 03:25:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 03:30:06] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 03:30:08] [WARN] mint_unit_guard: status is stale (age=134530.105859s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 03:30:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 03:35:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 03:40:02] [WARN] mint_unit_guard: status is stale (age=135123.507171s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 03:40:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 03:45:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 03:50:03] [WARN] mint_unit_guard: status is stale (age=135725.137353s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 03:50:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T20:53:40.379Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-20T20:53:40.379Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-21 03:55:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 04:00:14] [WARN] mint_unit_guard: status is stale (age=136335.351034s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 04:00:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 04:00:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 04:11:58] [WARN] mint_unit_guard: status is stale (age=137039.394449s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 04:12:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 04:12:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-20T21:13:48.450Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-20T21:13:48.450Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-20T21:18:56.414Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-12-20T21:18:56.414Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-12-21 04:20:02] [WARN] mint_unit_guard: status is stale (age=137523.82947s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 04:20:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 04:25:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 04:30:05] [WARN] mint_unit_guard: status is stale (age=138126.393164s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 04:30:09] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 04:30:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T21:33:48.854Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-20T21:33:48.854Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-21 04:35:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.209.95.167 gateways=[{'next_hop': '10.209.95.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-20T21:48:55.609Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-20T21:48:55.609Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-20T21:48:57.136Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-12-20T21:48:57.136Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-12-21 05:20:46] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-21 05:20:46] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 05:20:49] [WARN] mint_unit_guard: status is stale (age=141170.335625s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 05:20:49] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 05:20:51] [WARN] mint_unit_guard: status is stale (age=141172.598942s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 05:20:51] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-20T22:41:07.402Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-20T22:41:08.138Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-20T22:41:08.202Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-20T22:52:45.964Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-20T22:52:47.219Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-20T22:52:47.298Z] [WARN] [notify-dispatcher] memory_high:88.6%
+[2026-12-20T23:22:43.144Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-20T23:22:43.226Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-20T23:37:35.150Z] [WARN] [notify-dispatcher] memory_high:89.1%
+[2026-12-20T23:52:35.167Z] [WARN] [notify-dispatcher] memory_high:91.0%
+[2026-12-21T00:07:35.165Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-21T00:07:35.225Z] [WARN] [notify-dispatcher] memory_high:87.1%
+[2026-12-21T00:22:35.169Z] [WARN] [notify-dispatcher] memory_high:87.7%
+[2026-12-21T00:37:35.181Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-21T00:37:35.241Z] [WARN] [notify-dispatcher] memory_high:87.4%
+[2026-12-21T00:50:16.441Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-21T00:50:16.441Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-21T00:50:16.458Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-21T00:50:16.458Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-21T00:50:16.461Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-21T00:50:16.461Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-21 07:51:03] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 07:51:11] [WARN] win_task_guard: 33 scheduled task(s) failing: amd-llm(1), GPU Tweak III(2147942402), OllamaStart(2147942402), OneDrive Standalone Update Task-S-1-5-21-420929422-2569896004-3728267905-1001(2147806724), opencode-serve-watch(1073807364), SaraInfinity-Ngrok(103), SaraInfinity-StartAll(267009), SaraInfinity-Watchdog(267014)
+[2026-12-21 07:51:13] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 07:51:26] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 07:53:31] [WARN] mint_unit_guard: status is stale (age=150332.321411s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 07:53:35] [WARN] mint_unit_guard: status is stale (age=150336.755129s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 07:53:59] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 07:54:00] [WARN] mint_unit_guard: status is stale (age=150362.092521s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 07:54:12] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 07:54:23] [WARN] mint_unit_guard: status is stale (age=150384.665907s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 07:54:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 07:54:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 07:55:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T00:56:15.957Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-21T00:56:15.957Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-21T00:56:15.968Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-21T00:56:15.968Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-21 08:05:15] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 08:05:20] [WARN] mint_unit_guard: status is stale (age=151041.857172s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 08:06:20] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 08:06:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 08:07:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T01:11:14.249Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-21T01:11:14.249Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-21T01:11:16.724Z] [WARN] [notify-dispatcher] memory_high:87.9%
+[2026-12-21T01:11:16.724Z] [WARN] [notify-dispatcher] memory_high:87.9%
+[2026-12-21T01:26:08.577Z] [WARN] [notify-dispatcher] memory_high:91.5%
+[2026-12-21T01:26:08.577Z] [WARN] [notify-dispatcher] memory_high:91.5%
+[2026-12-21T02:19:58.315Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-21T02:19:58.315Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-21T02:19:58.855Z] [WARN] [notify-dispatcher] memory_high:91.6%
+[2026-12-21T02:19:58.855Z] [WARN] [notify-dispatcher] memory_high:91.6%
+[2026-12-21 09:24:07] [WARN] mint_unit_guard: status is stale (age=155768.946318s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 09:24:18] [WARN] mint_unit_guard: status is stale (age=155780.229656s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 09:24:34] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 09:24:39] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 09:24:44] [WARN] mint_unit_guard: status is stale (age=155806.18773s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 09:25:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 09:25:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 09:30:10] [WARN] mint_unit_guard: status is stale (age=156131.362898s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 09:30:13] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21T02:34:29.472Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-21T02:34:29.472Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-21 09:35:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 09:40:02] [WARN] mint_unit_guard: status is stale (age=156724.101797s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 09:45:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T02:49:29.538Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-21T02:49:29.538Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-21 09:50:03] [WARN] mint_unit_guard: status is stale (age=157324.37915s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 09:50:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 10:00:05] [WARN] mint_unit_guard: status is stale (age=157926.399365s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 10:00:15] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 10:00:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T03:04:29.479Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-12-21T03:04:29.479Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-12-21 10:05:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 10:10:02] [WARN] mint_unit_guard: status is stale (age=158524.233994s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 10:10:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 10:15:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T03:19:29.484Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-21T03:19:29.484Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-21 10:20:05] [WARN] mint_unit_guard: status is stale (age=159126.492701s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 10:20:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 10:30:10] [WARN] mint_unit_guard: status is stale (age=159731.926238s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 10:30:15] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 10:30:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T03:34:29.506Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-21T03:34:29.506Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-21 10:35:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 10:40:04] [WARN] mint_unit_guard: status is stale (age=160326.279017s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 10:40:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 10:45:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T03:49:29.521Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-21T03:49:29.521Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-21 10:50:04] [WARN] mint_unit_guard: status is stale (age=160925.795622s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 10:50:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 11:00:16] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 11:00:17] [WARN] mint_unit_guard: status is stale (age=161538.929881s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 11:05:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 11:06:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 11:10:05] [WARN] mint_unit_guard: status is stale (age=162126.984665s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 11:10:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 11:15:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T04:19:29.482Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-21T04:19:29.482Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-21 11:20:07] [WARN] mint_unit_guard: status is stale (age=162728.839484s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 11:20:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 11:25:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 11:30:17] [WARN] mint_unit_guard: status is stale (age=163339.251429s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 11:30:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 11:30:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 11:35:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 11:40:06] [WARN] mint_unit_guard: status is stale (age=163927.31949s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 11:40:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 11:45:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T04:49:29.612Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-21T04:49:29.612Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-21 11:50:07] [WARN] mint_unit_guard: status is stale (age=164528.34732s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 11:50:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 11:55:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 12:00:46] [WARN] mint_unit_guard: status is stale (age=165167.452302s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 12:00:53] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 12:01:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T05:04:29.707Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-21T05:04:29.707Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-21 12:05:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 12:10:09] [WARN] mint_unit_guard: status is stale (age=165731.014883s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 12:10:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 12:15:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T05:19:29.814Z] [WARN] [notify-dispatcher] memory_high:90.1%
+[2026-12-21T05:19:29.814Z] [WARN] [notify-dispatcher] memory_high:90.1%
+[2026-12-21 12:20:20] [WARN] mint_unit_guard: status is stale (age=166341.457231s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 12:23:09] [WARN] win_task_guard: 30 scheduled task(s) failing: amd-llm(1), GPU Tweak III(2147942402), OllamaStart(2147942402), OneDrive Standalone Update Task-S-1-5-21-420929422-2569896004-3728267905-1001(2147806724), SaraInfinity-Ngrok(103), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(267014), SARA_TUNNEL_LOGON(1)
+[2026-12-21 12:30:41] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 12:30:43] [WARN] mint_unit_guard: status is stale (age=166964.938564s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 12:30:48] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 12:30:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=None
+[2026-12-21T05:34:29.638Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-21T05:34:29.638Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-21 12:35:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 12:40:06] [WARN] mint_unit_guard: status is stale (age=167527.552715s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 12:40:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 12:45:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T05:49:29.775Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-21T05:49:29.775Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-21 12:50:06] [WARN] mint_unit_guard: status is stale (age=168127.923267s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 12:50:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 12:55:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 13:00:44] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 13:01:00] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 13:01:24] [WARN] mint_unit_guard: status is stale (age=168805.593141s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 13:01:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T06:04:29.662Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-21T06:04:29.662Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-21 13:05:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 13:10:15] [WARN] mint_unit_guard: status is stale (age=169336.596267s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 13:10:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=None
+[2026-12-21T06:19:29.573Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-21T06:19:29.573Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-21 13:20:10] [WARN] mint_unit_guard: status is stale (age=169931.622058s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 13:26:02] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 13:26:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 13:26:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 13:30:24] [WARN] mint_unit_guard: status is stale (age=170546.103217s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 13:30:27] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 13:30:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T06:34:31.714Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-21T06:34:31.714Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-21T06:34:31.763Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-21T06:34:31.763Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-21T06:34:31.767Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-21T06:34:31.767Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-21T06:34:31.770Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-21T06:34:31.770Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-21 13:36:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 13:40:13] [WARN] mint_unit_guard: status is stale (age=171135.08784s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 13:45:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T06:49:31.624Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-21T06:49:31.624Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-21 13:50:12] [WARN] mint_unit_guard: status is stale (age=171733.89252s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 13:50:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 13:55:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 14:00:36] [WARN] mint_unit_guard: status is stale (age=172358.192129s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 14:00:59] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 14:01:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T07:04:31.705Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-21T07:04:31.705Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-21 14:06:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 14:10:20] [WARN] mint_unit_guard: status is stale (age=172941.510686s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 14:10:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 14:16:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T07:19:31.558Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-21T07:19:31.558Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-21T07:19:31.568Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-21T07:19:31.568Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-21T07:19:31.573Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-21T07:19:31.573Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-21T07:19:31.579Z] [WARN] [notify-dispatcher] memory_high:86.2%
+[2026-12-21T07:19:31.579Z] [WARN] [notify-dispatcher] memory_high:86.2%
+[2026-12-21 14:20:45] [WARN] mint_unit_guard: status is stale (age=173566.775991s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 14:21:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 14:25:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 14:30:25] [WARN] mint_unit_guard: status is stale (age=174146.359022s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 14:30:29] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 14:30:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T07:34:31.794Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-21T07:34:31.794Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-21 14:35:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 14:40:06] [WARN] mint_unit_guard: status is stale (age=174727.547892s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 14:40:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 14:46:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T07:49:31.563Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-21T07:49:31.563Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-21T07:49:31.573Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-21T07:49:31.573Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-21T07:49:31.577Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-21T07:49:31.577Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-21T07:49:31.579Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-21T07:49:31.579Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-21 14:50:54] [WARN] mint_unit_guard: status is stale (age=175376.244157s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 14:51:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 14:55:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 15:00:28] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 15:00:38] [WARN] mint_unit_guard: status is stale (age=175960.140968s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 15:00:46] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 15:01:04] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T08:04:31.956Z] [WARN] [notify-dispatcher] memory_high:99.6%
+[2026-12-21T08:04:31.956Z] [WARN] [notify-dispatcher] memory_high:99.6%
+[2026-12-21 15:06:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 15:10:28] [WARN] mint_unit_guard: status is stale (age=176549.998752s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 15:11:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 15:15:40] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 15:15:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T08:19:34.622Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-21T08:19:34.622Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-21 15:20:53] [WARN] mint_unit_guard: status is stale (age=177175.278147s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 15:23:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T08:24:51.614Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-21T08:24:51.614Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-21T08:24:51.629Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-21T08:24:51.629Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-21T08:24:51.633Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-21T08:24:51.633Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-21T08:24:51.637Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-21T08:24:51.637Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-21 15:27:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 15:30:37] [WARN] mint_unit_guard: status is stale (age=177758.939251s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 15:30:53] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 15:30:59] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 15:31:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 15:35:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T08:39:43.763Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-12-21T08:39:43.763Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-12-21 15:40:04] [WARN] mint_unit_guard: status is stale (age=178326.243998s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 15:40:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 15:45:41] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 15:47:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=False ensure_action=None
+[2026-12-21 15:50:05] [WARN] mint_unit_guard: status is stale (age=178926.59378s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 15:50:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T08:52:16.366Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-21T08:52:16.366Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-21 16:01:14] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 16:01:39] [WARN] mint_unit_guard: status is stale (age=179620.389595s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 16:01:45] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 16:04:06] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 16:05:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5G ensure_ok=True ensure_action=ran-actuator
+[2026-12-21T09:07:08.143Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-21T09:07:08.143Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-21 16:10:06] [WARN] mint_unit_guard: status is stale (age=180127.774565s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 16:10:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 16:20:04] [WARN] mint_unit_guard: status is stale (age=180725.963133s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21T09:22:08.267Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-21T09:22:08.267Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-21 16:27:57] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 16:28:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 16:28:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-21 16:30:15] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 16:30:31] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 16:30:33] [WARN] mint_unit_guard: status is stale (age=181355.140074s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 16:30:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 16:35:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21T09:37:08.414Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-21T09:37:08.414Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-21 16:40:50] [WARN] mint_unit_guard: status is stale (age=181971.820031s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 16:41:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 16:45:42] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-21 16:45:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 16:50:14] [WARN] mint_unit_guard: status is stale (age=182535.631286s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 16:50:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21T09:52:08.707Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-21T09:52:08.707Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-21 17:01:28] [WARN] mint_unit_guard: status is stale (age=183209.86304s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 17:01:58] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 17:02:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 17:05:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21T10:07:08.281Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-21T10:07:08.281Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-21 17:10:05] [WARN] mint_unit_guard: status is stale (age=183726.287759s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 17:10:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 17:15:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 17:20:05] [WARN] mint_unit_guard: status is stale (age=184326.826852s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 17:20:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21T10:22:08.121Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-21T10:22:08.121Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-21 17:25:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 17:30:20] [WARN] mint_unit_guard: status is stale (age=184941.716362s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 17:30:20] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-21 17:30:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21T10:37:08.135Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-21T10:37:08.135Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-21 17:40:08] [WARN] mint_unit_guard: status is stale (age=185529.868948s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-21 17:40:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21 17:45:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=172.18.130.167 gateways=[{'next_hop': '172.18.130.23', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-21T10:52:08.417Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-21T10:52:08.417Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-21T11:07:13.097Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-21T11:07:13.097Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-21T11:07:13.107Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-21T11:07:13.107Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-21T11:22:13.105Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-21T11:22:13.105Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-21T12:55:03.831Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-21T12:55:03.831Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-21T12:55:04.329Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-21T12:55:04.329Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-21T12:55:04.377Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-21T12:55:04.377Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-21T13:01:26.992Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-21T13:01:26.992Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-21T13:16:19.036Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-21T13:16:19.036Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-21T13:31:19.045Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-21T13:31:19.045Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-21T13:46:19.051Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-21T13:46:19.051Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-21T14:01:19.062Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-21T14:01:19.062Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-21T14:11:01.697Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-21T14:11:01.697Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-21T14:24:58.872Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-21T14:24:58.872Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-21T14:39:51.968Z] [WARN] [notify-dispatcher] memory_high:91.2%
+[2026-12-21T14:39:51.968Z] [WARN] [notify-dispatcher] memory_high:91.2%
+[2026-12-21T14:47:41.085Z] [WARN] [notify-dispatcher] memory_high:89.8%
+[2026-12-21T14:47:41.085Z] [WARN] [notify-dispatcher] memory_high:89.8%
+[2026-12-21T14:47:41.110Z] [WARN] [notify-dispatcher] memory_high:89.9%
+[2026-12-21T14:47:41.110Z] [WARN] [notify-dispatcher] memory_high:89.9%
+[2026-12-21T15:02:32.855Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-21T15:02:32.855Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-21T15:15:24.471Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-21T15:15:24.471Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-21T15:30:16.455Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-21T15:30:16.455Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-21T15:45:16.499Z] [WARN] [notify-dispatcher] memory_high:90.5%
+[2026-12-21T15:45:16.499Z] [WARN] [notify-dispatcher] memory_high:90.5%
+[2026-12-21T16:00:16.474Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-21T16:00:16.474Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-21T16:13:03.791Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-21T16:13:03.791Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-23T05:35:57.484Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T05:35:57.484Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T05:35:57.498Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T05:35:57.498Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T05:35:57.501Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T05:35:57.501Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23 12:41:31] [WARN] mint_unit_guard: status is stale (age=340412.697137s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 12:43:40] [WARN] mint_unit_guard: status is stale (age=340541.933988s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 12:43:44] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-23 12:43:50] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-23 12:44:03] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 12:44:04] [WARN] mint_unit_guard: status is stale (age=340565.326323s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 12:44:29] [WARN] win_task_guard: 13 scheduled task(s) failing: OpenCodeElevRunner(267009), RecoverabilityToastTask(2147746132), RegisterDeviceSettingChange(2147944153), SilentCleanup(2147946720), AutomaticOfflineMemoryDiagnostic(2147746065), ProcessMemoryDiagnosticEvents(2147946720), SystemSoundsService(267009), PowerGridForecastTask(268435456)
+[2026-12-23 12:44:31] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 12:46:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.111.240.167 gateways=[{'next_hop': '10.111.240.139', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-23 12:48:21] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 12:50:28] [WARN] mint_unit_guard: status is stale (age=340949.825412s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 13:00:23] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 13:00:38] [WARN] mint_unit_guard: status is stale (age=341559.474841s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 13:01:00] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-23 13:01:13] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-23 13:10:11] [WARN] mint_unit_guard: status is stale (age=342132.438891s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 13:15:08] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 13:15:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.111.240.139', 'metric': 1}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-23 13:20:13] [WARN] mint_unit_guard: status is stale (age=342734.898911s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 13:30:17] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 13:30:20] [WARN] mint_unit_guard: status is stale (age=343341.416985s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 13:30:25] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-23 13:30:31] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-23 13:40:32] [WARN] mint_unit_guard: status is stale (age=343953.289756s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 13:45:24] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 13:50:09] [WARN] mint_unit_guard: status is stale (age=344530.638485s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 14:00:13] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 14:00:39] [WARN] mint_unit_guard: status is stale (age=345161.154502s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 14:01:14] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-23 14:01:19] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-23T07:05:49.599Z] [WARN] [notify-dispatcher] memory_high:87.3%
+[2026-12-23T07:05:49.599Z] [WARN] [notify-dispatcher] memory_high:87.3%
+[2026-12-23 14:10:02] [WARN] mint_unit_guard: status is stale (age=345724.127274s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 14:15:16] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 14:20:03] [WARN] mint_unit_guard: status is stale (age=346325.040925s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23T07:20:49.536Z] [WARN] [notify-dispatcher] memory_high:87.5%
+[2026-12-23T07:20:49.536Z] [WARN] [notify-dispatcher] memory_high:87.5%
+[2026-12-23 14:32:15] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 14:33:25] [WARN] mint_unit_guard: status is stale (age=347127.054168s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 14:33:30] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-23 14:33:33] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-23 14:40:36] [WARN] mint_unit_guard: status is stale (age=347557.3886s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 14:45:39] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 14:50:13] [WARN] mint_unit_guard: status is stale (age=348134.907883s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23T07:50:49.615Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-23T07:50:49.615Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-23 15:00:33] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 15:01:04] [WARN] mint_unit_guard: status is stale (age=348785.664654s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 15:01:13] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-23 15:02:17] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-23T08:05:49.614Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-23T08:05:49.614Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-23 15:10:08] [WARN] mint_unit_guard: status is stale (age=349330.149421s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 15:15:11] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 15:20:03] [WARN] mint_unit_guard: status is stale (age=349924.990259s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23T08:20:49.553Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-23T08:20:49.553Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-23 15:30:09] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 15:30:46] [WARN] mint_unit_guard: status is stale (age=350567.7587s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 15:30:50] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-23 15:30:51] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-23T08:35:49.620Z] [WARN] [notify-dispatcher] memory_high:91.7%
+[2026-12-23T08:35:49.620Z] [WARN] [notify-dispatcher] memory_high:91.7%
+[2026-12-23 15:40:03] [WARN] mint_unit_guard: status is stale (age=351124.412523s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 15:45:35] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 15:50:05] [WARN] mint_unit_guard: status is stale (age=351726.888423s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23T08:50:49.619Z] [WARN] [notify-dispatcher] memory_high:90.5%
+[2026-12-23T08:50:49.619Z] [WARN] [notify-dispatcher] memory_high:90.5%
+[2026-12-23 16:00:20] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 16:00:42] [WARN] mint_unit_guard: status is stale (age=352363.805137s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 16:01:05] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-23 16:01:27] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-23T09:02:40.909Z] [WARN] [notify-dispatcher] memory_high:90.3%
+[2026-12-23T09:02:40.909Z] [WARN] [notify-dispatcher] memory_high:90.3%
+[2026-12-23 16:10:18] [WARN] mint_unit_guard: status is stale (age=352939.962113s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 16:15:17] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23T09:17:32.874Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-23T09:17:32.874Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-23 16:20:11] [WARN] mint_unit_guard: status is stale (age=353532.435732s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23T09:32:32.855Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T09:32:32.855Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T09:32:32.870Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T09:32:32.870Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T09:32:32.873Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-23T09:32:32.873Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-23 16:33:45] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 16:34:16] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-23 16:35:09] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-23 16:35:19] [WARN] mint_unit_guard: status is stale (age=354440.313265s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 16:40:16] [WARN] mint_unit_guard: status is stale (age=354737.340875s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 16:45:22] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23T09:47:32.900Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-23T09:47:32.900Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-23 16:50:09] [WARN] mint_unit_guard: status is stale (age=355330.552988s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 17:00:09] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 17:00:35] [WARN] mint_unit_guard: status is stale (age=355957.220036s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 17:01:23] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-23 17:01:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-23T10:02:32.951Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-23T10:02:32.951Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-23 17:10:07] [WARN] mint_unit_guard: status is stale (age=356529.128576s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 17:15:17] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23T10:17:33.155Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-23T10:17:33.155Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-23 17:20:23] [WARN] mint_unit_guard: status is stale (age=357144.849788s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 17:30:06] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 17:30:39] [WARN] mint_unit_guard: status is stale (age=357760.600919s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 17:30:39] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-23 17:30:44] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-23T10:32:32.899Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T10:32:32.899Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T10:32:32.908Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T10:32:32.908Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T10:32:32.909Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T10:32:32.909Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T10:32:32.910Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-23T10:32:32.910Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-23 17:40:21] [WARN] mint_unit_guard: status is stale (age=358342.825636s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23T10:47:32.953Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-23T10:47:32.953Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-23 17:58:47] [WARN] mint_unit_guard: status is stale (age=359448.862494s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 17:59:03] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 18:00:27] [WARN] mint_unit_guard: status is stale (age=359549.196039s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 18:01:03] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-23 18:01:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-23 18:01:11] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23T11:02:32.965Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-23T11:02:32.965Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-23 18:11:53] [WARN] mint_unit_guard: status is stale (age=360234.655993s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23T11:13:03.134Z] [WARN] [notify-dispatcher] memory_high:89.5%
+[2026-12-23T11:13:03.134Z] [WARN] [notify-dispatcher] memory_high:89.5%
+[2026-12-23 18:15:30] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23 18:20:09] [WARN] mint_unit_guard: status is stale (age=360731.009031s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 18:23:08] [WARN] win_task_guard: 19 scheduled task(s) failing: OpenCodeElevRunner(267009), SaraInfinity-FTP(267009), SaraInfinity-Watchdog(267009), VSCODE0_LOCALHOST_UI(267009), WhatIsThis-Cloudflared(267009), WhatIsThis-LocalTunnel(267009), wsl-unstick(267009), RecoverabilityToastTask(2147746132)
+[2026-12-23T11:27:55.194Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-23T11:27:55.194Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-23 18:30:16] [WARN] mint_unit_guard: status is stale (age=361337.292758s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 18:30:40] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-23 18:31:03] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-23 18:31:20] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23T11:35:38.754Z] [WARN] [notify-dispatcher] memory_high:88.0%
+[2026-12-23T11:35:38.754Z] [WARN] [notify-dispatcher] memory_high:88.0%
+[2026-12-23 18:40:23] [WARN] mint_unit_guard: status is stale (age=361945.00658s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23T11:45:13.188Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T11:45:13.188Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T11:45:13.200Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T11:45:13.200Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T11:45:13.201Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T11:45:13.201Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T11:45:13.204Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-23T11:45:13.204Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-23 18:58:00] [WARN] mint_unit_guard: status is stale (age=363001.557966s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 18:58:04] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23T12:00:05.271Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-23T12:00:05.271Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-23 19:00:21] [WARN] mint_unit_guard: status is stale (age=363142.395659s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 19:01:04] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-23 19:01:08] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-23 19:01:16] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23T12:04:36.872Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-23T12:04:36.872Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-23T12:04:36.887Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-23T12:04:36.887Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-23 19:10:11] [WARN] mint_unit_guard: status is stale (age=363732.41285s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 19:15:27] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23T12:15:45.098Z] [WARN] [notify-dispatcher] memory_high:86.2%
+[2026-12-23T12:15:45.098Z] [WARN] [notify-dispatcher] memory_high:86.2%
+[2026-12-23 19:20:10] [WARN] mint_unit_guard: status is stale (age=364331.788095s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23 19:30:18] [WARN] mint_unit_guard: status is stale (age=364939.342657s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-23T12:30:37.130Z] [WARN] [notify-dispatcher] memory_high:91.1%
+[2026-12-23T12:30:37.130Z] [WARN] [notify-dispatcher] memory_high:91.1%
+[2026-12-23 19:30:57] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-23 19:31:06] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-23 19:31:12] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-23T12:37:26.216Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T12:37:26.216Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T12:37:26.225Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T12:37:26.225Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T12:37:26.226Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T12:37:26.226Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T13:22:18.277Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T13:22:18.277Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T13:22:18.340Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T13:22:18.340Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T13:22:18.342Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T13:22:18.342Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T14:07:18.279Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T14:07:18.279Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T14:07:18.316Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T14:07:18.316Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T14:07:18.322Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T14:07:18.322Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T14:37:18.267Z] [WARN] [notify-dispatcher] memory_high:89.0%
+[2026-12-23T14:37:18.267Z] [WARN] [notify-dispatcher] memory_high:89.0%
+[2026-12-23T14:52:18.263Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T14:52:18.263Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T14:52:18.289Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T14:52:18.289Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T14:52:18.299Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T14:52:18.299Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T14:52:18.300Z] [WARN] [notify-dispatcher] memory_high:88.3%
+[2026-12-23T14:52:18.300Z] [WARN] [notify-dispatcher] memory_high:88.3%
+[2026-12-23T15:07:18.274Z] [WARN] [notify-dispatcher] memory_high:86.1%
+[2026-12-23T15:07:18.274Z] [WARN] [notify-dispatcher] memory_high:86.1%
+[2026-12-23T15:22:18.312Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T15:22:18.312Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T15:22:18.394Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T15:22:18.394Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T15:22:18.396Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T15:22:18.396Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T15:22:18.400Z] [WARN] [notify-dispatcher] memory_high:90.8%
+[2026-12-23T15:22:18.400Z] [WARN] [notify-dispatcher] memory_high:90.8%
+[2026-12-23T15:52:18.503Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T15:52:18.503Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T15:52:18.590Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T15:52:18.590Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T15:52:18.591Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T15:52:18.591Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T16:37:18.338Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T16:37:18.338Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T16:37:18.380Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T16:37:18.380Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T16:37:18.381Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T16:37:18.381Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T17:07:18.349Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T17:07:18.349Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T17:07:18.385Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T17:07:18.385Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T17:07:18.386Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T17:07:18.386Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T17:37:18.356Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T17:37:18.356Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T17:52:18.414Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T17:52:18.414Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T17:52:18.505Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T17:52:18.505Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T18:07:18.400Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T18:07:18.400Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T18:22:18.419Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T18:22:18.419Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T18:37:18.407Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T18:37:18.407Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T18:37:18.449Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T18:37:18.449Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T18:52:18.424Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T18:52:18.424Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T19:07:18.427Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T19:07:18.427Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T19:22:18.799Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T19:22:18.799Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T19:22:18.820Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T19:22:18.820Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T19:37:18.447Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T19:37:18.447Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T20:07:18.456Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T20:07:18.456Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T20:07:18.502Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T20:07:18.502Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T20:07:18.504Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T20:07:18.504Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T20:37:18.483Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T20:37:18.483Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T20:52:18.514Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T20:52:18.514Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T20:52:18.542Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T20:52:18.542Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T21:07:18.523Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T21:07:18.523Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T21:22:18.569Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T21:22:18.569Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T21:22:18.606Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T21:22:18.606Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T21:37:18.536Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T21:37:18.536Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T22:07:18.555Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T22:07:18.555Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T22:07:18.581Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T22:07:18.581Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T22:07:18.582Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T22:07:18.582Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T22:37:18.566Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T22:37:18.566Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T22:37:18.598Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T22:37:18.598Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T22:37:18.600Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T22:37:18.600Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T23:07:18.617Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T23:07:18.617Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T23:07:18.626Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T23:07:18.626Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T23:07:18.627Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T23:07:18.627Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T23:07:18.631Z] [WARN] [notify-dispatcher] memory_high:85.5%
+[2026-12-23T23:07:18.631Z] [WARN] [notify-dispatcher] memory_high:85.5%
+[2026-12-23T23:37:20.759Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T23:37:20.759Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-23T23:37:20.765Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T23:37:20.765Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-23T23:37:20.767Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-23T23:37:20.767Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T00:07:20.774Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T00:07:20.774Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T00:07:20.778Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T00:07:20.778Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T00:07:20.783Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T00:07:20.783Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T00:37:20.786Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T00:37:20.786Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T00:37:20.788Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T00:37:20.788Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T00:37:20.790Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T00:37:20.790Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T01:07:20.797Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T01:07:20.797Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T01:07:20.803Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T01:07:20.803Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T01:07:20.807Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T01:07:20.807Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T01:37:20.822Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T01:37:20.822Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T01:37:20.825Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T01:37:20.825Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T01:37:20.829Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T01:37:20.829Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T02:07:20.833Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T02:07:20.833Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T02:07:20.839Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T02:07:20.839Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T02:07:20.843Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T02:07:20.843Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T02:37:20.858Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T02:37:20.858Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T02:37:20.861Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T02:37:20.861Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T02:37:20.864Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T02:37:20.864Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T03:07:20.883Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T03:07:20.883Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T03:07:20.888Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T03:07:20.888Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T03:07:20.893Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T03:07:20.893Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T03:37:20.898Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T03:37:20.898Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T03:37:20.902Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T03:37:20.902Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T03:37:20.907Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T03:37:20.907Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T04:07:20.911Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T04:07:20.911Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T04:07:20.916Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T04:07:20.916Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T04:07:20.920Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T04:07:20.920Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T04:37:20.932Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T04:37:20.932Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T04:37:20.933Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T04:37:20.933Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T04:37:20.935Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T04:37:20.935Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T05:07:20.952Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T05:07:20.952Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T05:07:20.958Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T05:07:20.958Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T05:07:20.963Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T05:07:20.963Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T05:41:55.560Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T05:41:55.560Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T05:41:55.583Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T05:41:55.583Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T05:41:55.584Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T05:41:55.584Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24 12:51:18] [WARN] mint_unit_guard: status is stale (age=427400.214994s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 12:52:41] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 12:52:42] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 12:52:48] [WARN] mint_unit_guard: status is stale (age=427489.768449s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 12:53:01] [WARN] mint_unit_guard: status is stale (age=427502.921259s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 12:53:12] [WARN] win_task_guard: 22 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), OpenCodeElevRunner(267009), SaraInfinity-FTP(267009), SaraInfinity-Watchdog(2147946720), VSCODE0_LOCALHOST_UI(1), WhatIsThis-Cloudflared(3221225786), WhatIsThis-LocalTunnel(3221225786), RecoverabilityToastTask(2147746132)
+[2026-12-24 12:53:15] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T05:56:48.425Z] [WARN] [notify-dispatcher] memory_high:90.7%
+[2026-12-24T05:56:48.425Z] [WARN] [notify-dispatcher] memory_high:90.7%
+[2026-12-24 13:00:06] [WARN] mint_unit_guard: status is stale (age=427927.911355s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 13:00:35] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 13:00:41] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 13:00:43] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 13:10:03] [WARN] mint_unit_guard: status is stale (age=428524.454036s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24T06:12:07.098Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-24T06:12:07.098Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-24 13:15:30] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T06:16:35.064Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-24T06:16:35.064Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-24 13:20:03] [WARN] mint_unit_guard: status is stale (age=429124.9568s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 13:30:07] [WARN] mint_unit_guard: status is stale (age=429728.921424s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 13:30:14] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 13:30:19] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 13:30:29] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 13:40:05] [WARN] mint_unit_guard: status is stale (age=430326.287038s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 13:46:00] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T06:46:26.998Z] [WARN] [notify-dispatcher] memory_high:89.8%
+[2026-12-24T06:46:26.998Z] [WARN] [notify-dispatcher] memory_high:89.8%
+[2026-12-24 13:50:20] [WARN] mint_unit_guard: status is stale (age=430942.129022s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 14:00:31] [WARN] mint_unit_guard: status is stale (age=431552.850609s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 14:00:47] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 14:01:22] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 14:01:27] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 14:10:03] [WARN] mint_unit_guard: status is stale (age=432125.12772s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 14:15:13] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 14:20:04] [WARN] mint_unit_guard: status is stale (age=432725.490397s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24T08:36:46.169Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-12-24T08:36:46.169Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-12-24 15:37:02] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 15:37:03] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 15:37:34] [WARN] mint_unit_guard: status is stale (age=437375.990441s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 15:38:52] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 15:41:40] [WARN] mint_unit_guard: status is stale (age=437621.501936s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 15:45:04] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 15:50:05] [WARN] mint_unit_guard: status is stale (age=438127.183306s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24T08:50:37.254Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-24T08:50:37.254Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-24 16:00:27] [WARN] mint_unit_guard: status is stale (age=438748.977741s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 16:00:46] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 16:00:47] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 16:01:36] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T09:05:29.302Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-24T09:05:29.302Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-24 16:10:18] [WARN] mint_unit_guard: status is stale (age=439339.910106s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24T09:13:52.958Z] [WARN] [notify-dispatcher] memory_high:90.4%
+[2026-12-24T09:13:52.958Z] [WARN] [notify-dispatcher] memory_high:90.4%
+[2026-12-24 16:15:31] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T09:19:05.081Z] [WARN] [notify-dispatcher] memory_high:90.7%
+[2026-12-24T09:19:05.081Z] [WARN] [notify-dispatcher] memory_high:90.7%
+[2026-12-24 16:20:09] [WARN] mint_unit_guard: status is stale (age=439930.812277s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24T09:20:45.613Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-12-24T09:20:45.613Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-12-24T09:24:45.369Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-24T09:24:45.369Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-24T09:27:36.326Z] [WARN] [notify-dispatcher] memory_high:90.3%
+[2026-12-24T09:27:36.326Z] [WARN] [notify-dispatcher] memory_high:90.3%
+[2026-12-24T09:28:48.014Z] [WARN] [notify-dispatcher] memory_high:89.0%
+[2026-12-24T09:28:48.014Z] [WARN] [notify-dispatcher] memory_high:89.0%
+[2026-12-24 16:30:10] [WARN] mint_unit_guard: status is stale (age=440532.073547s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 16:30:24] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 16:30:28] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 16:30:44] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 16:40:33] [WARN] mint_unit_guard: status is stale (age=441154.718626s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24T09:43:44.979Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-24T09:43:44.979Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-24 16:45:46] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 16:50:41] [WARN] mint_unit_guard: status is stale (age=441762.545497s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24T09:58:40.012Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-24T09:58:40.012Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-24 17:03:10] [WARN] mint_unit_guard: status is stale (age=442511.923103s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 17:03:28] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 17:03:29] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 17:04:59] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 17:10:57] [WARN] mint_unit_guard: status is stale (age=442979.129796s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24T10:13:40.846Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-24T10:13:40.846Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-24T10:14:31.567Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-24T10:14:31.567Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-24 17:16:45] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T10:17:10.023Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-24T10:17:10.023Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-24T10:17:10.032Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-24T10:17:10.032Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-24 17:21:21] [WARN] mint_unit_guard: status is stale (age=443602.773806s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24T10:28:40.963Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-24T10:28:40.963Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-24 17:31:54] [WARN] mint_unit_guard: status is stale (age=444236.153076s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 17:33:07] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 17:40:06] [WARN] mint_unit_guard: status is stale (age=444727.648392s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24T10:43:32.920Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-24T10:43:32.920Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-24 17:45:25] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 17:50:12] [WARN] mint_unit_guard: status is stale (age=445333.627332s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24T10:58:32.933Z] [WARN] [notify-dispatcher] memory_high:91.6%
+[2026-12-24T10:58:32.933Z] [WARN] [notify-dispatcher] memory_high:91.6%
+[2026-12-24 18:00:13] [WARN] mint_unit_guard: status is stale (age=445934.516311s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24 18:00:45] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 18:00:47] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 18:01:20] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 18:10:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, watchdog-heartbeat.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 18:10:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 18:10:15] [WARN] mint_unit_guard: mint available memory 601MB (<700MB)
+[2026-12-24T11:13:32.972Z] [WARN] [notify-dispatcher] memory_high:91.5%
+[2026-12-24T11:13:32.972Z] [WARN] [notify-dispatcher] memory_high:91.5%
+[2026-12-24T11:14:24.572Z] [WARN] [notify-dispatcher] memory_high:88.7%
+[2026-12-24T11:14:24.572Z] [WARN] [notify-dispatcher] memory_high:88.7%
+[2026-12-24 18:15:09] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 18:20:17] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 18:20:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 18:20:17] [WARN] mint_unit_guard: mint available memory 650MB (<700MB)
+[2026-12-24 18:23:04] [WARN] win_task_guard: 24 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), OpenCodeElevRunner(267009), SaraInfinity-FTP(267009), SaraInfinity-Watchdog(2147946720), VSCODE0_LOCALHOST_UI(267009), WhatIsThis-Cloudflared(267009), WhatIsThis-LocalTunnel(3221225786), wsl-unstick(267009)
+[2026-12-24T11:29:16.634Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-24T11:29:16.634Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-24 18:30:22] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 18:30:26] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 18:30:37] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 18:30:38] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 18:30:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 18:30:38] [WARN] mint_unit_guard: mint available memory 414MB (<700MB)
+[2026-12-24 18:40:19] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 18:40:19] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 18:40:19] [WARN] mint_unit_guard: mint available memory 384MB (<700MB)
+[2026-12-24T11:44:17.179Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-24T11:44:17.179Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-24 18:45:08] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 18:50:12] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 18:50:12] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 18:50:12] [WARN] mint_unit_guard: mint available memory 619MB (<700MB)
+[2026-12-24T11:59:17.644Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-24T11:59:17.644Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-24 19:00:40] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 19:00:43] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 19:00:45] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 19:00:54] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 19:00:54] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 19:00:54] [WARN] mint_unit_guard: mint available memory 616MB (<700MB)
+[2026-12-24T12:08:39.205Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-24T12:08:39.205Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-24 19:11:21] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 19:11:21] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 19:11:21] [WARN] mint_unit_guard: mint available memory 379MB (<700MB)
+[2026-12-24 19:16:16] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 19:20:57] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 19:20:57] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 19:20:57] [WARN] mint_unit_guard: mint available memory 381MB (<700MB)
+[2026-12-24T12:23:31.254Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T12:23:31.254Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T12:23:31.262Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T12:23:31.262Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T12:23:31.263Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T12:23:31.263Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T12:23:31.265Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-24T12:23:31.265Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-24 19:52:14] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-24 19:52:16] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24T12:53:52.408Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-24T12:53:52.408Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-24 19:54:53] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24T13:08:49.357Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-24T13:08:49.357Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-24T13:08:49.367Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-24T13:08:49.367Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-24 20:11:15] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 20:11:59] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 20:12:28] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T13:23:49.399Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-24T13:23:49.399Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-24 20:25:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 20:25:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 20:25:14] [WARN] mint_unit_guard: mint available memory 386MB (<700MB)
+[2026-12-24 20:25:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 20:25:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 20:25:37] [WARN] mint_unit_guard: mint available memory 386MB (<700MB)
+[2026-12-24 20:27:05] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 20:27:05] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 20:27:05] [WARN] mint_unit_guard: mint available memory 377MB (<700MB)
+[2026-12-24 20:27:32] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 20:29:01] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 20:29:01] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 20:29:01] [WARN] mint_unit_guard: mint available memory 185MB (<700MB)
+[2026-12-24 20:31:01] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 20:31:07] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 20:31:17] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 20:31:34] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 20:31:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 20:31:34] [WARN] mint_unit_guard: mint available memory 185MB (<700MB)
+[2026-12-24T13:38:44.428Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-24T13:38:44.428Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-24 20:40:55] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 20:40:55] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 20:45:24] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 20:50:46] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 20:50:46] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 20:50:46] [WARN] mint_unit_guard: mint available memory 374MB (<700MB)
+[2026-12-24T13:53:44.456Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-24T13:53:44.456Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-24T13:57:23.923Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-24T13:57:23.923Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-24 21:01:06] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 21:01:39] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 21:05:29] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 21:05:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 21:05:29] [WARN] mint_unit_guard: mint available memory 271MB (<700MB)
+[2026-12-24 21:05:29] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 21:10:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 21:10:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 21:10:44] [WARN] mint_unit_guard: mint available memory 398MB (<700MB)
+[2026-12-24T14:12:15.955Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-24T14:12:15.955Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-24 21:15:31] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 21:20:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 21:20:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 21:20:44] [WARN] mint_unit_guard: mint available memory 525MB (<700MB)
+[2026-12-24T14:27:15.982Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-24T14:27:15.982Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-24 21:30:20] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 21:31:00] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 21:31:19] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 21:31:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 21:31:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 21:31:56] [WARN] mint_unit_guard: mint available memory 354MB (<700MB)
+[2026-12-24 21:40:54] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 21:40:54] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 21:40:54] [WARN] mint_unit_guard: mint available memory 541MB (<700MB)
+[2026-12-24T14:42:16.009Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-24T14:42:16.009Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-24 21:45:26] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 21:50:41] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 21:50:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 21:50:41] [WARN] mint_unit_guard: mint available memory 421MB (<700MB)
+[2026-12-24T16:20:28.215Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-24T16:20:28.215Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-24 23:23:05] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 23:23:08] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 23:24:17] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 23:24:17] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 23:25:04] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 23:26:32] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, watchdog-heartbeat.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 23:26:32] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 23:26:32] [WARN] mint_unit_guard: mint available memory 315MB (<700MB)
+[2026-12-24 23:30:20] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon)
+[2026-12-24 23:31:05] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24 23:31:10] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24 23:32:01] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 23:32:01] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 23:32:01] [WARN] mint_unit_guard: mint available memory 515MB (<700MB)
+[2026-12-24T16:35:20.233Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-24T16:35:20.233Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-24 23:40:57] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 23:40:57] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 23:40:57] [WARN] mint_unit_guard: mint available memory 364MB (<700MB)
+[2026-12-24 23:45:52] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T16:50:20.318Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-24T16:50:20.318Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-24 23:52:03] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service, win-memory.service
+[2026-12-24 23:52:03] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-24 23:52:03] [WARN] mint_unit_guard: mint available memory 437MB (<700MB)
+[2026-12-24T18:03:42.095Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T18:03:42.095Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T18:03:42.105Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T18:03:42.105Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T18:03:42.107Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-24T18:03:42.107Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-25 01:07:37] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 01:07:45] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 01:07:46] [WARN] mint_unit_guard: status is stale (age=4414.127096s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 01:07:47] [WARN] mint_unit_guard: status is stale (age=4415.003781s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 01:08:35] [WARN] win_task_guard: 28 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), OpenCodeElevRunner(267009), SaraInfinity-FTP(267009), SaraInfinity-Watchdog(2147946720), VSCODE0_LOCALHOST_UI(267009), WhatIsThis-Cloudflared(1073807364), WhatIsThis-LocalTunnel(3221225786), RecoverabilityToastTask(2147746132)
+[2026-12-25 01:10:23] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 01:10:48] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 01:12:47] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 01:16:53] [WARN] mint_unit_guard: status is stale (age=4961.972269s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24T18:18:34.219Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-24T18:18:34.219Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-25 01:19:25] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 01:24:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-25 01:24:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 01:24:37] [WARN] mint_unit_guard: mint available memory 322MB (<700MB)
+[2026-12-25 01:30:33] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 01:30:41] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 01:30:48] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 01:31:24] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service, win-memory.service
+[2026-12-25 01:31:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 01:31:24] [WARN] mint_unit_guard: mint available memory 240MB (<700MB)
+[2026-12-24T18:33:34.491Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-24T18:33:34.491Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-25 01:40:34] [WARN] mint_unit_guard: status is stale (age=1081.716125s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 01:45:14] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T18:48:34.206Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-24T18:48:34.206Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-25 01:50:16] [WARN] mint_unit_guard: status is stale (age=1663.458699s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 02:00:15] [WARN] mint_unit_guard: status is stale (age=2263.327799s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 02:01:16] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 02:01:18] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 02:01:40] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T19:03:34.248Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-24T19:03:34.248Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-25 02:10:11] [WARN] mint_unit_guard: status is stale (age=2859.129227s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 02:15:15] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T19:18:34.211Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-24T19:18:34.211Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-25 02:20:14] [WARN] mint_unit_guard: status is stale (age=3462.150528s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 02:30:12] [WARN] mint_unit_guard: status is stale (age=4060.222195s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 02:30:47] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 02:31:02] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 02:31:04] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-24T19:33:39.136Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-24T19:33:39.136Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-25 02:40:18] [WARN] mint_unit_guard: status is stale (age=4665.598517s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 02:45:40] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T19:48:39.147Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-24T19:48:39.147Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-25 02:50:07] [WARN] mint_unit_guard: status is stale (age=5255.069251s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 03:00:18] [WARN] mint_unit_guard: status is stale (age=5865.788398s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 03:01:01] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 03:01:07] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 03:01:59] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T20:03:34.210Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-24T20:03:34.210Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-25 03:10:09] [WARN] mint_unit_guard: status is stale (age=6456.598226s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 03:15:19] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T20:18:34.221Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-24T20:18:34.221Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-25 03:20:42] [WARN] mint_unit_guard: status is stale (age=7089.581922s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 03:30:22] [WARN] mint_unit_guard: status is stale (age=7669.838066s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 03:30:36] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 03:30:42] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 03:30:49] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24T20:33:34.227Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-24T20:33:34.227Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-25 03:40:13] [WARN] mint_unit_guard: status is stale (age=8260.907735s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 03:45:30] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T20:48:34.223Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-24T20:48:34.223Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-25 03:50:16] [WARN] mint_unit_guard: status is stale (age=8864.336142s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 04:01:15] [WARN] mint_unit_guard: status is stale (age=9522.93754s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 04:02:09] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 04:02:10] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 04:02:37] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T21:03:34.233Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-12-24T21:03:34.233Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-12-25 04:10:19] [WARN] mint_unit_guard: status is stale (age=10066.449057s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 04:15:38] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 04:20:11] [WARN] mint_unit_guard: status is stale (age=10659.26943s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 04:30:21] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 04:30:37] [WARN] mint_unit_guard: status is stale (age=11284.486138s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 04:31:07] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 04:31:13] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24T21:33:39.176Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-24T21:33:39.176Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-24T21:33:39.184Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-24T21:33:39.184Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-25 04:40:09] [WARN] mint_unit_guard: status is stale (age=11856.837732s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 04:45:25] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T21:48:34.260Z] [WARN] [notify-dispatcher] memory_high:91.5%
+[2026-12-24T21:48:34.260Z] [WARN] [notify-dispatcher] memory_high:91.5%
+[2026-12-25 04:50:08] [WARN] mint_unit_guard: status is stale (age=12456.050667s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 05:00:10] [WARN] mint_unit_guard: status is stale (age=13057.981853s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 05:01:32] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 05:01:38] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 05:01:59] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T22:03:34.267Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-24T22:03:34.267Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-25 05:10:23] [WARN] mint_unit_guard: status is stale (age=13670.64368s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 05:15:20] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T22:18:34.303Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-24T22:18:34.303Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-25 05:20:19] [WARN] mint_unit_guard: status is stale (age=14267.24285s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 05:30:27] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 05:30:37] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 05:30:37] [WARN] mint_unit_guard: status is stale (age=14885.294787s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 05:30:50] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T22:33:39.200Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-24T22:33:39.200Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-24T22:33:39.209Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-24T22:33:39.209Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-25 05:40:26] [WARN] mint_unit_guard: status is stale (age=15473.796545s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 05:46:00] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-24T22:48:39.225Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-24T22:48:39.225Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-25 05:51:32] [WARN] mint_unit_guard: status is stale (age=16139.700403s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 06:01:07] [WARN] mint_unit_guard: status is stale (age=16714.819094s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 06:01:56] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 06:01:59] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-24T23:03:34.209Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T23:03:34.209Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-24T23:03:34.222Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T23:03:34.222Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-24T23:03:34.224Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T23:03:34.224Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-24T23:03:34.227Z] [WARN] [notify-dispatcher] memory_high:88.4%
+[2026-12-24T23:03:34.227Z] [WARN] [notify-dispatcher] memory_high:88.4%
+[2026-12-25 06:11:24] [WARN] mint_unit_guard: status is stale (age=17331.363387s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-24T23:18:34.391Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-24T23:18:34.391Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-24T23:33:34.493Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-24T23:33:34.493Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-24T23:48:34.440Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-24T23:48:34.440Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-24T23:55:42.004Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-24T23:55:42.004Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-25T00:05:00.419Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-25T00:05:00.419Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-25T00:41:35.530Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-25T00:41:35.530Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-25T00:41:35.544Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-25T00:41:35.544Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-25T00:41:35.547Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-25T00:41:35.547Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-25T00:41:35.550Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-25T00:41:35.550Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-25T00:47:16.342Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-25T00:47:16.342Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-25 07:47:28] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 07:50:21] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25T00:52:02.699Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-25T00:52:02.699Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-25T01:06:55.268Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-25T01:06:55.268Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-25T01:17:24.306Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-25T01:17:24.306Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-25T01:18:56.171Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-25T01:18:56.171Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-25T01:33:48.152Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-25T01:33:48.152Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-25 08:36:35] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 08:36:45] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 08:37:00] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 08:37:13] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 08:37:28] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 08:37:43] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 08:37:48] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 08:37:51] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, watchdog-heartbeat.service, whatisthis-lsps.service, win-memory.service
+[2026-12-25 08:37:51] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 08:37:51] [WARN] mint_unit_guard: mint available memory 542MB (<700MB)
+[2026-12-25T01:48:48.619Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-25T01:48:48.619Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-25T02:03:48.174Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-25T02:03:48.174Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-25T02:18:48.209Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-25T02:18:48.209Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-25T02:33:48.176Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-25T02:33:48.176Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-25T02:48:48.372Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-25T02:48:48.372Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-25T03:03:48.187Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-25T03:03:48.187Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-25T03:18:48.203Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-25T03:18:48.203Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-25 10:23:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-G.mount, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-25 10:23:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 10:23:30] [WARN] mint_unit_guard: mint available memory 385MB (<700MB)
+[2026-12-25 10:23:39] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 10:23:44] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 10:24:15] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 10:26:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-G.mount, whatisthis-verify.service, win-memory.service
+[2026-12-25 10:26:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 10:26:26] [WARN] mint_unit_guard: mint available memory 497MB (<700MB)
+[2026-12-25T03:33:48.294Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-12-25T03:33:48.294Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-12-25T03:38:20.259Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-25T03:38:20.259Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-25 10:40:27] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 10:40:44] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 10:44:28] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 10:45:55] [WARN] mint_unit_guard: failed units on mint: mnt-G.mount, whatisthis-verify.service, win-memory.service
+[2026-12-25 10:45:55] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 10:45:55] [WARN] mint_unit_guard: mint available memory 566MB (<700MB)
+[2026-12-25 10:46:04] [WARN] mint_unit_guard: failed units on mint: mnt-G.mount, whatisthis-verify.service, win-memory.service
+[2026-12-25 10:46:04] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 10:46:04] [WARN] mint_unit_guard: mint available memory 566MB (<700MB)
+[2026-12-25 10:46:19] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T03:46:52.895Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-25T03:46:52.895Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-25 10:51:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-G.mount, whatisthis-verify.service, win-memory.service
+[2026-12-25 10:51:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 10:51:22] [WARN] mint_unit_guard: mint available memory 247MB (<700MB)
+[2026-12-25T04:01:47.782Z] [WARN] [notify-dispatcher] memory_high:99.9%
+[2026-12-25T04:01:47.782Z] [WARN] [notify-dispatcher] memory_high:99.9%
+[2026-12-25 11:02:43] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 11:03:01] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 11:03:01] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 11:04:09] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-G.mount, whatisthis-verify.service, win-memory.service
+[2026-12-25 11:04:09] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 11:04:09] [WARN] mint_unit_guard: mint available memory 670MB (<700MB)
+[2026-12-25 11:11:07] [WARN] mint_unit_guard: failed units on mint: mnt-G.mount, whatisthis-verify.service, win-memory.service
+[2026-12-25 11:11:07] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 11:11:07] [WARN] mint_unit_guard: mint available memory 413MB (<700MB)
+[2026-12-25 11:15:58] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 11:21:04] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-G.mount, whatisthis-verify.service, win-memory.service
+[2026-12-25 11:21:04] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 11:21:04] [WARN] mint_unit_guard: mint available memory 248MB (<700MB)
+[2026-12-25 11:31:18] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 11:31:19] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 11:31:40] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25T04:31:49.273Z] [WARN] [notify-dispatcher] memory_high:99.6%
+[2026-12-25T04:31:49.273Z] [WARN] [notify-dispatcher] memory_high:99.6%
+[2026-12-25 11:32:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-G.mount, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-25 11:32:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 11:32:37] [WARN] mint_unit_guard: mint available memory 472MB (<700MB)
+[2026-12-25 11:43:26] [WARN] mint_unit_guard: failed units on mint: mnt-G.mount, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-25 11:43:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 11:43:26] [WARN] mint_unit_guard: mint available memory 328MB (<700MB)
+[2026-12-25 11:46:04] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T04:46:46.249Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-25T04:46:46.249Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-25 11:52:47] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-G.mount, whatisthis-verify.service, win-memory.service
+[2026-12-25 11:52:47] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 11:52:47] [WARN] mint_unit_guard: mint available memory 459MB (<700MB)
+[2026-12-25 12:00:31] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 12:00:35] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25T05:01:46.152Z] [WARN] [notify-dispatcher] memory_high:85.5%
+[2026-12-25T05:01:46.152Z] [WARN] [notify-dispatcher] memory_high:85.5%
+[2026-12-25 12:04:44] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 12:06:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-G.mount, whatisthis-verify.service, win-memory.service
+[2026-12-25 12:06:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 12:06:15] [WARN] mint_unit_guard: mint available memory 327MB (<700MB)
+[2026-12-25 12:10:47] [WARN] mint_unit_guard: status is stale (age=935.964304s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25T05:16:46.157Z] [WARN] [notify-dispatcher] memory_high:88.4%
+[2026-12-25T05:16:46.157Z] [WARN] [notify-dispatcher] memory_high:88.4%
+[2026-12-25 12:16:56] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 12:20:09] [WARN] mint_unit_guard: status is stale (age=1497.993166s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 12:31:23] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 12:31:33] [WARN] mint_unit_guard: status is stale (age=2182.541483s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 12:31:41] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25T05:31:46.164Z] [WARN] [notify-dispatcher] memory_high:91.4%
+[2026-12-25T05:31:46.164Z] [WARN] [notify-dispatcher] memory_high:91.4%
+[2026-12-25 12:31:49] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 12:40:03] [WARN] mint_unit_guard: status is stale (age=2692.143861s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 12:45:06] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T05:46:46.155Z] [WARN] [notify-dispatcher] memory_high:90.0%
+[2026-12-25T05:46:46.155Z] [WARN] [notify-dispatcher] memory_high:90.0%
+[2026-12-25 12:50:08] [WARN] mint_unit_guard: status is stale (age=3296.849055s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 13:00:23] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 13:00:36] [WARN] mint_unit_guard: status is stale (age=3925.192841s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 13:01:23] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 13:01:28] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25T06:01:46.165Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-25T06:01:46.165Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-25 13:10:22] [WARN] mint_unit_guard: status is stale (age=4511.34595s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 13:15:12] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T06:16:46.176Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-25T06:16:46.176Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-25 13:20:10] [WARN] mint_unit_guard: status is stale (age=5099.139544s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 13:31:39] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T06:31:51.143Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-25T06:31:51.143Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-25T06:31:51.148Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-25T06:31:51.148Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-25 13:32:12] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 13:32:36] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 13:40:30] [WARN] mint_unit_guard: status is stale (age=6319.280227s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 13:46:26] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 13:50:47] [WARN] mint_unit_guard: status is stale (age=6936.646508s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 14:01:25] [WARN] mint_unit_guard: status is stale (age=7574.287699s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 14:01:38] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25T07:01:46.182Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-25T07:01:46.182Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-25 14:04:31] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 14:11:01] [WARN] mint_unit_guard: status is stale (age=8150.361614s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 14:16:37] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T07:16:51.150Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-25T07:16:51.150Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-25T07:16:51.156Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-25T07:16:51.156Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-25 14:20:45] [WARN] mint_unit_guard: status is stale (age=8734.440352s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 14:31:18] [WARN] mint_unit_guard: status is stale (age=9366.863822s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 14:31:34] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 14:31:37] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T07:31:46.236Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-25T07:31:46.236Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-25 14:31:55] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 14:41:17] [WARN] mint_unit_guard: status is stale (age=9966.037764s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 14:46:33] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T07:46:51.182Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-25T07:46:51.182Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-25T07:46:51.193Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-25T07:46:51.193Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-25 14:51:23] [WARN] mint_unit_guard: status is stale (age=10572.097747s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 15:01:10] [WARN] mint_unit_guard: status is stale (age=11159.408825s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 15:01:20] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 15:01:21] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 15:01:45] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T08:01:46.244Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-25T08:01:46.244Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-25 15:11:10] [WARN] mint_unit_guard: status is stale (age=11758.917931s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 15:16:36] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T08:16:51.226Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-25T08:16:51.226Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-25T08:16:51.229Z] [WARN] [notify-dispatcher] memory_high:91.0%
+[2026-12-25T08:16:51.229Z] [WARN] [notify-dispatcher] memory_high:91.0%
+[2026-12-25 15:21:45] [WARN] mint_unit_guard: status is stale (age=12394.210656s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25T08:31:46.254Z] [WARN] [notify-dispatcher] memory_high:91.7%
+[2026-12-25T08:31:46.254Z] [WARN] [notify-dispatcher] memory_high:91.7%
+[2026-12-25 15:32:18] [WARN] mint_unit_guard: status is stale (age=13027.106507s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 15:32:50] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 15:34:51] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 15:34:57] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 15:40:43] [WARN] mint_unit_guard: status is stale (age=13531.842517s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 15:46:28] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T08:46:51.187Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-25T08:46:51.187Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-25 15:51:06] [WARN] mint_unit_guard: status is stale (age=14154.852624s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 16:00:56] [WARN] mint_unit_guard: status is stale (age=14745.342353s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 16:01:42] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25T09:01:46.959Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-25T09:01:46.959Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-25 16:02:12] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 16:02:24] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 16:11:06] [WARN] mint_unit_guard: status is stale (age=15355.283734s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 16:15:31] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T09:16:46.220Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-25T09:16:46.220Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-25 16:20:22] [WARN] mint_unit_guard: status is stale (age=15910.930901s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 16:31:28] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T09:31:46.269Z] [WARN] [notify-dispatcher] memory_high:87.9%
+[2026-12-25T09:31:46.269Z] [WARN] [notify-dispatcher] memory_high:87.9%
+[2026-12-25 16:31:48] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 16:32:12] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 16:32:49] [WARN] mint_unit_guard: status is stale (age=16658.657228s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 16:40:05] [WARN] mint_unit_guard: status is stale (age=17093.827562s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 16:45:59] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T09:46:46.282Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-25T09:46:46.282Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-25 16:50:55] [WARN] mint_unit_guard: failed units on mint: xdg-desktop-portal-gtk.service
+[2026-12-25 16:50:55] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 16:50:55] [WARN] mint_unit_guard: mint available memory 626MB (<700MB)
+[2026-12-25 17:01:20] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 17:01:46] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25T10:01:46.301Z] [WARN] [notify-dispatcher] memory_high:91.5%
+[2026-12-25T10:01:46.301Z] [WARN] [notify-dispatcher] memory_high:91.5%
+[2026-12-25 17:04:52] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 17:04:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 17:04:52] [WARN] mint_unit_guard: mint available memory 671MB (<700MB)
+[2026-12-25 17:10:50] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 17:10:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 17:16:13] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T10:16:46.678Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-25T10:16:46.678Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-25 17:22:29] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 17:22:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 17:22:29] [WARN] mint_unit_guard: mint available memory 580MB (<700MB)
+[2026-12-25 17:30:50] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 17:31:27] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 17:31:27] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T10:31:46.324Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-25T10:31:46.324Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-25 17:33:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 17:33:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 17:33:26] [WARN] mint_unit_guard: mint available memory 452MB (<700MB)
+[2026-12-25 17:41:06] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 17:41:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25T10:46:46.331Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-25T10:46:46.331Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-25 17:52:51] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25T11:01:46.259Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-25T11:01:46.259Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-25T11:01:46.268Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-25T11:01:46.268Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-25T11:01:46.269Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-25T11:01:46.269Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-25 18:07:43] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 18:08:24] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 18:08:35] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 18:10:47] [WARN] mint_unit_guard: failed units on mint: whatisthis-verify.service
+[2026-12-25 18:10:47] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 18:12:43] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 18:12:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 18:12:43] [WARN] mint_unit_guard: mint available memory 693MB (<700MB)
+[2026-12-25 18:15:24] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T11:16:46.342Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-25T11:16:46.342Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-25 18:24:06] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 18:24:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 18:24:19] [WARN] win_task_guard: 30 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), OpenCodeElevRunner(267009), PlatformExperiencesHelper_Metrics(1), SaraInfinity-FTP(267009), SaraInfinity-Watchdog(2147946720), VSCODE0_LOCALHOST_UI(2147946720), WhatIsThis-Cloudflared(267009), WhatIsThis-LocalTunnel(2147946720)
+[2026-12-25 18:31:30] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 18:31:41] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25T11:31:46.352Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-25T11:31:46.352Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-25 18:32:58] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 18:33:33] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 18:33:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 18:33:33] [WARN] mint_unit_guard: mint available memory 616MB (<700MB)
+[2026-12-25 18:41:39] [WARN] mint_unit_guard: failed units on mint: whatisthis-verify.service
+[2026-12-25 18:41:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 18:41:39] [WARN] mint_unit_guard: mint available memory 667MB (<700MB)
+[2026-12-25 18:46:10] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T11:46:46.356Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-25T11:46:46.356Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-25 18:50:46] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 18:50:47] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25T12:01:46.379Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-25T12:01:46.379Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-25 19:01:52] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 19:02:13] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 19:02:22] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 19:03:36] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 19:03:36] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 19:13:14] [WARN] mint_unit_guard: failed units on mint: whatisthis-verify.service
+[2026-12-25 19:13:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 19:13:14] [WARN] mint_unit_guard: mint available memory 588MB (<700MB)
+[2026-12-25 19:16:13] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T12:16:46.348Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-25T12:16:46.348Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-25 19:21:38] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 19:21:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 19:21:38] [WARN] mint_unit_guard: mint available memory 488MB (<700MB)
+[2026-12-25 19:31:02] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 19:31:31] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25T12:31:48.089Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-25T12:31:48.089Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-25 19:32:06] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 19:32:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 19:32:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 19:32:42] [WARN] mint_unit_guard: mint available memory 541MB (<700MB)
+[2026-12-25T12:46:02.233Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-25T12:46:02.233Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-25T12:46:02.241Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-25T12:46:02.241Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-25T12:46:02.242Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-25T12:46:02.242Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-25 19:54:43] [WARN] mint_unit_guard: status is stale (age=1132.218488s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25 19:58:28] [WARN] mint_unit_guard: failed units on mint: xdg-desktop-portal-gtk.service
+[2026-12-25 19:58:28] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 20:00:40] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25T13:00:54.381Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-25T13:00:54.381Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-25 20:00:54] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 20:01:06] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 20:01:23] [WARN] mint_unit_guard: failed units on mint: xdg-desktop-portal-gtk.service
+[2026-12-25 20:01:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 20:10:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 20:10:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 20:15:20] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T13:15:54.399Z] [WARN] [notify-dispatcher] memory_high:90.6%
+[2026-12-25T13:15:54.399Z] [WARN] [notify-dispatcher] memory_high:90.6%
+[2026-12-25 20:20:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 20:20:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25T13:30:54.422Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-25T13:30:54.422Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-25 20:31:19] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 20:32:04] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 20:32:45] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 20:32:53] [WARN] mint_unit_guard: failed units on mint: whatisthis-verify.service
+[2026-12-25 20:32:53] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 20:40:34] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 20:40:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 20:45:51] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T13:45:54.515Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-25T13:45:54.515Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-25 20:50:43] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 20:50:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 20:50:43] [WARN] mint_unit_guard: mint available memory 696MB (<700MB)
+[2026-12-25T14:00:54.435Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-25T14:00:54.435Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-25 21:00:58] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 21:00:59] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 21:01:00] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 21:01:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 21:10:17] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 21:10:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 21:15:09] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T14:15:54.454Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-25T14:15:54.454Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-25 21:20:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 21:20:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 21:30:19] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 21:30:23] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 21:30:34] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 21:30:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25T14:30:54.491Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-25T14:30:54.491Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-25 21:40:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 21:40:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 21:45:11] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T14:45:54.481Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-25T14:45:54.481Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-25T14:48:18.718Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-25T14:48:18.718Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-25 21:52:32] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 21:52:32] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 22:01:59] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25T15:03:15.642Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-25T15:03:15.642Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-25T15:03:15.647Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-25T15:03:15.647Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-25 22:03:34] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 22:03:54] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 22:05:14] [WARN] mint_unit_guard: failed units on mint: whatisthis-verify.service
+[2026-12-25 22:05:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 22:05:14] [WARN] mint_unit_guard: mint available memory 579MB (<700MB)
+[2026-12-25 22:10:34] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 22:10:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 22:10:34] [WARN] mint_unit_guard: mint available memory 418MB (<700MB)
+[2026-12-25 22:15:34] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T15:18:10.721Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-25T15:18:10.721Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-25 22:21:34] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 22:21:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 22:21:34] [WARN] mint_unit_guard: mint available memory 599MB (<700MB)
+[2026-12-25T15:33:13.505Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-25T15:33:13.505Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-25 22:36:47] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 22:37:05] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 22:39:08] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 22:39:08] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 22:39:08] [WARN] mint_unit_guard: mint available memory 511MB (<700MB)
+[2026-12-25 22:41:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 22:41:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 22:41:56] [WARN] mint_unit_guard: mint available memory 521MB (<700MB)
+[2026-12-25 22:46:19] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T15:48:10.706Z] [WARN] [notify-dispatcher] memory_high:88.6%
+[2026-12-25T15:48:10.706Z] [WARN] [notify-dispatcher] memory_high:88.6%
+[2026-12-25 22:51:13] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 22:51:13] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 22:51:13] [WARN] mint_unit_guard: mint available memory 688MB (<700MB)
+[2026-12-25 23:02:52] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 23:03:05] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25T16:03:10.737Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-25T16:03:10.737Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-25 23:03:40] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 23:04:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 23:04:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 23:04:16] [WARN] mint_unit_guard: mint available memory 628MB (<700MB)
+[2026-12-25 23:13:05] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 23:13:05] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 23:15:36] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T16:18:10.904Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-25T16:18:10.904Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-25 23:22:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 23:22:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 23:22:16] [WARN] mint_unit_guard: mint available memory 501MB (<700MB)
+[2026-12-25 23:31:04] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-25 23:32:19] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25 23:33:08] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25 23:33:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 23:33:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 23:33:42] [WARN] mint_unit_guard: mint available memory 660MB (<700MB)
+[2026-12-25 23:42:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 23:42:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25 23:45:41] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T16:48:10.708Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-25T16:48:10.708Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-25 23:51:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-25 23:51:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 00:01:15] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 00:01:32] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25T17:03:10.964Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-25T17:03:10.964Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-26 00:04:50] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 00:09:18] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-26 00:09:18] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25T17:18:12.895Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-25T17:18:12.895Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-25T17:33:11.027Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-25T17:33:11.027Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-25T17:48:14.916Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-25T17:48:14.916Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-26 00:56:36] [WARN] win_task_guard: 32 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), OneDrive Reporting Task-S-1-5-21-420929422-2569896004-3728267905-1001(2147806798), OneDrive Reporting Task-S-1-5-21-420929422-2569896004-3728267905-500(2147806798), OpenCodeElevRunner(267009), PlatformExperiencesHelper_Metrics(1), SaraInfinity-FTP(267009), SaraInfinity-Watchdog(2147946720), VSCODE0_LOCALHOST_UI(267009)
+[2026-12-26 00:56:57] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 00:57:14] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 00:57:21] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 00:59:12] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-26 00:59:12] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 01:01:33] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 01:02:39] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 01:02:59] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 01:03:25] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-26 01:03:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 01:31:35] [WARN] mint_unit_guard: status is stale (age=2134.696868s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 01:32:06] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-26 01:32:15] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 01:32:28] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 01:32:46] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 01:34:42] [WARN] mint_unit_guard: status is stale (age=2321.354983s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 01:35:16] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 01:46:28] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 01:46:41] [WARN] mint_unit_guard: status is stale (age=3040.918427s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25T18:47:42.269Z] [WARN] [notify-dispatcher] memory_high:87.4%
+[2026-12-25T18:47:42.269Z] [WARN] [notify-dispatcher] memory_high:87.4%
+[2026-12-26 01:47:42] [WARN] mint_unit_guard: status is stale (age=3102.013117s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 01:50:23] [WARN] mint_unit_guard: status is stale (age=3262.840068s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 02:01:28] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 02:01:40] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 02:02:13] [WARN] mint_unit_guard: status is stale (age=3972.239506s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-25T19:02:34.275Z] [WARN] [notify-dispatcher] memory_high:85.8%
+[2026-12-25T19:02:34.275Z] [WARN] [notify-dispatcher] memory_high:85.8%
+[2026-12-26 02:03:18] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 02:10:32] [WARN] mint_unit_guard: status is stale (age=4471.958016s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 02:16:06] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T19:17:34.277Z] [WARN] [notify-dispatcher] memory_high:86.9%
+[2026-12-25T19:17:34.277Z] [WARN] [notify-dispatcher] memory_high:86.9%
+[2026-12-26 02:20:43] [WARN] mint_unit_guard: status is stale (age=5082.590147s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 02:31:07] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 02:31:21] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 02:31:32] [WARN] mint_unit_guard: status is stale (age=5731.586338s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 02:31:42] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 02:40:33] [WARN] mint_unit_guard: status is stale (age=6272.769962s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 02:46:04] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 02:50:53] [WARN] mint_unit_guard: status is stale (age=6892.909532s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 03:02:47] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 03:02:59] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 03:03:21] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 03:03:26] [WARN] mint_unit_guard: status is stale (age=7645.650839s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 03:11:05] [WARN] mint_unit_guard: status is stale (age=8104.42974s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 03:16:34] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 03:20:47] [WARN] mint_unit_guard: status is stale (age=8686.752945s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 03:31:41] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 03:32:18] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 03:32:28] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T20:32:34.278Z] [WARN] [notify-dispatcher] memory_high:87.8%
+[2026-12-25T20:32:34.278Z] [WARN] [notify-dispatcher] memory_high:87.8%
+[2026-12-26 03:32:50] [WARN] mint_unit_guard: status is stale (age=9409.682313s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 03:40:43] [WARN] mint_unit_guard: status is stale (age=9883.099066s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 03:45:34] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 03:50:30] [WARN] mint_unit_guard: status is stale (age=10469.455231s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 04:00:18] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 04:00:44] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 04:02:31] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25T21:02:34.428Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-25T21:02:34.428Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-26 04:04:22] [WARN] mint_unit_guard: failed units on mint: xdg-desktop-portal-gtk.service
+[2026-12-26 04:04:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 04:10:25] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-26 04:10:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 04:15:25] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T21:17:34.416Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-25T21:17:34.416Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-26 04:20:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-26 04:20:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 04:30:28] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 04:30:30] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 04:30:34] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 04:31:52] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-26 04:31:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25T21:32:34.385Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-25T21:32:34.385Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-26 04:40:19] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-26 04:40:19] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 04:45:17] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T21:47:34.434Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-25T21:47:34.434Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-26 04:51:13] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-26 04:51:13] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 05:00:51] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 05:01:32] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 05:02:20] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-25T22:02:34.445Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-25T22:02:34.445Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-26 05:03:46] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-26 05:03:46] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 05:10:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-26 05:10:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 05:15:26] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T22:17:34.589Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-25T22:17:34.589Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-26 05:20:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-26 05:20:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-25T22:55:00.833Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-25T22:55:00.833Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-25T22:55:00.846Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-25T22:55:00.846Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-25T22:55:00.848Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-25T22:55:00.848Z] [WARN] [notify-dispatcher] service_down:proxy-8082:ECONNREFUSED
+[2026-12-25T22:55:00.850Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-25T22:55:00.850Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-25T23:09:57.853Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-25T23:09:57.853Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-25T23:09:57.862Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-25T23:09:57.862Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-26 06:22:03] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-25T23:24:53.072Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-25T23:24:53.072Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-25T23:39:53.263Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-25T23:39:53.263Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-26T00:09:53.221Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-26T00:09:53.221Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-26T00:24:53.015Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-26T00:24:53.015Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-26T00:24:53.022Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-26T00:24:53.022Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-26T00:24:53.024Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-26T00:24:53.024Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-26T00:39:58.123Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-26T00:39:58.123Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-26T01:09:53.855Z] [WARN] [notify-dispatcher] memory_high:89.1%
+[2026-12-26T01:09:53.855Z] [WARN] [notify-dispatcher] memory_high:89.1%
+[2026-12-26 08:11:43] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 08:12:04] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 08:13:12] [WARN] win_task_guard: 32 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), OneDrive Reporting Task-S-1-5-21-420929422-2569896004-3728267905-1001(2147806798), OneDrive Reporting Task-S-1-5-21-420929422-2569896004-3728267905-500(2147806798), OpenCodeElevRunner(267009), PlatformExperiencesHelper_Metrics(1), SaraInfinity-FTP(267009), SaraInfinity-Watchdog(2147946720), VSCODE0_LOCALHOST_UI(267009)
+[2026-12-26 08:13:35] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 08:13:40] [WARN] mint_unit_guard: status is stale (age=2344.960712s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-26 08:13:41] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 08:14:03] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26T01:24:53.985Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-26T01:24:53.985Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-26 08:37:14] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 08:37:17] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26T01:39:53.042Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-26T01:39:53.042Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-26 08:42:51] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-26T01:54:53.567Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-26T01:54:53.567Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-26T02:09:53.221Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-26T02:09:53.221Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-26T02:11:22.789Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-26T02:11:22.789Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-26T02:21:12.865Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-26T02:21:12.865Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-26T02:36:22.108Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-26T02:36:22.108Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-26T02:51:19.335Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-26T02:51:19.335Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-26T03:06:19.731Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-26T03:06:19.731Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-26T07:55:36.447Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-26T07:55:36.447Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-26T07:55:36.460Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-26T07:55:36.460Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-26T07:55:36.461Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-26T07:55:36.461Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-26 15:01:50] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 15:04:28] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 15:08:05] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 15:08:09] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 15:08:28] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 15:08:42] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26T08:10:28.266Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-26T08:10:28.266Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-26T08:21:06.940Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-26T08:21:06.940Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-26T08:35:59.389Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-26T08:35:59.389Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-26 15:37:20] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 15:41:47] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26T09:05:59.276Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-26T09:05:59.276Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-26 16:13:53] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 16:13:59] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 16:14:06] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-26 16:20:51] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26T09:21:58.223Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-26T09:21:58.223Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-26T09:27:27.993Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-26T09:27:27.993Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-26T09:35:28.808Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-26T09:35:28.808Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-26T09:50:23.143Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-26T09:50:23.143Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-26T10:05:23.797Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-26T10:05:23.797Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-26T10:19:17.082Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-26T10:19:17.082Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-26T10:34:09.479Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-26T10:34:09.479Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-26T10:49:10.752Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-26T10:49:10.752Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-26T11:04:09.114Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-26T11:04:09.114Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-26T11:19:14.096Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-26T11:19:14.096Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-26T11:34:09.151Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-26T11:34:09.151Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-26T11:49:17.024Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-26T11:49:17.024Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-26T11:49:17.036Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-26T11:49:17.036Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-26T12:04:10.925Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-26T12:04:10.925Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-26 19:16:12] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26T12:19:12.437Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-26T12:19:12.437Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-26T12:34:11.281Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-12-26T12:34:11.281Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-12-26 20:01:20] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26T13:02:48.525Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-26T13:02:48.525Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-26 20:02:57] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error timed out>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 20:06:39] [WARN] win_task_guard: 32 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), OneDrive Reporting Task-S-1-5-21-420929422-2569896004-3728267905-1001(2147806798), OpenCodeElevRunner(267009), PlatformExperiencesHelper_Metrics(1), SaraInfinity-FTP(3221225786), SaraInfinity-Watchdog(2147946720), StartCN(1), VSCODE0_LOCALHOST_UI(3221225786)
+[2026-12-26 20:06:43] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-26 20:06:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 20:07:04] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error [Errno 113] No route to host>', '/w': '<urlopen error timed out>'}
+[2026-12-26 20:07:05] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26T13:17:40.653Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-26T13:17:40.653Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-26T13:32:40.708Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-26T13:32:40.708Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-26T14:02:40.570Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-26T14:02:40.570Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-26 21:14:48] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 21:14:58] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 21:15:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, watchdog-heartbeat.service, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-26 21:15:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 21:16:12] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-26 21:16:12] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 21:16:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-26 21:16:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T14:17:41.387Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-26T14:17:41.387Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-26 21:20:36] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-26 21:20:36] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 21:31:55] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error timed out>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-26 21:32:44] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 21:32:51] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26T14:32:52.497Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-26T14:32:52.497Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-26 21:35:19] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-26 21:35:19] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 21:42:59] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-26 21:42:59] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T14:47:44.526Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-26T14:47:44.526Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-26 21:50:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-26 21:50:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 22:00:33] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 22:01:40] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26T15:02:44.515Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-26T15:02:44.515Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-26 22:04:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-26 22:04:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 22:10:24] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-26 22:10:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T15:17:44.512Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-26T15:17:44.512Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-26 22:20:21] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-26 22:20:21] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26 22:30:38] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 22:30:57] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 22:31:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-26 22:31:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T15:32:44.512Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-26T15:32:44.512Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-26 22:42:53] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-26 22:42:53] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T15:47:49.465Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-26T15:47:49.465Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-26T15:47:49.487Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-26T15:47:49.487Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-26 23:01:24] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26 23:01:29] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26 23:02:28] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-26 23:02:28] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T16:02:44.531Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-26T16:02:44.531Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-26T16:17:44.543Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-26T16:17:44.543Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-26T16:32:44.564Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-26T16:32:44.564Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-26T16:47:44.551Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-26T16:47:44.551Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-27 00:01:31] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 00:02:06] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-27 00:02:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 00:02:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 00:02:34] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26T17:02:44.580Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-26T17:02:44.580Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-27 00:02:52] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 00:03:05] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 00:03:05] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 00:03:35] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 00:03:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 00:11:05] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 00:11:05] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T17:17:44.577Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-26T17:17:44.577Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-27 00:20:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 00:20:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 00:20:37] [WARN] mint_unit_guard: mint available memory 597MB (<700MB)
+[2026-12-27 00:23:09] [WARN] win_task_guard: 32 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), OneDrive Reporting Task-S-1-5-21-420929422-2569896004-3728267905-1001(2147806798), OpenCodeElevRunner(267009), PlatformExperiencesHelper_Metrics(1), SaraInfinity-FTP(3221225786), SaraInfinity-Watchdog(2147946720), StartCN(1), VSCODE0_LOCALHOST_UI(3221225786)
+[2026-12-27 00:31:02] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-27 00:31:31] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 00:31:48] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 00:31:48] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T17:32:44.591Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-26T17:32:44.591Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-27 00:40:33] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 00:40:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T17:47:44.603Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-26T17:47:44.603Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-27 00:50:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 00:50:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 01:01:03] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 01:01:07] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-27 01:01:54] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-27 01:01:54] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T18:02:44.632Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-26T18:02:44.632Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-27 01:10:21] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-27 01:10:21] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T18:17:44.596Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-26T18:17:44.596Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-27 01:20:24] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-27 01:20:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 01:20:24] [WARN] mint_unit_guard: mint available memory 632MB (<700MB)
+[2026-12-27 01:30:43] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error timed out>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-27 01:30:57] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-27 01:31:07] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 01:31:35] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 01:31:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T18:32:44.596Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-26T18:32:44.596Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-27 01:40:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 01:40:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T18:47:44.610Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-26T18:47:44.610Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-27 01:50:08] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 01:50:08] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 02:00:36] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 02:00:42] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-27 02:01:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 02:01:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T19:02:44.625Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-26T19:02:44.625Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-27 02:10:29] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 02:10:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T19:17:44.616Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-26T19:17:44.616Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-27 02:20:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 02:20:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 02:30:56] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 02:31:27] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-26T19:32:44.711Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-26T19:32:44.711Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-27 02:33:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 02:33:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 02:40:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T19:47:44.588Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-26T19:47:44.588Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-27 02:50:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 02:50:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 03:00:42] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-27 03:00:51] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 03:02:40] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 03:02:40] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T20:02:44.617Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-26T20:02:44.617Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-27 03:10:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 03:10:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T20:17:44.712Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-26T20:17:44.712Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-27 03:20:18] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 03:20:18] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 03:30:34] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-27 03:30:37] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 03:30:55] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 03:30:55] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T20:32:44.607Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-26T20:32:44.607Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-27 03:40:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 03:40:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 03:40:26] [WARN] mint_unit_guard: mint available memory 696MB (<700MB)
+[2026-12-26T20:47:44.624Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-26T20:47:44.624Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-27 03:50:13] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 03:50:13] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 04:01:41] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-27 04:01:52] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-26T21:02:44.686Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-26T21:02:44.686Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-27 04:03:58] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 04:03:58] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 04:10:13] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 04:10:13] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T21:17:44.718Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-26T21:17:44.718Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-27 04:20:57] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service
+[2026-12-27 04:20:57] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 04:20:57] [WARN] mint_unit_guard: mint available memory 679MB (<700MB)
+[2026-12-27 04:30:49] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-27 04:30:57] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 04:31:31] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 04:31:31] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T21:32:44.731Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-26T21:32:44.731Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-27 04:41:47] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T21:42:07.288Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-26T21:42:07.288Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-27 04:52:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-27 04:52:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T21:57:05.804Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-26T21:57:05.804Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-27 05:01:20] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 05:10:18] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-27 05:10:18] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T22:12:03.974Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-26T22:12:03.974Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-27 05:20:13] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 05:20:13] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T22:27:03.950Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-26T22:27:03.950Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-27 05:30:30] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 05:30:47] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error [Errno 113] No route to host>'}
+[2026-12-27 05:30:52] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 05:30:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 05:40:13] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 05:40:13] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T22:42:03.961Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-26T22:42:03.961Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-27 05:50:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 05:50:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T22:57:03.997Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-26T22:57:03.997Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-27 06:00:51] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 06:01:09] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error [Errno 113] No route to host>'}
+[2026-12-27 06:01:31] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 06:01:31] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 06:11:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 06:11:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T23:12:04.006Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-26T23:12:04.006Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-27 06:22:00] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 06:22:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 06:23:07] [WARN] win_task_guard: 33 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), OneDrive Reporting Task-S-1-5-21-420929422-2569896004-3728267905-1001(2147806798), OpenCodeElevRunner(267009), PlatformExperiencesHelper_Metrics(1), SaraInfinity-FTP(267009), SaraInfinity-Watchdog(2147946720), StartCN(1), VSCODE0_LOCALHOST_UI(1)
+[2026-12-26T23:27:04.497Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-26T23:27:04.497Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-27 06:41:36] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 06:41:36] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-26T23:42:03.995Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-26T23:42:03.995Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-26T23:57:49.265Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-26T23:57:49.265Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-27 07:01:56] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 07:05:03] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-27 07:05:52] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service
+[2026-12-27 07:05:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 07:11:04] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service
+[2026-12-27 07:11:04] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27T00:12:41.276Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-12-27T00:12:41.276Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-12-27 07:20:36] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 07:20:36] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 07:26:09] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-27 07:26:10] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27T00:27:41.294Z] [WARN] [notify-dispatcher] memory_high:91.5%
+[2026-12-27T00:27:41.294Z] [WARN] [notify-dispatcher] memory_high:91.5%
+[2026-12-27 07:30:21] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 07:30:42] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-27 07:31:17] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 07:31:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 07:40:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 07:40:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27T00:42:41.593Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-27T00:42:41.593Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-27 07:51:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-27 07:51:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 07:51:23] [WARN] mint_unit_guard: mint available memory 651MB (<700MB)
+[2026-12-27 08:00:31] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27T01:00:41.669Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-27T01:00:41.669Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-27 08:01:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-27 08:03:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-27 08:03:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 08:10:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-27 08:10:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27T01:30:33.269Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-27T01:30:33.269Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-27 08:31:54] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 08:33:21] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-27 08:35:54] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-27 08:35:54] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 08:41:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-27 08:41:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 08:41:30] [WARN] mint_unit_guard: mint available memory 637MB (<700MB)
+[2026-12-27T01:45:33.193Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-27T01:45:33.193Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-27 08:51:04] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-27 08:51:04] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27T02:00:33.094Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-27T02:00:33.094Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-27 09:01:08] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 09:02:37] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error timed out>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-27 09:03:24] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-27 09:03:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 09:14:36] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-verify.service
+[2026-12-27 09:14:36] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 09:20:52] [WARN] mint_unit_guard: status is stale (age=1024.844059s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-27T02:26:47.746Z] [WARN] [notify-dispatcher] memory_high:89.4%
+[2026-12-27T02:26:47.746Z] [WARN] [notify-dispatcher] memory_high:89.4%
+[2026-12-27 09:33:02] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 09:33:18] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-27 09:33:50] [WARN] mint_unit_guard: failed units on mint: xdg-desktop-portal-gtk.service
+[2026-12-27 09:33:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 09:41:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 09:41:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27T02:41:39.777Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-27T02:41:39.777Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-27 09:50:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 09:50:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27T02:56:39.864Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-27T02:56:39.864Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-27 10:10:24] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, whatisthis-lsps.service
+[2026-12-27 10:10:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27T03:11:39.811Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-27T03:11:39.811Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-27T03:26:40.164Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-27T03:26:40.164Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-27T03:41:39.949Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-27T03:41:39.949Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-27T03:56:39.987Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-27T03:56:39.987Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-27T04:11:39.832Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-27T04:11:39.832Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-27T04:26:40.553Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-27T04:26:40.553Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-27T04:41:41.551Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-27T04:41:41.551Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-27T04:56:39.977Z] [WARN] [notify-dispatcher] memory_high:88.8%
+[2026-12-27T04:56:39.977Z] [WARN] [notify-dispatcher] memory_high:88.8%
+[2026-12-27T05:11:39.877Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-27T05:11:39.877Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-27T05:26:44.777Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-27T05:26:44.777Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-27T05:26:44.788Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-27T05:26:44.788Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-27 12:29:31] [WARN] win_task_guard: 34 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), OneDrive Reporting Task-S-1-5-21-420929422-2569896004-3728267905-1001(2147806798), OpenCodeElevRunner(267009), PlatformExperiencesHelper_Metrics(1), SaraInfinity-FTP(3221225786), SaraInfinity-Watchdog(2147946720), StartCN(1), VSCODE0_LOCALHOST_UI(3221225786)
+[2026-12-27T05:41:39.860Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-27T05:41:39.860Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-27T05:56:39.981Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-27T05:56:39.981Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-27T06:11:39.872Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-27T06:11:39.872Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-27 13:16:47] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 13:16:57] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-27 13:17:35] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-27 13:17:36] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 13:18:26] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 13:19:31] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-27 13:20:01] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 13:20:29] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-27 13:20:41] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-27 13:20:41] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 13:21:59] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 13:23:13] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 13:23:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27 13:24:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 13:24:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27T06:26:40.044Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-27T06:26:40.044Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-27 13:30:23] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-27 13:30:43] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-27 13:31:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 13:31:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27T06:41:39.886Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-27T06:41:39.886Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-27 13:42:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service
+[2026-12-27 13:42:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-27T06:56:41.882Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-27T06:56:41.882Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-27T07:11:39.910Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-27T07:11:39.910Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-27T07:26:41.280Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-27T07:26:41.280Z] [WARN] [notify-dispatcher] memory_high:92.5%
+[2026-12-27T07:48:57.656Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-27T07:48:57.656Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-27 14:52:13] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-27T07:54:04.156Z] [WARN] [notify-dispatcher] memory_high:90.5%
+[2026-12-27T07:54:04.156Z] [WARN] [notify-dispatcher] memory_high:90.5%
+[2026-12-27T08:08:57.522Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-27T08:08:57.522Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-27T08:23:56.515Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-27T08:23:56.515Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-27T08:38:56.428Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-27T08:38:56.428Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-27T08:54:03.566Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-27T08:54:03.566Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-27T08:54:03.670Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-27T08:54:03.670Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-27T09:08:57.398Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-27T09:08:57.398Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-27T09:23:58.107Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-27T09:23:58.107Z] [WARN] [notify-dispatcher] memory_high:96.2%

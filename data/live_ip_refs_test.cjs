@@ -95,4 +95,4 @@ check('touched files carry no time-warp stamps', () => {
 
 console.log('live_ip_refs_test: ' + passes + '/' + passes + ' PASS');
 
-// time: real 2026-12-16T04:04:05.975Z  |  warped 2026-12-16T04:04:30.260Z (+00:00:16.069)  |  5.0x  |  saved 16.069s  |  real 00:00:08.035  |  modelled 00:00:24.104  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.274Z  |  warped 2026-12-26T13:03:21.106Z (+00:00:00.653)  |  5.0x  |  saved 0.653s  |  real 00:00:00.326  |  modelled 00:00:00.979  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

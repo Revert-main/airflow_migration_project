@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const PAGES = 'F:\\Users\\User\\airflow_migration_project\\pages';
+const PAGES = 'C:\\Users\\User\\airflow_migration_project\\pages';
 const source = fs.readFileSync(path.join(PAGES, 'quality-kit.js'), 'utf8');
 const loader = source.slice(source.indexOf('(function () {\n    \'use strict\';\n    if (window.__PAGEFIX__)'));
 

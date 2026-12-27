@@ -23,21 +23,24 @@ const ok = (label, cond, detail) => {
 
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'thiscode_agent', 'web_ui', 'index.html');
-/* The release gate runs this with the Linux node through cd_airflow; the
- * portal reads the Windows path. Both names are explicit, never guessed from
- * the current working directory. */
-const LIVE = process.platform === 'win32'
-    ? 'D:\\part2\\thiscode_agent\\web_ui\\index.html'
-    : '/mnt/d/part2/thiscode_agent/web_ui/index.html';
 const html = fs.readFileSync(SRC, 'utf8');
 
-/* The deployed copy is the one the portal reads. A fix in the project alone
- * is invisible to the browser and would be reported as working by a test
- * that only reads the project. */
-let live = null;
-try { live = fs.readFileSync(LIVE, 'utf8'); } catch (e) { /* reported below */ }
-ok('the project page is deployed byte for byte', live === html,
-    live === null ? 'deployed copy unreadable' : (live === html ? '' : 'copies differ'));
+/* The portal must read THIS file, not a deployed mirror. Measured 2026-12-26:
+ * CODING_UI in chocolate_server/whatisthis/index.cjs is the drive-agnostic
+ * path.join(__dirname, '..', '..', 'thiscode_agent', 'web_ui', 'index.html')
+ * (self-locating since 2026-12-17, when the old literal 'D:\part2\...'
+ * pointed at a dead drive and silently disabled the coding UI at the
+ * existsSync guard). The E:\part2 copy is a historical mirror that nothing
+ * reads any more -- comparing against it only reported drift between the file
+ * the browser is served and a file nobody serves. What must hold is the
+ * wiring: the serve path still joins __dirname onto the project tree, and no
+ * literal part2 path is back. */
+const portalSrc = fs.readFileSync(path.join(ROOT, 'chocolate_server', 'whatisthis', 'index.cjs'), 'utf8');
+const selfLocating = /const CODING_UI = path\.join\(__dirname, '\.\.', '\.\.', 'thiscode_agent', 'web_ui', 'index\.html'\)/.test(portalSrc);
+const noLiteral = !/CODING_UI = ['"][A-Za-z]:\\part2/.test(portalSrc);
+ok('the portal serves the project page (self-locating CODING_UI)', selfLocating && noLiteral,
+    !selfLocating ? 'CODING_UI no longer joins __dirname onto thiscode_agent/web_ui'
+        : (noLiteral ? '' : 'a literal part2 drive path is back in CODING_UI'));
 
 /* Compile, do not execute: there is no DOM here. A syntax error inside one
  * inline script kills only that script in the browser, and the rest of the
@@ -110,4 +113,4 @@ ok('the dot check uses HEAD for the 56 KB localhtml body',
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail === 0 ? 0 : 1);
 
-// time: real 2026-12-16T04:04:06.001Z  |  warped 2026-12-16T04:04:30.339Z (+00:00:16.122)  |  5.0x  |  saved 16.122s  |  real 00:00:08.061  |  modelled 00:00:24.183  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.295Z  |  warped 2026-12-26T13:03:21.169Z (+00:00:00.695)  |  5.0x  |  saved 0.695s  |  real 00:00:00.347  |  modelled 00:00:01.042  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

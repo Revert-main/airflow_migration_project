@@ -351,9 +351,9 @@ class SynthetixConfig:
                 memory_root=r'E:\airflow_migration_project\unified_system\tools_memory',
                 api_keys_path=r'F:\Users\User\AppData\Local\whatisthis\thiscode\keys.json',
                 opencode_config_path=os.path.join(os.environ.get('USERPROFILE', ''), '.config', 'opencode', 'opencode.json'),
-                thiscode_config_path=r'F:\Users\User\airflow_migration_project\chocolate_server\whatisthis\thiscode\config.json',
-                chocolate_server_path=r'F:\Users\User\airflow_migration_project\chocolate_server',
-                airflow_dags_path=r'F:\Users\User\airflow_migration_project\dags',
+                thiscode_config_path=r'C:\Users\User\airflow_migration_project\chocolate_server\whatisthis\thiscode\config.json',
+                chocolate_server_path=r'C:\Users\User\airflow_migration_project\chocolate_server',
+                airflow_dags_path=r'C:\Users\User\airflow_migration_project\dags',
                 # Bot-facing listeners on this host. The first group was
                 # measured with Get-NetTCPConnection on 2026-12-13; 8191/8180
                 # are configured expectations that were down at that moment
@@ -444,7 +444,7 @@ class SynthetixConfig:
                 machine_id='mint',
                 machine_type=MachineType.MINT,
                 hostname='mint-virtual-machine',
-                ip_address=os.environ.get('MINT_HOST', '192.168.108.131'),
+                ip_address=os.environ.get('MINT_HOST', '192.168.196.128'),
                 username=os.environ.get('MINT_USER', 'mint'),
                 home_dir='/home/mint',
                 temp_dirs=[],

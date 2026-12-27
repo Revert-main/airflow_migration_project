@@ -1,0 +1,49 @@
+{
+ "generated_at": "2026-12-25T23:41:32Z",
+ "stl": {
+  "path": "C:\\Users\\User\\airflow_migration_project\\pages\\showcase\\3d\\torus.stl",
+  "exists": true,
+  "bytes": 153684,
+  "deployed_exists": true,
+  "deployed_bytes": 153684,
+  "same_bytes": true
+ },
+ "mesh": {
+  "generated_at": "2026-12-25T03:26:53+00:00",
+  "mesh": {
+   "path": "/mnt/c/Users/User/airflow_migration_project/deploy_out/showcase/3d/torus.stl",
+   "bytes": 153684,
+   "triangles": 3072
+  },
+  "measured": {
+   "area": 13.76419,
+   "volume": 2.38669,
+   "bbox_max": [
+    1.35,
+    1.35,
+    0.35
+   ],
+   "bbox_min": [
+    -1.35,
+    -1.35,
+    -0.35
+   ],
+   "triangles": 3072
+  },
+  "analytic": {
+   "volume": 2.41805,
+   "area": 13.81745
+  },
+  "rel_error": {
+   "volume": 0.01297,
+   "area": 0.00385
+  },
+  "verdict": "ok"
+ },
+ "summary": {
+  "triangles": 3072,
+  "volume_error_pct": 1.297,
+  "area_error_pct": 0.385,
+  "verdict": "ok"
+ }
+}

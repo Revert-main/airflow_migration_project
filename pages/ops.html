@@ -371,7 +371,7 @@ async function gsRun(mode, force){
 /* ---------- RUN ---------- */
 const PS1_SAVED = [
   'Get-Date; hostname',
-  'Get-ChildItem F:\\Users\\User\\airflow_migration_project\\pages | Measure-Object | Select-Object Count',
+  'Get-ChildItem C:\\Users\\User\\airflow_migration_project\\pages | Measure-Object | Select-Object Count',
   'Get-PSDrive -PSProvider FileSystem | Format-Table Name, Free, Used -AutoSize'
 ];
 function loadPsSaved(){
@@ -523,7 +523,7 @@ async function loadMail(){
       ['shell', true, d.shell + ' (' + d.shell_version + ')'],
       ['sound lab', true, d.files.sound_lab],
       ['mail db', true, 'E:\\whoisthis_db\\portal\\mail.db'],
-      ['F: memory', true, 'F:\\sara_memory']
+      ['E: memory', true, 'E:\\sara_memory']
     ].map(r => '<b>' + esc(r[0]) + '</b><span class="ok">' + esc(r[2]) + '</span>').join('');
   }catch(e){ $('chInfo').innerHTML = '<b>error</b><span class="bad">' + esc(e.message) + '</span>'; }
 }

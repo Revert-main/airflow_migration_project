@@ -24,8 +24,8 @@
 #                     DHCP on Wi-Fi.
 #
 # Run once, elevated (the portal exec runner is not admin):
-#   pwsh -NoProfile -ExecutionPolicy Bypass -File F:\Users\User\airflow_migration_project\set_windows_192.168.1.23.ps1
-#   pwsh -NoProfile -ExecutionPolicy Bypass -File F:\Users\User\airflow_migration_project\set_windows_192.168.1.23.ps1 -Mode Dhcp
+#   pwsh -NoProfile -ExecutionPolicy Bypass -File C:\Users\User\airflow_migration_project\set_windows_192.168.1.23.ps1
+#   pwsh -NoProfile -ExecutionPolicy Bypass -File C:\Users\User\airflow_migration_project\set_windows_192.168.1.23.ps1 -Mode Dhcp
 #
 # Idempotent. Logs to set_windows_192.168.1.23.log beside this script.
 

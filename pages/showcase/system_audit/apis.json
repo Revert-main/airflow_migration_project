@@ -1,0 +1,590 @@
+{
+ "generated_at": "2026-12-25T23:42:30Z",
+ "probed": 60,
+ "up": 37,
+ "down": 14,
+ "http_error": 9,
+ "summary": {
+  "probed": 60,
+  "healthy": 37,
+  "down": 14,
+  "listening_ports": 51
+ },
+ "listening_ports": [
+  {
+   "port": 25
+  },
+  {
+   "port": 80
+  },
+  {
+   "port": 135
+  },
+  {
+   "port": 139
+  },
+  {
+   "port": 443
+  },
+  {
+   "port": 445
+  },
+  {
+   "port": 902
+  },
+  {
+   "port": 912
+  },
+  {
+   "port": 2121
+  },
+  {
+   "port": 2122
+  },
+  {
+   "port": 2124
+  },
+  {
+   "port": 2179
+  },
+  {
+   "port": 2375
+  },
+  {
+   "port": 3240
+  },
+  {
+   "port": 4096
+  },
+  {
+   "port": 4196
+  },
+  {
+   "port": 5000
+  },
+  {
+   "port": 5040
+  },
+  {
+   "port": 5433
+  },
+  {
+   "port": 6379
+  },
+  {
+   "port": 6443
+  },
+  {
+   "port": 7070
+  },
+  {
+   "port": 7679
+  },
+  {
+   "port": 8000
+  },
+  {
+   "port": 8022
+  },
+  {
+   "port": 8082
+  },
+  {
+   "port": 8090
+  },
+  {
+   "port": 8091
+  },
+  {
+   "port": 8092
+  },
+  {
+   "port": 8095
+  },
+  {
+   "port": 8096
+  },
+  {
+   "port": 8097
+  },
+  {
+   "port": 8098
+  },
+  {
+   "port": 8192
+  },
+  {
+   "port": 8193
+  },
+  {
+   "port": 8194
+  },
+  {
+   "port": 8788
+  },
+  {
+   "port": 8793
+  },
+  {
+   "port": 8794
+  },
+  {
+   "port": 19988
+  },
+  {
+   "port": 20241
+  },
+  {
+   "port": 28894
+  },
+  {
+   "port": 45151
+  },
+  {
+   "port": 49664
+  },
+  {
+   "port": 49665
+  },
+  {
+   "port": 49666
+  },
+  {
+   "port": 49667
+  },
+  {
+   "port": 49668
+  },
+  {
+   "port": 49669
+  },
+  {
+   "port": 49670
+  },
+  {
+   "port": 55823
+  }
+ ],
+ "results": [
+  {
+   "url": "http://127.0.0.1",
+   "status": 200,
+   "ms": 40,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1/",
+   "status": 200,
+   "ms": 15,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1/airflow",
+   "status": 200,
+   "ms": 1,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1/api/truth/note",
+   "status": 405,
+   "ms": 16,
+   "note": "Method Not Allowed",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1/api/truth/note`",
+   "status": 404,
+   "ms": 1,
+   "note": "Not Found",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1/api/truth/shifts",
+   "status": 200,
+   "ms": 426,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1/api/vscode/status",
+   "status": 200,
+   "ms": 17,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1/api/whoisthis/status",
+   "status": 200,
+   "ms": 12,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1/api/wt/ask",
+   "status": 404,
+   "ms": 1,
+   "note": "Not Found",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1/assistant",
+   "status": 200,
+   "ms": 1,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1/hub",
+   "status": 200,
+   "ms": 3,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1/mail/oauth/google/callback",
+   "status": 410,
+   "ms": 20,
+   "note": "Gone",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1/opencode-api/api/plugin",
+   "status": 200,
+   "ms": 3,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1/opencode-api/global/health",
+   "status": 200,
+   "ms": 4,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1/tools/health",
+   "status": 200,
+   "ms": 76,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1/ytmusic",
+   "status": 404,
+   "ms": 2,
+   "note": "Not Found",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:4096",
+   "status": 200,
+   "ms": 1,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:4096/",
+   "status": 200,
+   "ms": 13,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:5000/",
+   "status": 404,
+   "ms": 17,
+   "note": "NOT FOUND",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:5000/status",
+   "status": 200,
+   "ms": 14,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:80",
+   "status": 200,
+   "ms": 15,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:80/api/workfiles/save",
+   "status": 404,
+   "ms": 9,
+   "note": "Not Found",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:80/bot-vscode/",
+   "status": 200,
+   "ms": 3,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:80/tools/health",
+   "status": 200,
+   "ms": 74,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:8000",
+   "status": 200,
+   "ms": 15,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:8000/",
+   "status": 200,
+   "ms": 2,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:8022/api/status",
+   "status": 200,
+   "ms": 11,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:8090/",
+   "status": 200,
+   "ms": 1990,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:8091",
+   "status": 200,
+   "ms": 8,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:8091/api/v2",
+   "status": 404,
+   "ms": 7,
+   "note": "Not Found",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:8091/api/v2/monitor/health",
+   "status": 200,
+   "ms": 81,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:8091/api/v2/version",
+   "status": 200,
+   "ms": 17,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:8095/",
+   "status": 200,
+   "ms": 29,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:8095/healthz",
+   "status": 200,
+   "ms": 1,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:8193/health",
+   "status": 200,
+   "ms": 21,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:8788",
+   "status": 404,
+   "ms": 1,
+   "note": "Not Found",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:8788/assistant",
+   "status": 200,
+   "ms": 4,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://localhost",
+   "status": 200,
+   "ms": 2049,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://localhost/",
+   "status": 200,
+   "ms": 2064,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://localhost/hub",
+   "status": 200,
+   "ms": 2053,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://localhost:5000/status",
+   "status": 200,
+   "ms": 2043,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://localhost:80",
+   "status": 200,
+   "ms": 2046,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://localhost:80/tools/health",
+   "status": 200,
+   "ms": 2127,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://localhost:8022/api/status",
+   "status": 200,
+   "ms": 2053,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://localhost:8091",
+   "status": 200,
+   "ms": 2053,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://localhost:8788/assistant",
+   "status": 200,
+   "ms": 2109,
+   "note": "",
+   "up": true
+  },
+  {
+   "url": "http://127.0.0.1:11434/api/tags",
+   "status": 0,
+   "ms": 2037,
+   "note": "URLError",
+   "up": false
+  },
+  {
+   "url": "http://127.0.0.1:4040/api/tunnels",
+   "status": 0,
+   "ms": 2048,
+   "note": "URLError",
+   "up": false
+  },
+  {
+   "url": "http://127.0.0.1:8080",
+   "status": 0,
+   "ms": 2030,
+   "note": "URLError",
+   "up": false
+  },
+  {
+   "url": "http://127.0.0.1:8081",
+   "status": 0,
+   "ms": 2039,
+   "note": "URLError",
+   "up": false
+  },
+  {
+   "url": "http://127.0.0.1:8081/",
+   "status": 0,
+   "ms": 2048,
+   "note": "URLError",
+   "up": false
+  },
+  {
+   "url": "http://127.0.0.1:8081/airflow",
+   "status": 0,
+   "ms": 2023,
+   "note": "URLError",
+   "up": false
+  },
+  {
+   "url": "http://127.0.0.1:8081/bot",
+   "status": 0,
+   "ms": 2045,
+   "note": "URLError",
+   "up": false
+  },
+  {
+   "url": "http://127.0.0.1:8081/whoisthis",
+   "status": 0,
+   "ms": 2042,
+   "note": "URLError",
+   "up": false
+  },
+  {
+   "url": "http://127.0.0.1:8099/",
+   "status": 0,
+   "ms": 2047,
+   "note": "URLError",
+   "up": false
+  },
+  {
+   "url": "http://127.0.0.1:8180/v1",
+   "status": 0,
+   "ms": 2046,
+   "note": "URLError",
+   "up": false
+  },
+  {
+   "url": "http://192.168.108.1",
+   "status": 0,
+   "ms": 3012,
+   "note": "URLError",
+   "up": false
+  },
+  {
+   "url": "http://192.168.108.128",
+   "status": 0,
+   "ms": 3005,
+   "note": "URLError",
+   "up": false
+  },
+  {
+   "url": "http://192.168.108.128:8080",
+   "status": 0,
+   "ms": 3001,
+   "note": "URLError",
+   "up": false
+  },
+  {
+   "url": "http://192.168.108.1:80",
+   "status": 0,
+   "ms": 3013,
+   "note": "URLError",
+   "up": false
+  }
+ ]
+}

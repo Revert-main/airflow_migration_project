@@ -91,7 +91,19 @@ const BROWSER_GLOBALS = new Set([
 function isBrowserFile(name, full) {
     const segs = String(full || '').replace(/\\/g, '/').split('/');
     if (segs.includes('pages')) return true;
-    return /^(whatisthis|probe_|test_|verify_|studio|setup|thai-text)/.test(name);
+    if (/^(whatisthis|probe_|test_|verify_|studio|setup|thai-text)/.test(name)) return true;
+    /* A file that DRIVES a real browser runs its callbacks inside the page, so
+     * the browser's globals are legal there even though the file itself is
+     * Node. The prefix rule alone missed probe2_headings.cjs, tb_probe.cjs,
+     * diag_layout.cjs and the like: measured 2026-12-19, 46 of the 49 reported
+     * names were getComputedStyle / innerWidth / matchMedia / NodeFilter used
+     * inside page.evaluate. Classified by what the file does, not its name. */
+    try {
+        const src = fs.readFileSync(full, 'utf8');
+        return /\b(?:page|p|browser|frame)\.evaluate\s*\(/.test(src) ||
+            /\b(?:page|browser)\.\$\$?\s*\(/.test(src) ||
+            /require\(['"][^'"]*(?:playwright|puppeteer)/.test(src);
+    } catch (e) { return false; }
 }
 
 /* The names a directory's scripts hang off the window. A page is several script
@@ -217,9 +229,19 @@ function patternNames(node, out) {
     }
 }
 
+/* A probe drives a page whose scripts live OUTSIDE the scanned roots, so the
+ * shared-scope reader above cannot see them. The file may name them explicitly:
+ *   /* page-globals: palOpen openModal *\/
+ * That is a statement about the page, written where the code that relies on it
+ * lives -- better than teaching the checker every page's globals, and better
+ * than a bare-name allowance that would hide a real typo. */
+const PAGE_GLOBALS_DIRECTIVE = /\/\*\s*page-globals:\s*([^*]+?)\s*\*\//;
+
 function analyse(source, acorn, browser, extraDeclared) {
     const ast = acorn.parse(source, { ecmaVersion: 'latest', sourceType: 'script', locations: true });
     const declared = new Set(extraDeclared || []);
+    const pg = PAGE_GLOBALS_DIRECTIVE.exec(source);
+    if (pg) for (const n of pg[1].split(/[\s,]+/)) if (/^[A-Za-z_$][\w$]*$/.test(n)) declared.add(n);
     const referenced = [];
     /* A name ever the operand of `typeof` is an optional global the file
        deliberately probes for: `typeof toast === 'function'` exists precisely so a
@@ -387,4 +409,4 @@ function main() {
 
 main();
 
-// time: real 2026-12-16T04:04:06.456Z  |  warped 2026-12-16T04:04:31.705Z (+00:00:17.033)  |  5.0x  |  saved 17.033s  |  real 00:00:08.516  |  modelled 00:00:25.549  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.464Z  |  warped 2026-12-26T13:03:21.675Z (+00:00:01.032)  |  5.0x  |  saved 1.032s  |  real 00:00:00.516  |  modelled 00:00:01.548  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

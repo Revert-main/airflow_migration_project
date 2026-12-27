@@ -227,7 +227,14 @@ def find_ngrok():
     return None
 
 
-def ngrok_configured(exe):
+def find_ngrok_config():
+    """First ngrok.yml that actually carries an authtoken, or None.
+
+    ngrok v3 only reads %LOCALAPPDATA%\\ngrok\\ngrok.yml by default, while the
+    token on this box lives in the legacy %USERPROFILE%\\.config\\ngrok\\ngrok.yml
+    (measured 2026-12-26: agent exits code=1 with ERR_NGROK_4018, keeper respawns
+    forever, :4040 never binds). The path is passed to the agent via --config.
+    """
     paths = [
         os.path.join(os.environ.get("USERPROFILE", ""), ".config", "ngrok", "ngrok.yml"),
         os.path.join(os.environ.get("LOCALAPPDATA", ""), "ngrok", "ngrok.yml"),
@@ -237,10 +244,17 @@ def ngrok_configured(exe):
             try:
                 with open(cfg, encoding="utf-8") as f:
                     if "authtoken" in f.read():
-                        log("SETUP", "authtoken found in {}".format(cfg))
-                        return True
+                        return cfg
             except Exception:
                 pass
+    return None
+
+
+def ngrok_configured(exe):
+    cfg = find_ngrok_config()
+    if cfg:
+        log("SETUP", "authtoken found in {}".format(cfg))
+        return True
     return False
 
 
@@ -587,6 +601,11 @@ def start_tunnel(exe):
     # for a host that was never reserved only produced failed launches.
     upstream = "127.0.0.1:" + str(TARGET_PORT)
     cmds = [exe, "http", upstream]
+    cfg = find_ngrok_config()
+    if cfg:
+        # Without this the v3 agent never sees the authtoken (ERR_NGROK_4018
+        # respawn loop, measured 2026-12-26) and :4040 stays dark forever.
+        cmds += ["--config", cfg]
     host = reserved_domain()
     if host:
         cmds += ["--domain=" + host]

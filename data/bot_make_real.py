@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys, textwrap
 
-P = Path(r"F:\Users\User\airflow_migration_project\chocolate_server\server.cjs")
+P = Path(r"C:\Users\User\airflow_migration_project\chocolate_server\server.cjs")
 s = P.read_text(encoding='utf-8', errors='replace')
 
 # 1) add whoRealAnswer helper (after whoGroundedReply's closing, before whoChat def marker won't work since whoGroundedReply is before whoChat)
@@ -145,4 +145,4 @@ else:
 P.write_text(s, encoding='utf-8')
 print('wrote', len(s))
 
-# time: real 2026-12-16T04:04:04.497Z  |  warped 2026-12-16T04:04:25.828Z (+00:00:13.115)  |  5.0x  |  saved 13.115s  |  real 00:00:06.557  |  modelled 00:00:19.672  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.147Z  |  warped 2026-12-26T13:03:20.725Z (+00:00:00.399)  |  5.0x  |  saved 0.399s  |  real 00:00:00.199  |  modelled 00:00:00.598  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

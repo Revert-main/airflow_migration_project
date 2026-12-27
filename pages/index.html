@@ -327,23 +327,18 @@ section.group.hide{display:none}
       btn.textContent = 'Loading...';
       btn.disabled = true;
       
-      // Read the html content via API
-      fetch('/api/read-local-html', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ url: pageUrl, pageTitle: pageTitle })
-      })
+      // Read the page's own HTML in the browser. The context menu lives on this
+      // page, so pageUrl is always same-origin (it is location.href of the page
+      // the menu was opened on). The old POST /api/read-local-html was never
+      // registered on the portal (measured 2026-12-25: no route in server.cjs or
+      // any module) and answered 404 on every click.
+      fetch(pageUrl, { cache: 'no-store' })
       .then(function(response) {
-        return response.json();
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.text();
       })
-      .then(function(data) {
-        if (data.error) {
-          alert('Error reading HTML: ' + data.error);
-          btn.textContent = 'Bot Helper - Read Local HTML';
-          btn.disabled = false;
-          return;
-        }
-        
+      .then(function(html) {
+        var data = { content: html, pageTitle: pageTitle };
         // Display the content in a bot chat or modal
         var preview = data.content.substring(0, 500) + (data.content.length > 500 ? '...' : '');
         var chatText = '📄 **' + (data.pageTitle || 'Local HTML') + '**\n\n' + preview +
@@ -356,6 +351,10 @@ section.group.hide{display:none}
         } else {
           alert(chatText);
         }
+        // Re-enable: without this the button stayed on "Loading..." forever
+        // and the second click did nothing (the menu reuses the same element).
+        btn.textContent = 'Bot Helper - Read Local HTML';
+        btn.disabled = false;
       })
       .catch(function(error) {
         console.error('Error:', error);
@@ -740,6 +739,7 @@ const GROUPS = [
      it with a real GET, so it must point only at paths that answer 2xx and pass
      safePath (no dot / query / punctuation) */
   { id: 'lan', title: 'LAN · Network', icon: 'wifi', color: 'var(--cyan)', cards: [
+    card('wifi','LAN page','/ipmap','every LAN entry point of this machine · IP · ports · access','open'),
     card('wifi','Standard IP table','/ipmap','every real IP of the machine · live ping · reference files','open'),
     card('wifi','VPN Tailscale','/vpn','tailnet · peers · reach the portal from anywhere','token'),
     card('target','Stack · network','/stack','GS + MS + PS1 · search · network · links','token'),
@@ -769,8 +769,22 @@ const GROUPS = [
   /* Every page on this portal's port 80 that had no card anywhere above.
      Measured 2026-11-05: 77 single-segment GET routes answer on :80 — 72 with
      2xx and 5 with a 302 to a working target, 0 dead. This group is what makes
-     that reachable from /hub#tools instead of only from the route table. */
+     that reachable from /hub#tools instead of only from the route table.
+     Re-measured 2026-12-20: 91 single-segment routes, every one answers 2xx/3xx;
+     the 9 real pages below had no card anywhere and were added then (vscode0
+     included — its upstream 8098 was wedged and its config.json still pointed
+     at the dead J: drive, both fixed the same day). Pure redirects (/bot,
+     /panel, /eurlex) and JSON endpoints (/api, /api-values content) stay out
+     unless they are pages worth opening. */
   { id: 'local80', title: 'Localhost:80 — remaining portal pages', icon: 'globe', color: 'var(--green)', cards: [
+    card('code','VSCODE0','/vscode0','storage · workfiles · animation pipeline · VS Code doors','open'),
+    card('flow','Airflow Plan','/airflowplan','แผนงาน DAG ทุกตัวจาก Showcase','open'),
+    card('file','Anyfile map','/anyfile','extension → mime map for the portal','open'),
+    card('db','API Values','/api-values','API values · โหมดแสดงผล','open'),
+    card('image','Sara Design','/design','Infinity Graphics Lab','open'),
+    card('cpu','Podscan','/podscan','สถานะ Pod และงาน','open'),
+    card('spark','Sara workbench','/sara','unified workbench · ask · resume · mode · flow · code · files','open'),
+    card('layers','Showcase','/showcase','showcase catalog · topic pages','open'),
     card('spark','opencodemini','/opencodemini','another name for whatisthismini · probe 6/6 measured','token'),
     card('flow','Airflow Board','/airflow-board','status · DAGs · pools · import errors','token'),
     card('flow','Airflow Toolkit','/airflow-toolkit','version · migration scan · DagBag load','token'),

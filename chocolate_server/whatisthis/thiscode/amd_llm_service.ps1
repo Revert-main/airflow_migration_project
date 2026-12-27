@@ -175,4 +175,4 @@ switch ($Action.ToLower()) {
     default     { Write-Log "Unknown action: $Action. Use Start|Stop|Status|Install|Restart" }
 }
 
-# time: real 2026-12-16T04:04:04.417Z  |  warped 2026-12-16T04:04:25.586Z (+00:00:12.954)  |  5.0x  |  saved 12.954s  |  real 00:00:06.477  |  modelled 00:00:19.431  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.096Z  |  warped 2026-12-26T13:03:20.570Z (+00:00:00.295)  |  5.0x  |  saved 0.295s  |  real 00:00:00.148  |  modelled 00:00:00.443  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

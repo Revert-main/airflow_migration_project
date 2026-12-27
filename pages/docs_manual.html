@@ -103,7 +103,7 @@ footer{text-align:center;color:#5f6b7e;font-size:11.5px;padding:22px 20px}
     <h3>เริ่มต้นใช้งาน 4 ขั้น</h3>
     <ol>
       <li>เปิด <a href="/#account" data-sara-account="1">หน้า account</a> แล้วสร้างบัญชี (อีเมล + รหัสผ่าน)</li>
-      <li>ระบบจะออก <code>token</code> ส่วนตัวให้ทันที เก็บไว้ที่ <code id="memPath">F:\sara_memory</code> — เป็นของคุณคนเดียว</li>
+      <li>ระบบจะออก <code>token</code> ส่วนตัวให้ทันที เก็บไว้ที่ <code id="memPath">E:\sara_memory</code> — เป็นของคุณคนเดียว</li>
       <li>เปิดหน้าเว็บจากเครื่องอื่นด้วย <code>/หน้า?token=TOKEN</code> หรือล็อกอินแล้วใช้ session นี้ต่อได้เลย</li>
       <li>ถ้าจะเรียก API จากสคริปต์ ใส่หัวข้อ <code>x-web-token: TOKEN</code> ทุกครั้ง (ดูหัวข้อถัดไป)</li>
     </ol>
@@ -186,7 +186,7 @@ open /ops?token=sara-xxxxx          ครั้งเดียว แล้ว�
         .then(function (r) { return r.json(); })
         .catch(function () { return {}; })
         .then(function (me) {
-          var m = me.mem_root || 'F:\\sara_memory';
+          var m = me.mem_root || 'E:\\sara_memory';
           document.getElementById('sMem').textContent = m;
           document.getElementById('memPath').textContent = m;
           build(j);

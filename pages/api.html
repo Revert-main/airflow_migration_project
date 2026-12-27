@@ -531,7 +531,7 @@ const PORTMAP = [
   {api:'mode chat',port:'8022',opts:'POST',tool:'win-code / ms_cmd',pages:'/console.html',group:'(local)',url:'http://127.0.0.1:8022/api/chat',feature:'Free-text command channel into the Windows host.'},
   {api:'user account',port:'80',opts:'GET · POST',tool:'portal session',pages:'/profile.html · /create-token.html',group:'user',url:'http://this-pc/api/user/providers',feature:"Signed-in user's providers. 3 routes; needs a portal session."},
   {api:'report backend',port:'8099',opts:'GET',tool:'whatisthis-report',pages:'/ops · /ubuntu',group:'(shell)',url:'http://127.0.0.1:8099/api/health',feature:'Report pages and health for this box.'},
-  {api:'gate https',port:'8443',opts:'GET',tool:'whatisthis-gate',pages:'/localhtml',group:'(shell)',url:'https://192.168.108.128:8443/localhtml',feature:'HTTPS front door on the LAN. Standard IPs: /ipmap.'},
+  {api:'gate https',port:'8443',opts:'GET',tool:'whatisthis-gate (retired)',pages:'/localhtml',group:'(shell)',url:'http://127.0.0.1/localhtml',feature:'RETIRED: no listener on Windows, Mint answers 502 (measured 2026-12-25). Working door: /localhtml on this portal. Standard IPs: /ipmap.'},
   {api:'postgres',port:'5433',opts:'SQL',tool:'wslcheck.py',pages:'—',group:'airflow-api',url:'tcp://127.0.0.1:5433',feature:'Airflow metadata database. Not HTTP; no browser route.'}
 ];
 
@@ -542,15 +542,15 @@ const PORTMAP = [
 const STORAGE = {
   'front door':'/home/mint/whatisthis/w.html + whatisthis_web.py',
   'portal proxy':'/home/mint/portal_proxy.py',
-  'portal (windows)':'F:\\Users\\User\\airflow_migration_project\\ (pages\\ + chocolate_server\\)',
-  'public bridge':'F:\\Users\\User\\airflow_migration_project\\chocolate_server\\public_bridge.cjs',
-  'airflow api':'F:\\Users\\User\\airflow_migration_project\\dags\\ + WSL Postgres :5433',
+  'portal (windows)':'C:\\Users\\User\\airflow_migration_project\\ (pages\\ + chocolate_server\\)',
+  'public bridge':'C:\\Users\\User\\airflow_migration_project\\chocolate_server\\public_bridge.cjs',
+  'airflow api':'C:\\Users\\User\\airflow_migration_project\\dags\\ + WSL Postgres :5433',
   'airflow root':'WSL Airflow metadata DB (Postgres :5433)',
-  'airflow plugins':'F:\\Users\\User\\airflow_migration_project\\plugins\\',
+  'airflow plugins':'C:\\Users\\User\\airflow_migration_project\\plugins\\',
   'airflow UI (proxy)':'Windows portal pages + Airflow webserver',
   'airflow UI (local)':'/home/mint/airflow_local.py + WSL Ubuntu-26.04',
   'botphotal':'E:\\sara_memory\\ + bot service store',
-  'dagfiles':'F:\\Users\\User\\airflow_migration_project\\dags\\',
+  'dagfiles':'C:\\Users\\User\\airflow_migration_project\\dags\\',
   'dag sync':'/home/mint/wit-core + WSL workspace',
   'opencode gateway':'/home/mint/.config/opencode + ~/.local/share/opencode',
   'mode chat':'Windows portal :8022 (chocolate_server)',
@@ -560,12 +560,12 @@ const STORAGE = {
   'postgres':'WSL Postgres data dir :5433'
 };
 const STORAGE_BY_GROUP = {
-  'airflow-api':'F:\\Users\\User\\airflow_migration_project\\dags\\ + Postgres :5433',
+  'airflow-api':'C:\\Users\\User\\airflow_migration_project\\dags\\ + Postgres :5433',
   'airflow-api-root':'WSL Airflow metadata DB (Postgres :5433)',
-  'airflow-plugins':'F:\\Users\\User\\airflow_migration_project\\plugins\\',
+  'airflow-plugins':'C:\\Users\\User\\airflow_migration_project\\plugins\\',
   'airflow-ui':'/home/mint/airflow_local.py + Windows portal pages',
   'botphotal':'E:\\sara_memory\\ + bot service store',
-  'dagfiles':'F:\\Users\\User\\airflow_migration_project\\dags\\',
+  'dagfiles':'C:\\Users\\User\\airflow_migration_project\\dags\\',
   'opencode':'/home/mint/.config/opencode + ~/.local/share/opencode',
   'user':'E:\\sara_memory\\web_tokens.json (session)'
 };

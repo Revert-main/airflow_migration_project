@@ -22,7 +22,7 @@
 #
 # ELEVATED (HKLM write). Logs to logs\sac_off.log.
 $ErrorActionPreference = 'Continue'
-$root = 'F:\Users\User\airflow_migration_project'
+$root = 'C:\Users\User\airflow_migration_project'
 $log  = Join-Path $root 'logs\sac_off.log'
 $CI   = 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy'
 

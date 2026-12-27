@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
-const ROOT = 'F:\\Users\\User\\airflow_migration_project';
+const ROOT = 'C:\\Users\\User\\airflow_migration_project';
 const serverSrc = fs.readFileSync(path.join(ROOT, 'chocolate_server', 'server.cjs'), 'utf8');
 const pagesDir = path.join(ROOT, 'pages');
 
@@ -144,4 +144,4 @@ function failSummary(missing, bad) {
   return lines.length ? lines.join('\n') : 'ALL_CLEAR';
 }
 
-// time: real 2026-12-16T04:04:04.483Z  |  warped 2026-12-16T04:04:25.785Z (+00:00:13.086)  |  5.0x  |  saved 13.086s  |  real 00:00:06.543  |  modelled 00:00:19.629  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.137Z  |  warped 2026-12-26T13:03:20.694Z (+00:00:00.378)  |  5.0x  |  saved 0.378s  |  real 00:00:00.189  |  modelled 00:00:00.567  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

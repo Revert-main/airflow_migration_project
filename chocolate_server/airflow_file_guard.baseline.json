@@ -16,7 +16,7 @@
       "sha256": "1f9e39863c2f8a9b984157dc95b82e985bd1e39a9d01f156f592fc386fc8cfd5"
     },
     "scanner": {
-      "path": "F:\\Users\\User\\airflow_migration_project\\airflow_migration_scanner.py",
+      "path": "C:\\Users\\User\\airflow_migration_project\\airflow_migration_scanner.py",
       "size": 7602,
       "mtime": "2026-09-30T10:58:49.908Z",
       "mtime_ms": 1790765929907.6404,
@@ -30,7 +30,7 @@
       "sha256": "79ea509336a21624366df4b55b47ed1f773e82cfd90589782f8c866fe0039446"
     },
     "sample_csv": {
-      "path": "F:\\Users\\User\\airflow_migration_project\\data\\usa_names.csv",
+      "path": "C:\\Users\\User\\airflow_migration_project\\data\\usa_names.csv",
       "size": 21419,
       "mtime": "2026-10-26T15:11:21.568Z",
       "mtime_ms": 1793027481568.128,

@@ -1,11 +1,14 @@
 {
-  "at": "2026-12-18T14:03:49.320150+00:00",
+  "at": "2026-12-27T06:31:19.045438+00:00",
   "airflow": {
-    "ok": false,
-    "error": "timed out",
+    "ok": true,
     "fixed": false,
-    "listed": null,
-    "db_rows": null
+    "listed": 75,
+    "db_rows": 75,
+    "stale_rows": 0,
+    "orphan_rows": 0,
+    "stale_detail": [],
+    "orphan_decision_needed": []
   },
   "windows": {
     "ok": false,
@@ -19,7 +22,7 @@
     "ok": false,
     "probes": {
       "/w": 200,
-      "/ops.json": "timed out",
+      "/ops.json": 200,
       "/airflow.json": "timed out"
     }
   },

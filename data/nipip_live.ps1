@@ -6,7 +6,7 @@
 
 $ErrorActionPreference = 'Stop'
 $p = 'F:\Users\User\opencode-portable\env.ps1'
-$log = 'F:\Users\User\airflow_migration_project\logs\nipip_patch.log'
+$log = 'C:\Users\User\airflow_migration_project\logs\nipip_patch.log'
 
 function Log([string]$m) { Add-Content -Path $log -Value $m -Encoding utf8 }
 
@@ -73,4 +73,4 @@ try {
 Log ("patched lines $startIdx..$endIdx; " + $lines.Count + " -> " + $result.Count + " lines")
 'patched'
 
-# time: real 2026-12-16T04:04:06.012Z  |  warped 2026-12-16T04:04:30.372Z (+00:00:16.145)  |  5.0x  |  saved 16.145s  |  real 00:00:08.072  |  modelled 00:00:24.217  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.301Z  |  warped 2026-12-26T13:03:21.186Z (+00:00:00.706)  |  5.0x  |  saved 0.706s  |  real 00:00:00.353  |  modelled 00:00:01.059  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

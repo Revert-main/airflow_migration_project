@@ -76,4 +76,4 @@ async function main() {
 
 main().catch((e) => { console.error('crashed: ' + (e.stack || e)); process.exit(1); });
 
-// time: real 2026-12-16T04:04:04.462Z  |  warped 2026-12-16T04:04:25.721Z (+00:00:13.043)  |  5.0x  |  saved 13.043s  |  real 00:00:06.522  |  modelled 00:00:19.565  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.121Z  |  warped 2026-12-26T13:03:20.647Z (+00:00:00.346)  |  5.0x  |  saved 0.346s  |  real 00:00:00.173  |  modelled 00:00:00.519  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

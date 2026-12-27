@@ -11,7 +11,7 @@
 # full walk enumerates (downloads) cloud files. Its partial result from the
 # 2026-12-11 DEGHN pass is kept in ip_inventory_DEGHN.json.
 $ErrorActionPreference = 'Continue'
-$root  = 'F:\Users\User\airflow_migration_project'
+$root  = 'C:\Users\User\airflow_migration_project'
 $node  = 'C:\Program Files\nodejs\node.exe'
 $scan  = Join-Path $root 'data\ip_scan.cjs'
 $inv   = Join-Path $root 'data\ip_inventory.json'
@@ -36,4 +36,4 @@ Run-Batch 'big'  @('I:\','J:\','K:\','L:\','H:\','M:\')           1800 (Join-Pat
 Run-Batch 'C'    @('C:\')                                         1200 (Join-Path $root 'data\ip_inventory_C.json')
 Log 'all batches done'
 
-# time: real 2026-12-16T04:04:05.955Z  |  warped 2026-12-16T04:04:30.202Z (+00:00:16.032)  |  5.0x  |  saved 16.032s  |  real 00:00:08.015  |  modelled 00:00:24.047  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.260Z  |  warped 2026-12-26T13:03:21.062Z (+00:00:00.623)  |  5.0x  |  saved 0.623s  |  real 00:00:00.312  |  modelled 00:00:00.935  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

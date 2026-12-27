@@ -12,7 +12,7 @@ import os
 import re
 import sys
 
-ROOT = r"F:\Users\User\airflow_migration_project"
+ROOT = r"C:\Users\User\airflow_migration_project"
 OUT = os.path.join(ROOT, "deploy_out", "work_atlas")
 
 SKIP_DIRS = {".venv", "node_modules", ".git", ".cache", "__pycache__", ".npm",

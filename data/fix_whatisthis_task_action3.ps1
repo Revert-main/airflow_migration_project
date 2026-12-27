@@ -1,4 +1,4 @@
-$bat = 'F:\Users\User\airflow_migration_project\data\run_whatisthis.cmd'
+$bat = 'C:\Users\User\airflow_migration_project\data\run_whatisthis.cmd'
 $action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument ('/c "' + $bat + '"')
 Set-ScheduledTask -TaskName 'whatisthis' -Action $action -ErrorAction Stop
 "action: " + ((Get-ScheduledTask -TaskName 'whatisthis').Actions | ForEach-Object { $_.Execute + ' ' + $_.Arguments })
@@ -19,4 +19,4 @@ for ($i = 0; $i -lt 10; $i++) {
 "--- log tail ---"
 Get-Content 'C:\ProgramData\whatisthis\logs\standalone-task.log' -Tail 8 -ErrorAction SilentlyContinue
 
-# time: real 2026-12-16T04:04:05.916Z  |  warped 2026-12-16T04:04:30.085Z (+00:00:15.953)  |  5.0x  |  saved 15.953s  |  real 00:00:07.976  |  modelled 00:00:23.929  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.237Z  |  warped 2026-12-26T13:03:20.995Z (+00:00:00.578)  |  5.0x  |  saved 0.578s  |  real 00:00:00.289  |  modelled 00:00:00.867  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,2 +1,2 @@
-﻿launched pid 6104 log=F:\Users\User\airflow_migration_project\chocolate_server\logs\server-033314.out.log
+launched pid 6104 log=F:\Users\User\airflow_migration_project\chocolate_server\logs\server-033314.out.log
 truth_body_len=0

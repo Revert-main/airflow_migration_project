@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 
 class InfinityExecutor:
-    def __init__(self, memory_path=r"F:\Users\User\airflow_migration_project\infinity_system\memory\infinity_memory.json"):
+    def __init__(self, memory_path=r"C:\Users\User\airflow_migration_project\infinity_system\memory\infinity_memory.json"):
         self.memory_path = memory_path
         os.makedirs(os.path.dirname(self.memory_path), exist_ok=True)
 

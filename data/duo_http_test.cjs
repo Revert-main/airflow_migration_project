@@ -113,4 +113,4 @@ main().catch(err => {
     process.exit(1);
 });
 
-// time: real 2026-12-16T04:04:05.205Z  |  warped 2026-12-16T04:04:27.951Z (+00:00:14.530)  |  5.0x  |  saved 14.530s  |  real 00:00:07.265  |  modelled 00:00:21.795  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.204Z  |  warped 2026-12-26T13:03:20.894Z (+00:00:00.510)  |  5.0x  |  saved 0.510s  |  real 00:00:00.256  |  modelled 00:00:00.766  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

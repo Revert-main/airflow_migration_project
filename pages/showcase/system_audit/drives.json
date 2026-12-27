@@ -1,0 +1,152 @@
+{
+ "generated_at": "2026-12-25T23:41:32Z",
+ "drives": [
+  {
+   "letter": "C",
+   "size_gb": 476,
+   "free_gb": 33.8,
+   "fs": "NTFS",
+   "label": "",
+   "disk": 0,
+   "bus": "NVMe",
+   "model": "Lexar SSD PLAY X 512GB",
+   "type": 3
+  },
+  {
+   "letter": "D",
+   "size_gb": 447.1,
+   "free_gb": 3.5,
+   "fs": "NTFS",
+   "label": "TN",
+   "disk": 5,
+   "bus": "SATA",
+   "model": "SanDisk Ultra II 480GB",
+   "type": 3
+  },
+  {
+   "letter": "E",
+   "size_gb": 232.9,
+   "free_gb": 84.8,
+   "fs": "NTFS",
+   "label": "",
+   "disk": 2,
+   "bus": "SATA",
+   "model": "PNY CS900 240GB SSD",
+   "type": 3
+  },
+  {
+   "letter": "F",
+   "size_gb": 238.3,
+   "free_gb": 19.3,
+   "fs": "NTFS",
+   "label": "GIGABYTE SSD",
+   "disk": 3,
+   "bus": "SATA",
+   "model": "GIGABYTE GP-GSTFS31256GTND",
+   "type": 3
+  },
+  {
+   "letter": "G",
+   "size_gb": 15,
+   "free_gb": 0,
+   "fs": "FAT32",
+   "label": "Google Drive",
+   "disk": "",
+   "bus": "",
+   "model": "",
+   "type": 3
+  },
+  {
+   "letter": "I",
+   "size_gb": 465.7,
+   "free_gb": 18.7,
+   "fs": "NTFS",
+   "label": "New Volume",
+   "disk": 1,
+   "bus": "SATA",
+   "model": "WDC WD5000AAKS-00A7B2",
+   "type": 3
+  },
+  {
+   "letter": "J",
+   "size_gb": 223.6,
+   "free_gb": 38.7,
+   "fs": "NTFS",
+   "label": "This-Project",
+   "disk": 4,
+   "bus": "SATA",
+   "model": "PNY CS900 240GB SSD",
+   "type": 3
+  },
+  {
+   "letter": "K",
+   "size_gb": 21487.4,
+   "free_gb": 21486.2,
+   "fs": "NTFS",
+   "label": "Local Disk",
+   "disk": 7,
+   "bus": "File Backed Virtual",
+   "model": "Msft Virtual Disk",
+   "type": 3
+  },
+  {
+   "letter": "L",
+   "size_gb": 9904.8,
+   "free_gb": 9904.3,
+   "fs": "NTFS",
+   "label": "DISk",
+   "disk": 7,
+   "bus": "File Backed Virtual",
+   "model": "Msft Virtual Disk",
+   "type": 3
+  },
+  {
+   "letter": "M",
+   "size_gb": 17581.2,
+   "free_gb": 17198.6,
+   "fs": "NTFS",
+   "label": "DISk",
+   "disk": 7,
+   "bus": "File Backed Virtual",
+   "model": "Msft Virtual Disk",
+   "type": 3
+  },
+  {
+   "letter": "N",
+   "size_gb": 15538.5,
+   "free_gb": 15538,
+   "fs": "NTFS",
+   "label": "DISk",
+   "disk": 7,
+   "bus": "File Backed Virtual",
+   "model": "Msft Virtual Disk",
+   "type": 3
+  }
+ ],
+ "referenced_dead": [
+  "B:",
+  "H:",
+  "S:",
+  "T:",
+  "Y:",
+  "Z:"
+ ],
+ "referenced_ok": [
+  "C:",
+  "D:",
+  "E:",
+  "F:",
+  "G:",
+  "I:",
+  "J:",
+  "K:",
+  "L:",
+  "M:",
+  "N:"
+ ],
+ "summary": {
+  "present": 11,
+  "fixed": 11,
+  "dead_referenced": 6
+ }
+}

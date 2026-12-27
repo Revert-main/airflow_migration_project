@@ -38,4 +38,4 @@ const { chromium } = require('playwright');
   console.log(fail ? `PHOTAL_MISSING ${fail}` : 'PHOTAL_OK_ALL');
 })();
 
-// time: real 2026-12-16T04:04:06.143Z  |  warped 2026-12-16T04:04:30.767Z (+00:00:16.408)  |  5.0x  |  saved 16.408s  |  real 00:00:08.203  |  modelled 00:00:24.611  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.388Z  |  warped 2026-12-26T13:03:21.449Z (+00:00:00.880)  |  5.0x  |  saved 0.880s  |  real 00:00:00.441  |  modelled 00:00:01.321  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

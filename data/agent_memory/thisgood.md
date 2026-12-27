@@ -1,4 +1,4 @@
-﻿# This-Good Memory (v3 Flash)
+# This-Good Memory (v3 Flash)
 
 > อัพเดตล่าสุด: 2026-10-11
 > Agent นี้ทำงานบน Ubuntu Mint (VM) เป็น Flash modal default

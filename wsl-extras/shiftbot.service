@@ -1,0 +1,7 @@
+[Unit]
+Description=shiftbot - WSL monitor (airflow stuck, RAM, journal, failed units)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/bin/shiftbot_wsl.py
+TimeoutStartSec=300

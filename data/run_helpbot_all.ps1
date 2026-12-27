@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Continue'
-$root = 'F:\Users\User\airflow_migration_project'
+$root = 'C:\Users\User\airflow_migration_project'
 Set-Location $root
 
 Write-Host '=== RESTART ===' -ForegroundColor Cyan
@@ -57,4 +57,4 @@ if ($fail -eq 0) {
   exit 1
 }
 
-# time: real 2026-12-16T04:04:06.105Z  |  warped 2026-12-16T04:04:30.650Z (+00:00:16.329)  |  5.0x  |  saved 16.329s  |  real 00:00:08.165  |  modelled 00:00:24.494  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.361Z  |  warped 2026-12-26T13:03:21.367Z (+00:00:00.826)  |  5.0x  |  saved 0.826s  |  real 00:00:00.413  |  modelled 00:00:01.239  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

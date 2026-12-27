@@ -66,4 +66,4 @@ foreach ($p in @(80, 8095, 5000, 8022, 8788, 4096)) {
 $m = Get-CimInstance Win32_OperatingSystem
 '   freeGB=' + [math]::Round($m.FreePhysicalMemory / 1MB, 2)
 
-# time: real 2026-12-16T04:04:06.465Z  |  warped 2026-12-16T04:04:31.730Z (+00:00:17.049)  |  5.0x  |  saved 17.049s  |  real 00:00:08.525  |  modelled 00:00:25.574  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.469Z  |  warped 2026-12-26T13:03:21.690Z (+00:00:01.042)  |  5.0x  |  saved 1.042s  |  real 00:00:00.521  |  modelled 00:00:01.563  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

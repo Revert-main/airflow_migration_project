@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-const ROOT = 'F:\\Users\\User\\airflow_migration_project';
+const ROOT = 'C:\\Users\\User\\airflow_migration_project';
 const REPORT = 'E:\\whoisthis_db\\portal\\security_scan.json';
 const QUARANTINE_DIR = path.join(ROOT, 'data', 'quarantine');
 const BASELINE = path.join(ROOT, 'data', 'security_scan_baseline.json');
@@ -200,6 +200,12 @@ function scanFile(f, badhashes) {
     // never flag ourselves or test/verify scripts (their source contains the signature text)
     const base = path.basename(f);
     if (path.resolve(f) === __filename) return findings;
+    /* ROOT is F:\... (a junction to C:\...) while this process runs from C:\...,
+       so path.resolve alone never matches — compare realpath or we strip our own RULES. */
+    try {
+        if (fs.realpathSync(f) === fs.realpathSync(__filename)) return findings;
+    } catch (e) { /* fall through to basename check below */ }
+    if (base === 'security_scan.js') return findings;
     if (/^verify_.*\.js$/.test(base)) return findings;
     let ext = path.extname(f).toLowerCase();
     const userDir = isUserFile(f);
@@ -478,4 +484,4 @@ function main() {
 
 main();
 
-// time: real 2026-12-16T04:04:06.121Z  |  warped 2026-12-16T04:04:30.698Z (+00:00:16.361)  |  5.0x  |  saved 16.361s  |  real 00:00:08.181  |  modelled 00:00:24.542  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.376Z  |  warped 2026-12-26T13:03:21.411Z (+00:00:00.856)  |  5.0x  |  saved 0.856s  |  real 00:00:00.428  |  modelled 00:00:01.284  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-16T02:02:41+00:00",
+  "generated_at": "2026-12-27T02:04:19+00:00",
   "mesh": {
-    "path": "/mnt/f/Users/User/airflow_migration_project/deploy_out/showcase/3d/torus.stl",
+    "path": "/mnt/c/Users/User/airflow_migration_project/deploy_out/showcase/3d/torus.stl",
     "bytes": 153684,
     "triangles": 3072
   },

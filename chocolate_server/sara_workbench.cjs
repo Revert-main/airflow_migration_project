@@ -17,7 +17,13 @@ const MODEL_SETS = path.join(__dirname, 'whatisthis', 'model-sets.json');
 const PREF = path.join(ROOT, 'infinity_memory', 'memory', 'model-preference.json');
 const TASKS = path.join(ROOT, 'infinity_memory', 'sara_workbench_tasks.json');
 const SERVER_SRC = path.join(__dirname, 'server.cjs');
-const DUO_SERVER = 'C:\\duo\\mcp\\server.py';
+/* The duo tree lives on F: (measured 2026-12-19: C:\duo, C:\memory and
+   C:\knowledge do not exist; C:\duo\mcp\server.py, F:\memory\ledger.jsonl and
+   F:\knowledge do). Reading the dead C: paths made the MCP catalogue look
+   empty -- 0 tools and 0 fixed actions -- and the doctor called it a defect
+   in the workbench instead of a stale path. */
+const DUO_HOME = process.env.WT_DUO_HOME || 'C:\\duo';
+const DUO_SERVER = path.join(DUO_HOME, 'mcp', 'server.py');
 const DUO_LEDGER = 'C:\\memory\\ledger.jsonl';
 const DUO_KNOWLEDGE = 'C:\\knowledge';
 const PORTAL_SAVE = 'http://127.0.0.1:80/api/workfiles/save';

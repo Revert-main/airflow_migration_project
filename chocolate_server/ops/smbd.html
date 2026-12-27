@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,9 +19,21 @@ a:hover{text-decoration:underline}
 h1,h2,.mono,.mono *{letter-spacing:normal;text-transform:none}
 .mono{font-family:var(--mono)}
 .wrap{max-width:1180px;margin:0 auto}
-header{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+header{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:10px}
 h1{font-size:24px;font-weight:800}
 h1 small{display:block;font-size:13px;color:var(--faint);font-weight:500;margin-top:2px}
+/* SARA brand header: logo + gradient wordmark, measured from /logo.svg palette */
+.hero{position:relative;padding:16px 18px;border:1px solid var(--line);border-radius:14px;
+  background:linear-gradient(120deg,#111823 0%,#141d2e 55%,#1a1533 100%);overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(600px 120px at 18% 0%,rgba(0,240,255,.10),transparent 70%),
+             radial-gradient(500px 140px at 85% 100%,rgba(255,45,149,.08),transparent 70%)}
+.brand{flex:none;border-radius:12px;box-shadow:0 0 18px rgba(0,240,255,.25)}
+.brandtxt h1{background:linear-gradient(90deg,#00f0ff 0%,#a78bfa 50%,#ff2d95 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;margin-top:1px}
+.brandtxt h1 small{color:var(--dim);-webkit-text-fill-color:var(--dim)}
+.lede{color:var(--dim);font-size:13.5px;margin:0 0 20px;padding:0 4px}
+.lede .mono{color:var(--accent)}
 .spacer{flex:1}
 nav a{margin-left:16px;font-size:13.5px}
 button{font:600 13.5px/1 var(--sans);padding:9px 15px;border-radius:9px;cursor:pointer;
@@ -48,34 +60,79 @@ button.primary{background:var(--accent);color:#06231f;border-color:var(--accent)
 pre{background:#070a10;border:1px solid var(--line);border-radius:10px;padding:13px;
   font:12.5px/1.55 var(--mono);color:var(--dim);max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word}
 pre:empty{display:none}
-.steps{padding:13px 16px 13px 38px;color:var(--dim);font-size:13.5px}
+.steps{padding:6px 16px 12px 38px;color:var(--dim);font-size:13.5px}
 .steps li{margin:5px 0}
 .circuit{width:100%;height:auto;display:block}
 .circuit text{font-family:var(--sans)}
+/* deployOut-style value cards: measured rows + source + note under each header */
+.cardblk{border-bottom:1px solid var(--line)}
+.cardblk:last-child{border-bottom:0}
+.row.head{background:var(--panel-2)}
+.pad{padding:10px 16px 12px}
+.kv{display:flex;gap:14px;padding:5px 0;font-size:13.5px;align-items:baseline}
+.kv b{color:var(--dim);font-weight:500;min-width:210px;flex:none}
+.kv span{font-family:var(--mono);font-size:12.5px;color:var(--ink);word-break:break-word}
+.src{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:7px}
+.note2{font-size:12px;color:var(--dim);margin-top:3px}
+.stepgrp{border-bottom:1px solid var(--line)}
+.stepgrp:last-child{border-bottom:0}
+.stepgrp h3{font-size:13.5px;color:var(--accent);font-weight:700;margin:12px 16px 0}
+/* advantages grid */
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1px;background:var(--line)}
+.adv{background:var(--panel);padding:14px 16px;display:flex;flex-direction:column;gap:5px}
+.adv b{font-size:14px;color:var(--accent-2)}
+.adv span{font-size:13px;color:var(--dim)}
+.adv .mono{color:var(--warm)}
+/* history timeline */
+.timeline{list-style:none;margin:0;padding:8px 16px 14px 16px;counter-reset:tl}
+.timeline li{position:relative;padding:9px 0 9px 26px;border-left:2px solid var(--line-hot);margin-left:6px;font-size:13.5px;color:var(--dim)}
+.timeline li::before{content:"";position:absolute;left:-7px;top:15px;width:12px;height:12px;border-radius:50%;
+  background:var(--panel-2);border:2px solid var(--accent);box-shadow:0 0 8px rgba(79,214,200,.4)}
+.timeline li:last-child{border-left-color:transparent}
+.timeline .tdate{display:block;font:600 11.5px/1.5 var(--mono);color:var(--warm);letter-spacing:.03em}
+.timeline b{color:var(--ink)}
 </style>
+<link rel="stylesheet" href="/thai-text.css">
+<link rel="icon" type="image/svg+xml" href="/infinity.svg"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/infinity.svg"><meta name="theme-color" content="#0b0e14">
+<link rel="stylesheet" href="/pages/font-guard.css">
+<link rel="stylesheet" href="/pages/tool-layout.css">
+<link rel="stylesheet" href="/pages/sara-theme.css">
+<link rel="stylesheet" href="/responsive.css">
 </head>
 <body>
 <div class="wrap">
 
-<header>
-  <h1>SMBD<small>วงจร SMB · สถานะสด · รันตรวจระบบ</small></h1>
+<header class="hero">
+  <img class="brand" src="/logo.svg" alt="SARA Infinity" width="58" height="58">
+  <div class="brandtxt">
+    <h1>SARA · SMBD<small>วงจร SMB · Docker Desktop · WSL/WSL2 · สถานะสด · รันตรวจระบบ</small></h1>
+  </div>
   <div class="spacer"></div>
   <nav>
     <a href="/">portal</a><a href="/ops">ops</a><a href="/hub">hub</a><a href="/ipmap">ipmap</a>
   </nav>
   <button class="primary" id="refresh">รีเฟรช</button>
 </header>
+<p class="lede">หน้าเดียวรวมทุกอย่างของวงจรไฟล์เครื่องนี้ — วัดสดจาก <span class="mono">/api/ops/status</span> กดตรวจของจริงได้ทันที
+ และมีทั้งขั้นตอนทำงาน ประวัติระบบ จุดเก็บข้อมูลสำรอง และข้อดีของแต่ละส่วน</p>
 
 <section class="zone">
-  <h2>สถานะ SMB สด — จาก /api/ops/status</h2>
-  <div class="card" id="smbStatus"><p class="row note">กำลังโหลด…</p></div>
+  <h2>ค่าสด — วัดจาก /api/ops/status (สไตล์ deployOut: ok · measured · source · note)</h2>
+  <div class="card" id="cards"><p class="row note">กำลังโหลด…</p></div>
+</section>
+
+<section class="zone">
+  <h2>ตรวจความถูกต้องอัตโนมัติ (validation) — เทียบค่าจริงกับที่ระบบควรเป็น</h2>
+  <div class="card" id="smbValidate"><p class="row note">กำลังตรวจ… (รอข้อมูลจาก /api/ops/status)</p></div>
+  <div class="note2" style="margin-top:8px">กฎที่ใช้ตรวจ (อัปเดตได้ใน smbd.html): Windows LanmanServer ต้องฟัง 445 · custom shares ต้องมี <span class="mono">D หรือ E</span> (->E:\), <span class="mono">K หรือ M</span> (->M:\), <span class="mono">users</span> (->C:\Users) · WSL smbd ต้อง <span class="mono">active</span> และมี listener 139 · WSL shares ควรมี <span class="mono">D, E, M, users</span> · Docker engine ต้องตอบ · ถ้าพบปัญหาให้กดปุ่มตรวจ/Start ด้านล่าง แล้วบันทึกผลลง <a href="/shifts">/shifts</a> (บันทึกกะ/การแก้ไข) หรือกด "Push errors / repair work into /shifts" ใน <a href="/ops">/ops</a>.</div>
 </section>
 
 <section class="zone">
   <h2>โปรแกรมรันระบบ — กดเพื่อตรวจจริงตอนนี้</h2>
-  <div class="row" style="border:0;padding:0 0 10px">
-    <button id="runSmbDoctor">รันตรวจ SMB (smbd + listeners + shares)</button>
-    <button id="runStatus">ตรวจทั้งระบบ (start_all -Status)</button>
+  <div class="row" style="border:0;padding:0 0 10px;flex-wrap:wrap;gap:10px">
+    <button class="runb" id="runDocker">รันตรวจ Docker (docker-doctor)</button>
+    <button class="runb" id="runSmbDoctor">รันตรวจ SMB (smbd + listeners + shares)</button>
+    <button class="runb" id="runStatus">ตรวจทั้งระบบ (start_all -Status)</button>
     <span class="note" id="runState"></span>
   </div>
   <pre id="smbOut"></pre>
@@ -130,14 +187,111 @@ pre:empty{display:none}
 </section>
 
 <section class="zone">
-  <h2>วิธีขั้นตอนใช้งาน</h2>
+  <h2>วิธีทำและขั้นตอน — เรียงตามลำดับตรวจ</h2>
   <div class="card">
-    <ol class="steps">
-      <li>เปิดหน้านี้แล้วดูการ์ด “สถานะ SMB สด” ก่อน: Windows SMB ต้อง <span class="mono">445 up</span> และ WSL smbd ต้อง <span class="mono">active</span> พร้อม listener บน 139</li>
-      <li>กด <b>รันตรวจ SMB</b> เพื่อดูของจริงตอนนี้ (สถานะ smbd, listener 139/445, รายชื่อ share ที่ smbclient เห็น)</li>
-      <li>ถ้า smbd ไม่ active หรือ 139 เป็น 0: ไปหน้า <a href="/ops">/ops</a> กด <b>Start everything</b> หรือตรวจใน WSL ด้วย <span class="mono">systemctl status smbd</span></li>
-      <li>อยากแชร์ไฟล์ฝั่ง Windows ให้ดูรายการ shares ในการ์ด Windows; ฝั่ง WSL ให้ดูรายการจาก testparm ในการ์ดเดียวกัน</li>
-      <li>จำข้อจำกัดวงจร: smbd อยู่บน 139 เสมอ (445 เป็นของ Windows และถูก mirror เข้า WSL) — เห็น 139 ทำงานคือปกติ ไม่ต้องพยายามย้ายไป 445</li>
+    <div class="stepgrp">
+      <h3>1 · Docker Desktop</h3>
+      <ol class="steps">
+        <li>ดูการ์ด <b>Docker Desktop</b> ก่อน: engine ต้องขึ้นเลขเวอร์ชัน (วัดล่าสุด <span class="mono">29.10.1</span>) และ <span class="mono">com.docker.backend</span> ≥ 1 process</li>
+        <li>กด <b>รันตรวจ Docker</b> เพื่อดูของจริงตอนนี้ — engine, processes, docker-desktop distro, รายการ container</li>
+        <li>engine DOWN + backend 0 → เปิด Docker Desktop จาก Start Menu แล้วรอ ~30 วินาที ค่อยกดรีเฟรช</li>
+        <li>distro <span class="mono">docker-desktop</span> หายจากลิสต์ → <span class="mono">wsl --update</span> แล้วเปิด Docker Desktop ใหม่</li>
+        <li>ค้างไม่ตอบ → ปิด Docker Desktop แล้วเปิดใหม่ก่อน ยังไม่ต้อง <span class="mono">wsl --shutdown</span> เพราะจะดึง WSL ทุกตัวลงด้วย</li>
+        <li>ไม่มี <span class="mono">com.docker.service</span> บนเครื่องนี้เป็นเรื่องปกติ (วัดจริง 2026-12-19) — ค่าที่เช็คคือ engine + processes ไม่ใช่ service</li>
+      </ol>
+    </div>
+    <div class="stepgrp">
+      <h3>2 · WSL / WSL2</h3>
+      <ol class="steps">
+        <li>ดูการ์ด <b>WSL / WSL2</b>: ทุก distro ต้องเป็น <span class="mono">WSL2</span> และ <span class="mono">Ubuntu-26.04</span> ต้อง <span class="mono">Running</span></li>
+        <li>ดูเวอร์ชันรวมด้วย <span class="mono">wsl --version</span> (ปัจจุบัน: WSL <span class="mono">3.1.0.0</span>, kernel <span class="mono">6.18.64.2-1</span> — อัปเดตอัตโนมัติจาก 3.0.5.0 เมื่อ 23/12/2026 ดูหลักฐานที่ <span class="mono">C:\Windows\Temp\wsl-install-log.txt</span>)</li>
+        <li>เจอ <span class="mono">Wsl/Service/WSAETIMEDOUT</span> = อาการชั่วคราว → <b>สั่งคำสั่งซ้ำ</b> ไม่ต้องแก้ไข (วัดได้ราวครึ่งหนึ่งของรอบ 2026-12-19)</li>
+        <li>units ใน /ops อ่าน <span class="mono">unknown</span> บ่อย → ไป <a href="/ops">/ops</a> กด <b>Clear stuck wsl.exe</b> (kill wsl.exe เก่าเกิน 5 นาที)</li>
+        <li><span class="mono">/mnt/c</span> เสียจนนับ dags สองฝั่งไม่ตรงกัน → ดูบรรทัด mount ใน /ops แล้วค่อยพิจารณารีสตาร์ท WSL</li>
+      </ol>
+    </div>
+    <div class="stepgrp">
+      <h3>3 · Windows SMB (พอร์ต 445)</h3>
+      <ol class="steps">
+        <li>ดูการ์ด <b>Windows SMB</b>: พอร์ต 445 ต้องตอบ และรายการ shares อ่านได้</li>
+        <li>445 ไม่ตอบ → กด <b>ตรวจทั้งระบบ</b> (start_all -Status) หรือเช็คบริการ <span class="mono">Get-Service LanmanServer</span> ใน PowerShell</li>
+        <li>shares ว่าง → อาจเป็นเรื่องสิทธิ์ของบัญชีที่รัน portal (<span class="mono">Get-SmbShare</span> เห็นเฉพาะที่สิทธิ์อนุญาต)</li>
+        <li>อยากแชร์ไฟล์ฝั่ง Windows ให้ดูรายการ shares ในการ์ดนี้ ส่วนฝั่ง WSL ดูจาก testparm ในการ์ด Samba</li>
+      </ol>
+    </div>
+    <div class="stepgrp">
+      <h3>4 · Samba / smbd (ฝั่ง WSL, พอร์ต 139)</h3>
+      <ol class="steps">
+        <li>ดูการ์ด <b>Samba</b>: state ต้อง <span class="mono">active</span> และ listener บน 139 ต้อง ≥ 1</li>
+        <li>กด <b>รันตรวจ SMB</b> เพื่อดูของจริงตอนนี้ — สถานะ smbd, listener 139/445, รายชื่อ share ที่ smbclient เห็น</li>
+        <li>ไม่ active หรือ 139 เป็น 0 → ไป <a href="/ops">/ops</a> กด <b>Start everything</b> หรือใน WSL: <span class="mono">sudo systemctl start smbd</span></li>
+        <li>จำข้อจำกัดวงจร: smbd อยู่บน 139 เสมอ (445 เป็นของ Windows ที่ mirror เข้ามา) — เห็น 139 ทำงานคือปกติ ห้ามย้ายไป 445</li>
+        <li>ตรวจ shares ฝั่ง WSL ด้วย <span class="mono">testparm -s</span> หรือดูรายการในการ์ด Samba ได้เลย</li>
+      </ol>
+    </div>
+    <div class="stepgrp">
+      <h3>5 · เส้นทางที่ต้องเดินเมื่อระบบล่ม (เรียงตามลำดับจริง)</h3>
+      <ol class="steps">
+        <li><b>หน้า /smbd ก่อน</b> — การ์ดไหน red คือจุดนั้น red; verdict ล่างสุดสรุปปัญหาทั้งหมดที่วัดได้</li>
+        <li><b>WSL ไม่ตอบ / <span class="mono">WSAETIMEDOUT</span></b> = ชั่วคราวของเครื่องนี้ → <b>สั่งซ้ำ</b> ก่อนคิดอย่างอื่น (วัดได้ราวครึ่งหนึ่งของรอบ 2026-12-19)</li>
+        <li><b><span class="mono">WSL_E_LOCAL_SYSTEM_NOT_SUPPORTED</span></b> = portal ถูกรันโดย SYSTEM → ต้องรัน portal ด้วยบัญชีผู้ใช้ (วัดจริง 24/12/2026 18:14 หลัง task <span class="mono">choco-restart</span> รันเป็น SYSTEM; แก้โดยเปลี่ยน task principal เป็น Administrator Interactive)</li>
+        <li><b>wsl.exe ค้าง</b> → ไป <a href="/ops">/ops</a> กด <b>Clear stuck wsl.exe</b> (kill client เกิน 5 นาที; task <span class="mono">wsl-unstick</span> ทำอัตโนมัติทุก 15 นาที)</li>
+        <li><b>445 ไม่ตอบ</b> → เช็ค <span class="mono">LanmanServer</span> + กด <b>ตรวจทั้งระบบ</b></li>
+        <li><b>smbd ฝั่ง WSL ตาย</b> → ใน WSL: <span class="mono">sudo systemctl start smbd</span> แล้วกด <b>รันตรวจ SMB</b> ยืนยัน 139 กลับมา</li>
+        <li><b>ทั้งหมดไม่หาย</b> — จุดเก็บสำรองของระบบนี้อยู่ที่ <span class="mono">I:\wsl-bundle\</span> ดูหัวข้อถัดไป</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="zone">
+  <h2>ข้อดี — หน้านี้ทำอะไรได้บ้าง</h2>
+  <div class="card">
+    <div class="cardgrid">
+      <div class="adv"><b>วัดสด ไม่ใช่ข้อความตาย</b><span>ทุกการ์ดอ่านจาก <span class="mono">/api/ops/status</span> ที่ probe จริงทุก 60 วินาที — ตัวเลขมาพร้อม source บอกว่าวัดจากคำสั่งอะไร</span></div>
+      <div class="adv"><b>กดตรวจของจริงได้ทันที</b><span>ปุ่ม docker-doctor / smb-doctor / start_all รันคำสั่งจริงบนเครื่องแล้วโชว์ output + exit code + เวลาที่ใช้</span></div>
+      <div class="adv"><b>ขั้นตอนครบตั้งแต่ต้นจนจบ</b><span>ลำดับตรวจ 5 กลุ่ม — Docker, WSL, Windows SMB, Samba และเส้นทางกู้ระบบเมื่อล่ม เรียงตามที่ช่างจริงใช้</span></div>
+      <div class="adv"><b>แผนผังวงจรที่อธิบายตัวเอง</b><span>SMB 445 → mirror → WSL → smbd 139 พร้อมข้อความว่าทำไม 139 ไม่ใช่อาการพัง (วัดจริง 2026-12-13)</span></div>
+      <div class="adv"><b>จุดเก็บสำรองอ่านได้จากตรงนี้</b><span> MSI ของ WSL, tar ของ distro, smb.conf และเวอร์ชันทุกตัว เก็บรวมที่ <span class="mono">I:\wsl-bundle\</span> — ดูหัวข้อถัดไป</span></div>
+      <div class="adv"><b>เชื่อมกับหน้าอื่นในคลิกเดียว</b><span>ลิงก์ไป /ops (units + disk + tunnel), /hub, /ipmap (ใครเชื่อมมาเครื่องนี้) และ portal หน้าแรก</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="zone">
+  <h2>ที่เก็บค่าระบบ — I:\wsl-bundle\ (เก็บถาวรไว้ไดร์ I)</h2>
+  <div class="card" id="bundle">
+    <div class="cardblk">
+      <div class="row head"><span class="pill up"></span><span class="name">ไฟล์สำรองระบบ WSL/SMB</span><span class="spacer"></span><span class="tag good">บนไดร์ I</span></div>
+      <div class="pad">
+        <div class="kv"><b>WSL installer (3.1.0.0)</b><span class="mono">I:\wsl.3.1.0.0.x64.msi · 371,466,240 bytes · 23/12/2026</span></div>
+        <div class="kv"><b>distro export (tar)</b><span class="mono">I:\wsl-bundle\Ubuntu-26.04-20261224.tar</span></div>
+        <div class="kv"><b>smb config ต้นฉบับ</b><span class="mono">I:\wsl-bundle\smb.conf (1,192 bytes)</span></div>
+        <div class="kv"><b>WSL</b><span class="mono">3.1.0.0 · kernel 6.18.64.2-1 · WSLg 1.0.79 · MSRDC 1.2.7391</span></div>
+        <div class="kv"><b>samba / smbd (Ubuntu-26.04)</b><span class="mono">2:4.23.6+dfsg-1ubuntu2.8 (dpkg) · port 139</span></div>
+        <div class="kv"><b>distro vhdx ต้นทาง</b><span class="mono">I:\wsl\Ubuntu-26.04\ext4.vhdx (141.7 GB)</span></div>
+        <div class="kv"><b>Windows SMB shares</b><span class="mono">D/E → E:\ · K/M → M:\ · users → C:\Users</span></div>
+        <div class="src">source: Win32 registry Lxss · dpkg status ผ่าน \\wsl.localhost · wsl-install-log.txt · Get-SmbShare</div>
+        <div class="note2">กู้คืน: ติดตั้ง MSI แล้ว <span class="mono">wsl --import Ubuntu-26.04 I:\wsl\Ubuntu-26.04 Ubuntu-26.04-20261224.tar</span> แล้วคัดลอก <span class="mono">smb.conf</span> กลับไปที่ <span class="mono">/etc/samba/</span> ใน distro</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="zone">
+  <h2>ประวัติระบบ — ตั้งแต่ก่อนเริ่ม WSL SMB จนถึงวันนี้</h2>
+  <div class="card">
+    <ol class="timeline">
+      <li><span class="tdate">ก่อน 13/12/2026</span><b>ตั้งต้นวงจร</b> — Windows เปิด SMB 445 (LanmanServer) ให้เครื่องใน LAN, WSL รัน Ubuntu-26.04 เป็นบ้านของ Airflow/Postgres, smbd ถูกตั้งให้รันใน WSL</li>
+      <li><span class="tdate">13/12/2026</span><b>วัดยืนยันข้อจำกัดพอร์ต</b> — VirtioProxy mirror 445 ของ Windows เข้า loopback ฝั่ง WSL → smbd bind 445 ไม่ได้ ต้องอยู่ 139 เสมอ (บันทึกใน ops/index.cjs + หน้านี้)</li>
+      <li><span class="tdate">19/12/2026</span><b>วัดพฤติกรรมค้าง</b> — WSAETIMEDOUT ตอนเปิด session เป็นอาการชั่วคราว (สั่งซ้ำได้), wsl.exe orphan หนักถึง 12 GB → เกิด task <span class="mono">wsl-unstick</span> kill client เกิน 5 นาทีทุก 15 นาที</li>
+      <li><span class="tdate">21/12/2026</span><b>log wsl_unstick ทำงานต่อเนื่อง</b> — kill stale wsl.exe ทุกรอบจนถึง 21/12 (ดู <span class="mono">airflow_migration_project/logs/wsl_unstick.log</span>)</li>
+      <li><span class="tdate">23/12/2026 04:23 UTC</span><b>ติดตั้ง WSL 3.0.5.0 ใหม่จาก MSI</b> — MsiExec รัน WslValidateInstallation → InstallMsix → Finalize (หลักฐาน <span class="mono">C:\Windows\Temp\wsl-install-log.txt</span>)</li>
+      <li><span class="tdate">23/12/2026 09:27 UTC</span><b>อัปเดตอัตโนมัติเป็น 3.1.0.0</b> — <span class="mono">wsl.exe[3.0.5.0]: Upgrading via MSI package: wsl.3.1.0.0.x64.msi</span> ผล 0; AppX register 16:28 local → ตอนนี้ 3.1.0.0 + kernel 6.18.64.2-1</li>
+      <li><span class="tdate">24/12/2026</span><b>ย้ายเครือข่ายเป็น 192.168.196.0/24</span> — แก้ hosts.json (ที่อยู่กลาง), /etc/hosts, fstab CIFS ชี้ //192.168.196.1/D|K, SMB account เป็น This-Project → /mnt/D = E:\ และ /mnt/K = M:</li>
+      <li><span class="tdate">24/12/2026 18:14</span><b>regression: portal รันเป็น SYSTEM</b> — task choco-restart รันด้วย SYSTEM → <span class="mono">WSL_E_LOCAL_SYSTEM_NOT_SUPPORTED</span> ทุกคำสั่ง WSL</li>
+      <li><span class="tdate">24/12/2026 19:1x</span><b>แก้กลับเป็น Administrator</b> — เปลี่ยน task choco-restart principal → Administrator Interactive Highest, restart portal (pid 3556 session 1) → WSL ตอบกลับอีกครั้ง</li>
+      <li><span class="tdate">24/12/2026 19:20</span><b>เก็บระบบลงไดร์ I</b> — MSI 371 MB + smb.conf + เริ่ม <span class="mono">wsl --export</span> distro เป็น tar ที่ <span class="mono">I:\wsl-bundle\</span> (หน้านี้อัปเดตขั้นตอน+logo ใหม่)</li>
     </ol>
   </div>
 </section>
@@ -153,6 +307,28 @@ pre:empty{display:none}
     });
   };
 
+  /* One deployOut-style card: pill + measured rows + source + note.
+     o.ok: true = measured up, false = measured down, null/undefined = unknown. */
+  function card(o) {
+    var blk = document.createElement('div');
+    blk.className = 'cardblk';
+    var pillCls = o.ok === true ? 'up' : (o.ok === false ? 'down' : '');
+    var tagCls = o.ok === true ? 'good' : (o.ok === false ? 'bad' : 'warn');
+    var html = '<div class="row head"><span class="pill ' + pillCls + '"></span>' +
+      '<span class="name">' + esc(o.name) + '</span>' +
+      '<span class="spacer"></span>' +
+      '<span class="tag ' + tagCls + '">' + esc(o.tag || (o.ok === true ? 'up' : o.ok === false ? 'down' : 'unknown')) + '</span></div>' +
+      '<div class="pad">';
+    (o.rows || []).forEach(function (kv) {
+      html += '<div class="kv"><b>' + esc(kv[0]) + '</b><span>' + esc(kv[1]) + '</span></div>';
+    });
+    if (o.source) html += '<div class="src">source: ' + esc(o.source) + '</div>';
+    if (o.note) html += '<div class="note2">note: ' + esc(o.note) + '</div>';
+    html += '</div>';
+    blk.innerHTML = html;
+    return blk;
+  }
+
   function row(pill, name, note, tagCls, tagText) {
     var r = document.createElement('div');
     r.className = 'row';
@@ -164,39 +340,145 @@ pre:empty{display:none}
     return r;
   }
 
+  function distroLine(d, name) {
+    var info = (d.wsl && d.wsl.distroInfo) || [];
+    for (var i = 0; i < info.length; i++) {
+      if (info[i].name === name) return info[i].state + ' · WSL' + info[i].version;
+    }
+    var names = (d.wsl && d.wsl.distros) || [];
+    return names.indexOf(name) >= 0 ? 'present' : 'not listed';
+  }
+
+  function join(a) { return (a && a.length) ? a.join(', ') : '—'; }
+
   function loadStatus() {
-    var host = $('smbStatus');
+    var host = $('cards');
     fetch('/api/ops/status', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
       host.textContent = '';
+
+      /* 1. Docker Desktop — engine + processes, never a service name (none exists here). */
+      var dk = d.docker || {};
+      host.appendChild(card({
+        ok: dk.ok,
+        name: 'Docker Desktop',
+        tag: dk.ok === true ? ('engine ' + dk.engine) : (dk.ok === false ? 'engine down' : 'unknown'),
+        rows: [
+          ['engine (docker version)', dk.engine || (dk.ok === false ? 'not answering' : '—')],
+          ['com.docker.backend', dk.backends == null ? '—' : dk.backends + ' process(es)'],
+          ['docker-desktop distro', distroLine(d, 'docker-desktop')]
+        ],
+        source: dk.source || '/api/ops/status · docker',
+        note: dk.note || ''
+      }));
+
+      /* 2. WSL / WSL2 — distros with state+version, build versions, memory. */
+      var w = d.wsl || {};
+      var wv = w.version || {};
+      var distroTxt = (w.distroInfo && w.distroInfo.length)
+        ? w.distroInfo.map(function (x) { return x.name + ' = ' + x.state + '/WSL' + x.version; }).join(' · ')
+        : join(w.distros);
+      host.appendChild(card({
+        ok: w.up ? true : false,
+        name: 'WSL / WSL2',
+        tag: wv.wsl ? ('WSL ' + wv.wsl) : (w.up ? 'running' : 'no distro'),
+        rows: [
+          ['distros (name = state/ver)', distroTxt],
+          ['kernel', wv.kernel || '—'],
+          ['windows build', wv.windows || '—'],
+          ['memory', w.mem ? (w.mem.available + ' MB free / ' + w.mem.total + ' MB') : '—']
+        ],
+        source: 'wsl --list --verbose · wsl --version · free -m (one session client)',
+        note: 'WSAETIMEDOUT ตอนเปิด session เป็นอาการชั่วคราวของเครื่องนี้ — สั่งซ้ำได้เลย (วัดจริง 2026-12-19)'
+      }));
+
+      /* 3. Windows SMB — 445 + share list. */
       var smb = d.smb || {};
       var win = smb.windows || {};
-      host.appendChild(row(win.port445 === false ? 'down' : 'up', 'Windows SMB',
-        'พอร์ต 445 ' + (win.port445 ? 'ตอบ' : 'ไม่ตอบ') + ' · shares: ' + ((win.shares || []).join(', ') || 'อ่านไม่ได้'),
-        win.port445 === false ? 'bad' : 'good', win.port445 ? '445 up' : '445 down'));
+      host.appendChild(card({
+        ok: win.port445 === false ? false : true,
+        name: 'Windows SMB (พอร์ต 445)',
+        tag: win.port445 === false ? '445 down' : '445 up',
+        rows: [
+          ['port 445', win.port445 === false ? 'not answering' : 'answering'],
+          ['shares', join(win.shares)]
+        ],
+        source: 'TCP probe :445 + Get-SmbShare (Windows host)',
+        note: '445 ของ Windows ถูก mirror เข้า loopback ฝั่ง WSL โดย VirtioProxy — smbd ฝั่ง WSL จึง bind 445 ไม่ได้ (วัดจริง 2026-12-13)'
+      }));
+
+      /* 4. Samba — smbd inside WSL: state, 139 listeners, testparm shares. */
       var ws = smb.wsl || {};
-      var wOk = ws.listening139 > 0;
-      var r2 = row(wOk ? 'up' : (ws.listening139 === 0 ? 'down' : ''), 'WSL smbd',
-        'state: ' + (ws.state || '?') + ' · ฟังบน 139: ' + (ws.listening139 == null ? '?' : ws.listening139) +
-        ' listener · shares: ' + ((ws.shares || []).join(', ') || '-'),
-        wOk ? 'good' : (ws.listening139 === 0 ? 'bad' : 'warn'),
-        ws.state === 'active' ? 'active' : (ws.state || 'unknown'));
-      host.appendChild(r2);
+      var sambaOk = (ws.state === 'active' && ws.listening139 > 0) ? true
+        : (ws.state ? false : null);
+      host.appendChild(card({
+        ok: sambaOk,
+        name: 'Samba / smbd (ฝั่ง WSL)',
+        tag: ws.state === 'active' ? 'active · :' + (ws.listening139 || 0) : (ws.state || 'unknown'),
+        rows: [
+          ['smbd state', ws.state || '—'],
+          ['listener :139', ws.listening139 == null ? '—' : ws.listening139 + ' listener'],
+          ['shares (testparm)', join(ws.shares)]
+        ],
+        source: 'systemctl is-active smbd · ss -tln · testparm -s (inside Ubuntu-26.04)',
+        note: 'smbd อยู่บน 139 เสมอ — 445 เป็นของ Windows ผ่าน mirror ไม่ใช่การพัง (วัดจริง 2026-12-13)'
+      }));
+
       (d.verdict && d.verdict.problems || []).forEach(function (p) {
-        if (/SMB|smbd/i.test(p)) host.appendChild(row('down', 'verdict', p, 'bad', 'ปัญหา'));
+        if (/SMB|smbd|Docker|WSL|mount|dags/i.test(p)) {
+          host.appendChild(row('down', 'verdict', p, 'bad', 'ปัญหา'));
+        }
       });
+
+      renderValidation(d);
+
       var note = document.createElement('div');
       note.className = 'row note';
-      note.textContent = 'อ่านเมื่อ ' + new Date(d.at || Date.now()).toLocaleTimeString('th-TH') + ' (cache เซิร์ฟเวอร์ 60 วินาที — กดรีเฟรชใน /ops ผ่าน ?fresh=1 เมื่อต้องการค่าตรงตอนนี้)';
+      note.textContent = 'อ่านเมื่อ ' + new Date(d.at || Date.now()).toLocaleTimeString('th-TH') +
+        ' (cache เซิร์ฟเวอร์ 60 วินาที — ต่อท้าย ?fresh=1 ที่ /api/ops/status เมื่อต้องการค่าตรงตอนนี้)';
       host.appendChild(note);
     }).catch(function (e) {
       host.innerHTML = '<p class="row note">โหลดไม่สำเร็จ: ' + esc(e.message) + '</p>';
     });
   }
 
+  function renderValidation(d) {
+    var box = $('smbValidate');
+    if (!box) return;
+    box.innerHTML = '';
+    var smb = d.smb || {};
+    var win = smb.windows || {};
+    var ws = smb.wsl || {};
+    var dk = d.docker || {};
+    var checks = [];
+    function add(ok, name, expect, actual, fix) { checks.push({ ok: ok, name: name, expect: expect, actual: actual, fix: fix }); }
+    add(win.port445 === true, 'Windows SMB 445', 'LISTEN true', String(win.port445), 'เช็ค LanmanServer / กด ตรวจทั้งระบบ');
+    var wshares = (win.shares || []).map(function(x){return String(x).toLowerCase();});
+    function hasAny(list){ for (var i=0;i<list.length;i++){ if (wshares.indexOf(list[i]) !== -1) return true; } return false; }
+    add(hasAny(['d','e']), 'Windows share D/E', 'present (D or E -> E:\\)', (win.shares||[]).join(', ')||'(none)', 'New-SmbShare / ตรวจ Get-SmbShare (alias E เพิ่มแล้ว)');
+    add(hasAny(['k','m']), 'Windows share K/M', 'present (K or M -> M:\\)', (win.shares||[]).join(', ')||'(none)', 'New-SmbShare / ตรวจ Get-SmbShare (alias M เพิ่มแล้ว)');
+    add(wshares.indexOf('users') !== -1, 'Windows share users', 'present (-> C:\\Users)', (win.shares||[]).join(', ')||'(none)', 'New-SmbShare / ตรวจ Get-SmbShare');
+    add(ws.state === 'active', 'WSL smbd state', 'active', String(ws.state||'unknown'), 'wsl -d Ubuntu-26.04 -u root -- systemctl start smbd');
+    add((ws.listening139|0) > 0, 'WSL smbd :139 listener', '> 0', String(ws.listening139), 'start smbd + ss -tln');
+    var ushares = (ws.shares || []).map(function(x){return String(x).toLowerCase();});
+    ['d','e','m','users'].forEach(function(s){ add(ushares.indexOf(s) !== -1, 'WSL share "'+s+'"', 'present (testparm)', (ws.shares||[]).join(', ')||'(none)', 'ตรวจ /etc/samba/smb.conf แล้ว restart smbd'); });
+    add(dk.ok === true, 'Docker Desktop engine', 'engine answers', dk.ok===true ? ('ok '+(dk.engine||'')) : String(dk.ok), 'เปิด Docker Desktop (named pipe) / docker desktop start');
+    add((d.wsl && d.wsl.up) === true, 'WSL running', 'Ubuntu-26.04 Running', (d.wsl&&d.wsl.up)?'up':'down', 'wsl --shutdown แล้วเปิดใหม่ / Start everything');
+    var pass = 0;
+    checks.forEach(function(c){
+      if (c.ok) pass++;
+      box.appendChild(row(c.ok?'up':'down', c.name, 'expect: '+c.expect+' | actual: '+c.actual + (c.ok?'':' | fix: '+c.fix), c.ok?'good':'bad', c.ok?'PASS':'FAIL'));
+    });
+    var summary = document.createElement('div');
+    summary.className = 'row';
+    var allOk = pass === checks.length;
+    summary.innerHTML = '<span class="pill '+(allOk?'up':'down')+'"></span><span class="name">VALIDATION SUMMARY</span><span class="note">'+pass+'/'+checks.length+' PASS'+(allOk?' — ตรงตามค่าที่กำหนด':' — มีรายการต้องแก้ (ดู FAIL)')+'</span><span class="spacer"></span><span class="tag '+(allOk?'good':'bad')+'">'+(allOk?'OK':'ACTION')+'</span>';
+    box.insertBefore(summary, box.firstChild);
+  }
+
   function runTool(id, btn) {
     var out = $('smbOut');
     var state = $('runState');
-    document.querySelectorAll('#runSmbDoctor,#runStatus').forEach(function (b) { b.disabled = true; });
+    document.querySelectorAll('.runb').forEach(function (b) { b.disabled = true; });
     state.textContent = 'กำลังรัน…';
     out.textContent = '';
     fetch('/api/ops/run', {
@@ -211,15 +493,27 @@ pre:empty{display:none}
       state.textContent = 'error';
       out.textContent = 'เรียกเครื่องมือไม่สำเร็จ: ' + e.message;
     }).finally(function () {
-      document.querySelectorAll('#runSmbDoctor,#runStatus').forEach(function (b) { b.disabled = false; });
+      document.querySelectorAll('.runb').forEach(function (b) { b.disabled = false; });
     });
   }
 
+  $('runDocker').addEventListener('click', function () { runTool('docker-doctor', this); });
   $('runSmbDoctor').addEventListener('click', function () { runTool('smb-doctor', this); });
   $('runStatus').addEventListener('click', function () { runTool('status', this); });
   $('refresh').addEventListener('click', loadStatus);
   loadStatus();
 })();
 </script>
+<script src="/thai-text.js"></script>
+<script src="/helpbot.js"></script>
+<script src="/pages/wt-ui.js"></script>
+<script src="/sara-kit.js"></script>
+<script src="/i18n.js"></script>
+<script src="/pages/portal-fx.js"></script>
+<script src="/pages/sara-account.js"></script>
+<script src="/pages/botphotal.js" defer></script>
+<script src="/pages/sara-feed.js" defer></script>
+<script src="/quality-kit.js" defer></script>
+<script src="/pages/dag-properties.js" defer></script><script src="/pages/dag-advisor.js" defer></script>
 </body>
 </html>

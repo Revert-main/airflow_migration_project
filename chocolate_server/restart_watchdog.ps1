@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Continue'
-$dir   = 'F:\Users\User\airflow_migration_project\chocolate_server'
+$dir   = 'C:\Users\User\airflow_migration_project\chocolate_server'
 $log   = Join-Path $dir 'logs\restart_watchdog.log'
 $stamp = Get-Date -Format o
 function W($m) { Add-Content -LiteralPath $log -Value ("$stamp $m") -ErrorAction SilentlyContinue }
@@ -19,7 +19,20 @@ if (Get-NetTCPConnection -LocalPort 80 -State Listen -ErrorAction SilentlyContin
 }
 
 $env:SARA_WORKFILES_OPEN = '1'
-$env:OPENCODE_GATEWAY_PORT = '49374'
+# The gateway port is not constant: the managed service binds a DYNAMIC port,
+# and 49374 was never a gateway at all -- it is the Mint SMB door (netsh
+# portproxy .1:49374 -> 127.0.0.1:445, held by svchost). Hardcoding it pointed
+# the portal at SMB, so every opencode-backed page failed after a watchdog
+# restart (measured 2026-12-19). Same rule as start_all.ps1: prefer the fixed
+# 4096 when opencode owns it, else whatever port opencode really listens on,
+# else 4096.
+$env:OPENCODE_GATEWAY_PORT = '4096'
+$ocPids = @(Get-Process -Name 'opencode' -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+$ocPorts = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+             Where-Object { $ocPids -contains $_.OwningProcess } |
+             Select-Object -ExpandProperty LocalPort -Unique)
+if ($ocPorts -contains 4096) { $env:OPENCODE_GATEWAY_PORT = '4096' }
+elseif ($ocPorts.Count) { $env:OPENCODE_GATEWAY_PORT = [string]$ocPorts[0] }
 $server = Join-Path $dir 'server.cjs'
 $out = Join-Path $dir 'logs\server-final.out.log'
 $err = Join-Path $dir 'logs\server-final.err.log'

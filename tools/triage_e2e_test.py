@@ -13,7 +13,7 @@ import json
 import sys
 from pathlib import Path
 
-PROJECT = Path(r"F:\Users\User\airflow_migration_project")
+PROJECT = Path(r"C:\Users\User\airflow_migration_project")
 sys.path.insert(0, str(PROJECT / "tools"))
 
 import airflow_apply_triage_fix as applier      # noqa: E402

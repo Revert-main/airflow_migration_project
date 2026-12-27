@@ -140,4 +140,4 @@ function done() {
 
 main();
 
-// time: real 2026-12-16T04:04:06.091Z  |  warped 2026-12-16T04:04:30.608Z (+00:00:16.301)  |  5.0x  |  saved 16.301s  |  real 00:00:08.151  |  modelled 00:00:24.452  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.353Z  |  warped 2026-12-26T13:03:21.343Z (+00:00:00.810)  |  5.0x  |  saved 0.810s  |  real 00:00:00.405  |  modelled 00:00:01.215  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

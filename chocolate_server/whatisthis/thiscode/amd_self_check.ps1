@@ -238,4 +238,4 @@ switch ($Action.ToLower()) {
     default     { Write-Log "Usage: Check | Repair | Report | Monitor" 'ERROR' }
 }
 
-# time: real 2026-12-16T04:04:04.418Z  |  warped 2026-12-16T04:04:25.591Z (+00:00:12.957)  |  5.0x  |  saved 12.957s  |  real 00:00:06.478  |  modelled 00:00:19.435  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.096Z  |  warped 2026-12-26T13:03:20.572Z (+00:00:00.297)  |  5.0x  |  saved 0.297s  |  real 00:00:00.148  |  modelled 00:00:00.445  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

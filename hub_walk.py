@@ -6,7 +6,7 @@ import json, io, time, urllib.request
 BASE = 'http://127.0.0.1/api/hub/run?drill=1&nested=1&group='
 GROUPS = ['status','ai','aimodels','files','deploy','media','docs',
           'system','lan','mediatools','local80']
-LOG = r'F:\Users\User\airflow_migration_project\hub_walk.log'
+LOG = r'C:\Users\User\airflow_migration_project\hub_walk.log'
 
 o = io.open(LOG, 'w', encoding='utf-8', errors='replace')
 

@@ -48,4 +48,4 @@ $mcps | Where-Object { -not $byPid.ContainsKey([int]$_.ParentProcessId) } |
 $m = Get-CimInstance Win32_OperatingSystem
 'freeGB=' + [math]::Round($m.FreePhysicalMemory / 1MB, 2) + '  totalGB=' + [math]::Round($m.TotalVisibleMemorySize / 1MB, 2)
 
-# time: real 2026-12-16T04:04:06.082Z  |  warped 2026-12-16T04:04:30.582Z (+00:00:16.284)  |  5.0x  |  saved 16.284s  |  real 00:00:08.142  |  modelled 00:00:24.426  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.347Z  |  warped 2026-12-26T13:03:21.324Z (+00:00:00.798)  |  5.0x  |  saved 0.798s  |  real 00:00:00.399  |  modelled 00:00:01.197  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -9,7 +9,7 @@ try {
   'write: OK'
 } catch { 'write/mkdir FAIL: ' + $_.Exception.Message }
 
-$xdg = 'F:\Users\User\airflow_migration_project\data\opencode-xdg'
+$xdg = 'C:\Users\User\airflow_migration_project\data\opencode-xdg'
 try { if (-not (Test-Path $xdg)) { New-Item -ItemType Directory -Path $xdg -Force -ErrorAction Stop | Out-Null }; 'xdg dir: OK' } catch { 'xdg dir FAIL: ' + $_.Exception.Message }
 $env:XDG_DATA_HOME = $xdg
 "XDG_DATA_HOME=$env:XDG_DATA_HOME"
@@ -22,4 +22,4 @@ try {
   ($out | Out-String).Substring(0, [Math]::Min(600, ($out | Out-String).Length))
 } catch { 'RUN ERR: ' + $_.Exception.Message }
 
-# time: real 2026-12-16T04:04:06.384Z  |  warped 2026-12-16T04:04:31.490Z (+00:00:16.890)  |  5.0x  |  saved 16.890s  |  real 00:00:08.444  |  modelled 00:00:25.334  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.442Z  |  warped 2026-12-26T13:03:21.610Z (+00:00:00.989)  |  5.0x  |  saved 0.989s  |  real 00:00:00.494  |  modelled 00:00:01.483  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

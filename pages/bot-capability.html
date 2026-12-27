@@ -265,7 +265,7 @@ The summary line and the backend column are re-probed live when this page opens;
   <thead><tr><th>panel</th><th>url</th><th>shell (measured)</th><th>backend it calls</th><th>capability it adds to the bot</th></tr></thead>
   <tbody id="panelBody"><tr><td colspan="5" class="note">loading panel rows…</td></tr></tbody>
 </table>
-<p class="note">Aggregate this session: panels <b>30/30</b> · distinct bodies <b>2</b> · Sara tools <b>19</b> (<code>/api/sara/toolregistry</code>) ·
+<p class="note">Aggregate this session: panels <b>30/30</b> · distinct bodies <b>2</b> · Sara tools <b id="saraToolCount">…</b> (<code>/api/sara/toolregistry</code>) ·
 sound styles <b>52</b> (<code>/api/whoisthis/sound/styles</code>) · live values keys <code>airflow,assistant,duo,video,online,amd</code> ·
 guest pages under <code>/pages/</code> and forged pages under <code>/sara-page/:name</code> (<code>server.cjs:23375</code>) need no server restart to appear.</p>
 
@@ -439,7 +439,7 @@ const PANEL_ROWS = [
   ['duo','generic shell','/api/wt/duo/* (status, whoami, recall)','Duo identity, memory recall, screens'],
   ['plan','generic shell','GET/POST /api/sara/plan, /plan/next','plan, memory-plan, honest next step'],
   ['guide','generic shell','PANEL_GUIDE boots','per-panel documented usage + API'],
-  ['tools','generic shell','GET/POST /api/sara/toolregistry (19 tools)','fixed Sara tool catalog, enable/call by id'],
+  ['tools','generic shell','GET/POST /api/sara/toolregistry (fixed catalog)','fixed Sara tool catalog, enable/call by id'],
   ['skills','generic shell','GET /api/skills, agent /skills','skill catalog (OpenCode skills dirs: 52)'],
   ['plugins','generic shell','OpenCode plugins catalog (gk-hooks)','plugin inventory on this origin'],
   ['extensions','generic shell','/assistant/extensions/:sub boots, /api/sara/forge','extension sub-pages + guarded forge'],
@@ -493,6 +493,8 @@ async function loadPanels(){
     extra = ' · values: ' + Object.keys(v.values || {}).join(',') +
       ' · model: ' + (((m.values || {}).model) || '?') +
       ' · Sara tools: ' + ((t.tools || []).length);
+    const tc = document.getElementById('saraToolCount');
+    if (tc) tc.textContent = (t.counts && t.counts.total) || (t.tools || []).length;
   } catch (e) { extra = ' · backend summary probe failed: ' + esc(String(e.message || e)); }
   /* The badge compares the live list with what this document covers, not with
      a hard-coded number: a hard-coded 30 went stale the moment another session

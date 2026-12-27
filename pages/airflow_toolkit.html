@@ -161,7 +161,7 @@ td.good{color:var(--green)}
         <input type="text" id="dagsPath" spellcheck="false" placeholder="C:\...\dags">
         <button class="btn green" onclick="runCmd('scan')">scan</button>
         <button class="btn cyan" onclick="runCmd('dagbag')">dagbag</button>
-        <button class="btn" id="btnVer" onclick="runCmd('version')">version</button>
+        <button class="btn" onclick="runCmd('version')">version</button>
         <span class="pill" id="verPill" style="display:none"></span>
         <span class="pill" id="busyPill">idle</span>
       </div>
@@ -271,7 +271,7 @@ td.good{color:var(--green)}
         <label class="btn" for="plFile" style="cursor:pointer">upload from this PC…</label>
         <input type="file" id="plFile" style="display:none" onchange="plUpload(this)">
         <span class="pill" id="plTime"></span>
-        <span style="font-size:11px;color:var(--dim);opacity:.75">plugins folder is <code>F:\Users\User\airflow_migration_project\plugins</code> — drop <code>.py</code> in from Explorer and Airflow imports the same file</span>
+        <span style="font-size:11px;color:var(--dim);opacity:.75">plugins folder is <code>C:\Users\User\airflow_migration_project\plugins</code> — drop <code>.py</code> in from Explorer and Airflow imports the same file</span>
       </div>
       <div class="row">
         <input id="plUrl" placeholder="https://…/my_plugin.py  or  github.com/…/blob/…/my_plugin.py" style="flex:1;min-width:280px;background:#0d1117;color:#d7e3f4;border:1px solid var(--border);border-radius:6px;padding:6px 9px;font:12px 'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace">
@@ -409,7 +409,7 @@ loadDispStatus();
 setInterval(loadDispStatus, 20000);
 
 (function initPath(){
-  const saved = localStorage.getItem('airflowDagsPath') || 'F:\\Users\\User\\airflow_migration_project\\dags';
+  const saved = localStorage.getItem('airflowDagsPath') || 'C:\\Users\\User\\airflow_migration_project\\dags';
   $('dagsPath').value = saved;
   $('dagsPath').addEventListener('change', () => localStorage.setItem('airflowDagsPath', $('dagsPath').value.trim()));
 })();

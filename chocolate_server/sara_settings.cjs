@@ -49,7 +49,13 @@ const BASE_DEFAULTS = Object.freeze({
        already tuned, not a shorter ones that time out before the answer. */
     probe_timeout_ms: 20000,
     deep_doctor: true,
-    owner_first: true
+    owner_first: true,
+    /* Sara's OWN gateway port (owner order 2026-12-24). 0 = auto: read the
+       live opencode service.json at call time (the measured 28894). A value
+       of 1024..65535 pins the portal's gateway traffic to that port instead
+       of the boot-time OPENCODE_GATEWAY_PORT env, so start_all (4096) and the
+       helper (28894) can no longer fight over which one Sara asks. */
+    gateway_port: 0
 });
 /* Legacy aliases retained so older callers that still read panel_hub /
    panel_assistant keep getting a boolean. They are not counted among the 24
@@ -109,6 +115,9 @@ function validate(key, value) {
     if (key === 'answer_mode' && !['auto', 'unlimited'].includes(value)) return 'bad answer mode';
     if (key === 'probe_timeout_ms' && (!Number.isInteger(value) || value < 1000 || value > 60000)) {
         return 'timeout must be 1000..60000 ms';
+    }
+    if (key === 'gateway_port' && (!Number.isInteger(value) || (value !== 0 && (value < 1024 || value > 65535)))) {
+        return 'gateway_port must be 0 (auto) or 1024..65535';
     }
     const flags = ['deep_doctor', 'owner_first'].concat(panelKeys(), LEGACY_FLAGS);
     if (flags.includes(key) && typeof value !== 'boolean') return key + ' must be boolean';

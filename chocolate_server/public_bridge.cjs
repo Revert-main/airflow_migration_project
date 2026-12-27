@@ -16,8 +16,9 @@
  * internet it needs an active web token (x-web-token / ?token= / cookie).
  * HTTP and WebSocket upgrade are both forwarded.
  *
- * /local/4096/... is the Thiscode gateway on Mint (192.168.108.128:4096),
- * reachable from this Windows host over the LAN (measured open 2026-11-21).
+ * /local/4096/... is the Thiscode gateway on Mint (192.168.108.236:4096),
+ * reachable from this Windows host over the LAN (measured open 2026-11-21,
+ * re-measured 2026-12-21 after DHCP move off dead .128).
  *
  * Created 2026-11-21. Managed by start_all.ps1 (service public-bridge).
  */
@@ -30,7 +31,7 @@ const PORTAL = { host: '127.0.0.1', port: 80 };
 const CODE = { host: '127.0.0.1', port: 8095 };
 const PREFIX = '/code';
 const LOCAL_PREFIX = '/local';
-const MINT = '192.168.108.128';
+const MINT = '192.168.108.236';
 /* Allowlist: caller picks a KEY, this table picks the address. */
 const LOCAL = {
     '4096':  { host: MINT, port: 4096,  name: 'thiscode gateway (Mint)' },
@@ -47,7 +48,7 @@ const LOCAL = {
     'w8022': { host: '127.0.0.1', port: 8022, name: 'mode-chat (Windows)' },
     'w8000': { host: '127.0.0.1', port: 8000, name: 'control-panel (Windows)' }
 };
-const TOKEN_FILE = 'E:\\sara_memory\\web_tokens.json';
+const TOKEN_FILE = (process.env.SARA_MEM_ROOT || 'E:\\sara_memory') + '\\web_tokens.json';
 
 let cache = { mtime: -1, active: new Set(), publicOnly: new Set() };
 function tokens() {
@@ -165,7 +166,7 @@ function rewriteLocation(where, headers) {
         try {
             const u = new URL(s);
             const localHosts = ['127.0.0.1', 'localhost', '::1',
-                                '192.168.108.128', '192.168.108.1'];
+                                '192.168.108.236', '192.168.196.1'];
             if (localHosts.indexOf(u.hostname) >= 0 || u.hostname === where.target.host) {
                 headers.location = where.rewrite + u.pathname + u.search;
             }

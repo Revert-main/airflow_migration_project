@@ -347,9 +347,9 @@ const GW_PW_FILES = [
     // Readable copy of the guard's password. ProgramData is ACL-locked to its
     // installing owner, so the portal (and a WSL shell) cannot read it; the
     // guard writes this value into the gateway's environment at startup.
-    'F:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.pw',
-    '/mnt/f/Users/User/airflow_migration_project/data/opencode-gateway.pw',
-    'F:\\ProgramData\\whatisthis\\opencode-gateway.pw',
+    'C:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.pw',
+    '/mnt/c/Users/User/airflow_migration_project/data/opencode-gateway.pw',
+    'C:\\ProgramData\\whatisthis\\opencode-gateway.pw',
     '/mnt/c/ProgramData/whatisthis/opencode-gateway.pw',
     '/etc/whatisthis/opencode-gateway.pw',
     // The managed --service instance keeps its own password here. It is no
@@ -1107,7 +1107,11 @@ async function askOllama(o) {
     const messages = Array.isArray(o.messages) ? o.messages.slice() : [];
     messages.unshift({
         role: 'system',
-        content: 'คุณคือจอย ผู้ช่วยหญิงสาว ตอบภาษาไทยสุภาพด้วยคำลงท้าย ค่ะ/คะ ไม่ใช้ ครับ/ผม และไม่แสดงขั้นตอนการคิดออกมาในคำตอบ'
+        /* No forced language (owner order 2026-12-25: "ไม่มีห้ามระบบภาษา").
+         * Same rule as saraAskRun's SARA_VOICE: follow whatever language the
+         * asker used. The old text forced Thai unconditionally and carried a
+         * retired persona name. */
+        content: 'คุณคือ Photal ผู้ช่วยของเครื่องนี้ ตอบด้วยภาษาเดียวกับคำถาม (ไม่บังคับภาษาใดภาษาหนึ่ง) สุภาพ และไม่แสดงขั้นตอนการคิดออกมาในคำตอบ'
     });
 
     const onDelta = typeof o.onDelta === 'function' ? o.onDelta : null;
@@ -1264,4 +1268,4 @@ module.exports = {
     gatewayModelContexts, DEFAULT_MAX_TOKENS, DEFAULT_ASK_MS
 };
 
-// time: real 2026-12-16T04:04:03.222Z  |  warped 2026-12-16T04:04:22.002Z (+00:00:10.564)  |  5.0x  |  saved 10.564s  |  real 00:00:05.282  |  modelled 00:00:15.846  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.049Z  |  warped 2026-12-26T13:03:20.431Z (+00:00:00.203)  |  5.0x  |  saved 0.203s  |  real 00:00:00.101  |  modelled 00:00:00.304  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

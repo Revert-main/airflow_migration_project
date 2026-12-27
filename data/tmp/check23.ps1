@@ -16,7 +16,7 @@ foreach($u in @(
 }
 
 "=== 2. all tododata/plan files across likely drives (depth 5) ==="
-$roots=@('G:\usb','C:\memory','C:\knowledge','D:\airflow_migration_project','E:\agent_memory','E:\sara_memory','F:\sara_memory','F:\Users\User\airflow_migration_project','I:\sara_memory','J:\backup','K:\brain','K:\duo_memory','M:\My Drive')
+$roots=@('G:\usb','C:\memory','C:\knowledge','D:\airflow_migration_project','E:\agent_memory','E:\sara_memory','F:\sara_memory','C:\Users\User\airflow_migration_project','I:\sara_memory','J:\backup','K:\brain','K:\duo_memory','M:\My Drive')
 foreach($r in $roots){
   if(-not(Test-Path $r)){continue}
   $hits=Get-ChildItem -LiteralPath $r -File -Recurse -Depth 5 -ErrorAction SilentlyContinue 2>$null | Where-Object { $_.Name -match '(?i)tododata|plan|todo' } | Select-Object -First 8
@@ -33,4 +33,4 @@ foreach($r in @('G:\usb','C:\memory','E:\agent_memory','E:\sara_memory','F:\sara
   }
 }
 
-# time: real 2026-12-16T04:04:06.349Z  |  warped 2026-12-16T04:04:31.383Z (+00:00:16.818)  |  5.0x  |  saved 16.818s  |  real 00:00:08.409  |  modelled 00:00:25.227  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.422Z  |  warped 2026-12-26T13:03:21.549Z (+00:00:00.947)  |  5.0x  |  saved 0.947s  |  real 00:00:00.474  |  modelled 00:00:01.421  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

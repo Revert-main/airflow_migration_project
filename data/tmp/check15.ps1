@@ -30,4 +30,4 @@ $o3 = & cmd.exe /c 'dir \\localhost\users' 2>&1
 $o4 = & cmd.exe /c 'dir \\192.168.1.71\users' 2>&1
 "  exit=$LASTEXITCODE"; $o4 | Select-Object -First 6 | ForEach-Object { "    " + $_.TrimEnd() }
 
-# time: real 2026-12-16T04:04:06.342Z  |  warped 2026-12-16T04:04:31.361Z (+00:00:16.803)  |  5.0x  |  saved 16.803s  |  real 00:00:08.402  |  modelled 00:00:25.205  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.418Z  |  warped 2026-12-26T13:03:21.538Z (+00:00:00.940)  |  5.0x  |  saved 0.940s  |  real 00:00:00.470  |  modelled 00:00:01.411  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

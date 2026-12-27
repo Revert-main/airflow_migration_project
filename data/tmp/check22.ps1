@@ -22,7 +22,7 @@ try {
 } catch { "  FAIL: " + $_.Exception.Message.Substring(0,[Math]::Min(80,$_.Exception.Message.Length)) }
 
 "=== 3. ps_schedule.json args (probe_am) ==="
-foreach($p in @('F:\Users\User\airflow_migration_project\dags\ps_schedule.json','D:\airflow_migration_project\dags\ps_schedule.json','E:\airflow_migration_project\dags\ps_schedule.json')){
+foreach($p in @('C:\Users\User\airflow_migration_project\dags\ps_schedule.json','D:\airflow_migration_project\dags\ps_schedule.json','E:\airflow_migration_project\dags\ps_schedule.json')){
   if(Test-Path $p){
     $c=Get-Content $p -Raw
     "  $p exists size=$($c.Length)"
@@ -31,7 +31,7 @@ foreach($p in @('F:\Users\User\airflow_migration_project\dags\ps_schedule.json',
 }
 
 "=== 4. plan file copies + stale 'REMAIN' lines ==="
-foreach($p in @('G:\usb\tododata-plan.md','E:\tododata-plan.md','F:\Users\User\airflow_migration_project\data\tododata-plan.md')){
+foreach($p in @('G:\usb\tododata-plan.md','E:\tododata-plan.md','C:\Users\User\airflow_migration_project\data\tododata-plan.md')){
   if(Test-Path $p){
     $lines=Get-Content $p
     $rline = $lines | Where-Object { $_ -match 'REMAIN|open item' } | Select-Object -First 3
@@ -40,4 +40,4 @@ foreach($p in @('G:\usb\tododata-plan.md','E:\tododata-plan.md','F:\Users\User\a
   } else { "  $p MISSING" }
 }
 
-# time: real 2026-12-16T04:04:06.348Z  |  warped 2026-12-16T04:04:31.380Z (+00:00:16.816)  |  5.0x  |  saved 16.816s  |  real 00:00:08.408  |  modelled 00:00:25.224  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.421Z  |  warped 2026-12-26T13:03:21.547Z (+00:00:00.947)  |  5.0x  |  saved 0.947s  |  real 00:00:00.473  |  modelled 00:00:01.420  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

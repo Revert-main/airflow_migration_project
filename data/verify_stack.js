@@ -40,7 +40,7 @@ function j(res) { try { return JSON.parse(res.body); } catch (e) { return null; 
   const scripts = html.split('<script>').slice(1).map(s => s.split('</script>')[0]);
   let jsOk = false;
   try {
-    const tmp = 'F:\\Users\\User\\airflow_migration_project\\data\\tmp\\stack_inline.js';
+    const tmp = 'C:\\Users\\User\\airflow_migration_project\\data\\tmp\\stack_inline.js';
     fs.mkdirSync(require('path').dirname(tmp), { recursive: true });
     fs.writeFileSync(tmp, scripts.join('\n;\n'), 'utf8');
     execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' });
@@ -117,4 +117,4 @@ function j(res) { try { return JSON.parse(res.body); } catch (e) { return null; 
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-12-16T04:04:06.568Z  |  warped 2026-12-16T04:04:32.039Z (+00:00:17.255)  |  5.0x  |  saved 17.255s  |  real 00:00:08.628  |  modelled 00:00:25.883  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.509Z  |  warped 2026-12-26T13:03:21.809Z (+00:00:01.121)  |  5.0x  |  saved 1.121s  |  real 00:00:00.561  |  modelled 00:00:01.682  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

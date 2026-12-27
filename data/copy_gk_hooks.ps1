@@ -25,4 +25,4 @@ if (Test-Path $dst) {
     }
 }
 
-# time: real 2026-12-16T04:04:05.183Z  |  warped 2026-12-16T04:04:27.885Z (+00:00:14.487)  |  5.0x  |  saved 14.487s  |  real 00:00:07.243  |  modelled 00:00:21.730  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.186Z  |  warped 2026-12-26T13:03:20.841Z (+00:00:00.475)  |  5.0x  |  saved 0.475s  |  real 00:00:00.238  |  modelled 00:00:00.713  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

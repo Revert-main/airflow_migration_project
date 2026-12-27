@@ -26,13 +26,10 @@ const fuzzy = require('./sara_fuzzy.cjs');
 /* Fixed, measured 2026-11-26. Adding a tool is a code change, not a caller
    argument: no path is accepted from an HTTP request. */
 const LOCAL = Object.freeze([
-    { id: 'inkscape', label: 'Inkscape', exe: 'F:\\Program Files\\Inkscape\\bin\\inkscape.exe', kind: 'vector' },
-    { id: 'acrobat', label: 'Acrobat DC', exe: 'F:\\Program Files\\Adobe\\Acrobat DC\\Acrobat.exe', kind: 'pdf' },
-    { id: '3dsmax', label: '3ds Max 2026', exe: 'F:\\Program Files\\Autodesk\\3ds Max 2026\\3dsmax.exe',
-      installers: [
-          'F:\\Autodesk\\WI\\Autodesk_3ds_Max_2026_EFGJKPS_Win_64bit_002_002\\image\\Setup.exe',
-          'F:\\Autodesk\\WI\\Autodesk_3ds_Max_2026_EFGJKPS_Win_64bit_002_002 (1)\\image\\Setup.exe'
-      ], kind: '3d' },
+    { id: 'inkscape', label: 'Inkscape', exe: 'C:\\Program Files\\Inkscape\\bin\\inkscape.exe', kind: 'vector' },
+    /* acrobat + 3dsmax entries removed 2026-12-23: their exe/installer paths were
+       already dead (absent from both F: and C:) and F: is being retired.
+       Re-add when the apps are installed on C:. */
     { id: 'illustrator', label: 'Adobe Illustrator 2022', exe: 'L:\\Adobe Illustrator 2022\\Support Files\\Contents\\Windows\\Illustrator.exe', kind: 'vector' },
     { id: 'photoshop', label: 'Adobe Photoshop 2022 (!)', exe: 'L:\\Adobe Photoshop 2022\\!\\Photoshop.exe',
       alternate: 'L:\\Adobe Photoshop 2022\\Photoshop.exe', kind: 'raster' }

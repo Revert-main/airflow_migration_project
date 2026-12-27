@@ -46,4 +46,4 @@ function fail(msg) { console.error('FAIL: ' + msg); process.exit(1); }
     process.exit(0);
 })().catch(e => fail(e && e.stack || String(e)));
 
-// time: real 2026-12-16T04:04:04.460Z  |  warped 2026-12-16T04:04:25.716Z (+00:00:13.040)  |  5.0x  |  saved 13.040s  |  real 00:00:06.520  |  modelled 00:00:19.560  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.120Z  |  warped 2026-12-26T13:03:20.644Z (+00:00:00.344)  |  5.0x  |  saved 0.344s  |  real 00:00:00.172  |  modelled 00:00:00.516  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

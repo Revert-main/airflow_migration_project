@@ -1,5 +1,5 @@
 param(
-    [string]$Path = 'F:\Users\User\airflow_migration_project\gs_inventory.ps1'
+    [string]$Path = 'C:\Users\User\airflow_migration_project\gs_inventory.ps1'
 )
 $errors = $null
 $tokens = $null
@@ -13,4 +13,4 @@ if ($errors -and $errors.Count -gt 0) {
 Write-Output 'PARSE_OK'
 exit 0
 
-# time: real 2026-12-16T04:04:05.137Z  |  warped 2026-12-16T04:04:27.746Z (+00:00:14.393)  |  5.0x  |  saved 14.393s  |  real 00:00:07.197  |  modelled 00:00:21.590  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.178Z  |  warped 2026-12-26T13:03:20.818Z (+00:00:00.461)  |  5.0x  |  saved 0.461s  |  real 00:00:00.230  |  modelled 00:00:00.691  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

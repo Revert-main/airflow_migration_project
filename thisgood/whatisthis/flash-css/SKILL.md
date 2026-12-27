@@ -8,7 +8,7 @@ description: Write Flash CSS animations and effects for this machine's portals. 
 ## Target Environment
 
 - **Mint portal** (http://127.0.0.1:8080) - whatisthis-web served via whatisthis_web.py
-- **Windows portal** (http://192.168.108.1:80) - chocolate_server via portal_proxy.py
+- **Windows portal** (http://192.168.196.1:80) - chocolate_server via portal_proxy.py
 - **OpenCode Web UI** (http://127.0.0.1:49374) - opencode's built-in UI
 
 All three share `/fonts/thai.css` which imports:
@@ -149,7 +149,7 @@ font-family: 'JetBrains Mono', 'Segoe UI', 'Kanit', 'Leelawadee UI', 'Noto Sans 
 curl -s http://127.0.0.1:8080/ | grep -c "flash-"
 
 # Test on Windows portal
-curl -s http://192.168.108.1:80/ | grep -c "flash-"
+curl -s http://192.168.196.1:80/ | grep -c "flash-"
 
 # Test CSS file
 curl -s http://127.0.0.1:8080/fonts/thai.css | head -20

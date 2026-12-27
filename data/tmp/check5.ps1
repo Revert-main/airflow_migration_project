@@ -20,4 +20,4 @@ try {
 try { $r = Invoke-WebRequest "http://127.0.0.1:8778/" -UseBasicParsing -TimeoutSec 4 -ErrorAction Stop; "  HTTP " + $r.StatusCode }
 catch { "  " + $_.Exception.Message.Substring(0, [Math]::Min(80, $_.Exception.Message.Length)) }
 
-# time: real 2026-12-16T04:04:06.352Z  |  warped 2026-12-16T04:04:31.393Z (+00:00:16.825)  |  5.0x  |  saved 16.825s  |  real 00:00:08.412  |  modelled 00:00:25.237  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.424Z  |  warped 2026-12-26T13:03:21.554Z (+00:00:00.951)  |  5.0x  |  saved 0.951s  |  real 00:00:00.476  |  modelled 00:00:01.427  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -31,4 +31,4 @@ $vmrun = 'C:\Program Files\VMware\VMware Workstation\vmrun.exe'
 & $vmrun -T ws list 2>$null | ForEach-Object { "  " + $_.TrimEnd() }
 & $vmrun -T ws -gu mint -gp Mint1234 runScriptInGuest 'D:\VMware\VMs\Ubuntu-26.04-Desktop\Ubuntu-26.04-Desktop.vmx' /bin/bash 'echo UBUNTU_ALIVE_OK; uptime; df -h / | tail -1' 2>&1 | ForEach-Object { "  guest: " + $_.TrimEnd() }
 
-# time: real 2026-12-16T04:04:06.339Z  |  warped 2026-12-16T04:04:31.354Z (+00:00:16.799)  |  5.0x  |  saved 16.799s  |  real 00:00:08.399  |  modelled 00:00:25.198  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.417Z  |  warped 2026-12-26T13:03:21.534Z (+00:00:00.938)  |  5.0x  |  saved 0.938s  |  real 00:00:00.469  |  modelled 00:00:01.407  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

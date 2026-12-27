@@ -85,4 +85,4 @@ c = c.replace('const svd = img.subarray(17 * S, 18 * S);', 'const svd = img.suba
 fs.writeFileSync(P, c);
 console.log('  the test now checks the structure that exists');
 
-// time: real 2026-12-16T04:04:05.403Z  |  warped 2026-12-16T04:04:28.544Z (+00:00:14.925)  |  5.0x  |  saved 14.925s  |  real 00:00:07.463  |  modelled 00:00:22.388  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.222Z  |  warped 2026-12-26T13:03:20.948Z (+00:00:00.547)  |  5.0x  |  saved 0.547s  |  real 00:00:00.274  |  modelled 00:00:00.821  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

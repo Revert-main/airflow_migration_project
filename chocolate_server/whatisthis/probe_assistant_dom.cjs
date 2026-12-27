@@ -100,3 +100,5 @@ const URL = process.env.PROBE_URL || 'http://127.0.0.1:8788/assistant';
     await page.screenshot({ path: 'C:\\screensys\\storage\\assistant-probe.png' });
     await browser.close();
 })().catch(e => { console.error('FATAL', e); process.exit(1); });
+
+// time: real 2026-12-26T13:03:20.077Z  |  warped 2026-12-26T13:03:20.515Z (+00:00:00.259)  |  5.0x  |  saved 0.259s  |  real 00:00:00.129  |  modelled 00:00:00.388  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

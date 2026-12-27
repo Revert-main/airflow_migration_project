@@ -6,17 +6,17 @@
 # :8788 runs as S-1-5-18, which a non-elevated session cannot see or start.
 #
 # Run elevated:  pwsh -File data\deploy_installed.ps1
-# It writes everything it does to F:\ProgramData\whatisthis\logs\deploy-<stamp>.log
+# It writes everything it does to C:\ProgramData\whatisthis\logs\deploy-<stamp>.log
 
 $ErrorActionPreference = 'Continue'
 
-$Mod = 'F:\Users\User\airflow_migration_project\chocolate_server\whatisthis'
-$App = 'F:\Program Files\whatisthis\app'
+$Mod = 'C:\Users\User\airflow_migration_project\chocolate_server\whatisthis'
+$App = 'C:\Program Files\whatisthis\app'
 $Dst = Join-Path $App 'whatisthis'
-$Index = 'F:\ProgramData\whatisthis\wt_index'
+$Index = 'C:\ProgramData\whatisthis\wt_index'
 $Token = Join-Path $Index 'lan.token'
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$Log = "F:\ProgramData\whatisthis\logs\deploy-$Stamp.log"
+$Log = "C:\ProgramData\whatisthis\logs\deploy-$Stamp.log"
 New-Item -ItemType Directory -Path (Split-Path -Parent $Log) -Force | Out-Null
 
 function L($m) {
@@ -30,7 +30,7 @@ L '=== deploy whatisthis to the installed copy ==='
 # 1. Back up what is installed now. The previous deploys left
 #    whatisthis.bak-20261022-003625 and -003955 behind, which is how two deploys
 #    were found to have happened; this one is dated and kept in one place.
-$bak = "F:\ProgramData\whatisthis\deploy-backup-$Stamp"
+$bak = "C:\ProgramData\whatisthis\deploy-backup-$Stamp"
 New-Item -ItemType Directory -Path $bak -Force | Out-Null
 Copy-Item $Dst (Join-Path $bak 'whatisthis') -Recurse -Force
 Copy-Item (Join-Path $App 'This-Project.txt') (Join-Path $bak 'This-Project.txt') -Force -ErrorAction SilentlyContinue
@@ -78,7 +78,7 @@ foreach ($f in $tcLib) {
     Copy-Item (Join-Path $Mod "thiscode\lib\$f") (Join-Path $Dst "thiscode\lib\$f") -Force
     $copied++
 }
-$tp = 'F:\Users\User\airflow_migration_project\This-Project.txt'
+$tp = 'C:\Users\User\airflow_migration_project\This-Project.txt'
 if (Test-Path $tp) { Copy-Item $tp (Join-Path $App 'This-Project.txt') -Force; $copied++ }
 L "copied $copied files"
 
@@ -147,7 +147,7 @@ if (Test-Path $Token) {
 #     file needs write on the directory, writing INTO it needs write on the file.
 #     The same treatment wt_index and logs already got: Modify for the account
 #     that operates the box, and the existing files reset so they inherit it.
-$mem = 'F:\ProgramData\whatisthis\memory'
+$mem = 'C:\ProgramData\whatisthis\memory'
 if (Test-Path $mem) {
     L ('acl before: ' + ((icacls $mem) -join ' | '))
     & icacls.exe $mem /grant "$op`:(OI)(CI)(M)" | Out-Null
@@ -247,7 +247,7 @@ for ($i = 0; $i -lt 30; $i++) {
 }
 if (-not $ok) { L 'the service did not come up on :8788' }
 
-$tail = Get-Content 'F:\ProgramData\whatisthis\logs\service.log' -Tail 6 -ErrorAction SilentlyContinue
+$tail = Get-Content 'C:\ProgramData\whatisthis\logs\service.log' -Tail 6 -ErrorAction SilentlyContinue
 foreach ($t in $tail) { L ("  service.log: " + $t) }
 
 # 7. The two checks that matter: loopback without a token, and the LAN with one.
@@ -278,4 +278,4 @@ if (Test-Path $Token) {
 L '=== deploy done ==='
 exit 0
 
-# time: real 2026-12-16T04:04:05.190Z  |  warped 2026-12-16T04:04:27.905Z (+00:00:14.499)  |  5.0x  |  saved 14.499s  |  real 00:00:07.250  |  modelled 00:00:21.749  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.191Z  |  warped 2026-12-26T13:03:20.855Z (+00:00:00.485)  |  5.0x  |  saved 0.485s  |  real 00:00:00.243  |  modelled 00:00:00.728  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

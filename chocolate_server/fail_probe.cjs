@@ -106,7 +106,7 @@ async function run(browser, url, label, vp, js) {
   var token = null;
   try {
     var fs = require('fs');
-    var list = JSON.parse(fs.readFileSync('E:\\sara_memory\\web_tokens.json', 'utf8'));
+    var list = JSON.parse(fs.readFileSync((process.env.SARA_MEM_ROOT || 'E:\\sara_memory') + '\\web_tokens.json', 'utf8'));
     token = (list.filter(function (t) { return t.active; })[0] || list[0]).token;
   } catch (e) { console.log('token FAIL ' + e.message); }
   var shell = 'http://127.0.0.1/assistant' + (token ? '?token=' + token : '');

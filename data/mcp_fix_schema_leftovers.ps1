@@ -59,7 +59,7 @@ if ($hitsA -eq 0) {
                 # The config dir refused a new file earlier today (measured
                 # 2026-12-13). Fall back to the project data dir rather than
                 # editing without a backup.
-                $bak = 'F:\Users\User\airflow_migration_project\data\opencode.json.pre-schemafix.bak'
+                $bak = 'C:\Users\User\airflow_migration_project\data\opencode.json.pre-schemafix.bak'
                 [IO.File]::WriteAllText($bak, $rawA, (New-Object Text.UTF8Encoding($false)))
             }
             [IO.File]::WriteAllText($a, $newA, (New-Object Text.UTF8Encoding($false)))
@@ -131,4 +131,4 @@ if (-not (Test-Path $b)) {
 
 exit $fail
 
-# time: real 2026-12-16T04:04:05.993Z  |  warped 2026-12-16T04:04:30.316Z (+00:00:16.107)  |  5.0x  |  saved 16.107s  |  real 00:00:08.053  |  modelled 00:00:24.160  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.288Z  |  warped 2026-12-26T13:03:21.148Z (+00:00:00.681)  |  5.0x  |  saved 0.681s  |  real 00:00:00.340  |  modelled 00:00:01.021  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

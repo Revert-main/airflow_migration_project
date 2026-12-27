@@ -289,13 +289,15 @@ ok('no source is listed but switched off',
     cfg.sources.filter(s => s.enabled === false).length === 0);
 /* 2026-10-18: five more sources went, and the two that are left are the two that answered
    a real call that day -- the gateway on 4096 (/api/model, 99 models, 29ms) and llama.cpp on
-   8181 serving This-good-v2 (a turn returned Pong). The names are written out because a
+   9931 serving This-good-v2 (re-measured 2026-12-19: llama-server runs --port 9931 and
+   /v1/models answers This-good-v2; 8181 no longer listens, so the old number was drift).
+   The names are written out because a
    list nobody checks is a list that drifts: change this and the test says which one moved. */
 ok('every source listed is one that answered, measured 2026-10-18',
     cfg.sources.map(s => s.id).join(',') === 'opencode,thisgood-v2-local',
     cfg.sources.map(s => s.id).join(','));
 ok('the local one is a model this box runs itself, on the port that answers',
-    cfg.sources.some(s => s.port === 8181 && s.modelsPath === '/v1/models'));
+    cfg.sources.some(s => s.port === 9931 && s.modelsPath === '/v1/models'));
 /* A default nobody checks drifts onto a model the machine cannot serve. Config
    carries the re-probe as a set: check the default against that measured set instead
    of a model name remembered from 2026-10-21 (minimax, since retired). */
@@ -527,4 +529,4 @@ console.log('');
 console.log(fail === 0 ? `  ${pass} passed, 0 failed` : `  ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);
 
-// time: real 2026-12-16T04:04:06.183Z  |  warped 2026-12-16T04:04:30.885Z (+00:00:16.486)  |  5.0x  |  saved 16.486s  |  real 00:00:08.243  |  modelled 00:00:24.729  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.404Z  |  warped 2026-12-26T13:03:21.497Z (+00:00:00.913)  |  5.0x  |  saved 0.913s  |  real 00:00:00.456  |  modelled 00:00:01.369  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

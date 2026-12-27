@@ -1,19 +1,19 @@
 @echo off
 title SARA-INFINITY AUTO-BOOT
 echo [SARA-INFINITY] Initializing Absolute Core...
-start /b "" "F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" "F:\Users\User\airflow_migration_project\infinity_core\absolute_core.py"
+start /b "" "C:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" "C:\Users\User\airflow_migration_project\infinity_core\absolute_core.py"
 echo [SARA-INFINITY] Initializing Guardian...
-start /b "" "F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" "F:\Users\User\airflow_migration_project\infinity_core\infinity_guardian.py"
+start /b "" "C:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" "C:\Users\User\airflow_migration_project\infinity_core\infinity_guardian.py"
 echo [SARA-INFINITY] Initializing API Server...
-start /b "" "F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" "F:\Users\User\airflow_migration_project\infinity_api\api_server.py"
+start /b "" "C:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" "C:\Users\User\airflow_migration_project\infinity_api\api_server.py"
 echo [SARA-INFINITY] Initializing Background Learning Agent...
-start /b "" "F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" "F:\Users\User\airflow_migration_project\sara_learner.py" run --interval 30
+start /b "" "C:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" "C:\Users\User\airflow_migration_project\sara_learner.py" run --interval 30
 echo [SARA-INFINITY] Initializing Chocolate Server (:80)...
-start /b "" "C:\Program Files\nodejs\node.exe" "F:\Users\User\airflow_migration_project\chocolate_server\server.cjs"
+start /b "" "C:\Program Files\nodejs\node.exe" "C:\Users\User\airflow_migration_project\chocolate_server\server.cjs"
 echo [SARA-INFINITY] Initializing FTP/FTPS Server (:2121/2122/2123/2124)...
-start /b "" "C:\Program Files\nodejs\node.exe" "F:\Users\User\airflow_migration_project\chocolate_server\ftp_server.cjs"
+start /b "" "C:\Program Files\nodejs\node.exe" "C:\Users\User\airflow_migration_project\chocolate_server\ftp_server.cjs"
 echo [SARA-INFINITY] Initializing ngrok Tunnel (auto-restart)...
-start /b "" "F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" "F:\Users\User\airflow_migration_project\ngrok_tunnel.py"
+start /b "" "C:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" "C:\Users\User\airflow_migration_project\ngrok_tunnel.py"
 echo.
 echo ======================================================
 echo    SARA-INFINITY IS NOW ACTIVE AND BOUNDLESS

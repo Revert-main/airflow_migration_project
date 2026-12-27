@@ -1,0 +1,45 @@
+{
+ "generated_at": "2026-12-25T23:42:30Z",
+ "topics": [
+  {
+   "key": "paths",
+   "title": "Path references",
+   "page": "paths.html",
+   "headline": "420 missing",
+   "ok": false,
+   "note": "10342 real paths checked"
+  },
+  {
+   "key": "drives",
+   "title": "Drives",
+   "page": "drives.html",
+   "headline": "11 present",
+   "ok": false,
+   "note": "6 referenced letters dead"
+  },
+  {
+   "key": "apis",
+   "title": "APIs and ports",
+   "page": "apis.html",
+   "headline": "37/60 up",
+   "ok": false,
+   "note": "51 ports listening"
+  },
+  {
+   "key": "torus",
+   "title": "Torus mesh",
+   "page": "torus.html",
+   "headline": "ok",
+   "ok": true,
+   "note": "3072 triangles"
+  },
+  {
+   "key": "backup",
+   "title": "Infinity backup",
+   "page": "backup.html",
+   "headline": "4 snapshots",
+   "ok": true,
+   "note": "cross-disk OK"
+  }
+ ]
+}

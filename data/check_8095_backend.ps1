@@ -39,4 +39,4 @@ try {
     $s.Content
 } catch { 'status failed: ' + $_.Exception.Message }
 
-# time: real 2026-12-16T04:04:04.509Z  |  warped 2026-12-16T04:04:25.863Z (+00:00:13.138)  |  5.0x  |  saved 13.138s  |  real 00:00:06.569  |  modelled 00:00:19.707  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.155Z  |  warped 2026-12-26T13:03:20.749Z (+00:00:00.415)  |  5.0x  |  saved 0.415s  |  real 00:00:00.207  |  modelled 00:00:00.622  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

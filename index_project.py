@@ -2,7 +2,7 @@ import os
 import json
 
 def index_project():
-    root = r"F:\Users\User\airflow_migration_project"
+    root = r"C:\Users\User\airflow_migration_project"
     project_data = {"files": [], "structure": {}}
     
     for dirpath, dirnames, filenames in os.walk(root):

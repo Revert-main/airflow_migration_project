@@ -89,6 +89,28 @@ _WS_LCONFIG = Path.home() / '.wslconfig'
 _VM_GLOB = 'C:/VMware/VMs/*/*.vmx'
 
 
+def _endpoint_up(model: Dict[str, Any]) -> bool:
+    """True when the model's endpoint accepts a TCP connection.
+
+    The llama_cpp models point at 127.0.0.1:8081 (the Mint portal proxy);
+    that endpoint dies with the Mint VM, and a model-less /chat used to pick
+    it unconditionally and return 502 instead of falling back (measured
+    2026-12-26). A 0.4s connect is enough to tell alive from refused.
+    """
+    import socket
+    from urllib.parse import urlparse
+    raw = str(model.get('endpoint') or '')
+    parsed = urlparse(raw if '://' in raw else 'http://' + raw)
+    host, port = parsed.hostname, parsed.port or (443 if parsed.scheme == 'https' else 80)
+    if not host:
+        return False
+    try:
+        with socket.create_connection((host, port), timeout=0.4):
+            return True
+    except OSError:
+        return False
+
+
 def _size_to_mb(text):
     """'6GB' and '512MB' and '4096' to megabytes. Bare numbers are MB."""
     match = re.match(r'^\s*(\d+(?:\.\d+)?)\s*([KMG]?)B?\s*$', str(text).strip(),
@@ -1072,7 +1094,11 @@ class SynthetixAPIServer:
                 models = self.agent.list_models()
                 local = next((m for m in models
                               if m.get('provider') == 'llama_cpp'), None)
-                chosen = local or (models[0] if models else None)
+                # local is first choice only while its server answers (see
+                # _endpoint_up); otherwise the highest-priority live model,
+                # which list_models() already sorted first (gateway :4096).
+                chosen = local if local and _endpoint_up(local) else None
+                chosen = chosen or (models[0] if models else None)
                 model_id = (chosen or {}).get('model_id') or (chosen or {}).get('id')
             if not model_id:
                 raise HTTPException(400, "No model is installed")

@@ -1,7 +1,7 @@
 param([int]$InterfaceIndex = 7)
 
 $ErrorActionPreference = 'Stop'
-$log = 'F:\Users\User\airflow_migration_project\logs\dns_quad9.log'
+$log = 'C:\Users\User\airflow_migration_project\logs\dns_quad9.log'
 function Log($msg) {
     $line = '[{0}] {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $msg
     Add-Content -LiteralPath $log -Value $line

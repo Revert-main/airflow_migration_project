@@ -1433,6 +1433,41 @@ else initParticles();
     </div></div>
   </section>
 
+  <!-- ============ HUB (system front door) ============ -->
+  <section id="hub">
+    <div class="toolbar">
+      <span class="hint">System hub - Airflow at a glance on one board, then the doors that matter</span>
+      <span style="flex:1"></span>
+      <span class="rtchip" id="hubChip">—</span>
+      <button class="ghost" onclick="loadHub()">Refresh</button>
+    </div>
+    <div class="scroll"><div class="deck">
+      <div class="card">
+        <h3>Airflow health <span class="n" id="hubAfN">—</span></h3>
+        <div id="hubAfHealth" class="rtline">loading…</div>
+      </div>
+      <div class="card">
+        <h3>DAG summary <span class="n" id="hubSumN">—</span></h3>
+        <div id="hubAfSummary" class="rtline">loading…</div>
+      </div>
+      <div class="card">
+        <h3>Doors</h3>
+        <div class="rtline" id="hubDoors">
+          <button class="ghost" onclick="show('airflow')">Airflow inventory</button>
+          <button class="ghost" onclick="show('aflowui')">Airflow UI relay</button>
+          <button class="ghost" onclick="show('chat')">Chat</button>
+          <button class="ghost" onclick="show('control')">Control Kit</button>
+          <a href="/airflow-showcase" target="_blank" class="ghost" style="text-decoration:none">DAG showcase</a>
+          <a href="/workfiles" target="_blank" class="ghost" style="text-decoration:none">Workfiles</a>
+        </div>
+      </div>
+      <div class="card" style="grid-column:1/-1">
+        <h3>Paused / failing watch <span class="n" id="hubWatchN">—</span></h3>
+        <div id="hubWatch" class="rtline">loading…</div>
+      </div>
+    </div></div>
+  </section>
+
   <!-- ============ AIRFLOW (deep) ============ -->
   <section id="airflow">
     <div class="toolbar">
@@ -2551,6 +2586,7 @@ else initParticles();
   <div id="panelTabs" role="tablist" aria-label="Panels">
     <div class="pt-group"><span class="grp">Panels</span>
     <button id="navChat" class="on" onclick="show('chat')">Chat</button>
+    <button id="navHub" onclick="show('hub')">Hub</button>
     <button id="navRuntime" onclick="show('runtime')">Runtime</button>
     <button id="navModels" onclick="show('models')">Models</button>
     <button id="navStudio" onclick="show('studio')">Studio</button>
@@ -4063,6 +4099,7 @@ function localhtmlReload(){
    boot: five HTTP calls nobody asked for is how a launcher ends up slow. */
 const PANELS = [
   ['chat',     'Chat'],
+  ['hub',      'Hub'],
   ['duo',      'Duo'],
   ['runtime',  'Runtime'],
   ['localhtml','LocalHTML'],
@@ -4137,6 +4174,13 @@ const PANEL_GUIDE = {
     usage: ['Type or paste text into Use as voice text.', 'Press Generate with model.',
             'Press Play, Sing / speak, Stop or Export WAV on the result.'],
     api: ['/studio/*']
+  },
+  hub: {
+    purpose: 'System front door: Airflow health, DAG summary and the paused/failing watch on one board, with doors into every panel that matters.',
+    usage: ['Press Refresh to read /airflow.json (the on-demand aggregate; ~9s even when healthy).',
+            'Read the health card for WSL component status and the summary card for active/paused/failing counts.',
+            'Check the watch card for paused or failing DAGs, then jump through the doors to Airflow inventory, the UI relay or chat.'],
+    api: ['/airflow.json']
   },
   airflow: {
     purpose: 'Airflow 3 state on WSL: DAG health, import errors, pools and trigger controls.',
@@ -4485,6 +4529,7 @@ function show(name){
   if (name === 'models') modelOpen();
   if (name === 'studio') studioOpen();
   if (name === 'airflow') loadAirflow();
+  if (name === 'hub') loadHub();
   if (name === 'control') controlKitLoad();
   if (name === 'deploy') deployLoad();
   if (name === 'profile' && window.mintProfileBlock) mintProfileBlock.mount('assistantMintProfile', { title: 'assistant' });
@@ -5929,6 +5974,7 @@ function filesOpen(){
 /* States what the tool you are in wants next. A statement, not a tooltip. */
 const PROMPTS = {
   chat:    'Type and press Enter. Shift+Enter starts a new line. Code runner below executes on the active server.',
+  hub:     'System hub: Airflow health, DAG summary and the paused/failing watch on one board, with doors to every workbench panel.',
   runtime: 'Live status of Windows and Ubuntu, MCP/WSL/SMB channels, agents, modes, APIs and the memory store.',
   models:  'Inspect real model parameters, or install a model spec through POST /models/install.',
   studio:  'Compose music, drive a singing voice, and write lyrics with the selected model.',
@@ -7961,6 +8007,63 @@ function lyricsToVoice(){
 const AF = { data:null, detail:null };
 const CASE = { data:null, selected:null };
 let UI_VISIBLE = true;
+
+/* ---------------------------- hub (front door) ------------------ */
+async function loadHub(){
+  /* Same aggregate and the same 15s guard as loadAirflow: /airflow.json walks
+     health, DAGs and pools on the WSL api-server and legitimately takes ~9s.
+     The Hub reuses AF.data so opening Airflow right after Hub does not pay
+     for the walk twice within the same visit. */
+  put('hubChip', 'loading…');
+  try {
+    const d = await fetchJson('/airflow.json', 15000);
+    if (!d || d.ok === false || d.error)
+      throw new Error((d && d.error) || 'empty aggregate response');
+    AF.data = d;
+    const h = d.health || {}, comps = h.components || {};
+    put('hubAfN', (h.healthy ? 'healthy' : 'unhealthy') + ' / ' + Object.keys(comps).length + ' components');
+    const hb = document.getElementById('hubAfHealth');
+    if (hb) hb.innerHTML = Object.keys(comps).map(k => {
+      const c = comps[k] || {};
+      return row(k, (c.status || '?') + (c.age_seconds !== null && c.age_seconds !== undefined
+        ? '  ' + c.age_seconds + 's ago' : ''), c.status === 'healthy' ? 'up' : 'down');
+    }).join('') || '<div class="empty">no components</div>';
+
+    const s = d.summary || {};
+    put('hubSumN', (s.total || 0) + ' DAGs');
+    const sb = document.getElementById('hubAfSummary');
+    if (sb) sb.innerHTML = [
+      row('active', s.active, 'up'), row('paused', s.paused),
+      row('failing', s.failing, 'down'), row('never run', s.never),
+      row('run states', Object.keys(s.states || {}).map(k => k + ':' + s.states[k]).join('  '))
+    ].join('');
+
+    const watch = (d.dags || []).filter(x => x.paused || x.last_state === 'failed');
+    put('hubWatchN', watch.length + ' paused/failing of ' + (d.dags || []).length);
+    const wb = document.getElementById('hubWatch');
+    if (wb) wb.innerHTML = watch.length
+      ? watch.slice(0, 12).map(x => row(x.dag_id,
+          (x.paused ? 'paused' : x.last_state || 'never') +
+          (x.last_run ? '  last ' + String(x.last_run).slice(0, 16) : ''),
+          x.paused ? '' : 'down')).join('')
+      : '<div class="empty">nothing paused or failing</div>';
+
+    put('hubChip', 'v' + (d.version || '?') + ' / ' + (s.total || 0) + ' DAGs');
+    setDot('tbDotAirflow', !!h.healthy, 'airflow ' + (h.healthy ? 'healthy' : 'degraded'));
+  } catch (e) {
+    const msg = e && e.message ? e.message : String(e);
+    put('hubChip', 'Airflow down');
+    put('hubAfN', 'unreachable');
+    const hb = document.getElementById('hubAfHealth');
+    if (hb) hb.innerHTML = '<div class="empty">' + escapeHtml(msg) + '</div>';
+    const sb = document.getElementById('hubAfSummary');
+    if (sb) sb.innerHTML = '<div class="empty">no aggregate while Airflow is unreachable</div>';
+    const wb = document.getElementById('hubWatch');
+    if (wb) wb.innerHTML = '<div class="empty">watch unavailable</div>';
+    put('hubWatchN', '—');
+    setDot('tbDotAirflow', 'warn', 'airflow unreachable');
+  }
+}
 
 async function loadAirflow(){
   /* /airflow.json is an on-demand aggregate that walks health, DAGs and pools

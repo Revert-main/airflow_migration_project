@@ -6,7 +6,7 @@ __version__ = "1.0.0"
 
 Generated: 2026-10-29T11:26:42.352Z  (POST /api/dag-advisor/watchdog)
 Observational by design: it pulls auto_fix's recent runs from the local
-Airflow API and writes a JSON verdict to F:/Users/User/airflow_migration_project/infinity_memory/dag_scanner/watchdog/ (WSL: /mnt/c/Users/User/airflow_migration_project/infinity_memory/dag_scanner/watchdog).
+Airflow API and writes a JSON verdict to C:/Users/User/airflow_migration_project/infinity_memory/dag_scanner/watchdog/ (WSL: /mnt/c/Users/User/airflow_migration_project/infinity_memory/dag_scanner/watchdog).
 It reports; other DAGs repair. Delete this file to retire the watchdog.
 """
 

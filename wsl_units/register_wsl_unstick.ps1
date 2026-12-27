@@ -1,6 +1,6 @@
 # Register the wsl-unstick watchdog (idempotent). Run once; needs no elevation:
 # it only kills this user's own wsl.exe processes.
-#   pwsh -File F:\Users\User\airflow_migration_project\wsl_units\register_wsl_unstick.ps1
+#   pwsh -File C:\Users\User\airflow_migration_project\wsl_units\register_wsl_unstick.ps1
 #
 # schtasks, not Register-ScheduledTask: the repetition we want (every 5 min,
 # forever) is easy to express as /sc minute /mo 5, while the PowerShell route
@@ -11,8 +11,8 @@
 
 $ErrorActionPreference = 'Stop'
 $name = 'wsl-unstick'
-$script = 'F:\Users\User\airflow_migration_project\wsl_units\wsl_unstick.ps1'
-$pwsh = 'F:\Program Files\PowerShell\7\pwsh.exe'
+$script = 'C:\Users\User\airflow_migration_project\wsl_units\wsl_unstick.ps1'
+$pwsh = 'C:\Program Files\PowerShell\7\pwsh.exe'
 
 # Re-registering must remove the old trigger set first, else /f still keeps it.
 & schtasks.exe /delete /tn $name /f 2>&1 | Out-Null

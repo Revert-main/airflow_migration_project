@@ -50,9 +50,14 @@
 # Runs as SYSTEM via the whatisthis-static-ip task (boot + network-profile
 # event + every 5 min), or elevated once through elevate_static_ip.ps1.
 $ErrorActionPreference = 'Continue'
-$LOG     = 'F:\Users\User\airflow_migration_project\static_ip.log'
+$LOG     = 'C:\Users\User\airflow_migration_project\static_ip.log'
 $IP_PERM = '192.168.1.23'
-$PREFIX  = 24
+# Second permanent address, owner choice 2026-12-21: work on this LAN still
+# dials the old DHCP address .10 (knowledge 20-work.md:32,349) which the router
+# no longer leases (.56 measured 2026-12-19/21), so .10 is committed as a
+# Manual secondary too. Same rules as .23: addition only, never the gateway.
+$IP_10 = '192.168.1.10'
+$PREFIX = 24
 
 function Log([string]$m) {
     try { Add-Content -Path $LOG -Value ("{0} {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m) } catch {}
@@ -63,7 +68,7 @@ function Log([string]$m) {
 # there (proven by the Dec-08 task history) - a logs\ lock that SYSTEM cannot
 # open would silently disable the task forever on some ACLs (suspected in the
 # 2026-12-09 03:06 no-add after the SSID switch back).
-$lockPath = 'F:\Users\User\airflow_migration_project\static_ip_permanent.lock'
+$lockPath = 'C:\Users\User\airflow_migration_project\static_ip_permanent.lock'
 $lockStream = $null
 try {
     $lockStream = [IO.File]::Open($lockPath, 'OpenOrCreate', 'ReadWrite', 'None')
@@ -85,7 +90,7 @@ $idx = $adapter.ifIndex
 # renewing the lease again while the adapter sat half-configured - the churn
 # that kept flipping dhcp back to Disabled. A run that passed this point less
 # than 45s ago has nothing to add; skip it instead of touching the link.
-$stampPath = 'F:\Users\User\airflow_migration_project\static_ip_last_apply.stamp'
+$stampPath = 'C:\Users\User\airflow_migration_project\static_ip_last_apply.stamp'
 try {
     $stampTicks = [int64]::Parse((Get-Content -Path $stampPath -Raw -ErrorAction Stop).Trim())
     $ageSec = ((Get-Date).Ticks - $stampTicks) / [TimeSpan]::TicksPerSecond
@@ -97,6 +102,7 @@ function Get-WifiState([int]$i) {
     $addrs = @(Get-NetIPAddress -InterfaceIndex $i -AddressFamily IPv4 -ErrorAction SilentlyContinue |
                Where-Object { $_.IPAddress -notlike '169.254.*' })
     $have = $addrs | Where-Object { $_.IPAddress -eq $IP_PERM } | Select-Object -First 1
+    $have10 = $addrs | Where-Object { $_.IPAddress -eq $IP_10 } | Select-Object -First 1
     # primary = the DHCP lease when there is one, else any other address
     $primary = ($addrs | Where-Object { $_.PrefixOrigin -eq 'Dhcp' -and $_.IPAddress -ne $IP_PERM } |
                 Select-Object -First 1)
@@ -106,10 +112,31 @@ function Get-WifiState([int]$i) {
     $dhcp = (Get-NetIPInterface -InterfaceIndex $i -AddressFamily IPv4 -ErrorAction SilentlyContinue).Dhcp
     $gw   = (Get-NetRoute -InterfaceIndex $i -AddressFamily IPv4 -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue |
              Sort-Object RouteMetric | Select-Object -First 1).NextHop
-    return @{ Addrs = $addrs; Have = $have; Primary = $primary; Dhcp = $dhcp; Gw = $gw }
+    return @{ Addrs = $addrs; Have = $have; Have10 = $have10; Primary = $primary; Dhcp = $dhcp; Gw = $gw }
 }
 
 $st = Get-WifiState $idx
+
+# --- .10 guard (2026-12-21): nothing below may run when the second permanent
+# address is present with a live default route. Measured the same day: the
+# legacy heal flushed .10 just 19s after it was added (05:43:55, primary was
+# reported as 192.168.1.10) and the CHECK FAILED path re-flips Dhcp. The
+# gateway ping retries: measured transient false-negative right after the
+# source address changes (round2 ping 05:43:41 alive, healer 05:43:55 dead,
+# alive again minutes later) - a single 800ms probe there destroyed .10.
+# Off-home (gateway genuinely dead) the heal below still runs and flushes .10,
+# which is correct: .10 is a home-LAN address.
+if ($st.Have10 -and $st.Gw) {
+    $p2 = New-Object System.Net.NetworkInformation.Ping
+    $alive2 = $false
+    foreach ($try in 1..3) {
+        try { $alive2 = ($p2.Send($st.Gw, 1000).Status -eq 'Success') } catch {}
+        if ($alive2) { break }
+        Start-Sleep -Seconds 2
+    }
+    if ($alive2) { exit 0 }
+    Log (".10 present but gateway {0} not answering after 3 tries - healing (flushing .10 is intended off-home)" -f $st.Gw)
+}
 
 # --- converged two-address state (2026-12-11 v2) -----------------------------
 # Adding the Manual .23 flips the Dhcp flag to Disabled on this build;
@@ -119,8 +146,9 @@ $st = Get-WifiState $idx
 # is converged either way - exit silently instead of healing it back
 # into the churn loop. The gateway ping is the liveness proof: on a
 # different network (phone hotspot) the old gateway does not answer and
-# the heal below runs.
-if ($st.Dhcp -eq 'Disabled' -and $st.Have -and $st.Gw) {
+# the heal below runs. 2026-12-21: .10 (the second Manual permanent,
+# $IP_10) counts the same as .23 here - the heal below would flush it.
+if ($st.Dhcp -eq 'Disabled' -and ($st.Have -or $st.Have10) -and $st.Gw) {
     $ping = New-Object System.Net.NetworkInformation.Ping
     $gwAlive = $false
     try { $gwAlive = ($ping.Send($st.Gw, 800).Status -eq 'Success') } catch {}

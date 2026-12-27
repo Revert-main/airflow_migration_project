@@ -126,10 +126,44 @@ const REGISTRY = [
     { id: 'sha256', label: 'SHA-256 checksum', scope: 'windows+mint', files: [], hash: 'sha256', repair: 'Compute with the hash route; this is the algorithm used for deployed-file verification.', cmd: null },
     { id: 'localhost_map', label: 'Two-side localhost map', scope: 'windows+wsl+mint', files: ['data/server_map.json', 'data/server_map_refresh.py', 'LOCALHOST_MAP.md'],
       repair: 'Refresh live PID/port state on both sides with data/server_map_refresh.py.', cmd: 'refresh-map' },
+    { id: 'drive_find', label: 'Data-drive inventory + find', scope: 'windows',
+      files: ['data/drive_find.cjs', 'DRIVE_MAP_PLAN.md'],
+      repair: 'Index home is K:\\drive_index (env DRIVE_FIND_INDEX overrides; never C: -- ENOSPC at 0.2 GB free, 2026-12-21). Rescan: node data/drive_find.cjs scan --force. Search: find / tree / status. Noise dirs skipped unless --include-noise (J: alone has 3.96M opencode cache files under .local). Allocation decisions live in DRIVE_MAP_PLAN.md section 1.',
+      cmd: 'drive-status' },
     { id: 'plan', label: 'Migration plan', scope: 'windows', files: ['MIGRATION_PLAN.md', 'RUNBOOK.md', '../whatisthis-knowledge/30-knowledge/next-steps.md'],
       repair: 'Read the plan route; tasks are checkbox items with TASK- ids.', cmd: null },
     { id: 'vscode', label: 'VS Code workbench', scope: 'windows', files: ['pages/vscode.html', 'chocolate_server/vscode_page_8095_proxy.cjs'],
-      repair: 'code-server :8090 flaps 1-3 min during a systemd --user restart; it recovers on its own.', cmd: null }
+      repair: 'code-server :8090 flaps 1-3 min during a systemd --user restart; it recovers on its own.', cmd: null },
+
+    /* ---- runtime stack (owner order 2026-12-23): WSL generations, SMB on both
+       sides, the distros themselves. Every path below was measured on this box.
+       The \\wsl.localhost\... evidence reads through the Plan9 server, so those
+       entries answer present:false while the distro is stopped -- honest live
+       state, not a broken registry (wake with: wsl -d Ubuntu-26.04 -- sleep 1). */
+    { id: 'wsl3', label: 'WSL 3 runtime', scope: 'windows+wsl',
+      files: ['C:\\Program Files\\WSL\\wsl.exe'],
+      repair: 'wsl --update reports already latest: WSL 3.1.0.0, kernel 6.18.64.2-1 (measured 2026-12-23). Every mode=wsl exec runs through this runtime.', cmd: null },
+    { id: 'wsl2', label: 'WSL 2 distro images', scope: 'windows+wsl',
+      files: ['I:\\wsl\\Ubuntu-26.04\\ext4.vhdx'],
+      repair: 'Lxss registry: Ubuntu-26.04 + docker-desktop both Version=2, State=running. Images live on I: (131.9 GB vhdx), never C: -- ENOSPC rule from set 10.', cmd: null },
+    { id: 'wsl1', label: 'WSL 1 legacy layer', scope: 'windows',
+      files: ['C:\\Windows\\System32\\wsl.exe', 'C:\\Windows\\System32\\wslapi.dll'],
+      repair: 'wslapi.dll keeps WSL1-era binaries importable; no WSL1 distro is registered on this box. Conversion path: wsl --set-version <distro> 2.', cmd: null },
+    { id: 'smb', label: 'Windows SMB (LanmanServer)', scope: 'windows',
+      files: ['C:\\Windows\\System32\\drivers\\srv2.sys'],
+      repair: 'Shares verified 12/23 (F: retired): D->E:\\, K->M:\\, users->C:\\Users plus default admin shares; legacy Users2 share (was F:\\Users) removed. Sessions: none active. Port 445 answers on every interface -- LAN-trusted only.', cmd: null },
+    { id: 'smbd', label: 'smbd daemon (WSL)', scope: 'wsl',
+      files: ['\\\\wsl.localhost\\Ubuntu-26.04\\usr\\sbin\\smbd'],
+      repair: 'systemctl is-active smbd = active; Samba 4.23.6-Ubuntu-4.23.6+dfsg-1ubuntu2.8 (apt upgradable: 0). nmbd intentionally inactive -- NetBIOS browse off, WSL localhost-forward only.', cmd: null },
+    { id: 'samba', label: 'Samba share map', scope: 'wsl',
+      files: ['\\\\wsl.localhost\\Ubuntu-26.04\\etc\\samba\\smb.conf'],
+      repair: 'testparm shares: users(/mnt/f/Users), D(/mnt/d), E, M, wsl-share(guest ok), home-this-project. Users: this-project:1000, smbsvc:997. Historic peers 192.168.108.50 / 192.168.144.1; no active sessions.', cmd: null },
+    { id: 'ubuntu', label: 'Ubuntu-26.04 distro (hosts airflow + smbd)', scope: 'wsl',
+      files: ['\\\\wsl.localhost\\Ubuntu-26.04\\usr\\lib\\os-release'],
+      repair: 'The WSL distro running smbd, Airflow api-server :8091, the docker-desktop sibling and every mode=wsl exec. present:false means the distro is stopped, not missing.', cmd: null },
+    { id: 'mint', label: 'Mint-2 VM', scope: 'mint',
+      files: ['E:\\VMware\\Mints\\Mint-2\\Mint-2.vmx'],
+      repair: 'Guest 192.168.196.128 (NAT 196.x restored 2026-12-23). SSH banner answers (OpenSSH 9.6p1) but web 80/8080/8443 accepts TCP then goes silent -- owner logs in at the screen to restart nginx. vmrun creds were rejected x4: do not retry, PAM faillock. open-vm-tools 13322 running.', cmd: null }
 ];
 
 function scrub(text) {
@@ -140,8 +174,11 @@ function scrub(text) {
 
 function exists(rel) {
     /* Evidence may be a file or a directory (chocolate_server/whatisthis is a
-       directory). isFile() reported a real system as absent. */
-    try { return fs.existsSync(path.join(ROOT, rel)); } catch (_) { return false; }
+       directory). isFile() reported a real system as absent.
+       Absolute evidence (C:\..., \\wsl.localhost\...) must be used as-is --
+       path.join would append it to ROOT and check a path that exists nowhere
+       (measured 2026-12-23: all eight runtime-stack entries read false). */
+    try { return fs.existsSync(path.isAbsolute(rel) ? rel : path.join(ROOT, rel)); } catch (_) { return false; }
 }
 
 function readJson(rel) {
@@ -213,6 +250,9 @@ function planTasks() {
 const COMMANDS = {
     'refresh-map': { exe: PY, args: [path.join(ROOT, 'data', 'server_map_refresh.py')], cwd: ROOT, ms: 120000 },
     'gs-check': { exe: 'powershell.exe', args: ['-NoProfile', '-File', path.join(ROOT, 'gs_pipeline.ps1'), '-Mode', 'check'], cwd: ROOT, ms: 120000 },
+    /* status only reads K:\drive_index\state.json -- seconds, not a full rescan
+       (a full scan of M: took 257 s and must stay a manual drive_find call). */
+    'drive-status': { exe: process.execPath, args: [path.join(ROOT, 'data', 'drive_find.cjs'), 'status'], cwd: ROOT, ms: 30000 },
     /* The dll build is the one long command in the whitelist: Nuitka generates
        a C backend, MSVC compiles it and links a onefile exe -- minutes, not
        the seconds the checks above need. module's own output is the proof. */
@@ -250,7 +290,7 @@ function hashFile(p, algo) {
     const raw = String(p || '').trim();
     if (!path.isAbsolute(raw) || raw.includes('..')) return { ok: false, error: 'absolute path within an allowed root required' };
     const abs = path.resolve(raw);
-    const roots = [ROOT, 'C:\\Users\\User', 'E:\\sara_memory', 'F:\\mnt'];
+    const roots = [ROOT, 'C:\\Users\\User', 'E:\\sara_memory', 'D:\\sara_memory', 'C:\\mnt'];
     if (!roots.some(r => abs.toLowerCase().startsWith(r.toLowerCase() + path.sep))) {
         return { ok: false, error: 'path outside allowed roots' };
     }

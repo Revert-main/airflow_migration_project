@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROGRAMS — running from which drive · port doors · live IP</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--blue:#9cdcfe;--border:#3c3c3c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;min-height:100vh;display:flex;flex-direction:column}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim)}
+#toolbar .title .hl{background:linear-gradient(95deg,#4ec9b0 0%,#9cdcfe 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:700}
+.ipbox{font-size:12px;color:var(--blue);background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:4px 10px}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s;text-decoration:none;display:inline-block}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green);background:transparent}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow);background:transparent}
+.btn.danger:hover{color:var(--red);border-color:var(--red);background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.75}
+.wrap{max-width:1180px;width:100%;margin:0 auto;padding:16px 14px 40px;flex:1}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;margin-bottom:14px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);display:flex;gap:8px;align-items:center}
+.card h2 .hl{background:linear-gradient(95deg,#4ec9b0 0%,#9cdcfe 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:600}
+.card h2 .right{margin-left:auto;font-weight:400;letter-spacing:0;text-transform:none;color:var(--dim)}
+.card .body{padding:14px}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}.dim{color:var(--dim)}.blue{color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.pcard{background:var(--side);border:1px solid var(--border);border-radius:6px;padding:11px 12px}
+.pcard .head{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.dot.up{background:var(--green);box-shadow:0 0 6px rgba(78,201,176,.7)}
+.dot.down{background:var(--red)}
+.dot.unknown{background:var(--yellow)}
+.pcard .name{font-size:13px;font-weight:600;color:var(--text)}
+.pcard .id{font-size:10px;color:var(--dim);margin-left:auto}
+.pcard .line{font-size:11px;color:var(--dim);margin:3px 0;word-break:break-all}
+.pcard .line b{color:var(--blue);font-weight:400}
+.pcard .path{font-size:10px;color:var(--dim);word-break:break-all;line-height:1.45;max-height:44px;overflow:hidden}
+.pcard .acts{display:flex;gap:6px;margin-top:8px}
+.pcard .acts .btn{font-size:11px;padding:3px 9px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);text-align:left;padding:7px 9px;border-bottom:1px solid var(--border);background:var(--side)}
+td{padding:6px 9px;border-bottom:1px solid #2a2a2c;vertical-align:top}
+tr:hover td{background:#232326}
+td.port{color:var(--blue);font-weight:600;width:64px}
+td.svc{color:var(--text)}
+td.page a{color:var(--green);text-decoration:none}
+td.page a:hover{text-decoration:underline}
+.pill{display:inline-block;font-size:10px;padding:1px 7px;border-radius:8px;border:1px solid var(--border);color:var(--dim)}
+.pill.on{color:var(--green);border-color:var(--green)}
+.pill.off{color:var(--red);border-color:var(--red)}
+.group-row td{background:#161617 !important;color:var(--yellow);font-size:10px;text-transform:uppercase;letter-spacing:1.5px;padding:8px 9px}
+#toggleLog{font-size:11px;color:var(--dim);margin-top:10px;white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body>
+<div id="toolbar">
+  <div class="title"><span class="ic">🖥</span> <span class="hl">PROGRAMS</span> — real running programs · port doors · live IP</div>
+  <span class="ipbox" id="ipbox">IP …</span>
+  <button class="btn green" onclick="load()">↻ refresh</button>
+  <span id="status">loading…</span>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2><span class="hl">Programs running right now</span>
+      <span class="right">live process table — drive paths are what the OS reports</span></h2>
+    <div class="body">
+      <div class="grid" id="progGrid"><span class="dim">reading process table…</span></div>
+      <div id="toggleLog"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="hl">Ports — what each one is for</span>
+      <span class="right" id="portMeta">from /tools/health</span></h2>
+    <div class="body" style="padding:0">
+      <table id="portTable">
+        <thead><tr><th>port</th><th>service (หัวข้อ)</th><th>group</th><th>page</th><th>state</th></tr></thead>
+        <tbody><tr><td colspan="5" class="dim">loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+'use strict';
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function api(url, opts){
+  const r = await fetch(url, Object.assign({credentials:'same-origin'}, opts||{}));
+  if(!r.ok) throw new Error(url + ' -> HTTP ' + r.status);
+  return r.json();
+}
+function setStatus(t){ $('status').textContent = t; }
+
+/* ---- programs ---------------------------------------------------------- */
+function paintPrograms(p){
+  const grid = $('progGrid');
+  if(!p || !p.ok || !Array.isArray(p.programs)){ grid.innerHTML = '<span class="bad">programs endpoint failed</span>'; return; }
+  const order = p.programs.slice().sort((a,b) => (a.id==='chocolate'||a.id==='wtagent'?-1:0) - (b.id==='chocolate'||b.id==='wtagent'?-1:0));
+  grid.innerHTML = order.map(s => {
+    const dotCls = s.health==='up' ? 'up' : (s.health==='down' ? 'down' : 'unknown');
+    const procs = (s.processes||[]).map(pr => {
+      const path = pr.exe || pr.cmd || '(path unavailable)';
+      return '<div class="path" title="'+esc(path)+'">pid <b>'+pr.pid+'</b> · '+esc(pr.name)+'<br>'+esc(path)+'</div>';
+    }).join('') || '<div class="path warn">port closed — no live process</div>';
+    const canStop = s.id !== 'chocolate';
+    return '<div class="pcard" id="pc-'+esc(s.id)+'">'
+      + '<div class="head"><span class="dot '+dotCls+'"></span>'
+      + '<span class="name">'+esc(s.label)+'</span>'
+      + '<span class="id">'+esc(s.id)+'</span></div>'
+      + '<div class="line">ports <b>:'+s.ports.join(' :')+'</b> · health <b class="'+(s.health==='up'?'ok':'bad')+'">'+esc(s.health)+'</b> · listeners <b>'+s.pids.length+'</b></div>'
+      + procs
+      + '<div class="acts">'
+      + '<button class="btn green" onclick="toggle(\''+esc(s.id)+'\',\'start\')">▶ start</button>'
+      + (canStop ? '<button class="btn danger" onclick="toggle(\''+esc(s.id)+'\',\'stop\')">■ stop</button>' : '')
+      + '<button class="btn warn" onclick="toggle(\''+esc(s.id)+'\',\'restart\')">↻ restart</button>'
+      + '</div></div>';
+  }).join('');
+}
+
+async function toggle(id, action){
+  const log = $('toggleLog');
+  log.textContent = id + ' ' + action + ' …';
+  try{
+    const r = await api('/api/system/toggle', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({id, action})
+    });
+    log.textContent = '[' + new Date().toLocaleTimeString() + '] ' + id + ' ' + action + ': ' + (r.detail || 'ok');
+    if(action !== 'stop') setTimeout(load, 2500);
+    else setTimeout(load, 1200);
+  }catch(e){
+    log.textContent = '[' + new Date().toLocaleTimeString() + '] ' + id + ' ' + action + ' FAILED: ' + e.message
+      + (id==='chocolate' ? ' (chocolate restart drops this response by design — the server is coming back)' : '');
+    setTimeout(load, 4000);
+  }
+}
+
+/* ---- ports -------------------------------------------------------------- */
+const GROUP_TITLE = {
+  core:'core — portal + the services it is built around',
+  tunnel:'tunnel — how the box is reached from outside itself',
+  airflow:'airflow — the WSL stack through the localhost relay',
+  wsl:'wsl — everything else the distro exposes to Windows',
+  models:'models — local inference and its gateways',
+  dev:'dev — developer tooling, ours but not load-bearing',
+  system:'system — Windows itself + the portproxy doors'
+};
+function paintPorts(h){
+  const tb = $('portTable').querySelector('tbody');
+  if(!h || !h.ok || !Array.isArray(h.ports)){ tb.innerHTML = '<tr><td colspan="5" class="bad">ports endpoint failed</td></tr>'; return; }
+  const groups = {};
+  for(const p of h.ports){ const g = p.group || 'other'; (groups[g] = groups[g] || []).push(p); }
+  let html = '';
+  for(const g of Object.keys(groups).sort()){
+    html += '<tr class="group-row"><td colspan="5">'+esc(GROUP_TITLE[g] || g)+'</td></tr>';
+    for(const p of groups[g].sort((a,b)=>a.port-b.port)){
+      const page = (p.page && p.page !== '-') ? '<a href="'+esc(p.page)+'">'+esc(p.page)+'</a>' : '<span class="dim">—</span>';
+      html += '<tr><td class="port">'+p.port+'</td>'
+        + '<td class="svc">'+esc(p.service)+'</td>'
+        + '<td><span class="pill">'+esc(g)+'</span></td>'
+        + '<td class="page">'+page+'</td>'
+        + '<td>'+(p.listening ? '<span class="pill on">listening</span>' : '<span class="pill off">down</span>')+'</td></tr>';
+    }
+  }
+  tb.innerHTML = html;
+  $('portMeta').textContent = h.ports.length + ' known ports · grouped by role';
+}
+
+/* ---- boot --------------------------------------------------------------- */
+async function load(){
+  setStatus('loading…');
+  const [prog, health, ip] = await Promise.allSettled([
+    api('/api/system/programs'), api('/tools/health'), api('/api/system/lan-ip')
+  ]);
+  if(prog.status==='fulfilled') paintPrograms(prog.value); else $('progGrid').innerHTML = '<span class="bad">'+esc(prog.reason.message)+'</span>';
+  if(health.status==='fulfilled') paintPorts(health.value);
+  if(ip.status==='fulfilled' && ip.value.ok){
+    const v = ip.value.value;
+    const v6 = ip.value.ipv6 ? (' · v6 ' + ip.value.ipv6) : '';
+    $('ipbox').textContent = 'IP ' + (v || 'unmeasured') + v6;
+  } else { $('ipbox').textContent = 'IP unavailable'; }
+  setStatus('updated ' + new Date().toLocaleTimeString());
+}
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>

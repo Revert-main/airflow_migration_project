@@ -311,7 +311,7 @@ class WhatisModel:
 
 # --- CLI + server -------------------------------------------------------------
 def main(argv: List[str]) -> int:
-    kb = os.environ.get("WHATISTHIS_KB", r"F:\Users\User\whatisthis-knowledge")
+    kb = os.environ.get("WHATISTHIS_KB", r"C:\Users\User\whatisthis-knowledge")
     ap = argparse.ArgumentParser(prog="whatis_model")
     ap.add_argument("cmd", choices=["index", "ask", "query", "serve"])
     ap.add_argument("text", nargs="*")

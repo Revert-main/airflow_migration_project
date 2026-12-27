@@ -155,8 +155,14 @@ try {
     # process to find, so the process-name lookup below always misses it and the
     # portal used to fall back to dead 4097 (every botphotal probe then retried
     # forever — measured 2026-11-23). Probe the managed port directly first.
-    if (Get-NetTCPConnection -LocalPort 49374 -State Listen -ErrorAction SilentlyContinue) {
-        $mp = 49374
+    # 49374 is NOT a gateway port: it is the Mint SMB door (netsh portproxy
+    # .1:49374 -> 127.0.0.1:445, held by svchost). "Something listens" proved
+    # nothing and pointed the portal at SMB (measured 2026-12-19). Accept the
+    # port only when the owning process really is opencode.
+    $cand = Get-NetTCPConnection -LocalPort 49374 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cand) {
+        $candOwner = Get-Process -Id $cand.OwningProcess -ErrorAction SilentlyContinue
+        if ($candOwner -and $candOwner.ProcessName -like 'opencode*') { $mp = 49374 }
     }
     if ($mp -eq 0) {
         $svc = Get-CimInstance Win32_Process -Filter "Name='opencode.exe'" | Where-Object { $_.CommandLine -like '*serve*--service*' }
@@ -178,8 +184,8 @@ Diag ('launched pid ' + $proc.Id + ' log=' + $outLog)
 Diag '--- restart attempt end ---'
 # --- firewall for the mint subnet (added 2026-11-10) ---
 # mint reached this host's gateway on 4096 only because the allow rule
-# "SARA-lan-gateway" matches "LocalSubnet", and mint's 192.168.108.0/24 is a
-# local subnet only while this host still holds 192.168.108.1 (VMnet8). When
+# "SARA-lan-gateway" matches "LocalSubnet", and mint's 192.168.196.0/24 is a
+# local subnet only while this host still holds 192.168.196.1 (VMnet8). When
 # VMnet8 goes away the gateway stops answering and /engine.json goes quiet --
 # measured 2026-11-10, when /ops.json timed out at 61 s for exactly that
 # reason. This rule names the subnet instead of relying on the adapter.
@@ -196,14 +202,14 @@ try {
         # Re-query instead of trusting the command.
         $created = $false
         try {
-            New-NetFirewallRule -DisplayName 'SARA-mint-vmnet' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 4096 -RemoteAddress '192.168.108.0/24' -Profile Any -ErrorAction Stop | Out-Null
+            New-NetFirewallRule -DisplayName 'SARA-mint-vmnet' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 4096 -RemoteAddress '192.168.196.0/24' -Profile Any -ErrorAction Stop | Out-Null
             $created = $true
         } catch {
             Diag ('firewall rule SARA-mint-vmnet CREATE FAILED: ' + $_.Exception.Message)
         }
         $verify = Get-NetFirewallRule -DisplayName 'SARA-mint-vmnet' -ErrorAction SilentlyContinue
         if ($verify) {
-            Diag 'firewall rule SARA-mint-vmnet created (4096 from 192.168.108.0/24)'
+            Diag 'firewall rule SARA-mint-vmnet created (4096 from 192.168.196.0/24)'
         } elseif ($created) {
             Diag 'firewall rule SARA-mint-vmnet: New-NetFirewallRule returned but the rule is not queryable'
         } else {

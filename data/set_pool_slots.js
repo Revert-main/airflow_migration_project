@@ -25,4 +25,4 @@ const r = http.request(opts, (res) => {
 r.on('error', e => console.log('ERR ' + e.message));
 r.end(payload);
 
-// time: real 2026-12-16T04:04:06.138Z  |  warped 2026-12-16T04:04:30.751Z (+00:00:16.397)  |  5.0x  |  saved 16.397s  |  real 00:00:08.198  |  modelled 00:00:24.595  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.386Z  |  warped 2026-12-26T13:03:21.441Z (+00:00:00.876)  |  5.0x  |  saved 0.876s  |  real 00:00:00.438  |  modelled 00:00:01.314  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

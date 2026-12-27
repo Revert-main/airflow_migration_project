@@ -1,4 +1,4 @@
-# Localhost map — both machines, measured 2026-10-06, re-checked 2026-10-28, reworked 2026-11-13, cloudflared re-check 2026-11-22, full URL re-sweep 2026-12-04, APIs-card + portmap re-measure 2026-12-09, full re-check + baseline port check 2026-12-15
+# Localhost map — both machines, measured 2026-10-06, re-checked 2026-10-28, reworked 2026-11-13, cloudflared re-check 2026-11-22, full URL re-sweep 2026-12-04, APIs-card + portmap re-measure 2026-12-09, full re-check + baseline port check 2026-12-15, 8090 LAN door + vscode page gates 2026-12-26
 
 What every local listener does, who owns it, and where a change has to be made.
 One file, no page split. Every row below was measured, not recalled; values that
@@ -1497,3 +1497,268 @@ header table; every value in this section was run 2026-12-15.
   pktmon before changing rules.
 - Distro `Ubuntu` (stock, unreferenced) stopped 2026-12-15; `docker-desktop`
   stopped; `opencode serve` had restarted itself (pid 26964, 04:30).
+
+---
+
+## 2026-12-26 — 8090 LAN door, vscode page gate removal, VSCODE0 L:/8098, wtagent chat fallback
+
+Every value below was probed today. This section supersedes the rows it names;
+the dated sections above stay as history.
+
+### P. code-server :8090 — LAN door opened, page gates removed
+
+- **Unit args (live, `systemctl --user cat code-server.service`)**:
+  `ExecStart=~/.local/bin/code-server --bind-addr 0.0.0.0:8090 --auth none --disable-telemetry /`
+  — **`--auth none`, not password**. This supersedes the L189 claim "password
+  login since 2026-12-10"; the unit was changed back at some point and the map
+  never caught it. `GET /` and `GET /vscode` both answer `302 ./vscode?folder=/`
+  (no `/login`) from loopback AND from `192.168.1.28`, confirming none.
+- **Doors added today** (user-approved: "เข้าได้เลยฉันสบาย" — an open LAN
+  editor, no password, deliberate):
+  - `netsh interface portproxy add v4tov4 listenport=8090 listenaddress=192.168.1.28 connectport=8090 connectaddress=127.0.0.1`
+  - same for `listenaddress=192.168.196.1` (VMnet8 — the Mint-side path)
+  - firewall `code-server 8090 LAN (portproxy)` — Inbound Allow TCP 8090,
+    profile **Private+Domain only** (Public untouched)
+  - verified: `http://192.168.1.28:8090/healthz` 200, `http://192.168.196.1:8090/healthz` 200.
+  - Note: the portproxy listens on the LAN IP **as it is today** (192.168.1.28);
+    a Wi-Fi change needs a new rule (or rebind to 0.0.0.0).
+- **`pages/vscode.html` gates removed (3 sites, verified by serving `/vscode`
+  + `node --check` on all 9 script blocks, exit 0)**:
+  1. `liveBase()` no longer returns `''` for non-loopback — a LAN viewer now
+     gets `http://<host>:8090/vscode` (the old comment "a non-loopback viewer
+     must not get a raw editor URL" blocked the door this same pass built).
+  2. `adminBase()` no longer gated — `:8095` binds 0.0.0.0 (page proxy, §3), so
+     LAN gets the admin tab; `?embed=1` still hides the tab inside the proxy,
+     so the `/vscode -> :8095 -> /vscode` recursion guard is intact for every host.
+  3. `paintStatus()` LAN note rewritten: editor `:8090` open through portproxy
+     + firewall (auth none, approved), `:8095` = this page via proxy,
+     `/vscode0` = VSCODE0 relay. The two fallback messages in `liveOpen()`
+     now name the real checks (proxy process / portproxy + firewall) instead
+     of "ใช้ได้เฉพาะบนเครื่องนี้".
+
+### Q. VSCODE0 — live location is L: + :8098 (supersedes the 2026-11-23 K: + :8097 claim)
+
+- Live: `node L:\VSCODE0_LOCALHOST_UI\server.js` on `127.0.0.1:8098`
+  (`/api/status` 200, program_root `L:\VSCODE0_LOCALHOST_UI`, uptime >6 h),
+  portal relay `/VSCODE0_LOCALHOST_UI` + `/vscode0` -> that upstream
+  (`server.cjs:5261 VSCODE0_UPSTREAM`). The program moved off **K:** (drive
+  retired) and off **8097** (screensys took it) — the 2026-11-23 section's
+  `K:\VSCODE0_LOCALHOST_UI` / `127.0.0.1:8097` rows are history, not live.
+- Surface measured: `/` page 44,011 B; `/api/status` carries storage
+  (51 files: images/frames/videos/**projects 49**/inbox/exports), ffmpeg 9.0.2
+  ok, vscode_doors (loop 8090, mint door `192.168.196.1:80`), portal_routes.
+  `/api/files` and `/api/storage` are 404 — its file access is not REST-shaped.
+- **Redundancy finding (user, today)**: the file-lookup half of 8098 overlaps
+  the workfile system on portal `:80` (`/workfiles` page 200, `/api/workfiles/*`,
+  Files panel `/wtagent/files/*` — map §M/§N). Decision pending: which parts
+  of 8098 to retire vs keep (its ffmpeg/animation storage is NOT covered by
+  workfiles).
+
+### R. `/assistant/chat` no longer 502s while Mint is down
+
+- Chain measured: portal `POST /assistant/chat` -> wtagent `:8192 POST /chat`
+  (`whatisthis/index.cjs:2914`, upstream `WTAGENT_UPSTREAM = 127.0.0.1:8192`)
+  -> wtagent picked its `llama_cpp` model whose endpoint is
+  `http://127.0.0.1:8081/v1` — **the Mint portal proxy** (`public_bridge.cjs:40`),
+  so with Mint down/mid-move every model-less chat returned
+  `HTTP 502 ... WinError 10061` (Python `HTTPConnectionPool` to 127.0.0.1:8081).
+- Fix in `thiscode_agent/api/server.py`: `_endpoint_up()` (0.4 s TCP probe)
+  gates the local-first pick; dead endpoint falls through to `models[0]`
+  (list is priority-sorted; gateway `:4096` answers 200). Verified after
+  restart: `POST /assistant/chat` -> `200 {"reply":"OK",
+  "model_id":"opencode/longcat-2.5-preview-free"}`.
+- Also measured today: `POST /api/botphotal/chat` 200 (pong, ms 5363),
+  mode-chat `:8022 POST /api/chat` 200 (Sara answers), `/ms` 200.
+
+### S. Small dated corrections from today's sweep
+
+- **LAN IP is dynamic**: `192.168.1.28` today (read `http://127.0.0.1/api/system/lan-ip`);
+  the L22/L137 `192.168.1.23` was a dated reading, not a constant.
+- **Mint VM mid-move M: -> E:**: `E:\VMware\swap-mint2.ps1` running robocopy
+  `M:\VMware\Mints\Mint-2.moved-20261226-0102 -> E:\VMware\Mints\Mint-2`
+  (disk-000001.vmdk matched 68,138,827,776 B both sides); guest still up from
+  M: at read time. Path fixes owed AFTER the swap finishes:
+  `whatisthis/index.cjs:494` (`K:\VMware\Mints\...` vmrun vmx — already dead)
+  and `sara_systems.cjs:165` (`M:\VMware\Mints\Mint-2\Mint-2.vmx` health row).
+  Guest NAT address is `192.168.196.x` (not the `192.168.108.128` of §2).
+
+### T. `E:\whatisthis` refresh — ISO payload was 2.5 months stale
+
+- Measured: `E:\whatisthis` (ISO 9660 staging, AUTORUN/install.ps1) carried
+  `app\whatisthis` **33 files, newest 2026-10-08** while the live install
+  `C:\Program Files\whatisthis\app\whatisthis` has **42 files, newest
+  2026-12-24** — the disc would have installed a build missing
+  `assistant_localhtml_boot.html`, `status_probe.cjs`, `notification_settings.cjs`,
+  `pages\localhtml.html` and five `thiscode\lib\*.cjs`.
+- Fix (2026-12-26): `robocopy /MIR` live -> `E:\whatisthis\app\whatisthis`
+  (33 -> 42 files, 1.18 MB both sides), `node.exe` + `This-Project.txt`
+  refreshed (100,089,160 B, 12/19), `payload.json` regenerated with the
+  `data\build_iso.ps1:133-148` logic (files+dirs under `app/`, relative,
+  sorted, UTF-8 no BOM): **48 entries = 44 files + 4 dirs, 0 missing**.
+- `install.ps1` / `AUTORUN.INF` untouched (installer logic still valid);
+  `build_iso.ps1` stages to `%TEMP%\whatisthis-iso-<guid>`, not to E:, so a
+  future ISO build does not overwrite this refreshed tree by itself.
+
+### U. Keygen armed — the wtagent gate now enforces a real key
+
+- State before: `api/server.py verify_api_key` (line 683) found no
+  `security.api_key`, no `SYNTHETIX_API_KEY`, no key file anywhere on C: ->
+  "Nothing generated yet, so nothing to enforce" -> **every caller passed**.
+  `api_keygen.py` existed only in the E: ISO-builder copies (10/14).
+- Fix (2026-12-26):
+  1. `tools\api_keygen.py` copied from
+     `E:\airflow_migration_project\unified_system\iso_builder\part1\tools\`
+     -> run once -> **`config\api_key.json`** (191 B, random, fingerprint
+     `8c72379a99551cb1`); default out = `Path(__file__).parent.parent/config/`
+     lands exactly on `core/config.py resolve_api_key_file` candidate #1
+     (`<install root>/config/api_key.json`).
+  2. `chocolate_server/whatisthis/index.cjs`: `wtagentKey()` +
+     `attachWtagentKey()` (mtime-cached read) injected into the `/wtagent`
+     mount headers and the `POST /assistant/chat` upstream headers.
+     Backup: `index.cjs.bak-keygate-20261226`.
+  3. `chocolate_server/whatisthis/thiscode/mcp.cjs`: same reader for the
+     direct `POST :8192/calc` call (the MCP server is not behind the portal).
+- Verified live: `GET :8192/status` no key -> **401**, with `X-API-Key` ->
+  **200**; `GET :8192/health` stays 200 (open route, so `start_all.ps1` and
+  the health probes are unaffected); through the portal `GET /wtagent/status`
+  200, `POST /wtagent/calc` 200, `POST /wtagent/chat` 200,
+  `POST /assistant/chat?token=<root>` 200. Direct `:8192/settings` still 401.
+- Consumers checked before arming: every `:8192` reference in the project
+  (22 files) — `/health` probes (start_all, ops, sara_measure, sara_duo_bridge,
+  watch_services) are open routes; browser traffic rides the portal mount
+  (injects); only `bridge_call`/`mcp.cjs` call directly, both handled.
+- **Never echo the key**: read `config\api_key.json` on site; rotate with
+  `tools\api_keygen.py --rotate` (portal/mcp re-read on mtime, no restart).
+
+### V. `/programs` page — real running programs, port doors, live IP
+
+- New portal route **`GET /programs`** (`server.cjs`, fileAuth ->
+  `pages/programs.html`, style follows `ops.html`) with:
+  - **`GET /api/system/programs`** — reads the LIVE process table
+    (`Get-CimInstance Win32_Process`) + netstat listeners + per-service health
+    probe: 14 whitelisted services (table mirrors `start_all.ps1` Name/Port/Url),
+    each with pids, real drive path (exe + cmdline), ports, health dot.
+    LAN IP rides along from `lanIp.current()`.
+  - **`POST /api/system/toggle {id, action}`** — `start` =
+    `start_all.ps1 -Quiet` (idempotent, detached, log in
+    `chocolate_server\logs\toggle-start-*.log`); `stop` = kill only the pids
+    listening on that service's ports (whitelist, caller port never accepted);
+    `restart` = chocolate only via `restart_choco.ps1` — `stop` for chocolate
+    is **refused 400** (it would drop the response of the very request that
+    asked for it). Validation measured: unknown id 400, bad action 400,
+    chocolate stop 400, real `screensys start` -> 200 -> **8097 back in ~30 s**.
+  - Port table groups each port under its role heading (core / tunnel /
+    airflow / wsl / models / dev / system) from `/tools/health` `TOOLS_PORT_CHECKS`
+    — service name + group + page link + listening pill.
+- Measured after restart: `/programs` 200 (12,316 B), `/api/system/programs`
+  200 with `lan_ip=192.168.1.43` (Wi-Fi; IP keeps moving — read the endpoint).
+- **Portal restart incident logged**: `restart_choco.ps1` 09:20 killed the old
+  owner then launched before the socket released -> new copy died
+  `EADDRINUSE` (`server-092039.err.log`) and nothing held :80 until a manual
+  relaunch (health 200 in 5 s). The script's own comment promises
+  "confirm port free before start" — that gap is real and worth fixing.
+
+### W. Sara-port Airflow program — NOT deleted; port_check drift read
+
+- `dags/health_check_dag.py` -> **`dag_id="health_check"`**, registered,
+  import errors 0; `dags/auto_supervisor_dag.py` -> **`auto_supervisor`**,
+  registered. Their port probes live: auto_supervisor `check_windows()`
+  (`auto_supervisor_dag.py:129-140`) probes chocolate / whatisthis :8788 /
+  mode-chat :8022 / infinity-api :5000; `health_check_dag.py` probes Airflow
+  :8091 + portal gate. Also present: `data/port_check.ps1` (7,319 B, 12/16)
+  + `data/port_baseline.json` (measured 2026-12-15) — the standard baseline
+  sweep (Windows expect_up 31 + known_closed + WSL ports).
+- Ran `port_check.ps1 -Quiet` today: **47 ok, 4 down, 1 NEW-warn -> exit 1**.
+  Each finding explained by measurement, none caused by today's changes:
+  `:8088` portproxy row is obsolete (netsh now shows only the two `8090`
+  LAN doors), `:11434` Ollama not listening (not auto-started), `:2123` ftp
+  down while 2121/2122/2124 are up, `:8082` WSL relay answers **502**
+  (portal-proxy inside WSL is down — worth its own look). NEW listeners
+  `2179 vmms / 3240 usbipd / 7070 AnyDesk / 41167 wslrelay` are OS/vendor,
+  belong in `system_ignored`; `8098` + `28894` are already known elsewhere.
+  Baseline (11 days old) needs a deliberate re-measure edit — not done blind.
+
+### X. Drive-reference sweep after the Mint move — 8 files fixed, template missing
+
+- Context: swap-mint2 finished 07:46 (log `E:\VMware\swap-mint2.log` — robocopy
+  of disk-000001.vmdk 63.46 GB + vmx/nvram/scoreboard/log, all "copied + size ok",
+  source `M:\VMware\Mints` now EMPTY), Mint boots from E: (measured
+  `http://192.168.196.128/` → 200). Scheduled tasks + Run keys: no M:/K:/F: paths.
+  Sweep = all live code (`.cjs/.js/.py/.ps1`, depth 5, excluding node_modules /
+  venv / tmp / docs) for `M:\VMware`, `K:\VMware`, `F:\ProgramData`.
+- **Fixed (all verified: `node --check` / PS `Parser::ParseFile` / `py_compile`
+  = 0 errors, portal restarted, health 200):**
+  1. `whatisthis/index.cjs:494` — vmrun guest-open vmx
+     `K:\VMware\Mints\Mint-2\Mint-2.vmx` -> **`E:\...`** (Test-Path True).
+  2. `sara_systems.cjs:165` — health-row file check `M:\...vmx` -> **`E:\...`**.
+  3. `whatisthis/read_sara_system_values.ps1` (4 refs, lines 87/88/178/193) —
+     owner-credentials + gateway-pw `F:\ProgramData\...` -> **`C:\ProgramData\...`**
+     (both files measured present on C:, ABSENT on F:).
+  4. `dags/botphotal_relay_probe_dag.py:96` — token fallback `F:\ProgramData\...`
+     -> **C:** (Airflow: import errors 0, `botphotal_relay_probe` registered).
+  5. `data/set_gateway_pw.ps1` — `$pwFile`/`$log` F: -> **C:\ProgramData\...**
+     (was functional: running it would have created a stray F: tree and failed
+     to touch the live 64 B pw file).
+  6. `server.cjs:4985` — VM manager `K_DRIVE 'K:'` -> **`'E:'`** (comment block
+     updated): create-Mint dst now `E:\VMware\Mints\<name>`, create-VM dst
+     `E:\VMware\VMs\<name>`, list roots E:/E:/D:. Verified live:
+     `GET /api/vmmint/status?token=` 200, lists **Mint-2 running=True** from E:.
+  7. `data/rename_botphotal.cjs:12` + `data/build_iso.ps1` README template
+     (5 paths) — docs F: -> **C:**. The staged `E:\whatisthis\README.txt`
+     already said C: (measured); the project template would have REGRESSED it
+     to F: on the next ISO build. `install.ps1:10-11` itself is
+     drive-agnostic (`$env:ProgramFiles` / `$env:ProgramData`) — ISO OK.
+- **FINDING — the Mint creation template is GONE.**
+  `Ubuntu-26.04-Desktop.vmx` not found: standard path on C/D/E/F/K/L/M/N,
+  name search on D/K/M (depth 5), F/I/J/H (depth 4), folder-name search on
+  C:\Users, C:\VMware, E:\ (depth 4). `E:\VMware\VMs` exists but is **empty**;
+  comment at `server.cjs:4988` claims it held the template on 2026-12-18.
+  swap-mint2 touched only Mint-2 files (log read in full) — it did not move or
+  delete the template. Consequence: `/vmmint` clone paths (server.cjs:5150/5164/
+  5181) have nothing to clone from. Options: clone the live `Mint-2` as the new
+  template, or restore from a backup archive — **user decision, not done blind.**
+- **FINDING — latent retirement-drive deps in WSL samba** (read via
+  `\\wsl.localhost\Ubuntu-26.04\etc\samba\smb.conf`, because `wsl.exe` exec was
+  WSAETIMEDOUT twice): `[users] path = /mnt/f/Users` (line 14) and
+  `[M] path = /mnt/m` (line 55). Windows-side SMB already points at C:\Users
+  etc. (repair note `sara_systems.cjs:154`), but when F:/M: go, these two
+  samba shares must be re-pointed or removed first.
+
+
+### Y. Late-evening repair sweep - ngrok fixed, screensys killer root-caused, Hub panel, release gate green
+
+- **ngrok :4040 dark = ERR_NGROK_4018 config-path miss (fixed).** ngrok v3 (npm copy `C:\Users\Administrator\AppData\Roaming\npm\ngrok.exe`, 3.39.13) reads `%LOCALAPPDATA%\ngrok\ngrok.yml`, but the only token on this box is the legacy `C:\Users\Administrator\.config\ngrok\ngrok.yml` (98 B, authtoken present, v2 format). The keeper (`ngrok_tunnel.py`) spawned the agent with no `--config`, so every agent exited code=1 "session is not authenticated" and the keeper respawned forever (11 deaths in `debug.log`), leaving 4040 unbound while `start_all` reported NOT READY. Fix: `find_ngrok_config()` returns the first yml containing `authtoken`, and the spawn appends `--config <path>` (ngrok_tunnel.py ~230-256, ~588-593). Verified: py_compile 0, keepers restarted to a single owner pair, `LIVE tunnel UP -> https://gloating-parasail-various.ngrok-free.dev`, `GET :4040/api/tunnels` 200, no code=1 afterwards.
+- **screensys killer root-caused: start_all's reclaim path (fixed).** `Start-ServiceProcess` (start_all.ps1:624-659) treats ONE failed health probe as proof of a hang: the walk's `Test-Ready` (30 s timeout) fails inside the RAM-thrash WSAETIMEDOUT storm, the port is still listening, the owner cmdline matches `screensys.py`, and the owner's age (hours) exceeds `$ReadyTimeoutSec` = 90 s (only whatisthis/chocolate get the 300 s grace, line 633) -> `Stop-Process -Force`. A healthy, hours-old copy missed a single probe and was murdered; deaths at 15:05:34 and 16:39:34 (watcher-correlated) line up with start_all walk times, and err.log stayed 0 B because the kill is external. Fix: a second-opinion 30 s re-probe before any reclaim (start_all.ps1 ~624-640); a genuinely wedged copy (the event-loop-stuck case the block exists for) still fails that probe and is still reclaimed. PowerShell parser 0 errors.
+- **screensys watcher now self-heals (proven live).** `tools\screensys_watch.ps1` rewritten: on an OBSERVED death it relaunches the same hidden command start_all uses (C:\Python314 + C:\screensys, F: fallback both), max 5 restarts per rolling hour, every attempt logged; a copy already down when the watcher starts is left to start_all/the /programs toggle. Swap lesson: a process filter `-match 'screensys_watch'` also matches the shell running the filter - exclude `$PID` or you kill your own shell (measured: exit -1 mid-script). Proven in production: death 17:23:56 -> `RESTART attempt 1/5 launched` -> pid 39960 -> `/status` 200 within 3 s.
+- **Airflow executor chain healthy again.** System unit `airflow-celery-worker.service` drains the queue (redis llen 0; 70 succeeded/failed journal hits in 15 min; NRestarts=1) and auto_supervisor runs reach terminal states: 11:15 = success, 11:10 = failed, the 07:55 `publish` finally resolved (failed, try 2, empty start_date as diagnosed). The schedule keeps creating */5 runs (13:00 latest).
+- **8098 = animation only (Task 1 done).** `L:\VSCODE0_LOCALHOST_UI\ui\index.html` 878 -> 729 lines: the Storage & Explorer section, its explorer/status JS and both boot calls removed; default tab = Animation Pipeline; stale strings fixed (K:\ -> L: x3, 127.0.0.1:8097 -> 8098 x7, 192.168.108.1 -> 192.168.196.1 x2). Dangling refs (loadDir/loadStatus/stFiles/exBody/...) = 0; `GET http://127.0.0.1:8098/` 200 (37,955 B). Backup: `index.html.bak-animation-cut-20261226`.
+- **Hub panel added to /assistant (Task 2 done).** web_ui/index.html: `['hub','Hub']` in PANELS (right after Chat), `navHub` button, `<section id="hub">` (Airflow health card, DAG summary card, doors card, paused/failing watch card), `show()` hook -> `loadHub()` (same `/airflow.json` 15 s guard as loadAirflow, reuses `AF.data`, updates `tbDotAirflow`), `PROMPTS.hub`, `PANEL_GUIDE.hub`; server side `'hub'` added to `PANEL_PATHS` (whatisthis/index.cjs:2464). Portal restarted (direct restart_choco run; see observation below). Verified: `/assistant/_panels` count 48 with hub; served page 1,341,176 B contains navHub + loadHub + the hub section; deep link `/assistant/hub` 200; all 7 inline script blocks node --check clean; assistant_contract_test 96/96, model_sets_test 93/93.
+- **Release gate 31/31 green after fixing two stale assertions.** (1) `sara_write_system_test.cjs` froze "the other fourteen systems" but `sara_systems.cjs` grew to 24 entries today 15:16 (wsl1/2/3, smb/smbd/samba, ubuntu, mint joined the original fifteen) -> the assertion now guards a floor (>=14) plus boolean type instead of a frozen count, so growth passes and silent removal still fails. (2) `modal_interaction_test.cjs` compared the project page byte-for-byte against `E:\part2\thiscode_agent\web_ui\index.html` - a mirror nothing has read since CODING_UI became self-locating on 2026-12-17 (index.cjs:2154-2159) -> replaced with a wiring assertion (self-locating join present, no literal part2 drive path); the E: copy was synced anyway (SHA256 identical). The first full run also caught `data\agent_memory\whatisthis.md` changing mid-gate (the agent writing during the test) -> automatic retry, attempt 2 clean. Result: `release steps all passed`, `E:\whatisthis.iso 102.9 MB`, exit 0.
+- **Observation - portal-spawned restart_choco can silently die.** `POST /api/system/toggle {chocolate,restart}` answered "launched" (server.cjs:23518-2522, detached spawn, stdio ignore) but wrote NO line to restart-diag.txt; running the identical script by hand produced the full diag and a clean restart (killed 38024 -> launched 26764). Under memory pressure the detached pwsh appears to die before its first Diag - the handler should verify and retry. Same session: free RAM ~0.6-1.0 GB; restart_choco's standby purge lifted 0.63 -> 1.08 GB.
+- **Stale doc found (this file):** lines 234, 640, 650, 761 still say `/assistant` serves `D:\part2\thiscode_agent\web_ui\index.html`. Since 2026-12-17 it serves the project file via `CODING_UI = path.join(__dirname, '..', '..', 'thiscode_agent', 'web_ui', 'index.html')` (whatisthis/index.cjs:2159); the D:/E: part2 trees are historical only.
+
+
+### Z. Late-night round 2 - the REAL screensys killer (reap_stuck.ps1), code-server 8090 final design (VirtioProxy), watcher relaunched
+
+Supersedes parts of section Y: Y blamed start_all's reclaim path for the screensys deaths. The dominant, log-proven killer is **`reap_stuck.ps1`** (see below). start_all's second-opinion fix in Y is still correct and harmless, but it was not the main murderer.
+
+- **screensys killer = `reap_stuck.ps1` (~20 kills across 12/25-12/26, measured).** `logs/reap_stuck.log` holds REAP lines for `python.exe C:\screensys\screensys.py` at 12/25 05:38, 06:23, 10:38, 12:08, 12:38, 12:53, 13:08 and 12/26 02:08, 02:23, 02:38, 02:53, 03:08, 03:23, 03:38, 10:23, 15:08, 15:53, 16:38, 17:23, 20:23 -- every "mysterious death" of those two days matches a REAP line to the minute (16:38:52 vs watcher's 16:39:34 DEAD, 17:23:49 vs 17:23:55). Two defects let a healthy service through: (a) screensys was never in `$AllowCmdPatterns` even though the list already documents this exact class ("start_all-managed daemons: a dead launcher is NORMAL... they always look orphaned" -- firefox_http, public_bridge were added 12/12, screensys was missed); (b) rule 5 only counted **Established** connections, so a service that merely LISTENS (8097, polls come and go) read as "idle orphan" at reap time. Fix in `reap_stuck.ps1`: `'screensys'` added to `$AllowCmdPatterns` (comment cites the REAP history; also protects the watcher, whose cmdline contains screensys_watch), and a new rule-5a: **owns a LISTEN socket -> never reaped** (matches the rule auto_supervisor's reap_orphans documents: "only those with NO listening socket at all"). Parse 0 errors; `-DryRun` now shows zero would-reap lines. Also reaped by this script in the same log: a Robocopy backup (12/25 22:38) and a powershell (12/26 06:53) -- the LISTEN rule cannot help those, be aware the reaper still kills listenerless orphans by design.
+- **screensys self-heal watcher relaunched.** The 17:09 watcher (pid 47388) died silently sometime after 17:24 (no REAP line for it either; log just stops) leaving the self-heal unarmed while screensys was reaped at 20:23 and stayed DOWN until the 21:33 walk brought it back. Relaunched 2026-12-27 04:28:29 as pid 44444 (hidden pwsh, tools/screensys_watch.ps1), logged `UP pids=24888` (the 21:33 copy already serving; my redundant launch exited cleanly on EADDRINUSE). Watcher + allowlist + LISTEN rule now cover each other.
+- **code-server :8090 final design (VirtioProxy discovered).** Root cause of tonight's EADDRINUSE storm (182+ restarts, restart counter hitting 182 by 20:12): `.wslconfig` has `networkingMode=VirtioProxy`, which SHARES WSL's port space with Windows -- measured: binding 0.0.0.0:80 from inside WSL fails EADDRINUSE because the Windows portal owns :80. The two portproxy rows added in section P (192.168.1.28 + 192.168.196.1 -> 127.0.0.1:8090) therefore blocked code-server's wildcard rebind after any restart; code-server was already running when P was written, which is why P's verification passed. Measurements of both shapes: (A) wildcard bind + NO portproxy rows -> WSL 200, Windows loopback 200, Windows LAN IP 200 (VirtioProxy exposes the WSL listener directly -- netstat shows NO 8090 listener at all, it is callout-level); (B) loopback bind + portproxy rows -> LAN REFUSED because IpHlpSvc never binds the rows while VirtioProxy holds the port (rows inert even after IP Helper restart). Final config = **A**: unit ExecStart back to `--bind-addr 0.0.0.0:8090` (tools/fix_code_server_wildcard.sh), all 8090 portproxy rows deleted (table now has only the unrelated 8091 row), firewall `code-server 8090 LAN (portproxy)` widened **Profile=Any** (Wi-Fi is Public here, Domain+Private would drop remote clients) + VMnet8-scoped rule kept. Verified 2026-12-27 04:4x: `127.0.0.1:8090/healthz` 200, `192.168.1.74:8090/healthz` 200 (LAN IP flaps -- see below), `systemctl --user is-active` = active, NRestarts=0, no EADDRINUSE since. **VMnet8 (192.168.196.1) :8090 does NOT answer and cannot be fixed by portproxy** (rows never bind) -- control test proved firewall/adapter fine: native Windows listener :8095 answers 200 on 192.168.196.1. **The VMnet8 path for the editor is `http://192.168.196.1:8095/vscode` (200 verified), not :8090.**
+- **LAN IP flaps constantly today** -- measured sequence: 192.168.1.43/.28 -> 10.238.213.167 (different network) -> 192.168.1.74, all within hours. Every hardcoded IP row (portproxy, SMB_HOST, docs) goes stale on each flap; the wildcard-bind design above is flap-proof because the listener is not address-specific. Read `http://127.0.0.1/api/system/lan-ip` before using any link.
+- **8098 (VSCODE0) keeps dying with 0xC000013A** (STATUS_CONTROL_C_EXIT): task ran 19:47:26 and 20:12:34, both times lastResult=3221225786, no reap line for node.exe and start_all has no 8098 reference -- killer still unidentified. Relaunched via `Start-ScheduledTask VSCODE0_LOCALHOST_UI` at 04:3x, HTTP 200. Watch for the next death: if it repeats, inspect Task Scheduler history and who shares its console.
+- **RAM: 0.0 GB free measured at 04:40** (trim restored ~1.0 GB; top consumers: Memory Compression 3.5 GB, vmmemWSL 1.9 GB, vmware-vmx 1.6 GB, firefox family ~1.2 GB). The thrash is what produces the WSAETIMEDOUT storms that made every diagnosis harder tonight. Pausing the Mint VM or closing Firefox are the two big levers -- owner decision.
+- **Oddity recorded:** `SaraInfinity-Watchdog` (watch_services.ps1, 60 s interval) saw screensys DOWN 20:31-20:36 and only "records" it, delegating to the 5-min auto_supervisor walk ("repair delegated... watchdog records only") -- so between 20:23 (reaped) and 21:33 (walk restored) the system knowingly did nothing for 70 minutes. If watchdog is meant to be the fast layer, its delegation is the gap.
+
+
+## 2026-12-27 — /assistant serving reality (section 12 stale), wtagent UP, FTP LIST fixed
+
+Measured 2026-12-27 08:5x. Supersedes the `/assistant` and `/wtagent` claims in section 12 (2026-11-22).
+
+- **`GET http://127.0.0.1/assistant` unauthenticated = sign-in page, 9,198 bytes, MD5 `0318A9F1ABFEB5A7A38A02A13103490F`** — chocolate gates it at `chocolate_server/server.cjs:7858` (`app.use('/assistant', signinMod.assistantGate)`; impl `signin.cjs:119`, session or `?token=`). Section 12's "serves `D:\part2\thiscode_agent\web_ui\index.html` through `index.cjs:1383`" is wrong three ways: `D:\part2` no longer exists (measured `Test-Path` False), the gate runs before any page, and the live route is `whatisthis/index.cjs:2454` (project copy) / `:2402` (running Program Files copy).
+- **whatisthis :8788 runs from `C:\Program Files\whatisthis\app\whatisthis\standalone.cjs` (pid 8536, started 2026-12-27 04:34), not the project tree.** From localhost, `/assistant` there = **116,087 bytes, MD5 `94043685CEF06108FE4991E883B5C09F`**, title "assistant · whatisthis — Bot-Photal" — the Program Files fallback `pages/wt-assistant.html` (115,797 bytes, mtime 2026-12-19) plus the injected boot script. Section 12's 317,696 / `4A67D82D...` was already stale when written; it is staler now.
+- **The coding workbench is never served.** `CODING_UI` from the running copy resolves to `C:\Program Files\whatisthis\thiscode_agent\web_ui\index.html` (missing, measured False), so `codingUiHtml()` returns null and the route falls back to `wt-assistant.html`. The fresh source `C:\Users\User\airflow_migration_project\thiscode_agent\web_ui\index.html` is 539,438 bytes, MD5 `2E362733C1A1893A22548C3F58A0344F`, mtime 2026-12-26 17:13 — copying it to the resolved path is what switches `/assistant` to the workbench.
+- **`/wtagent` :8192 is UP** (section 14 reported DOWN): `GET /health` -> 200 `{"status":"ok","agent_id":"97d1cc6c","pid":28708}`; `/status` -> 401 (auth required). Cmdline: `C:\Users\User\airflow_migration_project\.venv\Scripts\python.exe -m uvicorn api.server:app --host 0.0.0.0 --port 8192` — project venv, wildcard bind; the section-12 restart recipe (`PYTHONPATH=D:\part2\...`, `--host 127.0.0.1`) is dead along with `D:\part2`.
+- **No `/plan` or `/grid` route or file exists anywhere** (searched `chocolate_server\**` routes and project/KB filenames). "plan · studio" is a tab inside the served assistant page (`PLAN / STUDIO` section of `wt-assistant.html`); all 31 `grid` hits in the served HTML are CSS grid declarations.
+- **FTP `SaraInfinity-FTP` (node `chocolate_server\ftp_server.cjs`): 2121 plain + 2122/2124 passive data LISTEN; 2123 down by design** — `hasTls=false` because `infinity_memory\ftps\cert.pem` and `key.pem` are absent (ledger: `"FTPS disabled - no cert found"`, code `ftp_server.cjs:35,412`). Login as `sara` verified live (`230 User logged in`, ledger `LOGIN ok:true`, banner `220 SARA-INFINITY FTP/FTPS server ready`).
+- **FTP LIST used to fail `550 ENOENT ... stat '...\_config_backups'`**: the project-root junction `_config_backups` pointed at `D:\airflow_migration_project\_config_backups` (deleted from D:), and `serveList`'s per-entry `fs.statSync` (`ftp_server.cjs:276`) threw, failing the whole listing. Fixed 2026-12-27: junction removed (link only) and retargeted to `E:\airflow_migration_project\airflow\config_backups` (11 files, 1.33 MB) per `docs/book.md:118`; `curl ftp://127.0.0.1:2121/` now exits 0 with a full listing. **Known drift:** the other two root junctions `infinity_memory` and `logs` still point at D: while `docs/book.md:114-118` documents E: targets — left alone on purpose, the live data (48 files in `infinity_memory`, FTP ledger written 08:55) is on D:.

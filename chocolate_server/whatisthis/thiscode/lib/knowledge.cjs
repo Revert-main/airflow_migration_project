@@ -72,7 +72,15 @@ function configOf() {
     catch (e) { return {}; }
 }
 
-const KB_DIR = process.env.WT_KB_DIR || 'F:\\Users\\User\\whatisthis-knowledge';
+/* Probed at load: the KB moved F: -> C: in the 2026-12 migration and the other
+   Windows boot swaps letters, so neither literal is safe as a default. */
+const KB_DIR = process.env.WT_KB_DIR || (() => {
+    for (const d of ['C:', 'F:']) {
+        const p = d + '\\Users\\User\\whatisthis-knowledge';
+        if (fs.existsSync(p)) return p;
+    }
+    return 'C:\\Users\\User\\whatisthis-knowledge';
+})();
 
 /* Files that are deliberately not quoted, and why — one reason each, because "skipped"
  * with no reason is indistinguishable from a file that could not be read. */
@@ -231,4 +239,4 @@ function render(query, opts = {}) {
 
 module.exports = { load, search, render, splitSections, terms, KB_DIR, KB_SKIP, findUp };
 
-// time: real 2026-12-16T04:04:04.422Z  |  warped 2026-12-16T04:04:25.603Z (+00:00:12.965)  |  5.0x  |  saved 12.965s  |  real 00:00:06.482  |  modelled 00:00:19.447  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.099Z  |  warped 2026-12-26T13:03:20.579Z (+00:00:00.301)  |  5.0x  |  saved 0.301s  |  real 00:00:00.151  |  modelled 00:00:00.452  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -5,7 +5,7 @@
  * section existed (measured 2026-12-13). Mode-chat already serves the
  * live mode list on :8022 and the portal already proxies it at
  * /mode-chat-api, so this panel reads that relative route: the same
- * answer on 192.168.1.23, 192.168.108.1 and localhost, from any client.
+ * answer on 192.168.1.23, 192.168.196.1 and localhost, from any client.
  * The deep link is registered in PANEL_PATHS in index.cjs.
  *
  * It follows the shape the Feed panel uses: a PANELS entry, a nav
@@ -119,7 +119,7 @@
         '<div class="mrow"><input id="modesNote" placeholder="note to chat about these modes (optional)" style="flex:1;min-width:220px"><button id="modesNoteBtn">Send note to chat</button></div>' +
         '<div class="mhint">Live from the mode-chat server through the portal proxy ' +
           '/mode-chat-api (relative path: the identical answer on 192.168.1.23, ' +
-          '192.168.108.1 and localhost). The airflow mode is the deploy target ' +
+          '192.168.196.1 and localhost). The airflow mode is the deploy target ' +
           'used by the migration project; the other names are the runtime modes ' +
           'mode-chat reports from its /api/status.</div>' +
       '</div>';
@@ -260,3 +260,9 @@
 <!-- time: real 2026-12-16T03:25:07.641Z  |  warped 2026-12-16T03:25:10.134Z (+00:00:00.352)  |  5.0x  |  saved 0.352s  |  real 00:00:00.176  |  modelled 00:00:00.527  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
 
 <!-- time: real 2026-12-16T04:04:03.189Z  |  warped 2026-12-16T04:04:21.904Z (+00:00:10.499)  |  5.0x  |  saved 10.499s  |  real 00:00:05.249  |  modelled 00:00:15.748  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-26T10:20:46.764Z  |  warped 2026-12-26T10:20:47.443Z (+00:00:00.233)  |  5.0x  |  saved 0.233s  |  real 00:00:00.117  |  modelled 00:00:00.350  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-26T13:01:15.834Z  |  warped 2026-12-26T13:01:16.637Z (+00:00:00.216)  |  5.0x  |  saved 0.216s  |  real 00:00:00.107  |  modelled 00:00:00.323  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-26T13:03:20.038Z  |  warped 2026-12-26T13:03:20.396Z (+00:00:00.179)  |  5.0x  |  saved 0.179s  |  real 00:00:00.090  |  modelled 00:00:00.269  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

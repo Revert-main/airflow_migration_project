@@ -294,7 +294,7 @@ class SynthetixModelManager:
                           'chocolate_server' / 'whatisthis' / 'bridge_call.cjs')
         # The watchdog historically launched wtagent from D:\\part2; keep the
         # project copy reachable from that layout too.
-        candidates.append(Path(r'F:\Users\User\airflow_migration_project') /
+        candidates.append(Path(r'C:\Users\User\airflow_migration_project') /
                           'chocolate_server' / 'whatisthis' / 'bridge_call.cjs')
         for p in candidates:
             try:

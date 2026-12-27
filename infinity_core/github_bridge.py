@@ -11,7 +11,7 @@ from timesteam.timestamp_generator import get_timestamp
 
 class GithubInfinityBridge:
     def __init__(self):
-        self.root_dir = r"F:\Users\User\airflow_migration_project"
+        self.root_dir = r"C:\Users\User\airflow_migration_project"
         self.github_dir = r"F:\Users\User\OneDrive\เอกสาร(1)\GitHub"
         self.registry_path = os.path.join(self.root_dir, "infinity_core", "github_link_registry.json")
         self.bridge_log = os.path.join(self.root_dir, "infinity_memory", "github_bridge_ledger.json")

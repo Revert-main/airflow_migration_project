@@ -43,12 +43,12 @@ const fs = require('fs');
 const http = require('http');
 
 const CMD = path.join(process.env.APPDATA || '', 'npm', 'opencode.cmd');
-const OUT = process.argv[2] || 'F:/Users/User/AppData/Local/Temp/opencode/model_probe.json';
+const OUT = process.argv[2] || 'C:/Users/User/AppData/Local/Temp/opencode/model_probe.json';
 const BUDGET = (Number(process.argv[3]) || 90) * 1000;
 const REPEAT = Number(process.argv[4]) || 2;
 
 const GATEWAY = 'http://127.0.0.1:4096';
-const PW_FILE = 'F:/ProgramData/whatisthis/opencode-gateway.pw';
+const PW_FILE = 'C:/ProgramData/whatisthis/opencode-gateway.pw';
 
 const CANDIDATES = [
   'opencode/minimax-m3.1-flash-free',
@@ -200,4 +200,4 @@ function run(model) {
   process.exit(0);
 })();
 
-// time: real 2026-12-16T04:04:06.061Z  |  warped 2026-12-16T04:04:30.519Z (+00:00:16.242)  |  5.0x  |  saved 16.242s  |  real 00:00:08.121  |  modelled 00:00:24.363  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.331Z  |  warped 2026-12-26T13:03:21.276Z (+00:00:00.766)  |  5.0x  |  saved 0.766s  |  real 00:00:00.383  |  modelled 00:00:01.149  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

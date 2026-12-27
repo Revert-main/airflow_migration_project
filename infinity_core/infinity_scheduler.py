@@ -13,7 +13,7 @@ from timesteam.timestamp_generator import get_timestamp
 
 class InfinityScheduler:
     def __init__(self):
-        self.root_dir = r"F:\Users\User\airflow_migration_project"
+        self.root_dir = r"C:\Users\User\airflow_migration_project"
         self.venv_python = os.path.join(self.root_dir, ".venv", "Scripts", "python.exe")
         self.core_script = os.path.join(self.root_dir, "infinity_core", "absolute_core.py")
         self.choco_bridge = os.path.join(self.root_dir, "infinity_core", "choco_bridge.py")

@@ -1,7 +1,7 @@
 @echo off
 title Sara Infinity Bot Launcher
 echo 🌟 Starting Sara Infinity (Ultra Intelligence Edition)...
-cd /d "F:\Users\User\airflow_migration_project"
+cd /d "C:\Users\User\airflow_migration_project"
 
 :: Check if .venv exists and use it, otherwise use global python
 if exist ".venv\Scripts\python.exe" (

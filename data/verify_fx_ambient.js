@@ -22,7 +22,7 @@ function ok(n, c, d) {
 }
 
 (async () => {
-  const kit = fs.readFileSync('F:\\Users\\User\\airflow_migration_project\\pages\\sara-kit.js', 'utf8');
+  const kit = fs.readFileSync('C:\\Users\\User\\airflow_migration_project\\pages\\sara-kit.js', 'utf8');
   ok('kit has ambient CSS', kit.includes('sara-amb') && kit.includes('saraAmbFloat'));
   ok('kit has mesh aurora', kit.includes('amesh') && kit.includes('saraMesh'));
   ok('kit has noise texture', kit.includes('anoise') && kit.includes('feTurbulence'));
@@ -74,4 +74,4 @@ function ok(n, c, d) {
   console.log('FX_AMBIENT_OK');
 })().catch((e) => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-12-16T04:04:06.500Z  |  warped 2026-12-16T04:04:31.837Z (+00:00:17.121)  |  5.0x  |  saved 17.121s  |  real 00:00:08.560  |  modelled 00:00:25.681  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.483Z  |  warped 2026-12-26T13:03:21.731Z (+00:00:01.068)  |  5.0x  |  saved 1.068s  |  real 00:00:00.535  |  modelled 00:00:01.603  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

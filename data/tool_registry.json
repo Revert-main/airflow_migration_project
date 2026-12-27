@@ -7,7 +7,7 @@
    "label": "Windows 11 host (THIS-DEKE)",
    "opencode_json": "F:/Users/User/.config/opencode/opencode.json",
    "mcp_path": "mcp.servers",
-   "python": "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+   "python": "C:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
    "node": "C:/Program Files/nodejs/node.exe"
   },
   "wsl": {
@@ -35,13 +35,13 @@
     "windows": {
      "command": [
       "C:/Program Files/nodejs/node.exe",
-      "F:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/mcp.cjs"
+      "C:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/mcp.cjs"
      ]
     },
     "wsl": {
      "command": [
       "/usr/bin/node",
-      "/mnt/f/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/mcp.cjs"
+      "/mnt/c/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/mcp.cjs"
      ]
     },
     "vm": {
@@ -68,7 +68,7 @@
    "machines": {
     "windows": {
      "command": [
-      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "C:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
       "F:/Users/User/win_code_mcp.py"
      ],
      "env": {
@@ -111,7 +111,7 @@
    "machines": {
     "windows": {
      "command": [
-      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "C:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
       "F:/Users/User/win_exec_mcp.py"
      ],
      "env": {
@@ -133,7 +133,7 @@
    "machines": {
     "windows": {
      "command": [
-      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "C:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
       "F:/Users/User/win_mcp.py"
      ]
     },
@@ -152,7 +152,7 @@
    "machines": {
     "windows": {
      "command": [
-      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "C:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
       "F:/Users/User/workfind_mcp.py"
      ]
     },
@@ -171,7 +171,7 @@
    "machines": {
     "windows": {
      "command": [
-      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "C:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
       "F:/Users/User/vm_mcp.py"
      ]
     },
@@ -190,7 +190,7 @@
    "machines": {
     "windows": {
      "command": [
-      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "C:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
       "F:/Users/User/ops_mcp.py"
      ]
     },
@@ -209,7 +209,7 @@
    "machines": {
     "windows": {
      "command": [
-      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "C:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
       "F:/Users/User/airflow_mcp.py"
      ]
     }
@@ -222,7 +222,7 @@
    "machines": {
     "windows": {
      "command": [
-      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "C:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
       "F:/Users/User/whatisthis/dot_mcp.py"
      ]
     },
@@ -241,14 +241,14 @@
    "machines": {
     "windows": {
      "command": [
-      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
-      "F:/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py"
+      "C:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "C:/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py"
      ]
     },
     "wsl": {
      "command": [
       "python3",
-      "/mnt/f/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py"
+      "/mnt/c/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py"
      ]
     },
     "vm": {
@@ -266,14 +266,14 @@
    "machines": {
     "windows": {
      "command": [
-      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
-      "F:/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py"
+      "C:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "C:/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py"
      ]
     },
     "wsl": {
      "command": [
       "python3",
-      "/mnt/f/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py"
+      "/mnt/c/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py"
      ]
     }
    },
@@ -387,14 +387,14 @@
    "machines": {
     "windows": {
      "command": [
-      "F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe",
-      "F:\\Users\\User\\airflow_migration_project\\data\\disk_health_mcp.py"
+      "C:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe",
+      "C:\\Users\\User\\airflow_migration_project\\data\\disk_health_mcp.py"
      ]
     },
     "wsl": {
      "command": [
       "/usr/bin/python3",
-      "/mnt/f/Users/User/airflow_migration_project/data/disk_health_mcp.py"
+      "/mnt/c/Users/User/airflow_migration_project/data/disk_health_mcp.py"
      ]
     },
     "vm": {

@@ -590,7 +590,7 @@ function registryAnswer(kind, reg, q) {
             reg.sources.map(s => '- ' + s.id.padEnd(24) + s.label.padEnd(26) +
                 (s.present ? 'อยู่' : 'หายไป!') + '  ' + s.root).join('\n') +
             (missing.length ? '\n\nชั้นที่หายไป: ' + missing.map(s => s.id).join(', ') : '') +
-            '\n\nแก้ที่ F:\\ProgramData\\whatisthis\\wt_index\\whatisthis.config.json แล้วกด reindex';
+            '\n\nแก้ที่ C:\\ProgramData\\whatisthis\\wt_index\\whatisthis.config.json แล้วกด reindex';
     }
     return null;
 }
@@ -993,4 +993,4 @@ async function answer(o) {
 
 module.exports = { answer, extractiveAnswer, citations, memoryAnswer, IDENTITY, MAX_EXCERPT_CHARS };
 
-// time: real 2026-12-16T04:04:00.529Z  |  warped 2026-12-16T04:04:20.776Z (+00:00:09.747)  |  5.0x  |  saved 9.747s  |  real 00:00:04.873  |  modelled 00:00:14.621  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.018Z  |  warped 2026-12-26T13:03:20.338Z (+00:00:00.141)  |  5.0x  |  saved 0.141s  |  real 00:00:00.070  |  modelled 00:00:00.211  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

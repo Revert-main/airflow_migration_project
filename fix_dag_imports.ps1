@@ -5,7 +5,7 @@
 
 $ErrorActionPreference = 'Stop'
 
-$DAGS_DIR = "F:\Users\User\airflow_migration_project\dags"
+$DAGS_DIR = "C:\Users\User\airflow_migration_project\dags"
 $BACKUP_DIR = "$DAGS_DIR\.backup_$(Get-Date -Format 'yyyyMMdd_HHmmss')"
 
 Write-Host "=== Fixing DAG imports in $DAGS_DIR ==="

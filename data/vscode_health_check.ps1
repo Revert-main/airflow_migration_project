@@ -60,9 +60,9 @@ try {
 
 Write-Output '=== GS PIPELINE / PS PROBE FILES ==='
 $files = @(
-    'F:\Users\User\airflow_migration_project\dags\gs_pipeline.ps1',
-    'F:\Users\User\airflow_migration_project\dags\ps_probe.ps1',
-    'F:\Users\User\airflow_migration_project\dags\ms_pipeline.ps1'
+    'C:\Users\User\airflow_migration_project\dags\gs_pipeline.ps1',
+    'C:\Users\User\airflow_migration_project\dags\ps_probe.ps1',
+    'C:\Users\User\airflow_migration_project\dags\ms_pipeline.ps1'
 )
 foreach ($f in $files) {
     if (Test-Path $f) {
@@ -73,4 +73,4 @@ foreach ($f in $files) {
     }
 }
 
-# time: real 2026-12-16T04:04:06.596Z  |  warped 2026-12-16T04:04:32.123Z (+00:00:17.311)  |  5.0x  |  saved 17.311s  |  real 00:00:08.656  |  modelled 00:00:25.967  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.523Z  |  warped 2026-12-26T13:03:21.854Z (+00:00:01.150)  |  5.0x  |  saved 1.150s  |  real 00:00:00.576  |  modelled 00:00:01.726  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -82,7 +82,9 @@ def lan_token():
     # a sweep aimed at the LAN address would report a healthy whatisthis as DOWN.
     # The file is readable by SYSTEM and Administrators only; if it is missing
     # or unreadable the sweep still runs, and the 403 is then a true reading.
-    path = r"F:\ProgramData\whatisthis\wt_index\lan.token"
+    # C: holds the live ProgramData; F: is the old C: and has no wt_index
+    # (measured 2026-12-25: C:\...\lan.token True, F:\...\lan.token False).
+    path = r"C:\ProgramData\whatisthis\wt_index\lan.token"
     try:
         with open(path, "r", encoding="utf-8") as fh:
             return fh.read().strip()

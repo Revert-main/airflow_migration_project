@@ -8,7 +8,7 @@ import shutil
 import sys
 from pathlib import Path
 
-PROJECT = Path(r"F:\Users\User\airflow_migration_project")
+PROJECT = Path(r"C:\Users\User\airflow_migration_project")
 TMP = Path(r"F:\Users\User\AppData\Local\Temp\opencode\prune_test")
 SUM = TMP / "summaries"
 ARCH = TMP / "summaries_archive"

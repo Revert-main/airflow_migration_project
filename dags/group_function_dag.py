@@ -58,9 +58,9 @@ from airflow.sdk import dag, task, task_group
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from infinity_summary import FAIL, PASS, WARN, summarise, verdict
 
-# The portal, over the LAN. `this-pc` is an /etc/hosts alias for 192.168.108.1;
+# The portal, over the LAN. `this-pc` is an /etc/hosts alias for 192.168.196.1;
 # the literal address is used so a hosts edit cannot silently break the DAG.
-PORTAL = os.environ.get("GROUP_FN_PORTAL", "http://192.168.108.1").rstrip("/")
+PORTAL = os.environ.get("GROUP_FN_PORTAL", "http://192.168.196.1").rstrip("/")
 TOKEN_FILE = Path.home() / ".config" / "whatisthis" / "exec.token"
 
 # The portal clamps timeout_ms to 30000 whatever is asked for, so ask for less

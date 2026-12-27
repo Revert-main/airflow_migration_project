@@ -87,4 +87,4 @@ check('i18n plan records the ten-script scope as a plan, not a claim', () => {
 
 console.log('page_lang_test: ' + passes + '/' + passes + ' PASS');
 
-// time: real 2026-12-16T04:04:06.021Z  |  warped 2026-12-16T04:04:30.398Z (+00:00:16.161)  |  5.0x  |  saved 16.161s  |  real 00:00:08.081  |  modelled 00:00:24.242  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.304Z  |  warped 2026-12-26T13:03:21.196Z (+00:00:00.713)  |  5.0x  |  saved 0.713s  |  real 00:00:00.356  |  modelled 00:00:01.069  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

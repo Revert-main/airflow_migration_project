@@ -14,8 +14,8 @@ Start-Sleep -Seconds 3
 "8097 free: " + (@(Get-NetTCPConnection -LocalPort 8097 -State Listen -ErrorAction SilentlyContinue).Count -eq 0)
 
 # screensys on 8097 (duo eyes/hands)
-$so = 'F:\Users\User\airflow_migration_project\logs\screensys-out.log'
-$se = 'F:\Users\User\airflow_migration_project\logs\screensys-err.log'
+$so = 'C:\Users\User\airflow_migration_project\logs\screensys-out.log'
+$se = 'C:\Users\User\airflow_migration_project\logs\screensys-err.log'
 Remove-Item $so,$se -ErrorAction SilentlyContinue
 $sp = Start-Process -FilePath $py -ArgumentList 'C:\screensys\screensys.py' -WorkingDirectory 'C:\screensys' -PassThru -WindowStyle Hidden -RedirectStandardOutput $so -RedirectStandardError $se
 "screensys pid=" + $sp.Id
@@ -32,4 +32,4 @@ Start-Sleep -Seconds 12
 "--- screensys err tail ---"
 Get-Content $se -ErrorAction SilentlyContinue | Select-Object -Last 8
 
-# time: real 2026-12-16T04:04:06.005Z  |  warped 2026-12-16T04:04:30.353Z (+00:00:16.132)  |  5.0x  |  saved 16.132s  |  real 00:00:08.065  |  modelled 00:00:24.197  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.299Z  |  warped 2026-12-26T13:03:21.179Z (+00:00:00.701)  |  5.0x  |  saved 0.701s  |  real 00:00:00.351  |  modelled 00:00:01.052  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

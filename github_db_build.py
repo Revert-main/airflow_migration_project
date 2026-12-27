@@ -27,7 +27,7 @@ if hasattr(sys.stdout, "reconfigure"):
     except Exception:
         pass
 
-PROJECT_ROOT = Path(r"F:\Users\User\airflow_migration_project")
+PROJECT_ROOT = Path(r"C:\Users\User\airflow_migration_project")
 GITHUB_DIR = Path(r"F:\Users\User\OneDrive\เอกสาร(1)\GitHub")
 DB_PATH = PROJECT_ROOT / "infinity_memory" / "github_repos.db"
 REGISTRY_PATH = PROJECT_ROOT / "infinity_core" / "github_link_registry.json"

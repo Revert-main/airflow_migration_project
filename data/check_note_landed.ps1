@@ -11,4 +11,4 @@ if ($hit) {
     'NOT FOUND in ' + $f
 }
 
-# time: real 2026-12-16T04:04:05.128Z  |  warped 2026-12-16T04:04:27.720Z (+00:00:14.376)  |  5.0x  |  saved 14.376s  |  real 00:00:07.188  |  modelled 00:00:21.564  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.174Z  |  warped 2026-12-26T13:03:20.806Z (+00:00:00.453)  |  5.0x  |  saved 0.453s  |  real 00:00:00.226  |  modelled 00:00:00.679  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

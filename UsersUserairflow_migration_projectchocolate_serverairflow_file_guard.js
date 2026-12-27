@@ -3,7 +3,7 @@
  * Airflow file guard - REACTIVE integrity check.
  *
  * Deployed to the Windows host at:
- *   F:\Users\User\airflow_migration_project\chocolate_server\airflow_file_guard.js
+ *   C:\Users\User\airflow_migration_project\chocolate_server\airflow_file_guard.js
  *
  * It does NOT scan continuously. It runs when /api/airflow/run raises an
  * error, or when invoked by hand:  node airflow_file_guard.js diagnose
@@ -51,8 +51,8 @@ const FAST_ROOTS = [
   'D:\\airflow_venv\\Scripts',
   'D:\\github_extract',
   'D:\\airflow_migration_project',
-  'F:\\Users\\User\\airflow_migration_project',
-  'F:\\Users\\User\\airflow_migration_project\\data',
+  'C:\\Users\\User\\airflow_migration_project',
+  'C:\\Users\\User\\airflow_migration_project\\data',
   'E:\\airflow_migration_project',
 ];
 

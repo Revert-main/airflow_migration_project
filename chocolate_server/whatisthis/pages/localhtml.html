@@ -78,7 +78,7 @@
 <div class="toolbar">
   <input type="search" id="q" placeholder="Filter pages… (name or path)" aria-label="Filter pages">
   <button id="btnReload" type="button">Reload data</button>
-  <a id="lnkOriginal" href="http://192.168.108.128.nip.io:8080/localhtml" target="_blank" rel="noopener">Original Mint front door ↗</a>
+  <a id="lnkOriginal" href="http://192.168.108.236:8080/localhtml" target="_blank" rel="noopener">Original Mint front door ↗</a>
   <span class="fetched" id="fetchedAt"></span>
 </div>
 
@@ -116,7 +116,7 @@
 
 <footer>
   Source of truth stays the Mint front door at
-  <a href="http://192.168.108.128.nip.io:8080/localhtml" target="_blank" rel="noopener">192.168.108.128.nip.io:8080/localhtml</a>
+  <a href="http://192.168.108.236:8080/localhtml" target="_blank" rel="noopener">192.168.108.236:8080/localhtml</a>
   (file <code>w.html</code>). This merged copy only re-lays-out the same nav and the same seven
   same-origin APIs; if a card disagrees with the original, the original wins.
   <br>The path <code>/localhtm</code> (without the second "l") has no route on either machine and
@@ -126,7 +126,7 @@
 <script>
 (function () {
   'use strict';
-  var MINT = 'http://192.168.108.128.nip.io:8080';
+  var MINT = 'http://192.168.108.236:8080';
   var HOST = location.hostname || '127.0.0.1';
   var AIRFLOW = 'http://' + HOST + ':8091/';
   var TILES = [
@@ -166,7 +166,7 @@
       ['Mint front door :8080', MINT + '/health'],
       ['Portal :80', 'http://' + HOST + '/tools/health'],
       ['Airflow :8091', AIRFLOW],
-      ['Mint gate :8443', 'https://192.168.108.128:8443/localhtml']
+      ['Mint gate :8443', 'https://192.168.108.236:8443/localhtml']
     ];
     box.innerHTML = '';
     targets.forEach(function (t) {
@@ -409,3 +409,9 @@
 <!-- time: real 2026-12-16T03:25:07.726Z  |  warped 2026-12-16T03:25:10.387Z (+00:00:00.520)  |  5.0x  |  saved 0.520s  |  real 00:00:00.260  |  modelled 00:00:00.780  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
 
 <!-- time: real 2026-12-16T04:04:03.262Z  |  warped 2026-12-16T04:04:22.121Z (+00:00:10.644)  |  5.0x  |  saved 10.644s  |  real 00:00:05.322  |  modelled 00:00:15.966  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-26T10:20:46.833Z  |  warped 2026-12-26T10:20:47.650Z (+00:00:00.371)  |  5.0x  |  saved 0.371s  |  real 00:00:00.186  |  modelled 00:00:00.558  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-26T13:01:15.879Z  |  warped 2026-12-26T13:01:16.772Z (+00:00:00.306)  |  5.0x  |  saved 0.306s  |  real 00:00:00.152  |  modelled 00:00:00.458  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-26T13:03:20.072Z  |  warped 2026-12-26T13:03:20.498Z (+00:00:00.247)  |  5.0x  |  saved 0.247s  |  real 00:00:00.124  |  modelled 00:00:00.371  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

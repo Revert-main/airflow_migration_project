@@ -19,7 +19,7 @@
   },
   {
    "name": "thiscode",
-   "script": "F:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/mcp.cjs",
+   "script": "C:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/mcp.cjs",
    "script_exists": true,
    "ok": true,
    "tools": [

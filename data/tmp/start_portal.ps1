@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Continue'
-$proj = 'F:\Users\User\airflow_migration_project'
+$proj = 'C:\Users\User\airflow_migration_project'
 $node = 'C:\Program Files\nodejs\node.exe'
 $old = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -match 'chocolate_server[\\/]server\.cjs' })
 foreach ($o in $old) { "stopping stale portal pid=$($o.ProcessId)"; Stop-Process -Id $o.ProcessId -Force -ErrorAction SilentlyContinue }
@@ -22,4 +22,4 @@ Get-CimInstance Win32_Process -Filter "Name='node.exe'" |
   Where-Object { $_.CommandLine -like '*chocolate_server*server.cjs*' } |
   Select-Object ProcessId, CommandLine | Format-List | Out-String -Width 260
 
-# time: real 2026-12-16T04:04:06.380Z  |  warped 2026-12-16T04:04:31.476Z (+00:00:16.880)  |  5.0x  |  saved 16.880s  |  real 00:00:08.440  |  modelled 00:00:25.320  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.440Z  |  warped 2026-12-26T13:03:21.603Z (+00:00:00.984)  |  5.0x  |  saved 0.984s  |  real 00:00:00.492  |  modelled 00:00:01.476  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

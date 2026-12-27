@@ -19,8 +19,11 @@ from __future__ import annotations
 from airflow.plugins_manager import AirflowPlugin
 from airflow.sdk import BaseOperatorLink as BaseLink
 
-UBUNTU_SYNC = "http://192.168.108.128:8092"
-UBUNTU_WEB = "http://192.168.108.128:8080"
+UBUNTU_SYNC = "http://192.168.196.128:8092"
+# Stale subnet + dead port: 192.168.108.x was the old LAN and 8080 no longer
+# listens. The Ubuntu web front door now lives on the current LAN address
+# (measured via /tools/health local_ip 2026-12-25) and the portal is on :80.
+UBUNTU_WEB = "http://192.168.1.28:80"
 # Standard (measured 2026-12-12): from WSL the Windows portal answers on the
 # shared loopback 127.0.0.1:80, so portal() uses loopback -- stable under
 # DHCP. The old literal 192.168.1.37 is dead (the Wi-Fi host address has been

@@ -7,8 +7,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const PAGES_FOLDER = path.join('F:\\Users\\User\\airflow_migration_project', 'pages');
-const SERVER_MAP_FILE = path.join('F:\\Users\\User\\airflow_migration_project', 'data', 'server_map.json');
+const PAGES_FOLDER = path.join('C:\\Users\\User\\airflow_migration_project', 'pages');
+const SERVER_MAP_FILE = path.join('C:\\Users\\User\\airflow_migration_project', 'data', 'server_map.json');
 
 /* Live PID + server map for both sides (Windows/WSL and the Mint VM). Written by
    data/server_map_refresh.py. Read on every rebuild (60 s cache) so a refresh is
@@ -176,7 +176,7 @@ function buildKnowledge(opts) {
     return {
         ok: true,
         updated_at: new Date().toISOString(),
-        project: 'F:\\Users\\User\\airflow_migration_project',
+        project: 'C:\\Users\\User\\airflow_migration_project',
         ports,
         server_map: serverMap,
         pages,
@@ -210,7 +210,7 @@ function knowledgeBrief(kb) {
         'SERVER / PID MAP (measured; source data/server_map.json — refresh with data/server_map_refresh.py):',
         'Windows: ' + winLines.join(' · '),
         'WSL ' + (sm.wsl && sm.wsl.distro || 'Ubuntu-26.04') + ': ' + wslLines.join(' · '),
-        'Mint VM ' + (mint.host || '192.168.108.128') + ': reachable=' + !!mint.reachable +
+        'Mint VM ' + (mint.host || '192.168.108.236') + ': reachable=' + !!mint.reachable +
         ' ports ' + mintLines.join(',') + ' — both sides are live; do not answer a server question from one side only.'
     ];
     return [

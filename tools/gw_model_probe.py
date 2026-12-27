@@ -78,7 +78,7 @@ def try_model(model, budget=70):
     mid = model.split("/", 1)[1]
     st, made = post(BASE + "/api/session",
                     {"title": "probe-" + model, "model": {"providerID": "opencode", "id": mid},
-                     "location": {"directory": "F:/Users/User/airflow_migration_project"}})
+                     "location": {"directory": "C:/Users/User/airflow_migration_project"}})
     if st != 200:
         return "HTTP %s %s" % (st, str(made)[:120])
     sid = (made.get("data") or made).get("id")

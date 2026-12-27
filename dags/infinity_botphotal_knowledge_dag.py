@@ -34,7 +34,7 @@ from airflow.sdk import dag, task
 # The Windows profile was moved from C: to F:, so /mnt/c/.../airflow_migration_project
 # is a stale partial copy with no data/wt_index_build.cjs. Airflow's own dags_folder is
 # /mnt/f/... (auto_supervisor_dag.py:23 uses the same live root).
-PROJECT = "/mnt/f/Users/User/airflow_migration_project"
+PROJECT = "/mnt/c/Users/User/airflow_migration_project"
 PORTAL = "http://localhost:80"
 OUT = os.path.join(PROJECT, "infinity_memory", "botphotal_knowledge")
 
@@ -218,4 +218,4 @@ def infinity_botphotal_knowledge():
 
 infinity_botphotal_knowledge()
 
-# time: real 2026-12-16T04:04:06.650Z  |  warped 2026-12-16T04:04:32.287Z (+00:00:17.421)  |  5.0x  |  saved 17.421s  |  real 00:00:08.710  |  modelled 00:00:26.131  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.567Z  |  warped 2026-12-26T13:03:21.983Z (+00:00:01.236)  |  5.0x  |  saved 1.236s  |  real 00:00:00.619  |  modelled 00:00:01.855  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

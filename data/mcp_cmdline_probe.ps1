@@ -43,10 +43,10 @@ foreach ($n in @('WT_BOXSTATE','WT_STACK','WT_SKILLS','WT_PY','WT_KB','WT_AIRFLO
 
 Write-Output ''
 Write-Output '=== opencode_serve_guard.ps1: does it load env.ps1? ==='
-$guard = 'F:\Users\User\airflow_migration_project\data\opencode_serve_guard.ps1'
+$guard = 'C:\Users\User\airflow_migration_project\data\opencode_serve_guard.ps1'
 if (Test-Path $guard) {
     Select-String -Path $guard -Pattern 'env\.ps1|opencode-portable|Start-Process|Environment' |
         ForEach-Object { '{0}: {1}' -f $_.LineNumber, $_.Line.Trim() }
 } else { 'guard not found' }
 
-# time: real 2026-12-16T04:04:05.989Z  |  warped 2026-12-16T04:04:30.304Z (+00:00:16.099)  |  5.0x  |  saved 16.099s  |  real 00:00:08.049  |  modelled 00:00:24.148  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.286Z  |  warped 2026-12-26T13:03:21.142Z (+00:00:00.677)  |  5.0x  |  saved 0.677s  |  real 00:00:00.338  |  modelled 00:00:01.015  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

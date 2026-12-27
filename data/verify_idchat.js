@@ -160,4 +160,4 @@ const t = encodeURIComponent(TOKEN);
   process.exit(fail === 0 ? 0 : 1);
 })();
 
-// time: real 2026-12-16T04:04:06.515Z  |  warped 2026-12-16T04:04:31.881Z (+00:00:17.151)  |  5.0x  |  saved 17.151s  |  real 00:00:08.575  |  modelled 00:00:25.726  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.488Z  |  warped 2026-12-26T13:03:21.746Z (+00:00:01.078)  |  5.0x  |  saved 1.078s  |  real 00:00:00.540  |  modelled 00:00:01.618  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

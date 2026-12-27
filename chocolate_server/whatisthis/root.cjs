@@ -755,4 +755,4 @@ if (require.main === module) {
     process.exit(fail ? 1 : 0);
 }
 
-// time: real 2026-12-16T04:04:03.897Z  |  warped 2026-12-16T04:04:24.028Z (+00:00:11.915)  |  5.0x  |  saved 11.915s  |  real 00:00:05.957  |  modelled 00:00:17.872  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.085Z  |  warped 2026-12-26T13:03:20.537Z (+00:00:00.273)  |  5.0x  |  saved 0.273s  |  real 00:00:00.137  |  modelled 00:00:00.410  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

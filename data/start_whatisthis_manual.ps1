@@ -1,5 +1,5 @@
-$node = 'F:\Program Files\whatisthis\app\node.exe'
-$src = 'F:\Users\User\airflow_migration_project\chocolate_server\whatisthis\standalone.cjs'
+$node = 'C:\Program Files\whatisthis\app\node.exe'
+$src = 'C:\Users\User\airflow_migration_project\chocolate_server\whatisthis\standalone.cjs'
 $o = 'C:\ProgramData\whatisthis\logs\manual-out.log'
 $e = 'C:\ProgramData\whatisthis\logs\manual-err.log'
 $old = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*standalone.cjs*' })
@@ -16,4 +16,4 @@ for ($i = 0; $i -lt 12; $i++) {
 "--- stderr ---"
 Get-Content $e -ErrorAction SilentlyContinue | Select-Object -Last 8
 
-# time: real 2026-12-16T04:04:06.149Z  |  warped 2026-12-16T04:04:30.784Z (+00:00:16.419)  |  5.0x  |  saved 16.419s  |  real 00:00:08.209  |  modelled 00:00:24.628  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.393Z  |  warped 2026-12-26T13:03:21.462Z (+00:00:00.890)  |  5.0x  |  saved 0.890s  |  real 00:00:00.445  |  modelled 00:00:01.335  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

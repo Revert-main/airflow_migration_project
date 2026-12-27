@@ -253,7 +253,7 @@ a{color:var(--mint)}
   <button class="btn" id="btnModeBrowse" data-i18n="modeBrowse" data-i18n-title="modeBrowseTitle" title="ดูทั้งไดรฟ์ตามที่เป็นจริง ไม่กรองอะไร">ทั้งไดรฟ์</button>
   <button class="btn" id="btnModeInbox" data-i18n="modeInbox" data-i18n-title="modeInboxTitle" title="กล่องเข้า — ไฟล์ที่นำเข้าหรือรับจาก Airflow">กล่องเข้า</button>
   <button class="btn" id="btnModeAirflow" data-i18n="modeAirflow" data-i18n-title="modeAirflowTitle" title="ไฟล์ที่ Airflow เขียนไว้ — กดรับเข้ากล่องเข้าได้">Airflow</button>
-  <button class="btn" id="btnModeMint" data-i18n="modeMint" title="ไฟล์บน Mint VM (192.168.108.128) — อ่านอย่างเดียว">Mint VM</button>
+  <button class="btn" id="btnModeMint" data-i18n="modeMint" title="ไฟล์บน Mint VM — อ่านอย่างเดียว (IP ปัจจุบันดูที่ /ipmap)">Mint VM</button>
   <button class="btn mint" id="btnImport" data-i18n="importBtn" data-i18n-title="importTitle" title="นำเข้าไฟล์จากเครื่องนี้เข้ากล่องเข้า">นำเข้าไฟล์…</button>
   <button class="btn" id="btnLang" data-i18n-title="langTitle" title="เปลี่ยนภาษา / switch language">ไทย</button>
   <input id="fileIn" type="file" multiple style="display:none">
@@ -350,8 +350,8 @@ const STR = {
     modeBrowse:'ทั้งไดรฟ์', modeBrowseTitle:'ดูทั้งไดรฟ์ตามที่เป็นจริง ไม่กรองอะไร',
     modeInbox:'กล่องเข้า', modeInboxTitle:'กล่องเข้า — ไฟล์ที่นำเข้าหรือรับจาก Airflow',
     modeAirflow:'Airflow', modeAirflowTitle:'ไฟล์ที่ Airflow เขียนไว้ — กดรับเข้ากล่องเข้าได้',
-    modeMint:'Mint VM', modeMintTitle:'ไฟล์บน Mint VM (192.168.108.128) — อ่านอย่างเดียว',
-    mintNote:'Mint VM 192.168.108.128 · ssh mint · อ่านอย่างเดียว · ตาราง IP มาตรฐาน: /ipmap',
+    modeMint:'Mint VM', modeMintTitle:'ไฟล์บน Mint VM — อ่านอย่างเดียว (IP ปัจจุบันดูที่ /ipmap)',
+    mintNote:'Mint VM · ssh mint · อ่านอย่างเดียว · ตาราง IP มาตรฐาน: /ipmap',
     importBtn:'นำเข้าไฟล์…', importTitle:'นำเข้าไฟล์จากเครื่องนี้เข้ากล่องเข้า',
     q:'ค้นด้วยชื่อไฟล์ หรือพาธ…  เช่น botphotal / .cjs / E:/',
     fExt0:'ทุกชนิดไฟล์', fDrive0:'ทุกไดรฟ์', reload:'สแกนใหม่',
@@ -406,7 +406,7 @@ const STR = {
     delDone:'ลบแล้ว · สำเนา ', delFail:'ลบไม่สำเร็จ',
     renPrompt:'ชื่อใหม่:', renDone:'เปลี่ยนชื่อแล้ว', renFail:'เปลี่ยนชื่อไม่ได้',
     newPrompt:'ชื่อไฟล์ใหม่:', newDone:'สร้างไฟล์แล้ว', newFail:'สร้างไฟล์ไม่ได้',
-    newDirPrompt:'โฟลเดอร์สำหรับไฟล์ใหม่ (เช่น F:/Users/User/airflow_migration_project/dags):',
+    newDirPrompt:'โฟลเดอร์สำหรับไฟล์ใหม่ (เช่น C:/Users/User/airflow_migration_project/dags):',
     assistRun:'กำลังตรวจโค้ด…', assistFail:'ตรวจไม่ได้', assistEmpty:'เปิดไฟล์ก่อน แล้วกด "ผู้ช่วยโค้ด"',
     assistChecks:'การตรวจ', assistIssues:'ปัญหา', assistMeta:'รายละเอียด',
     assistNone:'ไม่พบปัญหา', assistJump:'คลิกบรรทัดเพื่อไปแก้ไขตรงนั้น',
@@ -420,8 +420,8 @@ const STR = {
     modeBrowse:'Whole drive', modeBrowseTitle:'See each drive exactly as it is, nothing filtered',
     modeInbox:'Inbox', modeInboxTitle:'Inbox — files imported or received from Airflow',
     modeAirflow:'Airflow', modeAirflowTitle:'Files Airflow wrote — pull them into the inbox',
-    modeMint:'Mint VM', modeMintTitle:'Files on Mint VM (192.168.108.128) — read only',
-    mintNote:'Mint VM 192.168.108.128 · ssh mint · read only · standard IP table: /ipmap',
+    modeMint:'Mint VM', modeMintTitle:'Files on Mint VM — read only (current IP: see /ipmap)',
+    mintNote:'Mint VM · ssh mint · read only · standard IP table: /ipmap',
     importBtn:'Import files…', importTitle:'Import files from this machine into the inbox',
     q:'Search by file name or path…  e.g. botphotal / .cjs / E:/',
     fExt0:'All file types', fDrive0:'All drives', reload:'Rescan',
@@ -477,7 +477,7 @@ const STR = {
     delDone:'deleted · backup ', delFail:'could not delete',
     renPrompt:'New name:', renDone:'renamed', renFail:'could not rename',
     newPrompt:'New file name:', newDone:'file created', newFail:'could not create the file',
-    newDirPrompt:'Folder for the new file (e.g. F:/Users/User/airflow_migration_project/dags):',
+    newDirPrompt:'Folder for the new file (e.g. C:/Users/User/airflow_migration_project/dags):',
     assistRun:'checking code…', assistFail:'could not check', assistEmpty:'Open a file first, then press "Code assist"',
     assistChecks:'checks', assistIssues:'issues', assistMeta:'details',
     assistNone:'no issues found', assistJump:'click a line to edit there',
@@ -492,7 +492,7 @@ const STR = {
     modeInbox:'Inbox · กล่องเข้า', modeInboxTitle:'กล่องเข้า — ไฟล์ที่นำเข้าหรือรับจาก Airflow · inbox',
     modeAirflow:'Airflow', modeAirflowTitle:'ไฟล์ที่ Airflow เขียนไว้ — กดรับเข้ากล่องเข้าได้ · files Airflow wrote',
     modeMint:'Mint VM', modeMintTitle:'ไฟล์บน Mint VM · files on Mint VM — read only',
-    mintNote:'Mint VM 192.168.108.128 · ssh mint · อ่านอย่างเดียว · read only · /ipmap',
+    mintNote:'Mint VM · ssh mint · อ่านอย่างเดียว · read only · /ipmap',
     importBtn:'Import · นำเข้าไฟล์…', importTitle:'นำเข้าไฟล์จากเครื่องนี้เข้ากล่องเข้า · import into inbox',
     q:'ค้นชื่อไฟล์/พาธ · search name or path…  e.g. botphotal / .cjs / E:/',
     fExt0:'ทุกชนิดไฟล์ · all types', fDrive0:'ทุกไดรฟ์ · all drives', reload:'Rescan · สแกนใหม่',
@@ -550,7 +550,7 @@ const STR = {
     delDone:'ลบแล้ว · deleted, backup ', delFail:'ลบไม่ได้ · could not delete',
     renPrompt:'ชื่อใหม่ · New name:', renDone:'เปลี่ยนชื่อแล้ว · renamed', renFail:'เปลี่ยนชื่อไม่ได้ · could not rename',
     newPrompt:'ชื่อไฟล์ใหม่ · New file name:', newDone:'สร้างแล้ว · created', newFail:'สร้างไม่ได้ · could not create',
-    newDirPrompt:'โฟลเดอร์สำหรับไฟล์ใหม่ · folder (e.g. F:/Users/User/airflow_migration_project/dags):',
+    newDirPrompt:'โฟลเดอร์สำหรับไฟล์ใหม่ · folder (e.g. C:/Users/User/airflow_migration_project/dags):',
     assistRun:'กำลังตรวจ · checking…', assistFail:'ตรวจไม่ได้ · could not check',
     assistEmpty:'เปิดไฟล์ก่อน · open a file first, then press "ผู้ช่วยโค้ด · Code assist"',
     assistChecks:'การตรวจ · checks', assistIssues:'ปัญหา · issues', assistMeta:'รายละเอียด · details',
@@ -1246,7 +1246,7 @@ async function doNew(){
   let dir = '';
   if (CURFILE && CURFILE.dir) dir = CURFILE.dir;
   else if (MODE === 'browse' && CUR) dir = CUR;
-  else dir = prompt(t('newDirPrompt'), 'F:/Users/User/airflow_migration_project/') || '';
+  else dir = prompt(t('newDirPrompt'), 'C:/Users/User/airflow_migration_project/') || '';
   if (!dir) return;
   const name = prompt(t('newPrompt'), 'untitled.txt');
   if (!name || !String(name).trim()) return;

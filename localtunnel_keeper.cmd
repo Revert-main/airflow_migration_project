@@ -4,7 +4,7 @@ REM localtunnel only grants --subdomain when that name is free at connect time;
 REM right after a restart it can still be held and a random name is returned.
 REM Detect that, drop the tunnel and retry until the fixed name comes back.
 setlocal
-set DIR=F:\Users\User\airflow_migration_project
+set DIR=C:\Users\User\airflow_migration_project
 set CUR=%DIR%\logs\localtunnel_current.log
 set LOG=%DIR%\logs\localtunnel.log
 set PS=C:\WINDOWS\system32\WindowsPowerShell\v1.0\powershell.exe
@@ -54,3 +54,4 @@ echo [%date% %time%] tunnel half-open, restarting >> "%LOG%"
 "%PS%" -NoProfile -ExecutionPolicy Bypass -File "%DIR%\localtunnel_kill.ps1"
 timeout /t 20 /nobreak >nul
 goto loop
+

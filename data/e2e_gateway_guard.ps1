@@ -10,10 +10,20 @@
 # is taken) and kills it on exit, so a restart through this guard starts both.
 # If it did not, every later boot would find 4095 held by an orphan behind a
 # password that died with it.
+# Probed, not literal: the tree moved F: -> C: in the 2026-12 migration and the
+# other Windows boot swaps letters. Measured 2026-12-19: the F: self-loop
+# junction made Test-Path fail and the gateway never started after that move.
 $exe   = 'C:\Program Files\nodejs\node.exe'
-$app   = 'F:\Users\User\airflow_migration_project\unified-e2e-gateway.cjs'
-$cwd   = 'F:\Users\User\airflow_migration_project'
-$log   = 'F:\Users\User\airflow_migration_project\data\logs\e2e-gateway-guard.log'
+$root  = 'C:\Users\User\airflow_migration_project'
+if (-not (Test-Path (Join-Path $root 'unified-e2e-gateway.cjs'))) {
+    foreach ($d in 'F:', 'D:', 'E:') {
+        $cand = Join-Path $d 'Users\User\airflow_migration_project'
+        if (Test-Path (Join-Path $cand 'unified-e2e-gateway.cjs')) { $root = $cand; break }
+    }
+}
+$app   = Join-Path $root 'unified-e2e-gateway.cjs'
+$cwd   = $root
+$log   = Join-Path $root 'data\logs\e2e-gateway-guard.log'
 $stamp = { (Get-Date -Format o) }
 
 New-Item -ItemType Directory -Force -Path (Split-Path $log) | Out-Null
@@ -41,4 +51,4 @@ if (Get-NetTCPConnection -State Listen -LocalPort 4098 -ErrorAction SilentlyCont
     }
 }
 
-# time: real 2026-12-16T04:04:05.382Z  |  warped 2026-12-16T04:04:28.482Z (+00:00:14.884)  |  5.0x  |  saved 14.884s  |  real 00:00:07.442  |  modelled 00:00:22.326  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.205Z  |  warped 2026-12-26T13:03:20.898Z (+00:00:00.514)  |  5.0x  |  saved 0.514s  |  real 00:00:00.257  |  modelled 00:00:00.771  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

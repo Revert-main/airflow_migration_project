@@ -346,7 +346,7 @@ ok('and it does not name a variable that does not exist',
  * default is one -- checked first, a set name has no slash and is refused as malformed. */
 ok('the terminal run route resolves a set name to the model the set points at',
     /const set = registry\.readModelSet\(model\)/.test(termSrc) &&
-    /const wanted = set \? set\.default : registry\.resolveModelName\(model\)/.test(termSrc) &&
+    /(?:const|let) wanted = set \? set\.default : registry\.resolveModelName\(model\)/.test(termSrc) &&
     termSrc.indexOf('readModelSet') < termSrc.indexOf('validModelShape(wanted)'),
     'a set name checked as typed is refused as malformed');
 
@@ -481,4 +481,4 @@ console.log(fail === 0
     : `  ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);
 
-// time: real 2026-12-16T04:04:06.004Z  |  warped 2026-12-16T04:04:30.348Z (+00:00:16.128)  |  5.0x  |  saved 16.128s  |  real 00:00:08.064  |  modelled 00:00:24.192  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.298Z  |  warped 2026-12-26T13:03:21.177Z (+00:00:00.699)  |  5.0x  |  saved 0.699s  |  real 00:00:00.350  |  modelled 00:00:01.049  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

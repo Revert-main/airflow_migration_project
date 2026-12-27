@@ -1,7 +1,7 @@
 {
  "schema_version": "1.2",
  "title": "React Flow-style Showcase (Airflow pipelines) — detailed examples with working tools",
- "generated_at": "2026-12-18T09:08:01Z",
+ "generated_at": "2026-12-27T06:21:42Z",
  "categories": [
   {
    "key": "workflow-automation",
@@ -12,7 +12,7 @@
    "web_report": "/pages/showcase/workflow_automation/report.json",
    "report_exists": true,
    "verdict": "ok",
-   "generated_at": "2026-12-15T02:17:30+00:00",
+   "generated_at": "2026-12-27T02:04:24+00:00",
    "ok": true,
    "description": "Model a task graph, prove it has no cycles, then compute levels, critical path and fan-in/fan-out. Pure Python stdlib, runs offline and writes a real report.",
    "how_it_works": [
@@ -150,7 +150,7 @@
    "web_report": "/pages/showcase/ai/report.json",
    "report_exists": true,
    "verdict": "ok",
-   "generated_at": "2026-12-16T02:02:42+00:00",
+   "generated_at": "2026-12-27T02:04:03+00:00",
    "ok": true,
    "description": "Deterministic offline text labeling (local-rule-v1). Ranks a 5-sample set by keyword hits with confidence and latency, no external model or network.",
    "how_it_works": [
@@ -421,7 +421,7 @@
    "web_report": "/pages/showcase/developer_tool/report.json",
    "report_exists": true,
    "verdict": "ok",
-   "generated_at": "2026-12-16T02:02:33+00:00",
+   "generated_at": "2026-12-27T02:03:46+00:00",
    "ok": true,
    "description": "Verify the developer toolchain end to end: interpreter and git versions, Airflow version, then compile, AST-check and run a snippet.",
    "how_it_works": [
@@ -556,7 +556,7 @@
    "web_report": "/pages/showcase/image/image_report.json",
    "report_exists": true,
    "verdict": "ok",
-   "generated_at": "2026-12-16T02:03:43+00:00",
+   "generated_at": "2026-12-27T02:04:27+00:00",
    "ok": true,
    "description": "Real FFmpeg pipeline: generate a test source frame, make Lanczos thumbnails, measure brightness (YAVG/YMIN/YMAX) on each size.",
    "how_it_works": [
@@ -710,7 +710,7 @@
    "web_report": "/pages/showcase/audio/audio_report.json",
    "report_exists": true,
    "verdict": "ok",
-   "generated_at": "2026-12-13T02:02:22+00:00",
+   "generated_at": "2026-12-27T02:04:08+00:00",
    "ok": true,
    "description": "Generate a real 440 Hz tone with FFmpeg, read it back with the stdlib wave module, measure RMS/peak (dBFS), and sweep local music roots for a real file.",
    "how_it_works": [
@@ -844,7 +844,7 @@
    "web_report": "/pages/showcase/3d/mesh_report.json",
    "report_exists": true,
    "verdict": "ok",
-   "generated_at": "2026-12-16T02:02:41+00:00",
+   "generated_at": "2026-12-27T02:04:19+00:00",
    "ok": true,
    "description": "Build a torus mesh (STL), measure area/volume/bounding box, and compare against the analytic torus formulas.",
    "how_it_works": [
@@ -997,7 +997,7 @@
    "web_report": "/pages/showcase/upskill/report.json",
    "report_exists": true,
    "verdict": "ok",
-   "generated_at": "2026-12-16T02:03:35+00:00",
+   "generated_at": "2026-12-27T02:04:18+00:00",
    "ok": true,
    "description": "Step-by-step upskill program (Foundations → Practice → Build → …) with goals, activities, evidence and a gate per step.",
    "how_it_works": [
@@ -1094,12 +1094,43 @@
     "Render self-contained offline HTML with live-filter table",
     "Audit key files (metadata only) and map them to the work that uses them"
    ]
+  },
+  {
+   "key": "system-audit",
+   "title": "System Audit",
+   "slug": "system_audit",
+   "dag_id": "",
+   "report": "deploy_out/system_audit/summary.json",
+   "web_report": "/pages/showcase/system_audit/index.html",
+   "report_exists": true,
+   "verdict": "ok",
+   "generated_at": "2026-12-25T23:42:30Z",
+   "ok": true,
+   "description": "Every absolute path, drive letter and local API the project references, checked against the live machine; plus the torus mesh values and infinity backup health.",
+   "metrics": {
+    "real_paths": "10342",
+    "missing": "420",
+    "drive_missing": "14",
+    "probed": "60",
+    "healthy": "37",
+    "listening_ports": "51",
+    "snapshots": "4",
+    "cross_disk": "True",
+    "torus_verdict": "ok"
+   },
+   "how_it_works": [
+    "Walk the project code (junctions never followed) and extract absolute and /mnt/ paths.",
+    "Resolve each path against the live disk: exists, parent-only, or the drive letter itself is absent.",
+    "Extract every loopback/IPv4 URL in the code and request it for real; list the ports Windows listens on.",
+    "Read mesh_report.json and torus.stl; read J:\\infinity_backup snapshots, log and scheduler state.",
+    "Render one HTML page per topic and register it in catalog.json."
+   ]
   }
  ],
  "summary": {
-  "total": 9,
+  "total": 10,
   "ok": 9,
-  "missing": 0,
+  "missing": 1,
   "examples_total": 30
  }
 }

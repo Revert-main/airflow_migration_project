@@ -27,7 +27,7 @@ if ($c2) {
 } else { '   fetch failed' }
 
 '=== server.cjs new LOCAL_MOUNTS lines ==='
-Select-String -LiteralPath 'F:\Users\User\airflow_migration_project\chocolate_server\server.cjs' -Pattern "opencode-api/api/(mcp|skill|plugin|provider|config)'" |
+Select-String -LiteralPath 'C:\Users\User\airflow_migration_project\chocolate_server\server.cjs' -Pattern "opencode-api/api/(mcp|skill|plugin|provider|config)'" |
     ForEach-Object { '   {0}: {1}' -f $_.LineNumber, $_.Line.Trim() }
 
-# time: real 2026-12-16T04:04:06.555Z  |  warped 2026-12-16T04:04:32.002Z (+00:00:17.231)  |  5.0x  |  saved 17.231s  |  real 00:00:08.615  |  modelled 00:00:25.846  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.503Z  |  warped 2026-12-26T13:03:21.791Z (+00:00:01.109)  |  5.0x  |  saved 1.109s  |  real 00:00:00.555  |  modelled 00:00:01.664  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

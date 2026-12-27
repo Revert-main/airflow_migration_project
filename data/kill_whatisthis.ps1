@@ -4,4 +4,4 @@ Start-Sleep -Seconds 8
 "listeners 8788: " + ((Get-NetTCPConnection -LocalPort 8788 -State Listen -ErrorAction SilentlyContinue) | ForEach-Object { $_.OwningProcess }) -join ','
 "task action: " + ((Get-ScheduledTask -TaskName 'whatisthis').Actions | ForEach-Object { $_.Execute + ' ' + $_.Arguments })
 
-# time: real 2026-12-16T04:04:05.967Z  |  warped 2026-12-16T04:04:30.236Z (+00:00:16.054)  |  5.0x  |  saved 16.054s  |  real 00:00:08.027  |  modelled 00:00:24.081  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.271Z  |  warped 2026-12-26T13:03:21.095Z (+00:00:00.645)  |  5.0x  |  saved 0.645s  |  real 00:00:00.323  |  modelled 00:00:00.968  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

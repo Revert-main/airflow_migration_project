@@ -87,7 +87,7 @@ const STEPS = Object.freeze([
     Object.freeze({
         id: 'control-overview', label: 'Control snapshot', group: 'airflow', critical: true,
         url: BASE + '/api/control/overview', expect: 'ok',
-        fix: 'Restart the snapshot loop from a shell with -c (not -lc): wsl -d Ubuntu-26.04 -e bash -c "cd /mnt/f/Users/User/airflow_migration_project && bash tools/wshell.sh run snap 86400 bash tools/airflow_snapshot_loop.sh". data/airflow_snapshot.json must be younger than 120s.'
+        fix: 'Restart the snapshot loop from a shell with -c (not -lc): wsl -d Ubuntu-26.04 -e bash -c "cd /mnt/c/Users/User/airflow_migration_project && bash tools/wshell.sh run snap 86400 bash tools/airflow_snapshot_loop.sh". data/airflow_snapshot.json must be younger than 120s.'
     }),
     Object.freeze({
         id: 'sara-status', label: 'Sara status', group: 'sara', critical: true,

@@ -165,4 +165,4 @@ def patch(path):
 if __name__ == "__main__":
     sys.exit(patch(sys.argv[1]))
 
-# time: real 2026-12-16T04:04:05.191Z  |  warped 2026-12-16T04:04:27.909Z (+00:00:14.502)  |  5.0x  |  saved 14.502s  |  real 00:00:07.251  |  modelled 00:00:21.753  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.191Z  |  warped 2026-12-26T13:03:20.857Z (+00:00:00.487)  |  5.0x  |  saved 0.487s  |  real 00:00:00.243  |  modelled 00:00:00.730  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

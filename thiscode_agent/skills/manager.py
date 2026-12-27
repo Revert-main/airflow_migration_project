@@ -296,8 +296,8 @@ class SynthetixSkillManager:
     # bundle is registered as skill.<folder>; it shows in GET /skills and
     # executes by returning its instructions.
     OPENCODE_BUNDLE_ROOTS = [
-        r'F:\Users\User\.config\opencode\skills',
-        r'F:\Users\User\airflow_migration_project\.opencode\skills',
+        r'C:\Users\User\.config\opencode\skills',
+        r'C:\Users\User\airflow_migration_project\.opencode\skills',
     ]
     BUNDLE_SKIP = {'node_modules', '__pycache__', '.git', '.venv'}
 

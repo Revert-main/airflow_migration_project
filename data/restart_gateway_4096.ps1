@@ -10,9 +10,9 @@ param(
 
 $ErrorActionPreference = 'Continue'
 
-$exe = 'F:\Users\User\AppData\Roaming\npm\node_modules\@opencode\cli\bin\opencode.exe'
-$proj = 'F:\Users\User\airflow_migration_project'
-$envFile = 'F:\Users\User\opencode-portable\env.ps1'
+$exe = 'C:\Users\User\AppData\Roaming\npm\node_modules\@opencode\cli\bin\opencode.exe'
+$proj = 'C:\Users\User\airflow_migration_project'
+$envFile = 'C:\Users\User\opencode-portable\env.ps1'
 
 if (-not (Test-Path -LiteralPath $exe)) { Write-Error ('binary missing: ' + $exe); exit 1 }
 if (-not (Test-Path -LiteralPath $envFile)) { Write-Error ('env missing: ' + $envFile); exit 1 }
@@ -36,7 +36,7 @@ if ($l) {
 
 Write-Output ''
 Write-Output '=== starting gateway ==='
-& 'F:\Users\User\airflow_migration_project\data\gateway_start_capture.ps1'
+& 'C:\Users\User\airflow_migration_project\data\gateway_start_capture.ps1'
 'started ' + $exe
 
 Write-Output ''
@@ -81,4 +81,4 @@ try {
     'plugin failed: ' + $_.Exception.Message
 }
 
-# time: real 2026-12-16T04:04:06.094Z  |  warped 2026-12-16T04:04:30.617Z (+00:00:16.307)  |  5.0x  |  saved 16.307s  |  real 00:00:08.154  |  modelled 00:00:24.461  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.355Z  |  warped 2026-12-26T13:03:21.348Z (+00:00:00.814)  |  5.0x  |  saved 0.814s  |  real 00:00:00.407  |  modelled 00:00:01.221  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

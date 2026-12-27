@@ -73,3 +73,5 @@ const ok = (label, cond, extra) => {
     console.log(fails.length ? 'FAILURES: ' + fails.length : 'ALL PASS');
     process.exit(fails.length ? 1 : 0);
 })().catch(e => { console.error('RUNNER ERROR: ' + e.message); process.exit(2); });
+
+// time: real 2026-12-26T13:03:20.103Z  |  warped 2026-12-26T13:03:20.593Z (+00:00:00.311)  |  5.0x  |  saved 0.311s  |  real 00:00:00.155  |  modelled 00:00:00.466  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

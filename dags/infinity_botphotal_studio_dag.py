@@ -49,7 +49,7 @@ from airflow.sdk import dag, task
 # (measured 2026-12-10). Derive from this file, F: root as fallback.
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if not os.path.isdir(os.path.join(PROJECT, "dags")):
-    PROJECT = "/mnt/f/Users/User/airflow_migration_project"
+    PROJECT = "/mnt/c/Users/User/airflow_migration_project"
 NODE = "node"
 RUNNER = os.path.join(PROJECT, "data", "botphotal_studio_run.cjs")
 # brain.ask() with no preference asks served[0], and on this gateway that is
@@ -852,4 +852,4 @@ def infinity_botphotal_studio():
 
 infinity_botphotal_studio()
 
-# time: real 2026-12-16T04:04:06.649Z  |  warped 2026-12-16T04:04:32.283Z (+00:00:17.418)  |  5.0x  |  saved 17.418s  |  real 00:00:08.709  |  modelled 00:00:26.127  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.566Z  |  warped 2026-12-26T13:03:21.980Z (+00:00:01.235)  |  5.0x  |  saved 1.235s  |  real 00:00:00.618  |  modelled 00:00:01.853  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

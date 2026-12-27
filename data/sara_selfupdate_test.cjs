@@ -173,4 +173,4 @@ liveStatus().then(function (live) {
     process.exitCode = 1;
 });
 
-// time: real 2026-12-16T04:04:06.114Z  |  warped 2026-12-16T04:04:30.677Z (+00:00:16.348)  |  5.0x  |  saved 16.348s  |  real 00:00:08.174  |  modelled 00:00:24.522  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.370Z  |  warped 2026-12-26T13:03:21.394Z (+00:00:00.845)  |  5.0x  |  saved 0.845s  |  real 00:00:00.422  |  modelled 00:00:01.267  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

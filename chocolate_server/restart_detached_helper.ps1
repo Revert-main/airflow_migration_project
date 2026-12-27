@@ -3,7 +3,7 @@
 # owns the whole kill/wait/launch sequence so a caller that dies when port 80
 # drops cannot leave the portal down.
 $ErrorActionPreference = 'SilentlyContinue'
-$here = 'F:\Users\User\airflow_migration_project\chocolate_server'
+$here = 'C:\Users\User\airflow_migration_project\chocolate_server'
 $log = Join-Path $here 'logs\restart-detached.txt'
 function Note($s) { Add-Content -Path $log -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' ' + $s) }
 Note '--- helper begin ---'
@@ -41,6 +41,23 @@ foreach ($reg in @((Join-Path $env:USERPROFILE '.local\state\opencode\service.js
             if ($u.Port -gt 0) { $gwPort = $u.Port; break }
         } catch { }
     }
+}
+# A registration file can outlive the listener it names (measured 2026-12-19:
+# the recorded port can be stale while the Mint SMB door 49374 still looks
+# alive). Trust the registered port only when opencode really owns a listener
+# there; otherwise use an opencode-owned port, then the fixed default 4096.
+if ($gwPort -gt 0) {
+    $gl = Get-NetTCPConnection -LocalPort $gwPort -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+    $gOwner = $null
+    if ($gl) { $gOwner = Get-Process -Id $gl.OwningProcess -ErrorAction SilentlyContinue }
+    if (-not ($gOwner -and $gOwner.ProcessName -like 'opencode*')) { $gwPort = 0 }
+}
+if ($gwPort -eq 0) {
+    $ocPids = @(Get-Process -Name 'opencode' -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+    $ocPort = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+              Where-Object { $ocPids -contains $_.OwningProcess } |
+              Select-Object -ExpandProperty LocalPort -First 1
+    if ($ocPort) { $gwPort = $ocPort }
 }
 $env:OPENCODE_GATEWAY_PORT = if ($gwPort -gt 0) { [string]$gwPort } else { '4096' }
 Note ('gateway port = ' + $env:OPENCODE_GATEWAY_PORT)

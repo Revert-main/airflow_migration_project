@@ -38,7 +38,7 @@ OUT_DIR = PROJECT_ROOT / "deploy_out" / "showcase" / "audio"
 # build is at /mnt/f/.../Gyan.FFmpeg.../ffmpeg-9.0.2-full_build/bin, and the
 # /mnt/c copy of the profile is gone), so F: is tried first.
 FFMPEG_GLOBS = (
-    "/mnt/f/Users/User/AppData/Local/Microsoft/WinGet/Packages/"
+    "/mnt/c/Users/User/AppData/Local/Microsoft/WinGet/Packages/"
     "Gyan.FFmpeg_Microsoft.Winget*/ffmpeg-*/bin/ffmpeg.exe",
     "/mnt/c/Users/User/AppData/Local/Microsoft/WinGet/Packages/"
     "Gyan.FFmpeg_Microsoft.Winget*/ffmpeg-*/bin/ffmpeg.exe",
@@ -50,7 +50,7 @@ FFMPEG_GLOBS = (
 # the stale C: project copy is read-only, so both roots moved to F:.
 MEDIA_ROOTS = (
     "/mnt/e/whoisthis_db",
-    "/mnt/f/Users/User/airflow_migration_project/deploy_out",
+    "/mnt/c/Users/User/airflow_migration_project/deploy_out",
 )
 MEDIA_EXTS = {".mp3", ".wav", ".flac", ".ogg", ".m4a"}
 SCAN_BUDGET = 4000

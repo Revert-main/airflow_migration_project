@@ -6,7 +6,7 @@ Implements the portal dispatch contract so Mint VM can receive shift notificatio
 - `GET /health`
 - `GET /api/shifts/notify/recent`
 
-## Run on Mint VM (192.168.108.128 or current Mint host)
+## Run on Mint VM (192.168.196.128 or current Mint host)
 
 ```bash
 # copy receiver.py to Mint, then:

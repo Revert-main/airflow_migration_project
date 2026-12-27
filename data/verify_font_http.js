@@ -1,6 +1,6 @@
 const http = require('http');
 const fs = require('fs');
-const P = 'F:/Users/User/airflow_migration_project/pages';
+const P = 'C:/Users/User/airflow_migration_project/pages';
 const files = fs.readdirSync(P).filter(f => f.endsWith('.html')).sort();
 const paths = ['/', '/hub', '/guide', '/pages/font-guard.css'];
 files.forEach(f => paths.push('/pages/' + f));
@@ -20,4 +20,4 @@ function next() {
 }
 next();
 
-// time: real 2026-12-16T04:04:06.498Z  |  warped 2026-12-16T04:04:31.831Z (+00:00:17.117)  |  5.0x  |  saved 17.117s  |  real 00:00:08.558  |  modelled 00:00:25.675  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.482Z  |  warped 2026-12-26T13:03:21.729Z (+00:00:01.068)  |  5.0x  |  saved 1.068s  |  real 00:00:00.534  |  modelled 00:00:01.602  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

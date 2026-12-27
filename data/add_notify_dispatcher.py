@@ -1,7 +1,7 @@
 import io, shutil, sys
 from pathlib import Path
 
-P = Path(r"F:\Users\User\airflow_migration_project\chocolate_server\server.cjs")
+P = Path(r"C:\Users\User\airflow_migration_project\chocolate_server\server.cjs")
 MARK = "// ---- 404 handler for all other routes (HTML) ----"
 BLOCK = r'''
 // ---- Notification dispatcher (real): honors notify_* settings, localhost fanout ----
@@ -177,4 +177,4 @@ out = s.replace(MARK, BLOCK + '\n' + MARK)
 P.write_text(out, encoding='utf-8')
 print('inserted', len(out))
 
-# time: real 2026-12-16T04:04:04.453Z  |  warped 2026-12-16T04:04:25.695Z (+00:00:13.026)  |  5.0x  |  saved 13.026s  |  real 00:00:06.513  |  modelled 00:00:19.539  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.117Z  |  warped 2026-12-26T13:03:20.633Z (+00:00:00.337)  |  5.0x  |  saved 0.337s  |  real 00:00:00.169  |  modelled 00:00:00.506  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

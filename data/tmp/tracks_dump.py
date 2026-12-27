@@ -22,4 +22,4 @@ print('--- with video_id ---')
 print(sum(1 for r in rows if r[1]), '/', len(rows))
 c.close()
 
-# time: real 2026-12-16T04:04:06.385Z  |  warped 2026-12-16T04:04:31.492Z (+00:00:16.891)  |  5.0x  |  saved 16.891s  |  real 00:00:08.445  |  modelled 00:00:25.336  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.444Z  |  warped 2026-12-26T13:03:21.615Z (+00:00:00.991)  |  5.0x  |  saved 0.991s  |  real 00:00:00.496  |  modelled 00:00:01.487  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

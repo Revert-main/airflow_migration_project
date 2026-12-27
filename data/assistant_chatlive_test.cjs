@@ -234,4 +234,4 @@ const run = (expr) => vm.runInContext(expr, ctx);
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-12-16T04:04:04.466Z  |  warped 2026-12-16T04:04:25.734Z (+00:00:13.052)  |  5.0x  |  saved 13.052s  |  real 00:00:06.526  |  modelled 00:00:19.578  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.126Z  |  warped 2026-12-26T13:03:20.662Z (+00:00:00.357)  |  5.0x  |  saved 0.357s  |  real 00:00:00.178  |  modelled 00:00:00.535  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

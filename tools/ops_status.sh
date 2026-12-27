@@ -17,7 +17,7 @@ printf 'airflow-api-server(system): '; systemctl is-active airflow-api-server 2>
 printf 'postgres(system): '; systemctl is-active postgres 2>/dev/null || true
 
 hr "SNAPSHOT (portal /api/control/overview reads this file; stale >120s = error)"
-ls -l --time-style=full-iso /mnt/f/Users/User/airflow_migration_project/data/airflow_snapshot.json 2>&1
+ls -l --time-style=full-iso /mnt/c/Users/User/airflow_migration_project/data/airflow_snapshot.json 2>&1
 printf 'snapshot loop unit: '; systemctl --user is-active airflow-snapshot 2>/dev/null || true
 
 hr "WSL PORTS"

@@ -3,7 +3,7 @@
   "category": "Workflow Automation",
   "slug": "workflow_automation",
   "dag_id": "showcase_workflow_automation",
-  "generated_at": "2026-12-15T02:17:30+00:00",
+  "generated_at": "2026-12-27T02:04:24+00:00",
   "verdict": "ok",
   "graph": {
     "edges": [

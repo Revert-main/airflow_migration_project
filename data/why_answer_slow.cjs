@@ -134,4 +134,4 @@ const BASE = 'http://127.0.0.1';
     warp.stop();
 })();
 
-// time: real 2026-12-16T04:04:06.607Z  |  warped 2026-12-16T04:04:32.157Z (+00:00:17.334)  |  5.0x  |  saved 17.334s  |  real 00:00:08.667  |  modelled 00:00:26.001  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.534Z  |  warped 2026-12-26T13:03:21.886Z (+00:00:01.173)  |  5.0x  |  saved 1.173s  |  real 00:00:00.586  |  modelled 00:00:01.759  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

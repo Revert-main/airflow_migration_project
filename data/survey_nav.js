@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const dir = path.join('F:\\Users\\User\\airflow_migration_project', 'pages');
+const dir = path.join('C:\\Users\\User\\airflow_migration_project', 'pages');
 const files = fs.readdirSync(dir).filter(f => f.endsWith('.html')).sort();
 console.log('total=' + files.length);
 for (const f of files) {
@@ -29,4 +29,4 @@ for (const f of files) {
   ].join(' | '));
 }
 
-// time: real 2026-12-16T04:04:06.156Z  |  warped 2026-12-16T04:04:30.803Z (+00:00:16.432)  |  5.0x  |  saved 16.432s  |  real 00:00:08.216  |  modelled 00:00:24.648  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.398Z  |  warped 2026-12-26T13:03:21.477Z (+00:00:00.899)  |  5.0x  |  saved 0.899s  |  real 00:00:00.450  |  modelled 00:00:01.349  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

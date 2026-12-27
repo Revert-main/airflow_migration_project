@@ -149,7 +149,7 @@ async function measure(ocFetch) {
 
     Two roots, because this machine keeps two different kinds of record:
 
-      MEMORY_ROOT  E:\sara_memory\memory — the shift log (log/YYYY-MM-DD.jsonl) written
+      MEMORY_ROOT  D:\sara_memory\memory — the shift log (log/YYYY-MM-DD.jsonl) written
                    by appendNote below, and the place an index.json would live if one had
                    ever been built. Measured 2026-12-03: index.json does not exist and
                    never did (no index.json with a `sections` key anywhere on E: or F:),
@@ -160,8 +160,23 @@ async function measure(ocFetch) {
     An index.json under MEMORY_ROOT still wins when someone builds one: that is the
     format this function was written for. Otherwise the index is built from the real
     files at read time, so every line /wlog prints can be traced back to a file. */
-const MEMORY_ROOT = process.env.WHATISTHIS_MEMORY || 'E:\\sara_memory\\memory';
-const DOCS_ROOT = process.env.WHATISTHIS_MEMORY_DOCS || 'F:\\Users\\User\\whatisthis-knowledge';
+/* Probed, not literal: this box's Windows boots swap drive letters (D<->E,
+   and the KB moved F: -> C: in the 2026-12 migration), so a hardcoded letter
+   breaks on one of the boots. index.json is the marker of the real store --
+   measured 2026-12-19: E: holds it, D:\sara_memory\memory is empty. */
+/* 2026-12-23: letter-swap probe removed (owner directive "ยกเลิกคำสั่งย้ายไดร์").
+   D:\sara_memory is the merged LIVE root (E: split merged into D: today; auth
+   ledger users.json/web_tokens.json all live on D: now). One Windows, one letter. */
+const MEMORY_ROOT = process.env.WHATISTHIS_MEMORY || (process.env.SARA_MEM_ROOT || 'E:\\sara_memory') + '\\memory';
+/* Measured 2026-12-19: F:\Users\User\whatisthis-knowledge ENOENTs (moved to C:);
+   the scandir took /api/sara/status down when sara_knowledge.cjs still pointed there. */
+const DOCS_ROOT = process.env.WHATISTHIS_MEMORY_DOCS || (() => {
+    for (const d of ['C:']) {
+        const p = d + '\\Users\\User\\whatisthis-knowledge';
+        if (fs.existsSync(p)) return p;
+    }
+    return 'C:\\Users\\User\\whatisthis-knowledge';
+})();
 
 /* Sections come from where a file lives and what it is called — never from a guess
    about its contents. A file that matches nothing lands in `sessions` (the topical
@@ -450,7 +465,7 @@ function mintCandidates() {
     const raw = [process.env.MINT_NOTIFY_URL, process.env.SHIFTS_MINT_NOTIFY_URL, process.env.MINT_ENDPOINT, process.env.MINT_ENDPOINTS]
         .filter(Boolean).join(',');
     const list = raw.split(',').map(s => s.trim()).filter(Boolean);
-    if (!list.length) list.push('http://192.168.108.128:80');
+    if (!list.length) list.push('http://192.168.108.236:80');
     return list.map(s => s.replace(/\/+$/, ''));
 }
 

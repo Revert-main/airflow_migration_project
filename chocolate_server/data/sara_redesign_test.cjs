@@ -83,7 +83,7 @@ const { chromium } = pw;
   ok('embed: floating strip not mounted', (await page.locator('[data-sara-tool-status]').count()) === 0);
   ok('embed: header chip visible', await page.locator('#regChip').isVisible());
 
-  await page.screenshot({ path: 'F:/Users/User/airflow_migration_project/chocolate_server/logs/sara-redesign.png', fullPage: false });
+  await page.screenshot({ path: 'C:/Users/User/airflow_migration_project/chocolate_server/logs/sara-redesign.png', fullPage: false });
   console.log('console errors: ' + (errors.length ? errors.join(' || ') : 'none'));
   await browser.close();
   console.log(fails.length ? ('RESULT FAIL ' + fails.length) : 'RESULT PASS');

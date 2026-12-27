@@ -25,7 +25,7 @@
 # same script (the re-test runs via a child process with the filtered token
 # is not possible here, so we at least verify with the new env in place).
 $ErrorActionPreference = 'Continue'
-$root = 'F:\Users\User\airflow_migration_project'
+$root = 'C:\Users\User\airflow_migration_project'
 $log  = Join-Path $root 'logs\go_setup.log'
 $GO      = 'D:\Program Files\Go\bin\go.exe'
 $GPLS    = 'F:\Users\User\go\bin\gopls.exe'

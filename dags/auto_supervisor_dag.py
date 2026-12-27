@@ -22,7 +22,7 @@ from pathlib import Path
 
 from airflow.sdk import dag, task
 
-PROJECT = Path("/mnt/f/Users/User/airflow_migration_project")  # live root: F: drive (WSL /mnt/f); C: has no start_all.ps1
+PROJECT = Path("/mnt/c/Users/User/airflow_migration_project")  # live root: C: drive (WSL /mnt/c); F: retired 2026-12-24
 LOGDIR = PROJECT / "logs"
 REPORT = LOGDIR / "auto_supervisor.json"
 SHIFT_URL = "http://127.0.0.1:80/api/truth/note"
@@ -31,11 +31,11 @@ SHIFT_URL = "http://127.0.0.1:80/api/truth/note"
 # /mnt/f mount was stalled during the RAM storm, got False, and the imported
 # module kept "/mnt/c/Program Files/PowerShell/7/pwsh.exe" for the rest of its
 # life: every start_all then died with ENOENT on /mnt/c (ledger entries every
-# 5 minutes until 14:31). C: has had no pwsh since the 2026-12-11 machine
-# switch, so the fallback turned a transient mount stall into a path that
-# never exists. PROJECT above already assumes /mnt/f, so this does too; if the
+# 5 minutes until 14:31). C: has had no pwsh back then (2026-12-11 era,
+# F: was primary); the no-exists() rule stays, but C: now has pwsh and
+# PROJECT above assumes /mnt/c (F: retired 2026-12-24); if the
 # mount is stalled the call fails naming the real file instead of a wrong one.
-PWSH = "/mnt/f/Program Files/PowerShell/7/pwsh.exe"
+PWSH = "/mnt/c/Program Files/PowerShell/7/pwsh.exe"
 
 
 def _now() -> str:
@@ -290,7 +290,7 @@ $keepers = @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAct
              Where-Object { $_.CommandLine -match 'ngrok_tunnel\.py' })
 $holder = $null
 try {
-  $lock = Join-Path 'F:\Users\User\airflow_migration_project\infinity_memory' 'ngrok_tunnel.owner'
+  $lock = Join-Path 'C:\Users\User\airflow_migration_project\infinity_memory' 'ngrok_tunnel.owner'
   if (Test-Path $lock) { $holder = (Get-Content $lock -Raw).Trim() }
 } catch {}
 if ($holder) {

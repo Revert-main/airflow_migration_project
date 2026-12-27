@@ -7,7 +7,7 @@ const knowledge = require('../chocolate_server/whatisthis/knowledge.cjs');
 const answerer = require('../chocolate_server/whatisthis/answer.cjs');
 
 const DIR = process.argv[2] ||
-    'F:/Users/User/airflow_migration_project/infinity_memory/wt_index';
+    'C:/Users/User/airflow_migration_project/infinity_memory/wt_index';
 
 const { state } = knowledge.load(DIR);
 if (!state) { console.error('no index at ' + DIR); process.exit(2); }
@@ -75,4 +75,4 @@ const noise = (n) => Array.from({ length: n }, () =>
 
 function text(r) { return r.answer || ''; }
 
-// time: real 2026-12-16T04:04:06.612Z  |  warped 2026-12-16T04:04:32.173Z (+00:00:17.345)  |  5.0x  |  saved 17.345s  |  real 00:00:08.672  |  modelled 00:00:26.017  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.541Z  |  warped 2026-12-26T13:03:21.905Z (+00:00:01.185)  |  5.0x  |  saved 1.185s  |  real 00:00:00.593  |  modelled 00:00:01.778  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-18T14:07:39.818935+00:00",
+  "at": "2026-12-27T06:31:32.851530+00:00",
   "dry_run": {
     "ok": true,
     "exit": 0,
@@ -12,7 +12,7 @@
     ],
     "files": [],
     "refresh": [],
-    "dags_dir": "/mnt/f/Users/User/airflow_migration_project/dags",
+    "dags_dir": "/mnt/c/Users/User/airflow_migration_project/dags",
     "remaining": {
       "http://127.0.0.1:8091": 0
     },

@@ -11,4 +11,4 @@ fs.writeFileSync(path.join(__dirname, "routes.json"), JSON.stringify(routes, nul
 console.log("routes " + routes.length);
 console.log(routes.slice(0, 8).map(r => r.route + " -> " + r.file).join(" | "));
 
-// time: real 2026-12-16T04:04:05.388Z  |  warped 2026-12-16T04:04:28.500Z (+00:00:14.896)  |  5.0x  |  saved 14.896s  |  real 00:00:07.448  |  modelled 00:00:22.344  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.210Z  |  warped 2026-12-26T13:03:20.914Z (+00:00:00.525)  |  5.0x  |  saved 0.525s  |  real 00:00:00.262  |  modelled 00:00:00.787  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

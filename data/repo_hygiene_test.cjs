@@ -15,7 +15,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const PROJECT = path.resolve(__dirname, '..');
-const PY = 'F:\\Python314\\python.exe';
+const PY = 'C:\\Python314\\python.exe';
 let pass = 0, fail = 0;
 
 function ok(label, fn) {
@@ -63,4 +63,4 @@ if (testOutput) {
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
 
-// time: real 2026-12-16T04:04:06.091Z  |  warped 2026-12-16T04:04:30.610Z (+00:00:16.303)  |  5.0x  |  saved 16.303s  |  real 00:00:08.151  |  modelled 00:00:24.454  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.354Z  |  warped 2026-12-26T13:03:21.345Z (+00:00:00.812)  |  5.0x  |  saved 0.812s  |  real 00:00:00.406  |  modelled 00:00:01.218  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

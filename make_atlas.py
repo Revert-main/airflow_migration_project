@@ -14,7 +14,7 @@ import os
 import re
 import html as htmlmod
 
-ROOT = r"F:\Users\User\airflow_migration_project"
+ROOT = r"C:\Users\User\airflow_migration_project"
 INV = os.path.join(ROOT, "file_inventory.json")
 OUT = os.path.join(ROOT, "deploy_out", "work_atlas")
 os.makedirs(OUT, exist_ok=True)

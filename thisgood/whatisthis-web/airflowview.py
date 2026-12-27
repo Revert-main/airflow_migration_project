@@ -5,7 +5,7 @@ Where Airflow actually runs
 Not here. This box has no Airflow and cannot have one: Airflow 3.3 requires
 Python >=3.10,<3.15 and this machine has only 3.14, with no sudo to add
 another. The DAGs live on the Windows host at
-F:/Users/User/airflow_migration_project and Airflow itself runs inside its WSL
+C:/Users/User/airflow_migration_project and Airflow itself runs inside its WSL
 distribution.
 
 Why the portal is the way in

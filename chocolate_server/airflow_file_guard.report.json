@@ -80,7 +80,7 @@
         }
       ],
       "compare": {
-        "baseline": "F:\\Users\\User\\airflow_migration_project\\airflow_migration_scanner.py",
+        "baseline": "C:\\Users\\User\\airflow_migration_project\\airflow_migration_scanner.py",
         "size_match": false,
         "mtime_match": false,
         "hash_match": false
@@ -134,7 +134,7 @@
         }
       ],
       "compare": {
-        "baseline": "F:\\Users\\User\\airflow_migration_project\\data\\usa_names.csv",
+        "baseline": "C:\\Users\\User\\airflow_migration_project\\data\\usa_names.csv",
         "size_match": false,
         "mtime_match": false,
         "hash_match": false

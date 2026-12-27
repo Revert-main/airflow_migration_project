@@ -10,7 +10,11 @@ const path = require('path');
 const crypto = require('crypto');
 const http = require('http');
 
-const ROOT = 'F:\\Users\\User\\airflow_migration_project';
+/* Derived from this file's own location, never a drive literal: the tree moved
+   F: -> C: in the 2026-12 migration and the other Windows boot swaps letters
+   (measured 2026-12-19: the F: literal still resolved only through a junction,
+   and a dead letter would take the TLS cert path -- and :2123 -- down with it). */
+const ROOT = path.resolve(__dirname, '..');
 const MEM = path.join(ROOT, 'infinity_memory');
 const CTRL_PLAIN = 2121, DATA_PLAIN = 2122, CTRL_TLS = 2123, DATA_TLS = 2124;
 const CREDS = path.join(MEM, 'ftp_credentials.json');

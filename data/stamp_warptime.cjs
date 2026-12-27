@@ -31,4 +31,4 @@ console.log('stamp result: ' + JSON.stringify(res));
 const report = ts.finish();
 console.log('session report: ' + JSON.stringify(report));
 
-// time: real 2026-12-16T04:04:06.147Z  |  warped 2026-12-16T04:04:30.776Z (+00:00:16.413)  |  5.0x  |  saved 16.413s  |  real 00:00:08.207  |  modelled 00:00:24.620  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.391Z  |  warped 2026-12-26T13:03:21.457Z (+00:00:00.887)  |  5.0x  |  saved 0.887s  |  real 00:00:00.443  |  modelled 00:00:01.330  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

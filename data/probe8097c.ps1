@@ -30,4 +30,4 @@ if (Test-Path $lg) {
 "--- screensys config mtime ---"
 Get-Item 'C:\screensys\config.json' | Select-Object LastWriteTime | Format-List | Out-String
 
-# time: real 2026-12-16T04:04:06.047Z  |  warped 2026-12-16T04:04:30.476Z (+00:00:16.213)  |  5.0x  |  saved 16.213s  |  real 00:00:08.107  |  modelled 00:00:24.320  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.321Z  |  warped 2026-12-26T13:03:21.245Z (+00:00:00.745)  |  5.0x  |  saved 0.745s  |  real 00:00:00.373  |  modelled 00:00:01.118  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

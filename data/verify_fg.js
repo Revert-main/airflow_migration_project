@@ -1,7 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const ROOT = 'F:\\Users\\User\\airflow_migration_project';
+const ROOT = 'C:\\Users\\User\\airflow_migration_project';
 const checks = [];
 function add(name, ok, info) { checks.push({ name, ok, info }); }
 function get(p) {
@@ -117,4 +117,4 @@ function findFile(dir, name) {
   process.exit(pass === checks.length ? 0 : 1);
 })();
 
-// time: real 2026-12-16T04:04:06.494Z  |  warped 2026-12-16T04:04:31.819Z (+00:00:17.110)  |  5.0x  |  saved 17.110s  |  real 00:00:08.554  |  modelled 00:00:25.664  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.481Z  |  warped 2026-12-26T13:03:21.726Z (+00:00:01.066)  |  5.0x  |  saved 1.066s  |  real 00:00:00.533  |  modelled 00:00:01.599  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

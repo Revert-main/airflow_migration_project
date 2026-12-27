@@ -7,7 +7,7 @@
 const path = require('path');
 const fs = require('fs');
 
-const ROOT = 'F:/Users/User/airflow_migration_project';
+const ROOT = 'C:/Users/User/airflow_migration_project';
 const TOKEN_FILES = ['E:/sara_memory/web_tokens.json', path.join(ROOT, 'infinity_memory', 'web_tokens.json')];
 
 function readToken() {
@@ -151,3 +151,5 @@ async function main() {
 }
 
 main().catch((e) => { console.error('FATAL ' + (e && e.stack || e)); process.exit(2); });
+
+// time: real 2026-12-26T13:03:20.540Z  |  warped 2026-12-26T13:03:21.904Z (+00:00:01.184)  |  5.0x  |  saved 1.184s  |  real 00:00:00.592  |  modelled 00:00:01.776  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

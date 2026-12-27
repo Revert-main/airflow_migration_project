@@ -32,7 +32,7 @@ param(
 )
 
 $ErrorActionPreference = 'Continue'
-$Project = 'F:\Users\User\airflow_migration_project'
+$Project = 'C:\Users\User\airflow_migration_project'
 $LogDir  = Join-Path $Project 'logs'
 New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
 $Log = Join-Path $LogDir 'watch_services.log'

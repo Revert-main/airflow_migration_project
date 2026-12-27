@@ -321,7 +321,7 @@
       ]
     }
   ],
-  "C_Cpp.default.compilerPath": "F:\\Users\\User\\airflow_migration_project\\.vscode\\extensions.json",
+  "C_Cpp.default.compilerPath": "C:\\Users\\User\\airflow_migration_project\\.vscode\\extensions.json",
   "workbench.colorTheme": "Best Themes - Panda Syntax",
   "notebook.consolidatedRunButton": true,
   "azureFunctions.projectRuntime": "~4",

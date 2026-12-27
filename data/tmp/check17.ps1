@@ -24,4 +24,4 @@ $o = & $wsl -d Ubuntu-26.04 -- ip -4 addr show 2>&1
 $o2 = & $wsl -d Ubuntu-26.04 -- uptime 2>&1
 "  " + (($o2 -join ' ') -replace "`0", '').Trim()
 
-# time: real 2026-12-16T04:04:06.343Z  |  warped 2026-12-16T04:04:31.366Z (+00:00:16.808)  |  5.0x  |  saved 16.808s  |  real 00:00:08.403  |  modelled 00:00:25.211  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.419Z  |  warped 2026-12-26T13:03:21.540Z (+00:00:00.942)  |  5.0x  |  saved 0.942s  |  real 00:00:00.471  |  modelled 00:00:01.413  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

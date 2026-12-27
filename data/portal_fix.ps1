@@ -1,6 +1,6 @@
-$dir = "F:\Users\User\airflow_migration_project\chocolate_server"
+$dir = "C:\Users\User\airflow_migration_project\chocolate_server"
 $pp  = Join-Path $dir "botphotal\prompt.cjs"
-$stamp = "F:\Users\User\airflow_migration_project\data\portal_restart_status.txt"
+$stamp = "C:\Users\User\airflow_migration_project\data\portal_restart_status.txt"
 
 # --- 1. the else-branch in buildPrompt still tells it to stay away from the machine
 $lines = Get-Content $pp
@@ -31,4 +31,4 @@ Start-Sleep 10
 $owner = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -eq 80 } | ForEach-Object { $_.OwningProcess })
 Set-Content -Path $stamp -Value ("killed=" + ($ids -join ",") + " new=" + $p.Id + " port80owner=" + ($owner -join ","))
 
-# time: real 2026-12-16T04:04:06.031Z  |  warped 2026-12-16T04:04:30.429Z (+00:00:16.183)  |  5.0x  |  saved 16.183s  |  real 00:00:08.091  |  modelled 00:00:24.274  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.310Z  |  warped 2026-12-26T13:03:21.214Z (+00:00:00.724)  |  5.0x  |  saved 0.724s  |  real 00:00:00.362  |  modelled 00:00:01.086  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

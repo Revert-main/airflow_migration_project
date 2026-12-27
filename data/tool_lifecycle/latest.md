@@ -1,6 +1,6 @@
 # Tool lifecycle report
 
-- generated: `2026-12-18T09:07:44Z`
+- generated: `2026-12-27T06:18:38Z`
 - toolkit: `dag-tool-lifecycle 1.0.0` (schema `1.0`)
 - ok: `False`
 
@@ -12,7 +12,7 @@
 | upgrades available | 0 |
 | missing files | 56 |
 | I/O/display contract gaps | 0 |
-| version mismatches | 5 |
+| version mismatches | 6 |
 | continuous | True |
 | apply mode | plan-only |
 

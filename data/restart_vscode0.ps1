@@ -1,26 +1,27 @@
-$root = 'J:\VSCODE0_LOCALHOST_UI'
-$port = 8098   # the portal relay (server.cjs VSCODE0_UPSTREAM) points at 8098 since 2026-11-25.
-               # It used to check 8097 here, which screensys took over the same day, so this
-               # script waited on a port the program no longer owned and reported "no listener"
-               # even when the program was up.
+# Restart VSCODE0_LOCALHOST_UI on 8098.
+# Was hardcoded to J:\VSCODE0_LOCALHOST_UI -- the folder's drive letter swaps
+# between boots (measured: H: -> L:), so the literal went stale. Delegate to
+# vscode0_launch.ps1, which probes every letter the folder has lived on and
+# also kills the wedged listener form the old CommandLine filter missed.
+$ErrorActionPreference = 'SilentlyContinue'
+$port = 8098   # portal relay (server.cjs VSCODE0_UPSTREAM) points at 8098 since 2026-11-25.
 
-$old = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*VSCODE0_LOCALHOST_UI*server.js*' })
-foreach ($p in $old) { taskkill /pid $p.ProcessId /F 2>&1 | Out-String }
+# Stop the scheduled task first if present: its action may still name a dead
+# drive letter and would fight the launch script for the port.
 Stop-ScheduledTask -TaskName 'VSCODE0_LOCALHOST_UI' -ErrorAction SilentlyContinue
-Start-Sleep -Seconds 3
-Start-ScheduledTask -TaskName 'VSCODE0_LOCALHOST_UI' -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 1
 
-for ($i = 0; $i -lt 8; $i++) {
-  $l = @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
-  if ($l.Count -gt 0) {
+& (Join-Path $PSScriptRoot 'vscode0_launch.ps1')
+$code = $LASTEXITCODE
+
+for ($i = 0; $i -lt 5; $i++) {
     try {
-      $r = Invoke-WebRequest -Uri "http://127.0.0.1:$port/api/status" -UseBasicParsing -TimeoutSec 8
-      "HTTP=" + $r.StatusCode + " body=" + $r.Content.Substring(0, [Math]::Min(220, $r.Content.Length))
-      break
-    } catch { "listener pid=" + $l[0].OwningProcess + " but http failed: " + $_.Exception.Message }
-  }
-  Start-Sleep -Seconds 5
+        $r = Invoke-WebRequest -Uri "http://127.0.0.1:$port/api/status" -UseBasicParsing -TimeoutSec 4
+        "HTTP=" + $r.StatusCode + " body=" + $r.Content.Substring(0, [Math]::Min(220, $r.Content.Length))
+        break
+    } catch { Start-Sleep -Seconds 3 }
 }
 "listeners: " + (((@(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)) | ForEach-Object { $_.OwningProcess }) -join ',')
+"launch exit=$code"
 
-# time: real 2026-12-16T04:04:06.099Z  |  warped 2026-12-16T04:04:30.633Z (+00:00:16.318)  |  5.0x  |  saved 16.318s  |  real 00:00:08.159  |  modelled 00:00:24.477  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.358Z  |  warped 2026-12-26T13:03:21.357Z (+00:00:00.820)  |  5.0x  |  saved 0.820s  |  real 00:00:00.410  |  modelled 00:00:01.230  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -2,7 +2,7 @@
 :: Run SMB hardening as Administrator (UAC prompt).
 setlocal
 set "SCRIPT=%~dp0harden_smb_admin.ps1"
-if not exist "%SCRIPT%" set "SCRIPT=F:\Users\User\airflow_migration_project\chocolate_server\harden_smb_admin.ps1"
+if not exist "%SCRIPT%" set "SCRIPT=C:\Users\User\airflow_migration_project\chocolate_server\harden_smb_admin.ps1"
 echo.
 echo [SMB Hardening] Requesting Administrator elevation...
 echo Script: %SCRIPT%

@@ -71,7 +71,7 @@ function ok(n, c, d) {
   ok('console links history page', main.b.includes('/htmlcheck/history'));
   ok('console still has tools', main.b.includes('checkDb'));
 
-  const kit = fs.readFileSync('F:\\Users\\User\\airflow_migration_project\\pages\\sara-kit.js', 'utf8');
+  const kit = fs.readFileSync('C:\\Users\\User\\airflow_migration_project\\pages\\sara-kit.js', 'utf8');
   ok('kit tools has HTML History', kit.includes('HTML History') && kit.includes('/htmlcheck/history'));
   ok('kit FX_BY_PATH history', kit.includes("'/htmlcheck/history':'fx-emerald'"));
   ok('kit NO ambient', !kit.includes('saraAmbient'));
@@ -83,4 +83,4 @@ function ok(n, c, d) {
   console.log('HISTORY_PAGE_OK');
 })().catch((e) => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-12-16T04:04:06.510Z  |  warped 2026-12-16T04:04:31.867Z (+00:00:17.141)  |  5.0x  |  saved 17.141s  |  real 00:00:08.570  |  modelled 00:00:25.711  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.486Z  |  warped 2026-12-26T13:03:21.741Z (+00:00:01.076)  |  5.0x  |  saved 1.076s  |  real 00:00:00.538  |  modelled 00:00:01.614  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

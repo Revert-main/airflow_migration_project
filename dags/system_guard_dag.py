@@ -40,7 +40,7 @@ from airflow.sdk import dag, task
 # (measured 2026-12-10). Derive from this file, F: root as fallback.
 PROJECT = Path(__file__).resolve().parent.parent
 if not (PROJECT / "dags").is_dir():
-    PROJECT = Path("/mnt/f/Users/User/airflow_migration_project")
+    PROJECT = Path("/mnt/c/Users/User/airflow_migration_project")
 REPORT = PROJECT / "data" / "system_guard.json"
 SHARED = PROJECT / "data" / "agent_memory" / "shared.md"
 STALE_STORM_PCT = 80
@@ -359,8 +359,15 @@ def system_guard():
                     break
             out["opencode_4096"] = addr is not None
             out["opencode_4096_addr"] = addr
-            # D: is reachable from WSL as /mnt/d
-            models = list(Path("/mnt/d/thisgood/models").glob("*.gguf"))
+            # Drive letters swap between the two Windows boots (measured
+            # 2026-12-19: thisgood sits on J: now, N: on the other boot; the
+            # old /mnt/d literal found nothing). Probe every letter it has
+            # lived on and take whatever exists.
+            models = [
+                m
+                for letter in ("j", "n", "d", "i", "k", "l")
+                for m in Path(f"/mnt/{letter}/thisgood/models").glob("*.gguf")
+            ]
             out["amd_models"] = [m.name for m in models]
             problems = []
             if not out["portal_80"]:
@@ -389,16 +396,28 @@ def system_guard():
         to what a user actually experiences."""
         import urllib.request
         out = {"ok": True, "probes": {}}
-        base = "http://192.168.108.128:8080"
+        # 2026-12-27: this DAG now runs on the MINT vm, where the front door
+        # is local -- 127.0.0.1:10080 (the old WSL portproxy) answers nothing
+        # here and every run failed with "Connection refused". Probe the local
+        # front door first, keep the portproxy as a fallback so the same file
+        # still works if it is ever pulled back into WSL.
+        bases = ("http://127.0.0.1:8080", "http://127.0.0.1:10080")
         for path in ("/airflow.json", "/ops.json", "/w"):
-            try:
-                budget = _budget("mint_front_report") / 1000.0                     if path != "/w" else _budget("portal_health") / 1000.0
-                with urllib.request.urlopen(base + path, timeout=budget) as r:
-                    out["probes"][path] = r.status
-                    if r.status != 200:
-                        out["ok"] = False
-            except Exception as e:                          # noqa: BLE001
-                out["probes"][path] = str(e)[:80]
+            budget = _budget("mint_front_report") / 1000.0 if path != "/w" \
+                else _budget("portal_health") / 1000.0
+            last = "no base answered"
+            ok = False
+            for base in bases:
+                try:
+                    with urllib.request.urlopen(base + path, timeout=budget) as r:
+                        last = r.status
+                        if r.status == 200:
+                            ok = True
+                            break
+                except Exception as e:                      # noqa: BLE001
+                    last = str(e)[:80]
+            out["probes"][path] = last
+            if not ok:
                 out["ok"] = False
         if not out["ok"]:
             _alert("mint", "critical", "mint front probe failed: %s" % out["probes"])

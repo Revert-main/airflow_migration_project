@@ -1076,4 +1076,4 @@ module.exports = {
     matchBrace, findCloseParen, readDotted, nextCode, JS_EXT, PY_EXT, DEFAULT_MAX_BYTES
 };
 
-// time: real 2026-12-16T04:04:03.231Z  |  warped 2026-12-16T04:04:22.029Z (+00:00:10.583)  |  5.0x  |  saved 10.583s  |  real 00:00:05.291  |  modelled 00:00:15.874  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.056Z  |  warped 2026-12-26T13:03:20.453Z (+00:00:00.217)  |  5.0x  |  saved 0.217s  |  real 00:00:00.109  |  modelled 00:00:00.325  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

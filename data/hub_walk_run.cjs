@@ -26,4 +26,4 @@ hub.run({}).then((r) => {
     process.exit(1);
 });
 
-// time: real 2026-12-16T04:04:05.945Z  |  warped 2026-12-16T04:04:30.170Z (+00:00:16.009)  |  5.0x  |  saved 16.009s  |  real 00:00:08.005  |  modelled 00:00:24.014  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.253Z  |  warped 2026-12-26T13:03:21.042Z (+00:00:00.610)  |  5.0x  |  saved 0.610s  |  real 00:00:00.305  |  modelled 00:00:00.915  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

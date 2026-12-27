@@ -149,3 +149,5 @@ const ok = (label, cond, extra) => {
     console.error('RUNNER ERROR: ' + (e && e.stack ? e.stack : e));
     process.exit(2);
 });
+
+// time: real 2026-12-26T13:03:20.106Z  |  warped 2026-12-26T13:03:20.601Z (+00:00:00.316)  |  5.0x  |  saved 0.316s  |  real 00:00:00.158  |  modelled 00:00:00.474  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

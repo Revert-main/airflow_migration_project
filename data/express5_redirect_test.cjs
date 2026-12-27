@@ -72,7 +72,10 @@ const wanted = [
     ['/hub-old', /res\.redirect\(302,\s*'\/hub'\)/],
     ['/mixed', /res\.redirect\(302,\s*'\/hub'\)/],
     ['/all', /res\.redirect\(302,\s*'\/hub'\)/],
-    ['the botphotal entry points', /res\.redirect\(302,\s*'\/hub\?photal=open'\)/]
+    /* 2026-12-16: /hub?photal=open used to open the Photal modal; the modal door is
+       now /sara itself, so the entry points redirect one hop straight to /sara.
+       The old expectation described the old route, not a bug in the new one. */
+    ['the botphotal entry points', /res\.redirect\(302,\s*'\/sara'\)/]
 ];
 for (const [label, re] of wanted) ok(label + ' passes an explicit status', re.test(src));
 
@@ -83,4 +86,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-12-16T04:04:05.387Z  |  warped 2026-12-16T04:04:28.496Z (+00:00:14.894)  |  5.0x  |  saved 14.894s  |  real 00:00:07.447  |  modelled 00:00:22.341  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.210Z  |  warped 2026-12-26T13:03:20.912Z (+00:00:00.523)  |  5.0x  |  saved 0.523s  |  real 00:00:00.262  |  modelled 00:00:00.785  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

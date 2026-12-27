@@ -33,7 +33,7 @@
 # as 192.168.1.23 anyway) so the box is always reachable and the next run
 # simply retries the static apply.
 $ErrorActionPreference = 'Continue'
-$LOG      = 'F:\Users\User\airflow_migration_project\static_ip.log'
+$LOG      = 'C:\Users\User\airflow_migration_project\static_ip.log'
 $HOME_GW  = '192.168.1.1'
 $HOME_MAC = '78:53:0D:19:05:80'
 $IP_WANT  = '192.168.1.23'

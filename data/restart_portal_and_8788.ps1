@@ -17,16 +17,16 @@ Start-Sleep -Seconds 4
 $node = 'C:\Program Files\nodejs\node.exe'
 $env:OPENCODE_GATEWAY_PORT = '4096'
 $env:SARA_WORKFILES_OPEN = '1'
-$p = Start-Process -FilePath $node -ArgumentList '"F:\Users\User\airflow_migration_project\chocolate_server\server.cjs"' `
-      -WorkingDirectory 'F:\Users\User\airflow_migration_project\chocolate_server' -PassThru -WindowStyle Hidden `
-      -RedirectStandardOutput 'F:\Users\User\airflow_migration_project\logs\portal-out.log' `
-      -RedirectStandardError 'F:\Users\User\airflow_migration_project\logs\portal-err.log'
+$p = Start-Process -FilePath $node -ArgumentList '"C:\Users\User\airflow_migration_project\chocolate_server\server.cjs"' `
+      -WorkingDirectory 'C:\Users\User\airflow_migration_project\chocolate_server' -PassThru -WindowStyle Hidden `
+      -RedirectStandardOutput 'C:\Users\User\airflow_migration_project\logs\portal-out.log' `
+      -RedirectStandardError 'C:\Users\User\airflow_migration_project\logs\portal-err.log'
 "portal pid=" + $p.Id
-$q = Start-Process -FilePath 'F:\Program Files\whatisthis\app\node.exe' `
-      -ArgumentList '"F:\Users\User\airflow_migration_project\chocolate_server\whatisthis\standalone.cjs"' `
-      -WorkingDirectory 'F:\Users\User\airflow_migration_project\chocolate_server\whatisthis' -PassThru -WindowStyle Hidden `
+$q = Start-Process -FilePath 'C:\Program Files\whatisthis\app\node.exe' `
+      -ArgumentList '"C:\Users\User\airflow_migration_project\chocolate_server\whatisthis\standalone.cjs"' `
+      -WorkingDirectory 'C:\Users\User\airflow_migration_project\chocolate_server\whatisthis' -PassThru -WindowStyle Hidden `
       -RedirectStandardOutput 'C:\ProgramData\whatisthis\logs\manual-out.log' `
       -RedirectStandardError 'C:\ProgramData\whatisthis\logs\manual-err.log'
 "whatisthis pid=" + $q.Id
 
-# time: real 2026-12-16T04:04:06.095Z  |  warped 2026-12-16T04:04:30.622Z (+00:00:16.311)  |  5.0x  |  saved 16.311s  |  real 00:00:08.155  |  modelled 00:00:24.467  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.356Z  |  warped 2026-12-26T13:03:21.351Z (+00:00:00.816)  |  5.0x  |  saved 0.816s  |  real 00:00:00.408  |  modelled 00:00:01.224  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

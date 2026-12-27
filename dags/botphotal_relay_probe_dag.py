@@ -55,7 +55,7 @@ from airflow.sdk import dag, task
 # (measured 2026-12-10). Derive from this file, F: root as fallback.
 PROJECT = Path(__file__).resolve().parent.parent
 if not (PROJECT / "dags").is_dir():
-    PROJECT = Path("/mnt/f/Users/User/airflow_migration_project")
+    PROJECT = Path("/mnt/c/Users/User/airflow_migration_project")
 SHARED = PROJECT / "data" / "agent_memory" / "shared.md"
 MEMORY_DIR = PROJECT / "data" / "agent_memory"
 
@@ -64,7 +64,7 @@ GATEWAY = ("127.0.0.1", 4096)
 # The password file the brain and the MCP servers also read.
 # The profile moved C: -> F: (measured 2026-12-10: missing on /mnt/c,
 # present on /mnt/f).
-TOKEN_FILE = Path("/mnt/f/ProgramData/whatisthis/opencode-gateway.pw")
+TOKEN_FILE = Path("/mnt/c/ProgramData/whatisthis/opencode-gateway.pw")
 # The legacy relay, kept only so the report can say whether it came back.
 LEGACY_RELAY = ("127.0.0.1", 4197)
 
@@ -93,7 +93,7 @@ def _tcp_state(host: str, port: int, timeout: float = 3.0) -> str:
 
 
 def _token() -> str:
-    for p in (TOKEN_FILE, Path(r"F:\ProgramData\whatisthis\opencode-gateway.pw")):
+    for p in (TOKEN_FILE, Path(r"C:\ProgramData\whatisthis\opencode-gateway.pw")):
         try:
             tok = p.read_text(encoding="ascii").strip()
             if tok:

@@ -23,7 +23,7 @@ for (const [file, args] of [['route.exe', ['print', '0.0.0.0']], ['netsh.exe', [
 }
 
 /* 2. env.ps1 regexes, one by one */
-const envPath = fs.existsSync('F:/Users/User/opencode-portable/env.ps1') ? 'F:/Users/User/opencode-portable/env.ps1' : '/mnt/f/Users/User/opencode-portable/env.ps1';
+const envPath = fs.existsSync('C:/Users/User/opencode-portable/env.ps1') ? 'C:/Users/User/opencode-portable/env.ps1' : '/mnt/c/Users/User/opencode-portable/env.ps1';
 const env = fs.readFileSync(envPath, 'utf8');
 say('envPath = ' + envPath + ' (' + env.length + ' bytes)');
 const probes = [
@@ -49,4 +49,4 @@ const p = http.get({ host: '127.0.0.1', port: 80, path: '/pages/skills-panel.htm
 });
 p.on('error', (e) => { say('skills panel request failed: ' + e.message); fs.writeFileSync('data/diag_fails.out.txt', out.join('\n') + '\n'); });
 
-// time: real 2026-12-16T04:04:05.194Z  |  warped 2026-12-16T04:04:27.919Z (+00:00:14.510)  |  5.0x  |  saved 14.510s  |  real 00:00:07.254  |  modelled 00:00:21.764  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.194Z  |  warped 2026-12-26T13:03:20.865Z (+00:00:00.491)  |  5.0x  |  saved 0.491s  |  real 00:00:00.246  |  modelled 00:00:00.737  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

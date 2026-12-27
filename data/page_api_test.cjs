@@ -334,4 +334,4 @@ const register = (tweak) => {
     process.exit(1);
 });
 
-// time: real 2026-12-16T04:04:06.019Z  |  warped 2026-12-16T04:04:30.392Z (+00:00:16.157)  |  5.0x  |  saved 16.157s  |  real 00:00:08.079  |  modelled 00:00:24.237  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.303Z  |  warped 2026-12-26T13:03:21.192Z (+00:00:00.710)  |  5.0x  |  saved 0.710s  |  real 00:00:00.355  |  modelled 00:00:01.065  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

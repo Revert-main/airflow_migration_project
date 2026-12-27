@@ -31,7 +31,7 @@ import time
 from pathlib import Path
 
 CONFIG = Path(r"F:\Users\User\.config\opencode\opencode.json")
-VENV_PY = Path(r"F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe")
+VENV_PY = Path(r"C:\Users\User\airflow_migration_project\.venv\Scripts\python.exe")
 NODE = Path(r"C:\Program Files\nodejs\node.exe")
 
 REVISIONS = ("2026-07-28", "2025-06-18")
@@ -185,4 +185,4 @@ def main() -> int:
 if __name__ == "__main__":
     sys.exit(main())
 
-# time: real 2026-12-16T04:04:05.997Z  |  warped 2026-12-16T04:04:30.328Z (+00:00:16.115)  |  5.0x  |  saved 16.115s  |  real 00:00:08.057  |  modelled 00:00:24.172  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.290Z  |  warped 2026-12-26T13:03:21.153Z (+00:00:00.684)  |  5.0x  |  saved 0.684s  |  real 00:00:00.342  |  modelled 00:00:01.026  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

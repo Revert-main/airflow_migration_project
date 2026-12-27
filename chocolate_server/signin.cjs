@@ -52,7 +52,7 @@ function register(app, helpers) {
 
 /* ---- server status -------------------------------------------------------
    The sign-in screen shows whether this portal answers at BOTH of its LAN
-   addresses (192.168.108.1 on VMnet, 192.168.1.23 on the LAN). Measured
+   addresses (192.168.196.1 on VMnet, 192.168.1.23 on the LAN). Measured
    server-side as a TCP connect to port 80 of each fixed address: the caller
    supplies nothing, so there is no probe target to abuse, and the numbers
    come from this host instead of a browser guessing across origins (which
@@ -67,8 +67,8 @@ function currentTargets() {
                 if (!n || n.family !== "IPv4" || n.internal) return;
                 var ip = String(n.address);
                 if (out.some(function (t) { return t.ip === ip; })) return;
-                var role = ip.indexOf("192.168.108.") === 0 ? "VMnet"
-                    : ip.indexOf("192.168.82.") === 0 ? "VMnet1" : "LAN";
+                var role = (ip.indexOf("192.168.108.") === 0 || ip.indexOf("192.168.196.") === 0) ? "VMnet"
+                    : (ip.indexOf("192.168.82.") === 0 || ip.indexOf("192.168.141.") === 0) ? "VMnet1" : "LAN";
                 out.push({ ip: ip, port: 80, role: role });
             });
         });
@@ -307,7 +307,7 @@ function sendSignIn(req, res) {
         "  document.getElementById('vs').onclick = goVscode;\n" +
         "  var altDiv = document.createElement('div'); altDiv.className = 'foot';\n" +
         "  altDiv.appendChild(document.createTextNode('Same sign-in on this machine: '));\n" +
-        "  ['127.0.0.1','localhost','192.168.1.23','192.168.1.49','192.168.108.1'].forEach(function(hh,i,arr){\n" +
+        "  ['127.0.0.1','localhost','192.168.1.23','192.168.1.49','192.168.196.1'].forEach(function(hh,i,arr){\n" +
         "    var a=document.createElement('a'); a.href='http://'+hh+location.pathname+location.search; a.textContent=hh;\n" +
         "    altDiv.appendChild(a); if(i<arr.length-1) altDiv.appendChild(document.createTextNode(' \u00b7 '));\n" +
         "  });\n" +

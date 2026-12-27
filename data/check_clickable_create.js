@@ -5,8 +5,8 @@ function ok(n, c, d) {
   if (c) console.log('PASS ' + n + (d ? ' · ' + d : ''));
   else { console.log('FAIL ' + n + (d ? ' · ' + d : '')); fail++; }
 }
-const mail = fs.readFileSync('F:\\Users\\User\\airflow_migration_project\\pages\\mail.html', 'utf8');
-const home = fs.readFileSync('F:\\Users\\User\\airflow_migration_project\\pages\\whatisthis.html', 'utf8');
+const mail = fs.readFileSync('C:\\Users\\User\\airflow_migration_project\\pages\\mail.html', 'utf8');
+const home = fs.readFileSync('C:\\Users\\User\\airflow_migration_project\\pages\\whatisthis.html', 'utf8');
 
 ok('M1 no oauth buttons to disable', !mail.includes('btnCreateGoogle') && !mail.includes('btnGoogle'));
 ok('M2 no oauthCfg gate', !mail.includes("provider === 'google' ? oauthCfg"));
@@ -23,4 +23,4 @@ console.log('----');
 console.log(fail === 0 ? 'CLICKABLE_OK' : 'CLICKABLE_FAIL=' + fail);
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-12-16T04:04:04.649Z  |  warped 2026-12-16T04:04:26.283Z (+00:00:13.418)  |  5.0x  |  saved 13.418s  |  real 00:00:06.709  |  modelled 00:00:20.127  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.158Z  |  warped 2026-12-26T13:03:20.757Z (+00:00:00.420)  |  5.0x  |  saved 0.420s  |  real 00:00:00.210  |  modelled 00:00:00.630  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -18,11 +18,11 @@
    Run: node verify_bot_gestures.cjs [url]
    Exit 0 = all checks passed, 1 = at least one failed, 2 = the script itself broke. */
 
-const PW = 'F:/Users/User/airflow_migration_project/node_modules/playwright';
+const PW = 'C:/Users/User/airflow_migration_project/node_modules/playwright';
 const { chromium } = require(PW);
 
 const URL = process.argv[2] || 'http://127.0.0.1/ops.html';
-const OUT = 'F:/Users/User/AppData/Local/Temp/opencode';
+const OUT = 'C:/Users/User/AppData/Local/Temp/opencode';
 
 const results = [];
 function check(name, ok, detail) {

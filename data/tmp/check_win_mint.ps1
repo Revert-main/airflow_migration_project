@@ -26,7 +26,7 @@ try {
 } catch { "FAIL: $($_.Exception.Message.Substring(0,[Math]::Min(100,$_.Exception.Message.Length)))" }
 
 P "3. VMMINT code in server.cjs"
-$t = Get-Content -Raw 'F:\Users\User\airflow_migration_project\chocolate_server\server.cjs'
+$t = Get-Content -Raw 'C:\Users\User\airflow_migration_project\chocolate_server\server.cjs'
 $t | Select-String -Pattern 'vmmint' | Select-Object -First 20 | ForEach-Object {
   "  L$($_.LineNumber): $($_.Line.TrimEnd().Substring(0,[Math]::Min(150,$_.Line.Length)))"
 }
@@ -53,4 +53,4 @@ Get-ChildItem 'K:\VMware\Mints\Mint-2' -File -ErrorAction SilentlyContinue | For
 "D:\VMware\VMs:"
 Get-ChildItem 'D:\VMware\VMs' -Directory -ErrorAction SilentlyContinue | ForEach-Object { "  $($_.FullName)" }
 
-# time: real 2026-12-16T04:04:06.362Z  |  warped 2026-12-16T04:04:31.421Z (+00:00:16.844)  |  5.0x  |  saved 16.844s  |  real 00:00:08.422  |  modelled 00:00:25.266  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.428Z  |  warped 2026-12-26T13:03:21.566Z (+00:00:00.959)  |  5.0x  |  saved 0.959s  |  real 00:00:00.480  |  modelled 00:00:01.439  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

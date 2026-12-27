@@ -5,7 +5,7 @@ const path = require('path');
 const http = require('http');
 
 /* The portal's memory root, same one chocolate_server/server.cjs picks (MEM_ROOT_F
-   there is E:\sara_memory). This pointed at F:\sara_memory until 2026-12-03, and
+   there is D:\sara_memory). This pointed at F:\sara_memory until 2026-12-03, and
    since F: was writable the probe succeeded and silently exported 0 accounts and
    0 tokens to E:\sara_sync — the folder exists only because this mkdir created it. */
 const MEM_ROOT_F = 'E:\\sara_memory';

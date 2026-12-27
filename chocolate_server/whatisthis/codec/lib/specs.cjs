@@ -490,4 +490,4 @@ module.exports = {
     PRIMARY, ALIASES, CACHE_DIR
 };
 
-// time: real 2026-12-16T04:04:03.233Z  |  warped 2026-12-16T04:04:22.034Z (+00:00:10.585)  |  5.0x  |  saved 10.585s  |  real 00:00:05.293  |  modelled 00:00:15.878  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.058Z  |  warped 2026-12-26T13:03:20.457Z (+00:00:00.219)  |  5.0x  |  saved 0.219s  |  real 00:00:00.110  |  modelled 00:00:00.329  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

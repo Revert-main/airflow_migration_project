@@ -434,4 +434,4 @@ module.exports = {
     contract
 };
 
-// time: real 2026-12-16T04:04:02.926Z  |  warped 2026-12-16T04:04:21.114Z (+00:00:09.972)  |  5.0x  |  saved 9.972s  |  real 00:00:04.986  |  modelled 00:00:14.959  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.024Z  |  warped 2026-12-26T13:03:20.355Z (+00:00:00.152)  |  5.0x  |  saved 0.152s  |  real 00:00:00.076  |  modelled 00:00:00.228  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

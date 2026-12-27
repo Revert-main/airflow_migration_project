@@ -1,0 +1,7 @@
+[Unit]
+Description=dependabot - WSL outdated packages check (apt/pip/npm/docker)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/bin/dependabot_wsl.py
+TimeoutStartSec=300

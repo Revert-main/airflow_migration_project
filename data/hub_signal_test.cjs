@@ -46,4 +46,4 @@ ok('real failure word is still detected', KINDS('request failed').indexOf('broke
 
 console.log('PASS ' + pass);
 
-// time: real 2026-12-16T04:04:05.944Z  |  warped 2026-12-16T04:04:30.167Z (+00:00:16.008)  |  5.0x  |  saved 16.008s  |  real 00:00:08.004  |  modelled 00:00:24.012  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.252Z  |  warped 2026-12-26T13:03:21.040Z (+00:00:00.609)  |  5.0x  |  saved 0.609s  |  real 00:00:00.304  |  modelled 00:00:00.913  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

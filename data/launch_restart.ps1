@@ -1,9 +1,9 @@
 # launch_restart.ps1 — run the canonical elevated portal restart, then report.
 $ErrorActionPreference = 'Continue'
 
-$pwsh = 'F:\Program Files\PowerShell\7\pwsh.exe'
-$script = 'F:\Users\User\airflow_migration_project\chocolate_server\restart_choco.ps1'
-$diag = 'F:\Users\User\airflow_migration_project\chocolate_server\logs\restart-diag.txt'
+$pwsh = 'C:\Program Files\PowerShell\7\pwsh.exe'
+$script = 'C:\Users\User\airflow_migration_project\chocolate_server\restart_choco.ps1'
+$diag = 'C:\Users\User\airflow_migration_project\chocolate_server\logs\restart-diag.txt'
 
 '=== before ==='
 $m = Get-CimInstance Win32_OperatingSystem
@@ -32,4 +32,4 @@ $m2 = Get-CimInstance Win32_OperatingSystem
 '=== diag tail ==='
 if (Test-Path $diag) { Get-Content $diag -Tail 12 | ForEach-Object { '   ' + $_ } }
 
-# time: real 2026-12-16T04:04:05.970Z  |  warped 2026-12-16T04:04:30.247Z (+00:00:16.061)  |  5.0x  |  saved 16.061s  |  real 00:00:08.030  |  modelled 00:00:24.091  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.272Z  |  warped 2026-12-26T13:03:21.100Z (+00:00:00.649)  |  5.0x  |  saved 0.649s  |  real 00:00:00.324  |  modelled 00:00:00.973  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

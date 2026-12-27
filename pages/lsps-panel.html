@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LSP servers - Windows / Mint (live collector data)</title>
 <style>
   :root { color-scheme: dark; --bg:#0b1224; --card:#111a2e; --line:#243652; --ink:#dbeafe; --mint:#5eead4; --dim:#8fa3bf; --bad:#fda4af; --warn:#fbbf24; }
@@ -166,7 +167,7 @@
         (mintPkg.installed || '?') + '  ',
         probe,
         winVer || { text: 'missing', cls: 'bad' },
-        (function () { var v = wslBin[WSLKEY[name] || name]; if (!v) return { text: 'missing', cls: 'warn' }; return v.indexOf('win-shim') === 0 ? { text: 'win-shim only', cls: 'warn' } : 'found'; })(),
+        (function () { var v = wslBin[WSLKEY[name] || name]; if (!v || v === 'missing') return { text: 'missing', cls: 'warn' }; return v.indexOf('win-shim') === 0 ? { text: 'win-shim only', cls: 'warn' } : 'found'; })(),
         (s.extensions || []).join(' '),
         hint ? { text: hint.trim(), cls: 'warn' } : { text: '-', cls: 'dim' }
       ];

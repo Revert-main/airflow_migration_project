@@ -75,4 +75,4 @@ def main(argv):
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv))
 
-# time: real 2026-12-16T04:04:06.007Z  |  warped 2026-12-16T04:04:30.357Z (+00:00:16.134)  |  5.0x  |  saved 16.134s  |  real 00:00:08.067  |  modelled 00:00:24.202  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.299Z  |  warped 2026-12-26T13:03:21.181Z (+00:00:00.702)  |  5.0x  |  saved 0.702s  |  real 00:00:00.351  |  modelled 00:00:01.053  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

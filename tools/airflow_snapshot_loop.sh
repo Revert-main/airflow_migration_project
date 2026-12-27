@@ -3,11 +3,11 @@
 # (the Postgres socket lives there), detached via wshell.sh run so an opencode
 # server restart cannot cancel it. Writes atomically: rename after a complete
 # write, so readers never see a half-written JSON document.
-OUT=/mnt/f/Users/User/airflow_migration_project/data/airflow_snapshot.json
-ERRLOG=/mnt/f/Users/User/airflow_migration_project/data/airflow_snapshot_loop.err.log
+OUT=/mnt/c/Users/User/airflow_migration_project/data/airflow_snapshot.json
+ERRLOG=/mnt/c/Users/User/airflow_migration_project/data/airflow_snapshot_loop.err.log
 PY=/home/this-project/.venvs/airflow-migration-331/bin/python
-SCRIPT=/mnt/f/Users/User/airflow_migration_project/tools/airflow_snapshot.py
-MODAL_SCRIPT=/mnt/f/Users/User/airflow_migration_project/data/make_live_modal.cjs
+SCRIPT=/mnt/c/Users/User/airflow_migration_project/tools/airflow_snapshot.py
+MODAL_SCRIPT=/mnt/c/Users/User/airflow_migration_project/data/make_live_modal.cjs
 mkdir -p "$(dirname "$OUT")"
 while true; do
   # Keep failures visible: a silent 2>/dev/null made a 96 s stale snapshot

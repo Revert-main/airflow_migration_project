@@ -16,7 +16,7 @@ file and line it came from.
 
 Usage:
     from knowledge_model import KnowledgeModel
-    km = KnowledgeModel(r"F:\\Users\\User\\whatisthis-knowledge")
+    km = KnowledgeModel(r"C:\\Users\\User\\whatisthis-knowledge")
     hits = km.search("how does the single master key work", top_k=5)
     answer = km.answer("how does the single master key work")
 
@@ -330,7 +330,7 @@ class KnowledgeModel:
 
 # --- CLI ----------------------------------------------------------------------
 def main(argv: List[str]) -> int:
-    kb = os.environ.get("WHATISTHIS_KB", r"F:\Users\User\whatisthis-knowledge")
+    kb = os.environ.get("WHATISTHIS_KB", r"C:\Users\User\whatisthis-knowledge")
     km = KnowledgeModel(kb)
     if len(argv) < 2:
         print("commands: index | query <q> | ask <q>")

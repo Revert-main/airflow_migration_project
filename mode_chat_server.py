@@ -25,7 +25,7 @@ app = Flask(__name__)
 # never exist, so fall back to this file's own folder; MODE_CHAT_HOME wins over
 # both. Adding this 2026-10-25 so one file can run on either machine.
 BASE_DIR = os.environ.get("MODE_CHAT_HOME") or os.path.dirname(os.path.abspath(__file__))
-# 2026-12-17: the old F:\Users\User\airflow_migration_project tree still EXISTS
+# 2026-12-17: the old C:\Users\User\airflow_migration_project tree still EXISTS
 # after the OS move but is read-only for this account, so an isdir() guard below
 # used to pass and startup then died with
 #   PermissionError: [WinError 5] Access is denied: 'F:\...\generated_modes'

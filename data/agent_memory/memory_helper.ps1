@@ -14,7 +14,7 @@ param(
     [string]$Message = ""
 )
 
-$memoryDir = "F:\Users\User\airflow_migration_project\data\agent_memory"
+$memoryDir = "C:\Users\User\airflow_migration_project\data\agent_memory"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $OutputEncoding = [System.Text.Encoding]::UTF8
 $utf8Bom = New-Object System.Text.UTF8Encoding($true)
@@ -53,4 +53,4 @@ switch ($Action) {
     }
 }
 
-# time: real 2026-12-16T04:04:04.456Z  |  warped 2026-12-16T04:04:25.704Z (+00:00:13.032)  |  5.0x  |  saved 13.032s  |  real 00:00:06.516  |  modelled 00:00:19.548  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.118Z  |  warped 2026-12-26T13:03:20.638Z (+00:00:00.340)  |  5.0x  |  saved 0.340s  |  real 00:00:00.170  |  modelled 00:00:00.510  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

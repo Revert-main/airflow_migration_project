@@ -20,7 +20,7 @@ import subprocess
 # Derive from this file, with the measured F: root as fallback.
 _PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if not os.path.isdir(os.path.join(_PROJECT, "dags")):
-    _PROJECT = "/mnt/f/Users/User/airflow_migration_project"
+    _PROJECT = "/mnt/c/Users/User/airflow_migration_project"
 DAGS = os.path.join(_PROJECT, "dags")
 FLAG = os.path.join(DAGS, ".portal_restart2.flag")
 CHOCO = os.path.join(_PROJECT, "chocolate_server")

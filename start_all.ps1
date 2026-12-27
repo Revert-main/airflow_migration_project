@@ -71,13 +71,22 @@ function Resolve-File([string[]]$candidates) {
     foreach ($c in $candidates) { if (Test-Path $c) { return $c } }
     return $candidates[0]
 }
-$Project = Resolve-Dir @('C:\Users\User\airflow_migration_project', 'F:\Users\User\airflow_migration_project') 'chocolate_server\server.cjs'
+# $PSScriptRoot first: the launcher IS in the project, so wherever the
+# folder lives now (any drive, any Windows user name) is the project -- the
+# C:/F: entries only remain as probe fallbacks for a copy run from elsewhere.
+# $PSScriptRoot FIRST (as the comment above promises): running the D:/E:/F:
+# copy must use THAT copy's tree, not silently drive the C: one. The C:/F:
+# entries below are probe fallbacks for a copy invoked from elsewhere --
+# fixed 2026-12-25: the line previously listed C: twice and never put the
+# script's own directory first, so a non-C: copy started C:'s services.
+$Project = Resolve-Dir @($PSScriptRoot, 'C:\Users\User\airflow_migration_project', 'F:\Users\User\airflow_migration_project', 'D:\airflow_migration_project', 'E:\airflow_migration_project') 'chocolate_server\server.cjs'
 $VenvPy  = Join-Path $Project '.venv\Scripts\python.exe'
 $Py314   = Resolve-File @('C:\Python314\python.exe', 'F:\Python314\python.exe')
 $ScreensysDir = Resolve-Dir @('C:\screensys', 'F:\screensys') 'screensys.py'
 $DuoDir       = Resolve-Dir @('C:\duo', 'F:\duo') 'http_server.py'
 $FirefoxDir   = Resolve-Dir @('C:\firefox-mcp', 'F:\firefox-mcp') 'firefox_http.py'
-$NodeExe = 'C:\Program Files\nodejs\node.exe'
+# $env:ProgramFiles follows the real Program Files even when it is not on C:.
+$NodeExe = Resolve-File @((Join-Path $env:ProgramFiles 'nodejs\node.exe'), 'C:\Program Files\nodejs\node.exe', 'F:\Program Files\nodejs\node.exe')
 $LogDir  = Join-Path $Project 'logs'
 New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
 
@@ -119,7 +128,7 @@ $Services = @(
         # this path bound :8788 and answered health in 7 s. The scheduled task is
         # disabled so a logon cannot start a competing copy; this launcher and the
         # watchdog now own recovery for this service.
-        Exe     = 'C:\Program Files\nodejs\node.exe'
+        Exe     = $NodeExe
         Args    = (Join-Path $Project 'chocolate_server\whatisthis\standalone.cjs')
         Dir     = (Join-Path $Project 'chocolate_server\whatisthis')
         Note    = 'assistant + /setup (LAN bind 0.0.0.0 via WT_HOST)'
@@ -290,15 +299,23 @@ $Services = @(
         # fixed it once; putting it in the one service table makes the watchdog
         # own recovery like every other dependency.
         Start   = {
-            # The npm install moved with the account: This-Project no longer has
-            # a profile, so the running gateway (measured pid 772) is under User.
-            $exe = 'C:\Users\User\AppData\Roaming\npm\node_modules\@opencode\cli\bin\opencode.exe'
+            # The npm install moves with the account (measured: This-Project
+            # lost its profile, the running gateway moved under User), so
+            # resolve the current user's APPDATA first, Administrator's npm
+            # copy, then User's path as the last fallback.
+            $exe = Resolve-File @((Join-Path $env:APPDATA 'npm\node_modules\@opencode\cli\bin\opencode.exe'),
+                                  'C:\Users\Administrator\AppData\Roaming\npm\node_modules\@opencode\cli\bin\opencode.exe',
+                                  'C:\Users\User\AppData\Roaming\npm\node_modules\@opencode\cli\bin\opencode.exe')
             if (-not (Test-Path $exe)) {
                 Say '  opencode-gateway: cannot start, opencode.exe is missing'
                 return
             }
+            # Reclaim only our own plain-serve children on 4096. NEVER touch a
+            # `serve --service` process: that is OpenCode's managed background
+            # service on 28894, and killing it kills every running session
+            # (measured 2026-12-23: pid 35104 hosts this box's live sessions).
             $live = @(Get-CimInstance Win32_Process -Filter "Name='opencode.exe'" -ErrorAction SilentlyContinue |
-                      Where-Object { $_.CommandLine -like '*serve --service*' })
+                      Where-Object { $_.CommandLine -match '\bserve\b' -and $_.CommandLine -notmatch '--service' })
             if ($live.Count -gt 0) {
                 # This block only runs when Test-Ready failed, so these are
                 # hung gateway processes, not healthy ones. Leaving them would
@@ -310,12 +327,36 @@ $Services = @(
             $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
             $out = Join-Path $LogDir ("opencode-gateway-{0}.out.log" -f $stamp)
             $err = Join-Path $LogDir ("opencode-gateway-{0}.err.log" -f $stamp)
-            # LAN view of the gateway is required as well as loopback. The CLI
-            # accepts --hostname for `serve`; without it the service binds only
-            # 127.0.0.1 and a LAN browser gets connection refused even though the
-            # portal reports the port as up. Scope it to this launch only.
-            Start-Process -FilePath $exe -ArgumentList @('serve','--service','--hostname','0.0.0.0') -WorkingDirectory 'C:\Program Files\WSL' `
+            # Plain `serve`, NOT `--service`. --service registers as the
+            # managed background service on ITS port (28894) and leaves 4096
+            # refused forever: measured 2026-12-23, the watchdog restarted
+            # this entry every 90s for 4+ hours (301 log lines) while never
+            # creating a single opencode-gateway log file -- the Start block
+            # returned before it reached Start-Process, because the port check
+            # failed while `--service` held 28894. The desktop's own service
+            # (28894) must stay alive; both can run side by side.
+            # LAN view needs 0.0.0.0: without --hostname it binds 127.0.0.1
+            # and a LAN browser gets connection refused even though loopback
+            # answers. Scope it to this launch only.
+            Start-Process -FilePath $exe -ArgumentList @('serve','--hostname','0.0.0.0') -WorkingDirectory $Project `
                           -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err | Out-Null
+            # serve prints a fresh password every launch, and the portal reads
+            # the guard file to authenticate its health probe. If the file
+            # keeps the previous launch's password every probe answers 401 and
+            # the health check reports a live gateway as dead (the exact 401
+            # trap documented in server.cjs OPENCODE_GUARD_PW). Sync it here so
+            # every restart is self-healing.
+            Start-Sleep -Seconds 3
+            try {
+                $m = Select-String -Path $out -Pattern 'server password (\S+)' -ErrorAction SilentlyContinue | Select-Object -Last 1
+                if ($m) {
+                    $pw = $m.Matches[0].Groups[1].Value
+                    foreach ($f in @((Join-Path $Project 'data\opencode-gateway.current'))) {
+                        try { Set-Content -Path $f -Value $pw -NoNewline -ErrorAction Stop } catch { }
+                    }
+                    Say '  opencode-gateway: guard password synced from launch output'
+                }
+            } catch { }
         }
         Note    = 'OpenCode gateway on 4096 (LAN bind); restarts the bridge-backed service when its parent exits'
     }
@@ -436,29 +477,19 @@ function Test-Ready($svc) {
         } catch { return $false }
     }
     if ($svc.Name -eq 'opencode-gateway') {
-        # `opencode serve --service` binds a DYNAMIC port, never the 4096 this
-        # service entry declares (measured 2026-12-17: service.json url
-        # http://127.0.0.1:28894, and 4096 had no socket at all). Judging this
-        # service by $svc.Url therefore reports DOWN forever -- and the Start
-        # block, which only runs when Test-Ready failed, then KILLS a perfectly
-        # healthy gateway as "reclaiming non-answering pid". So ask opencode's
-        # own registration file which port it really owns, exactly the way the
-        # chocolate entry already does (start_all.ps1 ~line 636).
-        $regUrl = $null
+        # ONE definition of this name: the gateway owns the declared 4096,
+        # because the portal embeds http://localhost:4096/settings (server.cjs
+        # frame-src, added 2026-11-30) and the watchdog probes 4096.
+        # Judging it by service.json instead (the `--service` registration,
+        # measured 2026-12-17/23 on its own dynamic port 28894) made -Status
+        # say UP while the watchdog said DOWN every 90s for 4+ hours (301 log
+        # lines on 2026-12-23): two systems with two definitions of one name,
+        # so the repair loop could never converge -- neither side was wrong
+        # about its own check, they were checking different things. The
+        # managed background service still runs on 28894 for OpenCode's own
+        # sessions; this entry and it coexist (measured: both listen at once).
         try {
-            $regFile = Join-Path $env:USERPROFILE '.local\state\opencode\service.json'
-            $reg = Get-Content $regFile -Raw -ErrorAction Stop | ConvertFrom-Json
-            if ($reg.url) { $regUrl = $reg.url }
-        } catch { $regUrl = $null }
-        if (-not $regUrl) { return $false }
-        # The pid in service.json must still be alive: a stale registration
-        # file outlives the gateway it describes.
-        try {
-            $regPid = [int]$reg.pid
-            if (-not (Get-Process -Id $regPid -ErrorAction SilentlyContinue)) { return $false }
-        } catch { return $false }
-        try {
-            $r = Invoke-WebRequest -Uri $regUrl -UseBasicParsing -TimeoutSec 15 -ErrorAction Stop
+            $r = Invoke-WebRequest -Uri 'http://127.0.0.1:4096/' -UseBasicParsing -TimeoutSec 15 -ErrorAction Stop
             return ($r.StatusCode -eq 200)
         } catch { return $false }
     }
@@ -591,6 +622,23 @@ function Start-ServiceProcess($svc) {
     # owner named by the listening socket; fall back to the token match only
     # when the owner cannot be identified.
     if ($svc.Port -gt 0 -and $svc.Args -and (Port-InUse $svc.Port)) {
+        # Second opinion before ANY kill. The walk's own probe (Test-Ready) can
+        # fail on a single timeout while the service is merely slow: measured
+        # 2026-12-26, RAM thrash (WSAETIMEDOUT storms) made a healthy screensys
+        # that had been up for hours miss one 30s probe, so this block reclaimed
+        # it three times in one afternoon -- each death clean, no error log, and
+        # the relaunch often died with the walk under the same thrash. A copy
+        # that answers now is not hung; a genuinely wedged one (the case this
+        # block exists for: event loop stuck, never answers) fails this probe too.
+        $secondChance = $false
+        try {
+            $h2 = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 30 -ErrorAction Stop
+            $secondChance = ($h2.StatusCode -eq 200)
+        } catch { $secondChance = $false }
+        if ($secondChance) {
+            Say ("  {0}: second probe answered -- alive, not reclaiming :{1}" -f $svc.Name, $svc.Port)
+            return
+        }
         $token = ($svc.Args -split '\s+')[0]
         $conn = Get-NetTCPConnection -State Listen -LocalPort $svc.Port -ErrorAction SilentlyContinue | Select-Object -First 1
         $targets = @()

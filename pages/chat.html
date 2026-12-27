@@ -36,7 +36,7 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit'
 .tab .n{color:var(--yellow);margin-left:4px}
 .view{display:none;flex:1;min-height:0;flex-direction:column}
 .view.on{display:flex}
-#panelBody{overflow:auto;padding:10px;flex:1}
+#panelBody,#cmdPanelBody{overflow:auto;padding:10px;flex:1}
 .group{margin-bottom:12px}
 .group .g{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--accent2);margin:8px 0 6px}
 .opt{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:8px 10px;margin-bottom:6px;cursor:pointer;color:var(--text);font-family:inherit}
@@ -121,7 +121,7 @@ label.ck{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim)
       </div>
     </div>
     <div class="view" id="viewCmd">
-      <div id="panelBody">…</div>
+      <div id="cmdPanelBody">…</div>
       <div id="customRow">
         <input id="customCmd" placeholder="custom shell… e.g. dir" spellcheck="false">
         <button id="runCustom">Run</button>
@@ -305,7 +305,7 @@ async function loadCommands(){
       const g = c.group || 'Other';
       (groups[g] = groups[g] || []).push(c);
     });
-    $('panelBody').innerHTML = Object.keys(groups).map(g =>
+    $('cmdPanelBody').innerHTML = Object.keys(groups).map(g =>
       '<div class="group"><div class="g">'+esc(g)+'</div>' +
       groups[g].map(c =>
         '<button class="opt" data-id="'+esc(c.id)+'" title="'+esc(c.desc||'')+'">' +
@@ -313,11 +313,11 @@ async function loadCommands(){
         '<div class="dsc">'+esc(c.desc||c.kind||'')+'</div></button>'
       ).join('') + '</div>'
     ).join('');
-    $('panelBody').querySelectorAll('.opt').forEach(btn => {
+    $('cmdPanelBody').querySelectorAll('.opt').forEach(btn => {
       btn.addEventListener('click', () => runCommand(btn.getAttribute('data-id'), btn));
     });
   }catch(e){
-    $('panelBody').innerHTML = '<div style="color:var(--red);font-size:12px">'+esc(e.message)+'</div>';
+    $('cmdPanelBody').innerHTML = '<div style="color:var(--red);font-size:12px">'+esc(e.message)+'</div>';
   }
 }
 async function runCommand(id, btn){

@@ -35,7 +35,7 @@ OUT_DIR = PROJECT_ROOT / "deploy_out" / "showcase" / "image"
 # converted to a Windows path when handed to the exe: a Windows ffmpeg cannot
 # resolve /mnt/f. Same pattern as infinity_ps_opencode_schedule_dag.
 FFMPEG_GLOBS = (
-    "/mnt/f/Users/User/AppData/Local/Microsoft/WinGet/Packages/"
+    "/mnt/c/Users/User/AppData/Local/Microsoft/WinGet/Packages/"
     "Gyan.FFmpeg_Microsoft.Winget*/ffmpeg-*/bin/ffmpeg.exe",
     "/mnt/c/Users/User/AppData/Local/Microsoft/WinGet/Packages/"
     "Gyan.FFmpeg_Microsoft.Winget*/ffmpeg-*/bin/ffmpeg.exe",

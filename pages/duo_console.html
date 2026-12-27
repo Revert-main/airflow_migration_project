@@ -118,7 +118,11 @@ a{color:#9fc1ff}
 const $ = (s) => document.querySelector(s);
 const FALLBACK_TARGETS = [
   { id: "windows", label: "Windows", base: "", hint: "This portal origin" },
-  { id: "mint", label: "Mint", base: "http://192.168.108.1.nip.io",
+  // Fallback only: /api/wt/duo/targets (server, reads the live DHCP lease) is
+  // the real source. The old 192.168.108.1.nip.io pointed at the dead
+  // pre-restoration subnet; 192.168.108.128.nip.io is overridden in this
+  // box's hosts file to Mint's current address (see /ipmap).
+  { id: "mint", label: "Mint", base: "http://192.168.108.128.nip.io",
     hint: "Mint portal on port 80 (standard IPs: /ipmap)" }
 ];
 let targets = FALLBACK_TARGETS.slice();

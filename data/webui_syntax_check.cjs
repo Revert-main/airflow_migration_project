@@ -36,4 +36,4 @@ console.log((bad ? 'FAIL' : 'OK') + ': ' + checked + ' inline scripts checked, '
     bad + ' broken (file ' + html.length + ' chars)');
 process.exit(bad ? 1 : 0);
 
-// time: real 2026-12-16T04:04:06.605Z  |  warped 2026-12-16T04:04:32.151Z (+00:00:17.330)  |  5.0x  |  saved 17.330s  |  real 00:00:08.665  |  modelled 00:00:25.995  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.533Z  |  warped 2026-12-26T13:03:21.881Z (+00:00:01.169)  |  5.0x  |  saved 1.169s  |  real 00:00:00.585  |  modelled 00:00:01.754  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

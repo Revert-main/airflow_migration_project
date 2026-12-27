@@ -23,7 +23,7 @@
 #
 # ELEVATED (machine cert store). Exits 0 only if a signed copy printed a version.
 $ErrorActionPreference = 'Continue'
-$root = 'F:\Users\User\airflow_migration_project'
+$root = 'C:\Users\User\airflow_migration_project'
 $log  = Join-Path $root 'logs\sac_off.log'
 $GO     = 'D:\Program Files\Go\bin\go.exe'
 $GPLS   = 'F:\Users\User\go\bin\gopls.exe'

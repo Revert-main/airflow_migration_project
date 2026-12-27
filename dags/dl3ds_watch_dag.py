@@ -43,10 +43,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from infinity_summary import FAIL, PASS, WARN, summarise, verdict
 
 # Probed in order; the first that answers /ops.json is used for this run.
-# Mint is on VMware NAT (192.168.108.128) again since 2026-10-22: its NIC had no
-# The old 192.168.108.128 (VMware NAT) answers nothing now, and a probe that
-# waits for a timeout is a DAG that fails every run.
-DEFAULT_BASES = "http://192.168.108.130:8080,http://192.168.108.128:8080,http://127.0.0.1:8080"
+# WSL reaches the Mint frontend through the Windows portproxy at
+# 127.0.0.1:10080 (netsh v4tov4 -> 192.168.196.128:8080): WSL has no route
+# to the 192.168.196.x side, so a direct probe only ever times out.
+DEFAULT_BASES = "http://127.0.0.1:10080,http://192.168.196.128:8080"
 PROBE_TIMEOUT = 4
 CALL_TIMEOUT = 15
 

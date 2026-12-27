@@ -444,7 +444,7 @@ function register(o) {
     }
     const BROWSER_GUEST_SCRIPT = [
         '#!/bin/bash',
-        'URL="${1:-http://192.168.108.1/}"',
+        'URL="${1:-http://192.168.196.1/}"',
         '{',
         'echo "url=$URL"',
         'DISPLAY=:0 nohup firefox "$URL" > /tmp/ff_open.log 2>&1 &',
@@ -491,7 +491,7 @@ function register(o) {
             return values;
         }
         const vmrun = 'C:\\Program Files\\VMware\\VMware Workstation\\vmrun.exe';
-        const vmx = 'K:\\VMware\\Mints\\Mint-2\\Mint-2.vmx';
+        const vmx = 'E:\\VMware\\Mints\\Mint-2\\Mint-2.vmx';
         const pw = process.env.WT_MINT_PASSWORD || 'Mint1234';
         const localScript = path.join(os.tmpdir(), 'wt_open_url.sh');
         const localResult = path.join(os.tmpdir(), 'wt_open_url_result.txt');
@@ -757,16 +757,18 @@ function register(o) {
        cross-origin. Fixed-path proxy, no caller input, bounded, JSON only - the
        Sara Tools panel (assistant_saratools_boot.html) reads it.
        Measured 2026-12-13 under this box's memory pressure: the portal answer
-       took 22.9 s, so an 8 s cap was a guaranteed 502. 35 s cap + a 60 s cache:
-       the catalog changes slowly, and a second panel open must not pay the
-       search cost again. */
+       took 22.9 s, so an 8 s cap was a guaranteed 502. Measured again
+       2026-12-19: the first call after the cache expired took over 40 s (the
+       warm call 13.8 s), so 35 s was still a guaranteed 502 on a cold panel.
+       90 s cap + a 60 s cache: the catalog changes slowly, and a second panel
+       open must not pay the search cost again. */
     let saraToolsCache = null; /* { at, body, status } */
     pageGet('/sara/tools', fileAuth, (req, res) => {
         if (saraToolsCache && (Date.now() - saraToolsCache.at) < 60000) {
             res.status(saraToolsCache.status).type('application/json').send(saraToolsCache.body);
             return;
         }
-        const up = http.get({ host: '127.0.0.1', port: 80, path: '/api/sara/workbench/tools', timeout: 35000 }, (r) => {
+        const up = http.get({ host: '127.0.0.1', port: 80, path: '/api/sara/workbench/tools', timeout: 90000 }, (r) => {
             let body = '';
             r.on('data', (d) => { body += d; });
             r.on('end', () => {
@@ -776,8 +778,9 @@ function register(o) {
                     .send(body || '{"ok":false,"error":"empty upstream answer"}');
             });
         });
-        up.on('timeout', () => up.destroy(new Error('portal timeout 35s')));
+        up.on('timeout', () => up.destroy(new Error('portal timeout 90s')));
         up.on('error', (e) => {
+            console.log('[wtmint] upstream ERROR: ' + e.message);
             if (!res.headersSent) res.status(502).json({ ok: false, error: 'portal unreachable: ' + e.message });
         });
     });
@@ -794,6 +797,7 @@ function register(o) {
        budget so a legitimate slow answer is not cut by the door. */
     pagePost('/sara/ask/stream', fileAuth, (req, res) => {
         const body = JSON.stringify(req.body || {});
+        console.log('[wtmint] requesting ' + WTMINT_HOST + ':' + WTMINT_PORT + req.url);
         const up = http.request({
             host: '127.0.0.1', port: 80, path: '/api/sara/ask/stream', method: 'POST',
             headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) },
@@ -809,6 +813,7 @@ function register(o) {
         });
         up.on('timeout', () => up.destroy(new Error('portal timeout 180s')));
         up.on('error', (e) => {
+            console.log('[wtmint] upstream ERROR: ' + e.message);
             if (!res.headersSent) res.status(502).json({ ok: false, error: 'portal unreachable: ' + e.message });
             else try { res.end(); } catch (err) { /* peer already gone */ }
         });
@@ -1844,10 +1849,12 @@ function register(o) {
             delete headers['content-length'];
             headers['content-length'] = '0';
         }
+        console.log('[wtmint] requesting ' + WTMINT_HOST + ':' + WTMINT_PORT + req.url);
         const up = http.request({
             host: DUO_UPSTREAM.host, port: DUO_UPSTREAM.port,
             path: upPath, method: req.method, headers
         }, (upRes) => {
+            console.log('[wtmint] upstream status=' + upRes.statusCode);
             /* Node reports any exception thrown in this callback as the opaque
                "Parse Error: User callback error". Log the real stack so a header
                or stream fault is diagnosable from the service log. */
@@ -1867,6 +1874,7 @@ function register(o) {
             }
         });
         up.on('error', (e) => {
+            console.log('[wtmint] upstream ERROR: ' + e.message);
             console.error('duo proxy error: ' + ((e && e.stack) || e));
             if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
             res.end(JSON.stringify({ ok: false, error: 'duo upstream: ' + e.message }));
@@ -1882,7 +1890,15 @@ function register(o) {
        original hands UI stays reachable at /screensys for operators who need
        it. Targets come from the nipip pair; no caller-supplied URL is used. */
     const duoTargets = () => {
-        const mint = process.env.NIPIP_MINT_HOST || '192.168.108.1.nip.io';
+        /* Mint's address moves with DHCP (measured 2026-12-24: .128 -> .130 ->
+           .128 across reboots; vmnetdhcp refuses reservations) and the old
+           default 192.168.196.1.nip.io named the dead pre-restoration subnet,
+           so the Mint target answered nothing. Read the live address from the
+           VMware lease (mint_ip.cjs); NIPIP_MINT_HOST still pins it, and the
+           hosts-mapped nip.io name is the last resort. */
+        let lease = null;
+        try { lease = require('../mint_ip.cjs').leaseIp(); } catch (_) { /* module moved: fall through */ }
+        const mint = process.env.NIPIP_MINT_HOST || lease || '192.168.196.128.nip.io';
         return [
             { id: 'windows', label: 'Windows', base: '',
               hint: 'This portal origin on port 80' },
@@ -1923,6 +1939,32 @@ function register(o) {
        the page at /assistant call it on the same origin. fileAuth keeps the same
        gate the rest of the portal uses; the upstream itself is loopback-only. */
     const WTAGENT_UPSTREAM = { host: '127.0.0.1', port: 8192 };
+    /* The wtagent gate (api/server.py verify_api_key) compares X-API-Key
+       against <project>/config/api_key.json, which tools/api_keygen.py
+       writes. The page never receives the key, so every server-side hop to
+       :8192 attaches it here: one reader, cached on mtime, so rotating the
+       key needs no portal restart. An empty string leaves the header off
+       entirely, which keeps the pre-keygen behaviour (gate disarmed) when
+       the file is absent. */
+    let _wtKeyCache = { mtime: -1, key: '' };
+    function wtagentKey() {
+        try {
+            const kf = path.join(__dirname, '..', '..', 'config', 'api_key.json');
+            const st = fs.statSync(kf);
+            if (st.mtimeMs !== _wtKeyCache.mtime) {
+                let key = '';
+                try { key = String((JSON.parse(fs.readFileSync(kf, 'utf8')) || {}).api_key || ''); }
+                catch (e) { key = ''; }
+                _wtKeyCache = { mtime: st.mtimeMs, key };
+            }
+            return _wtKeyCache.key;
+        } catch (e) { return ''; }
+    }
+    function attachWtagentKey(headers) {
+        const key = wtagentKey();
+        if (key) headers['x-api-key'] = key;
+        return headers;
+    }
     /* Compatibility shim for one fixed call the workbench makes: it POSTs to
        /scan/ports/windows while the FastAPI backend declares that route GET.
        Translate only the four known machine ids, then let the normal proxy
@@ -1957,9 +1999,9 @@ function register(o) {
         }
     });
     mount('/wtagent', fileAuth, (req, res) => {
-        const headers = Object.assign({}, req.headers, {
+        const headers = attachWtagentKey(Object.assign({}, req.headers, {
             host: WTAGENT_UPSTREAM.host + ':' + WTAGENT_UPSTREAM.port
-        });
+        }));
         delete headers['accept-encoding'];
         delete headers['connection'];
         /* The workbench's api() helper sets Content-Type on every call, including
@@ -1983,6 +2025,7 @@ function register(o) {
             headers['content-type'] = 'application/json';
             headers['content-length'] = String(payload.length);
         }
+        console.log('[wtmint] requesting ' + WTMINT_HOST + ':' + WTMINT_PORT + req.url);
         const up = http.request({
             host: WTAGENT_UPSTREAM.host,
             port: WTAGENT_UPSTREAM.port,
@@ -1990,6 +2033,7 @@ function register(o) {
             method: req.method,
             headers
         }, (upRes) => {
+            console.log('[wtmint] upstream status=' + upRes.statusCode);
             const rh = Object.assign({}, upRes.headers);
             delete rh['transfer-encoding'];
             delete rh['connection'];
@@ -2000,6 +2044,7 @@ function register(o) {
             upRes.pipe(res);
         });
         up.on('error', (e) => {
+            console.log('[wtmint] upstream ERROR: ' + e.message);
             /* Node reports an exception thrown inside the 'response' callback as
                "Parse Error: User callback error", which hides the real stack. */
             console.error('wtagent proxy error: ' + ((e && e.stack) || e));
@@ -2030,6 +2075,7 @@ function register(o) {
             headers['content-type'] = 'application/json';
             headers['content-length'] = String(payload.length);
         }
+        console.log('[wtmint] requesting ' + WTMINT_HOST + ':' + WTMINT_PORT + req.url);
         const up = http.request({
             host: MODECHAT_UPSTREAM.host,
             port: MODECHAT_UPSTREAM.port,
@@ -2037,6 +2083,7 @@ function register(o) {
             method: req.method,
             headers
         }, (upRes) => {
+            console.log('[wtmint] upstream status=' + upRes.statusCode);
             const rh = Object.assign({}, upRes.headers);
             delete rh['transfer-encoding'];
             delete rh['connection'];
@@ -2047,6 +2094,7 @@ function register(o) {
             upRes.pipe(res);
         });
         up.on('error', (e) => {
+            console.log('[wtmint] upstream ERROR: ' + e.message);
             if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
             res.end(JSON.stringify({ ok: false, error: 'modechat upstream: ' + e.message }));
         });
@@ -2061,7 +2109,7 @@ function register(o) {
     /* Mint VM DHCP moved .128 -> .129 (2026-12-08) -> .130 (2026-12-12) ->
        .131 (2026-12-13, vmnetdhcp.leases MAC 00:0c:29:0f:5e:48, measured
        answering TCP :22/:8080 and HTTP 302 on :8080); .128 is Incomplete in ARP. */
-    const WTMINT_HOST = '192.168.108.131';
+    const WTMINT_HOST = '192.168.196.128';
     const WTMINT_PORT = 8080;
     /* The workbench asks Mint for its agent and server facts at /api/info and
        /api/agent. Those names belong to the portal here, so the first fetch got
@@ -2072,11 +2120,13 @@ function register(o) {
         return next();
     });
     mount('/wtmint', fileAuth, (req, res) => {
+        console.log('[wtmint] HIT url=' + req.url + ' from=' + req.socket.remoteAddress);
         const headers = Object.assign({}, req.headers, {
             host: WTMINT_HOST + ':' + WTMINT_PORT
         });
         delete headers['accept-encoding'];
         delete headers['connection'];
+        console.log('[wtmint] requesting ' + WTMINT_HOST + ':' + WTMINT_PORT + req.url);
         const up = http.request({
             host: WTMINT_HOST,
             port: WTMINT_PORT,
@@ -2084,6 +2134,7 @@ function register(o) {
             method: 'GET',
             headers
         }, (upRes) => {
+            console.log('[wtmint] upstream status=' + upRes.statusCode);
             const rh = Object.assign({}, upRes.headers);
             delete rh['transfer-encoding'];
             delete rh['connection'];
@@ -2093,6 +2144,7 @@ function register(o) {
             upRes.pipe(res);
         });
         up.on('error', (e) => {
+            console.log('[wtmint] upstream ERROR: ' + e.message);
             if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
             res.end(JSON.stringify({ ok:false, error:'wtmint upstream: ' + e.message }));
         });
@@ -2425,7 +2477,7 @@ function register(o) {
      *
      * Registered before /assistant/:panel because Express matches in
      * registration order, and "_panels" would otherwise be read as a panel id. */
-    const PANEL_PATHS = ['chat', 'runtime', 'models', 'studio', 'airflow', 'control', 'deploy', 'profile',
+    const PANEL_PATHS = ['chat', 'hub', 'runtime', 'models', 'studio', 'airflow', 'control', 'deploy', 'profile',
         'case', 'aflowui', 'shifts', 'bot', 'duo', 'plan', 'guide', 'modes', 'firefox', 'screensys', 'tools', 'skills',
         'plugins', 'extensions', 'calc', 'resources', 'files', 'workfiles', 'settingshub', 'opencode', 'lsps', 'localhtml', 'settings', 'sara',
         /* 2026-12-09: Feed -- the merged shared-work list (journal, shift log,
@@ -2572,7 +2624,7 @@ function register(o) {
        credential ever lands in HTML) and returns one aggregate the page
        renders. Cached 10 s; a Mint that is down yields per-key errors,
        not a hung panel. */
-    const WT_MINT_FRONTDOOR = String(process.env.WT_MINT_FRONTDOOR || 'http://192.168.108.128:8080').replace(/\/+$/, '');
+    const WT_MINT_FRONTDOOR = String(process.env.WT_MINT_FRONTDOOR || 'http://192.168.108.236:8080').replace(/\/+$/, '');
     const WT_LOCALHTML_APIS = {
         mcp: '/api/mcp-status',
         truth: '/api/truth',
@@ -2917,17 +2969,19 @@ function register(o) {
             payload.messages = [{ role: 'user', content: text }];
         }
         const data = Buffer.from(JSON.stringify(payload));
+        console.log('[wtmint] requesting ' + WTMINT_HOST + ':' + WTMINT_PORT + req.url);
         const up = http.request({
             host: WTAGENT_UPSTREAM.host,
             port: WTAGENT_UPSTREAM.port,
             path: '/chat',
             method: 'POST',
-            headers: {
+            headers: attachWtagentKey({
                 'content-type': 'application/json',
                 'content-length': String(data.length),
                 'host': WTAGENT_UPSTREAM.host + ':' + WTAGENT_UPSTREAM.port
-            }
+            })
         }, (upRes) => {
+            console.log('[wtmint] upstream status=' + upRes.statusCode);
             const rh = Object.assign({}, upRes.headers);
             delete rh['transfer-encoding']; delete rh['connection'];
             delete rh['keep-alive']; delete rh['content-encoding']; delete rh['content-length'];
@@ -2935,6 +2989,7 @@ function register(o) {
             upRes.pipe(res);
         });
         up.on('error', (e) => {
+            console.log('[wtmint] upstream ERROR: ' + e.message);
             console.error('assistant/chat proxy error: ' + ((e && e.stack) || e));
             if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
             res.end(JSON.stringify({ ok: false, error: 'wtagent upstream: ' + e.message }));
@@ -3016,4 +3071,4 @@ function register(o) {
 
 module.exports = { registerWhatIsThis: register, PREFIX, PAGE };
 
-// time: real 2026-12-16T04:04:03.241Z  |  warped 2026-12-16T04:04:22.058Z (+00:00:10.602)  |  5.0x  |  saved 10.602s  |  real 00:00:05.301  |  modelled 00:00:15.903  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.061Z  |  warped 2026-12-26T13:03:20.466Z (+00:00:00.226)  |  5.0x  |  saved 0.226s  |  real 00:00:00.113  |  modelled 00:00:00.339  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

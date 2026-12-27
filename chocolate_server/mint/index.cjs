@@ -54,17 +54,13 @@ const { URL } = require('url');
  */
 const MINT_CANDIDATES = (process.env.MINT_ENDPOINTS || [
     process.env.MINT_ENDPOINT,
-    /* 2026-12-08: DHCP lease moved 192.168.108.128 -> .129 (same MAC
-       00:0c:29:0f:5e:48 in vmnetdhcp.leases, ARP Reachable); .128 now
-       Incomplete/dead. Measured: .129 answers /whoami.json, /forge/routes
-       on :80 and :8080, and /pods.json on :18080. 2026-12-12: lease moved .129 -> .130 (measured .130 answers locally; .129/.128 timeout from Windows). */
-    /* 2026-12-16: lease is back on .128 - measured .128 answers /forge/routes
-       (200, 2763 B) while .129/.130 time out from Windows, so /localhtml and
-       every other proxied mint path 404'd with an empty route list. .128 goes
-       first; the rest stay as fallbacks for the next DHCP move. */
-    'http://192.168.108.128:80',
-    'http://192.168.108.130:80',
-    'http://192.168.108.129:80',
+    /* 2026-12-24: measured live — no mint candidate answers HTTP right now
+       (196.128 = Mint's current VMnet position per system_Memory 12; the
+       192.168.108.x NAT leases are dead again). List stays short so a full
+       sweep fails in ~24s instead of 50s; the winner is remembered when the
+       guest comes back. */
+    'http://192.168.196.128:80',
+    'http://192.168.108.236:80',
     'http://mint:80',
 ].filter(Boolean).join(',')).split(',')
     .map((s) => s.trim().replace(/\/+$/, ''))
@@ -371,7 +367,14 @@ function fetchListFrom(base) {
    list. The winner becomes the active mint, so a portal that booted while mint
    was rebooting recovers on the next tick instead of staying empty forever. */
 async function fetchList() {
-    const order = [activeMint].concat(MINT_CANDIDATES.filter((m) => m !== activeMint));
+    /* The guest's live address first (owner order 2026-12-24): the lease file
+       names the IP that is actually answering right now, ahead of the static
+       candidates that went stale when DHCP moved the guest to 196.130. */
+    const dyn = (() => {
+        try { const ip = require('../mint_ip.cjs').leaseIp(); return ip ? ['http://' + ip + ':80'] : []; }
+        catch (_) { return []; }
+    })();
+    const order = [activeMint].concat(dyn, MINT_CANDIDATES.filter((m) => m !== activeMint && dyn.indexOf(m) < 0));
     const errors = [];
     for (const base of order) {
         const r = await fetchListFrom(base);
@@ -386,7 +389,7 @@ async function fetchList() {
                 prefixes: r.prefixes,
                 error: null,
             };
-            console.log('[mint] route list: ' + r.get.length
+            console.log('[mint] route list: ' + r.get.size
                 + ' routes + ' + r.prefixes.length
                 + ' prefixes from ' + base);
             return cache;

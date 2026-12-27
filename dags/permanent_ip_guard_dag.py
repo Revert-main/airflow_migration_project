@@ -11,7 +11,7 @@
 #               (from the WSL user context this often lacks privilege -
 #               the SYSTEM task is the actuator that counts)
 #   verify   -> re-measure, then commit infinity_memory/lan_ip.json
-#               (permanent=192.168.1.23, mint=192.168.108.1, current_ip,
+#               (permanent=192.168.1.23, mint=192.168.196.1, current_ip,
 #               gateways, ssid, measured_at) and alert on drift
 #
 # Healthy states (measured 2026-12-09, converged-state rule added 2026-12-12
@@ -36,6 +36,7 @@ __version__ = "1.0.0"
 
 import datetime
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -51,8 +52,16 @@ SHARED = PROJECT_ROOT / "data" / "agent_memory" / "shared.md"
 SCRIPT = "static-ip-permanent.ps1"
 
 PERMANENT_IP = "192.168.1.23"
-MINT_IP = "192.168.108.1"  # VMnet8 static on the Windows host - never moves
+MINT_IP = "192.168.196.1"  # VMnet8 static on the Windows host - never moves
 POWERSHELL = "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
+# 2026-12-27: this DAG runs on the MINT vm, not inside WSL -- /mnt/c does not
+# exist here (Windows drives arrive as /mnt/C..N cifs mounts) and there is no
+# powershell.exe to exec, so every run died with FileNotFoundError before it
+# measured anything. The portal's POST /api/run-ps is the channel that answers
+# from this box (same route group_function_dag uses, fileAuth + x-web-token,
+# measured 975 ms round trip). Same script, executed on Windows instead.
+PORTAL = os.environ.get("PERMANENT_IP_PORTAL", "http://192.168.196.1").rstrip("/")
+TOKEN_FILE = Path.home() / ".config" / "whatisthis" / "exec.token"
 
 PS_PROBE = r"""
 $ErrorActionPreference = 'SilentlyContinue'
@@ -126,22 +135,54 @@ def _assess(state: dict) -> dict:
     }
 
 
+def _portal_probe() -> str:
+    """PS_PROBE executed on Windows through POST /api/run-ps.
+
+    The local exec path does not exist on this box (see PORTAL), so the same
+    script runs on the Windows side and comes back as the portal's `out`.
+    Raises only what _probe() records -- never propagates to the scheduler.
+    """
+    import urllib.request
+    token = TOKEN_FILE.read_text(encoding="utf-8").strip()
+    if not token:
+        raise RuntimeError("exec.token is empty")
+    body = json.dumps({"command": PS_PROBE, "timeout_ms": 29000}).encode()
+    req = urllib.request.Request(
+        PORTAL + "/api/run-ps", data=body, method="POST",
+        headers={"Content-Type": "application/json",
+                 "x-web-token": token, "Connection": "close"})
+    with urllib.request.urlopen(req, timeout=45) as resp:
+        data = json.loads(resp.read() or b"null")
+    if not data.get("ok"):
+        raise RuntimeError("run-ps failed: %s"
+                           % str(data.get("error") or data.get("out"))[:200])
+    return (data.get("out") or "").strip()
+
+
 def _probe() -> dict:
     """One measured snapshot of the Windows Wi-Fi state (never raises)."""
+    raw = ""
     try:
         proc = subprocess.run(
             [POWERSHELL, "-NoProfile", "-NonInteractive", "-Command", PS_PROBE],
             capture_output=True, text=True, timeout=120,
             stdin=subprocess.DEVNULL)
+        raw = (proc.stdout or "").strip()
+        if not raw:
+            return {"ok": False, "error": "empty probe output",
+                    "stderr": (proc.stderr or "")[:200]}
+    except FileNotFoundError:
+        try:
+            raw = _portal_probe()
+        except Exception as exc:  # noqa: BLE001 - recorded, never swallowed
+            return {"ok": False,
+                    "error": f"portal probe {type(exc).__name__}: {exc}"}
+        if not raw:
+            return {"ok": False, "error": "portal probe returned empty output"}
     except subprocess.TimeoutExpired:
         return {"ok": False, "error": "powershell probe timed out after 120s"}
     except Exception as exc:  # noqa: BLE001 - recorded, never swallowed
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
-
-    raw = (proc.stdout or "").strip()
-    if not raw:
-        return {"ok": False, "error": "empty probe output",
-                "stderr": (proc.stderr or "")[:200]}
     try:
         data = json.loads(raw)
     except ValueError:

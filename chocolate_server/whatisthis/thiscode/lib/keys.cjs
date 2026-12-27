@@ -143,4 +143,4 @@ module.exports = {
     init
 };
 
-// time: real 2026-12-16T04:04:04.422Z  |  warped 2026-12-16T04:04:25.601Z (+00:00:12.963)  |  5.0x  |  saved 12.963s  |  real 00:00:06.482  |  modelled 00:00:19.445  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.098Z  |  warped 2026-12-26T13:03:20.578Z (+00:00:00.301)  |  5.0x  |  saved 0.301s  |  real 00:00:00.150  |  modelled 00:00:00.451  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

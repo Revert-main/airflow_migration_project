@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const { URL } = require('url');
 
-const PROJ = 'F:\\Users\\User\\airflow_migration_project';
+const PROJ = 'C:\\Users\\User\\airflow_migration_project';
 const NGROK_JSON = path.join(PROJ, 'infinity_memory', 'ngrok_url.json');
 
 let ngrokBase = '';
@@ -77,4 +77,4 @@ function probe(target) {
   process.exit(1);
 });
 
-// time: real 2026-12-16T04:04:06.163Z  |  warped 2026-12-16T04:04:30.826Z (+00:00:16.447)  |  5.0x  |  saved 16.447s  |  real 00:00:08.223  |  modelled 00:00:24.670  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.403Z  |  warped 2026-12-26T13:03:21.493Z (+00:00:00.910)  |  5.0x  |  saved 0.910s  |  real 00:00:00.455  |  modelled 00:00:01.365  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

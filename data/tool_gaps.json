@@ -1,26 +1,44 @@
 {
-  "generated": "2026-12-18T21:21:47.302345",
+  "generated": "2026-12-27T13:42:48.431145",
   "machines": [
     "vm",
     "wsl",
     "windows"
   ],
   "counts": {
-    "DEAD": 0,
+    "DEAD": 1,
     "DRIFT": 0,
-    "UNREGISTERED": 36,
-    "CONFIG_UNREADABLE": 1
+    "UNREGISTERED": 17,
+    "CONFIG_UNREADABLE": 2
   },
   "gaps": [
     {
       "kind": "CONFIG_UNREADABLE",
       "tool": null,
       "actual": null,
-      "detail": "ssh: Could not resolve hostname ubuntu-vm: No such host is known.",
+      "detail": "Bad permissions. Try removing permissions for user: whatisthis\\\\This-Project (S-1-5-21-420929422-2569896004-3728267905-1001) on file C:/Users/Administrator/.ssh/config.\nBad owner or permissions on C:\\\\Users\\\\Administrator/.ssh/config",
       "machine": "vm",
       "expected": null
     },
     {
+      "kind": "DEAD",
+      "tool": "win-code",
+      "actual": null,
+      "detail": "no tools/list reply",
+      "machine": "wsl",
+      "expected": [
+        "ps1_write",
+        "ps1_run",
+        "ps1_run_file",
+        "gs_run",
+        "gs_activate",
+        "ms_cmd",
+        "ms_status",
+        "ms_help",
+        "ssh_status"
+      ]
+    },
+    {
       "kind": "UNREGISTERED",
       "tool": "dak-alloydb",
       "actual": null,
@@ -157,154 +175,10 @@
       "expected": null
     },
     {
-      "kind": "UNREGISTERED",
-      "tool": "browse",
+      "kind": "CONFIG_UNREADABLE",
+      "tool": null,
       "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "dak-alloydb",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "dak-bigquery",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "dak-bigtable",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "dak-bigtable-data",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "dak-cloudsql",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "dak-composer",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "dak-data-agent-kit",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "dak-dataflow",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "dak-dataform",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "dak-firestore",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "dak-gcs",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "dak-kc",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "dak-notebook",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "dak-spanner",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "dak-spark",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "duo",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "firefox-launcher",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
-      "machine": "windows",
-      "expected": null
-    },
-    {
-      "kind": "UNREGISTERED",
-      "tool": "workfiles",
-      "actual": null,
-      "detail": "live in opencode.json but absent from registry",
+      "detail": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\n    d=json.load(open('F:/Users/User/.config/opencode/opencode.json'))\n                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'F:/Users/User/.config/opencode/opencode.json'",
       "machine": "windows",
       "expected": null
     }

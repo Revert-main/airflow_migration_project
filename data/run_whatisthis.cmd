@@ -11,4 +11,4 @@ rem 0.0.0.0 the service keeps working when DHCP moves the host from 192.168.1.10
 rem to 192.168.1.71. Non-loopback callers are still gated by the private-address
 rem check and lan.token in standalone.cjs:611-644.
 set "WT_HOST=0.0.0.0"
-"C:\Program Files\nodejs\node.exe" "F:\Users\User\airflow_migration_project\chocolate_server\whatisthis\standalone.cjs" >> "C:\ProgramData\whatisthis\logs\standalone-task.log" 2>&1
+"C:\Program Files\nodejs\node.exe" "C:\Users\User\airflow_migration_project\chocolate_server\whatisthis\standalone.cjs" >> "C:\ProgramData\whatisthis\logs\standalone-task.log" 2>&1

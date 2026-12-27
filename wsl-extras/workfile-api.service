@@ -1,0 +1,14 @@
+[Unit]
+Description=workfile API - file tree/blob + create API on :8094 (WSL)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/bin/workfile_api.py
+Restart=always
+RestartSec=3
+Environment=WORKFILE_ROOT=/workfile
+Environment=WORKFILE_PORT=8094
+
+[Install]
+WantedBy=multi-user.target

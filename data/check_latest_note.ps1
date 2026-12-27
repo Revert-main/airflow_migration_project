@@ -15,4 +15,4 @@ try {
     'FAILED ' + $_.Exception.Message
 }
 
-# time: real 2026-12-16T04:04:05.125Z  |  warped 2026-12-16T04:04:27.712Z (+00:00:14.372)  |  5.0x  |  saved 14.372s  |  real 00:00:07.185  |  modelled 00:00:21.557  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.173Z  |  warped 2026-12-26T13:03:20.802Z (+00:00:00.450)  |  5.0x  |  saved 0.450s  |  real 00:00:00.225  |  modelled 00:00:00.675  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

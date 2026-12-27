@@ -76,7 +76,59 @@ const TOOLS = Object.freeze([
         use: 'Append one guarded learned note with permanent teacher credit.' }),
     Object.freeze({ id: 'upgrade', label: 'Upgrade queue write', family: 'ledger', access: 'write',
         target: '/api/sara/upgrade', method: 'POST', body: ['op', 'title', 'area', 'detail'], enabled: false,
-        use: 'Append one upgrade task through the guarded queue.' })
+        use: 'Append one upgrade task through the guarded queue.' }),
+    /* ---- work-surface expansion (2026-12-21): fixed routes already live in server.cjs ---- */
+    Object.freeze({ id: 'plan', label: 'Plan overview', family: 'portal', access: 'read',
+        target: '/api/sara/plan', query: [], enabled: true, use: 'Plan records, next step and open tasks.' }),
+    Object.freeze({ id: 'plan-next', label: 'Next plan step', family: 'portal', access: 'read',
+        target: '/api/sara/plan/next', query: [], enabled: true, use: 'The single next step from the active plan.' }),
+    Object.freeze({ id: 'plan-recall', label: 'Plan recall', family: 'portal', access: 'read',
+        target: '/api/sara/plan/recall', query: ['q', 'limit'], enabled: true, use: 'Search plan records by keyword.' }),
+    Object.freeze({ id: 'tasks', label: 'Workbench tasks', family: 'portal', access: 'read',
+        target: '/api/sara/workbench/tasks', query: [], enabled: true, use: 'Open and done workbench tasks.' }),
+    Object.freeze({ id: 'session', label: 'Session info', family: 'portal', access: 'read',
+        target: '/api/sara/session', query: [], enabled: true, use: 'Current session identity and state.' }),
+    Object.freeze({ id: 'credits', label: 'Credit balance', family: 'portal', access: 'read',
+        target: '/api/sara/credits', query: [], enabled: true, use: 'Model credit balance and limits.' }),
+    Object.freeze({ id: 'providers', label: 'Online providers', family: 'portal', access: 'read',
+        target: '/api/sara/online/providers', query: [], enabled: true, use: 'Configured online model providers.' }),
+    Object.freeze({ id: 'find', label: 'System find', family: 'portal', access: 'read',
+        target: '/api/sara/find', query: ['q', 'unlimited'], enabled: true,
+        use: 'Search knowledge, memory, systems and plan records by keyword.' }),
+    Object.freeze({ id: 'sense', label: 'Sense snapshot', family: 'portal', access: 'read',
+        target: '/api/sara/sense', query: ['q'], enabled: true, use: 'Quick environment sense by keyword.' }),
+    Object.freeze({ id: 'mime', label: 'MIME detect', family: 'portal', access: 'read',
+        target: '/api/sara/mime', query: ['name'], enabled: true, use: 'Detect MIME type from a file name.' }),
+    Object.freeze({ id: 'fuzzy', label: 'Fuzzy resolve', family: 'portal', access: 'read',
+        target: '/api/sara/fuzzy', query: ['q', 'domain'], enabled: true,
+        use: 'Resolve a typed name to a fixed candidate (values, models, design).' }),
+    Object.freeze({ id: 'forum', label: 'Model forum', family: 'portal', access: 'read',
+        target: '/api/sara/forum', query: [], enabled: true, use: 'Model forum status and recent posts.' }),
+    Object.freeze({ id: 'graphics', label: 'Graphics tools', family: 'portal', access: 'read',
+        target: '/api/sara/graphics/tools', query: [], enabled: true,
+        use: 'Installed graphics applications and their paths.' }),
+    Object.freeze({ id: 'defaults', label: 'Engineer defaults', family: 'portal', access: 'read',
+        target: '/api/sara/workbench/defaults', query: [], enabled: true,
+        use: 'Engineer default settings and preferences.' }),
+    Object.freeze({ id: 'capabilities', label: 'Capability records', family: 'portal', access: 'read',
+        target: '/api/sara/capabilities', query: [], enabled: true, use: 'All stored capability records.' }),
+    Object.freeze({ id: 'capabilities-recall', label: 'Capability recall', family: 'portal', access: 'read',
+        target: '/api/sara/capabilities/recall', query: ['q', 'limit'], enabled: true,
+        use: 'Search capability records by keyword.' }),
+    Object.freeze({ id: 'plan-write', label: 'Plan write', family: 'ledger', access: 'write',
+        target: '/api/sara/plan', method: 'POST', body: ['kind', 'goal', 'text', 'steps', 'tags'],
+        requireText: false, enabled: false,
+        use: 'Append one plan, memory-plan or next-step record with source credit.' }),
+    Object.freeze({ id: 'task-add', label: 'Task add', family: 'ledger', access: 'write',
+        target: '/api/sara/workbench/tasks', method: 'POST', body: ['title'], enabled: false,
+        use: 'Add one workbench task (op forced to add).' }),
+    Object.freeze({ id: 'task-done', label: 'Task done', family: 'ledger', access: 'write',
+        target: '/api/sara/workbench/tasks', method: 'POST', body: ['id'], enabled: false,
+        use: 'Mark one workbench task done by id (op forced to done).' }),
+    Object.freeze({ id: 'capability-add', label: 'Capability add', family: 'ledger', access: 'write',
+        target: '/api/sara/capabilities', method: 'POST', body: ['kind', 'skill', 'text', 'tags'],
+        enabled: false,
+        use: 'Append one capability record with permanent teacher credit.' })
 ]);
 
 function clean(value, max) {
@@ -249,9 +301,18 @@ function payloadOf(tool, input) {
     if (tool.method === 'POST') {
         for (const key of (tool.body || [])) {
             if (b[key] === undefined) continue;
-            out[key] = clean(b[key], key === 'text' ? 4000 : 300);
+            if (Array.isArray(b[key])) {
+                /* steps: up to 20 items, 400 chars each; tags: up to 12, 40 chars each.
+                   Arrays pass through element-wise so sara_plan.write / sara_capabilities.add
+                   receive real arrays instead of a comma-joined string. */
+                const cap = key === 'steps' ? 400 : 40;
+                const maxItems = key === 'steps' ? 20 : 12;
+                out[key] = b[key].map(function (v) { return clean(v, cap); }).filter(Boolean).slice(0, maxItems);
+            } else {
+                out[key] = clean(b[key], key === 'text' ? 4000 : 300);
+            }
         }
-        if (tool.body.includes('text') && !out.text) return { error: 'text required' };
+        if (tool.body.includes('text') && tool.requireText !== false && !out.text) return { error: 'text required' };
     } else {
         for (const key of (tool.query || [])) {
             if (b[key] === undefined) continue;
@@ -266,6 +327,10 @@ function payloadOf(tool, input) {
             if (!out.text && !out.title) return { error: 'text or title required' };
         }
         if (tool.id === 'learn' && !out.text) return { error: 'text required' };
+        if (tool.id === 'plan-write' && !out.goal && !out.text) return { error: 'goal or text required' };
+        if (tool.id === 'task-add' && !out.title) return { error: 'title required' };
+        if (tool.id === 'task-done' && !out.id) return { error: 'id required' };
+        if (tool.id === 'capability-add' && !out.skill) return { error: 'skill required' };
     }
     return { data: out };
 }
@@ -288,6 +353,10 @@ async function request(tool, data) {
             body.op = 'add';
             body.source = 'sara-toolregistry';
         }
+        if (tool.id === 'plan-write') body.source = 'sara-toolregistry';
+        if (tool.id === 'capability-add') body.source = 'sara-toolregistry';
+        if (tool.id === 'task-add') body.op = 'add';
+        if (tool.id === 'task-done') body.op = 'done';
         opts.headers = { 'Content-Type': 'application/json' };
         opts.body = JSON.stringify(body);
     } else {

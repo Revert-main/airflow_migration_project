@@ -143,4 +143,4 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     process.exit(failed.length ? 1 : 0);
 })();
 
-// time: real 2026-12-16T04:04:06.474Z  |  warped 2026-12-16T04:04:31.759Z (+00:00:17.069)  |  5.0x  |  saved 17.069s  |  real 00:00:08.534  |  modelled 00:00:25.603  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.474Z  |  warped 2026-12-26T13:03:21.706Z (+00:00:01.052)  |  5.0x  |  saved 1.052s  |  real 00:00:00.526  |  modelled 00:00:01.578  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

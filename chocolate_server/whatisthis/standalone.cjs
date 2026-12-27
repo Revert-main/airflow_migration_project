@@ -43,7 +43,7 @@ const PAGES = path.join(HERE, 'pages');
 const DATA_CANDIDATES = [];
 if (process.env.WT_DATA_DIR) DATA_CANDIDATES.push(process.env.WT_DATA_DIR);
 if (process.env.ProgramData) DATA_CANDIDATES.push(path.join(process.env.ProgramData, 'whatisthis', 'wt_index'));
-DATA_CANDIDATES.push('F:\\ProgramData\\whatisthis\\wt_index');
+DATA_CANDIDATES.push('C:\\ProgramData\\whatisthis\\wt_index');
 DATA_CANDIDATES.push(path.join(os.homedir(), '.whatisthis', 'wt_index'));
 
 const DATA_DIR = DATA_CANDIDATES.find((d) => { try { return fs.existsSync(path.dirname(d)) && fs.existsSync(d); } catch (e) { return false; } })
@@ -783,4 +783,4 @@ const server = http.createServer((req, res) => {
 if (require.main === module) main();
 module.exports = { makeApp, makeRes, match, registerPortalAssets, PORTAL_ASSETS };
 
-// time: real 2026-12-16T04:04:03.900Z  |  warped 2026-12-16T04:04:24.037Z (+00:00:11.922)  |  5.0x  |  saved 11.922s  |  real 00:00:05.960  |  modelled 00:00:17.882  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.086Z  |  warped 2026-12-26T13:03:20.542Z (+00:00:00.277)  |  5.0x  |  saved 0.277s  |  real 00:00:00.138  |  modelled 00:00:00.415  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

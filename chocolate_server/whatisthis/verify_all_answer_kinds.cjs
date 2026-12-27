@@ -110,4 +110,4 @@ async function askAndRead(page, q, timeoutMs) {
     process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-12-16T04:04:04.431Z  |  warped 2026-12-16T04:04:25.628Z (+00:00:12.982)  |  5.0x  |  saved 12.982s  |  real 00:00:06.491  |  modelled 00:00:19.473  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.103Z  |  warped 2026-12-26T13:03:20.591Z (+00:00:00.309)  |  5.0x  |  saved 0.309s  |  real 00:00:00.155  |  modelled 00:00:00.464  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

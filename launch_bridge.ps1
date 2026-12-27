@@ -1,8 +1,8 @@
 # launch_bridge.ps1 - idempotent launcher for public_bridge.cjs.
 $ErrorActionPreference = 'Continue'
-$log    = 'F:\Users\User\airflow_migration_project\launch_bridge.trace.log'
+$log    = 'C:\Users\User\airflow_migration_project\launch_bridge.trace.log'
 $node   = 'C:\Program Files\nodejs\node.exe'
-$script = 'F:\Users\User\airflow_migration_project\chocolate_server\public_bridge.cjs'
+$script = 'C:\Users\User\airflow_migration_project\chocolate_server\public_bridge.cjs'
 $dir    = Split-Path $script
 function T($m){ Add-Content -Path $log -Value ((Get-Date -Format 'HH:mm:ss') + ' ' + $m) -ErrorAction SilentlyContinue }
 

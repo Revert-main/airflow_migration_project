@@ -11,4 +11,4 @@ v.snapshot({}).then(s => {
   }, null, 2));
 }).catch(e => { console.error(e.message); process.exit(1); });
 
-// time: real 2026-12-16T04:04:05.977Z  |  warped 2026-12-16T04:04:30.268Z (+00:00:16.075)  |  5.0x  |  saved 16.075s  |  real 00:00:08.037  |  modelled 00:00:24.113  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.276Z  |  warped 2026-12-26T13:03:21.110Z (+00:00:00.655)  |  5.0x  |  saved 0.655s  |  real 00:00:00.328  |  modelled 00:00:00.983  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

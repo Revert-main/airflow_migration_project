@@ -92,4 +92,4 @@ ok('Thai question still matches a Thai source', thMerged.winner === 'assistant')
 
 console.log('PASS ' + pass + ' language checks');
 
-// time: real 2026-12-16T04:04:06.110Z  |  warped 2026-12-16T04:04:30.666Z (+00:00:16.340)  |  5.0x  |  saved 16.340s  |  real 00:00:08.170  |  modelled 00:00:24.510  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.365Z  |  warped 2026-12-26T13:03:21.378Z (+00:00:00.834)  |  5.0x  |  saved 0.834s  |  real 00:00:00.417  |  modelled 00:00:01.251  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1367,6 +1367,25 @@ var state = {
         turn.meta.appendChild(c);
     }
 
+    /* Choice A: render the `debug` object runOpencode returns when the checkbox
+       was on (argv, exit code, stderr, non-JSON stdout lines). Absent → no-op. */
+    function termShowDebug(turn, j) {
+        var d = j && j.debug;
+        if (!d) return;
+        var lines = [];
+        if (d.argv) lines.push('$ ' + d.argv.join(' '));
+        if (d.exitCode !== undefined && d.exitCode !== null) lines.push('exit=' + d.exitCode + (d.signal ? ' signal=' + d.signal : ''));
+        if (d.outBytes !== undefined) lines.push('stdoutBytes=' + d.outBytes);
+        if (d.stderr) lines.push('--- stderr ---\n' + d.stderr);
+        if (d.rawLines && d.rawLines.length) lines.push('--- non-json stdout ---\n' + d.rawLines.join('\n'));
+        if (!lines.length) return;
+        var pre = document.createElement('pre');
+        pre.className = 'dbg';
+        pre.textContent = lines.join('\n');
+        turn.body.appendChild(pre);
+        $('term-log').scrollTop = $('term-log').scrollHeight;
+    }
+
     function termAsk() {
         var q = ($('term-q').value || '').trim();
         if (!q) return;
@@ -1392,7 +1411,13 @@ var state = {
         fetch(API + '/opencode/run', {
             method: 'POST', credentials: 'same-origin',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ prompt: q, model: ($('term-model') || {}).value || '' })
+            body: JSON.stringify({
+                prompt: q,
+                model: ($('term-model') || {}).value || '',
+                /* Choice A (owner-authorized 2026-12-21): debug checkbox → CLI
+                   --log-level debug --print-logs + a `debug` object on the reply. */
+                debug: !!($('term-debug') || {}).checked
+            })
         }).then(function (res) {
             return res.json().then(function (j) { return { status: res.status, j: j }; });
         }).then(function (x) {
@@ -1403,6 +1428,7 @@ var state = {
             if (!j.ok && !j.partial) {
                 bot.body.className = 'body err';
                 bot.body.textContent = j.error || ('รันไม่สำเร็จ (' + x.status + ')');
+                termShowDebug(bot, j);
                 return;
             }
             var pre = document.createElement('pre');
@@ -1415,6 +1441,7 @@ var state = {
             if (j.truncated) {
                 $('term-note').textContent = 'ผลลัพธ์ยาวเกินขีดจำกัด อาจถูกตัดท้าย ๆ';
             }
+            termShowDebug(bot, j);
         }).catch(function (e) {
             clearInterval(tick);
             btn.disabled = false;
@@ -1762,4 +1789,4 @@ var state = {
     setTimeout(loadRegistry, 1200);
 })();
 
-// time: real 2026-12-16T04:04:04.436Z  |  warped 2026-12-16T04:04:25.644Z (+00:00:12.993)  |  5.0x  |  saved 12.993s  |  real 00:00:06.496  |  modelled 00:00:19.489  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.107Z  |  warped 2026-12-26T13:03:20.605Z (+00:00:00.319)  |  5.0x  |  saved 0.319s  |  real 00:00:00.159  |  modelled 00:00:00.478  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

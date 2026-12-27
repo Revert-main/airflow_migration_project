@@ -1,6 +1,6 @@
 from pathlib import Path
 
-path = Path(r"F:\Users\User\airflow_migration_project\chocolate_server\server.cjs")
+path = Path(r"C:\Users\User\airflow_migration_project\chocolate_server\server.cjs")
 text = path.read_text(encoding="utf-8", errors="replace")
 
 start = "/* ---- /api/vscode/monitoring (added 2026-11-20) -----"
@@ -22,7 +22,7 @@ app.get('/api/vscode/monitoring', fileAuth, async (req, res) => {
     const httpMod = require('http');
     const pathMod = require('path');
     const { execFileSync } = require('child_process');
-    const PROJECT_ROOT_MON = 'F:\\Users\\User\\airflow_migration_project';
+    const PROJECT_ROOT_MON = 'C:\\Users\\User\\airflow_migration_project';
     try {
         const totalMem = osMod.totalmem();
         const freeMem = osMod.freemem();
@@ -153,4 +153,4 @@ text = text[:i] + new + '\n\n' + text[j:]
 path.write_text(text, encoding='utf-8', newline='\n')
 print('replaced', i, j)
 
-# time: real 2026-12-16T04:04:05.866Z  |  warped 2026-12-16T04:04:29.934Z (+00:00:15.852)  |  5.0x  |  saved 15.852s  |  real 00:00:07.926  |  modelled 00:00:23.778  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.225Z  |  warped 2026-12-26T13:03:20.958Z (+00:00:00.554)  |  5.0x  |  saved 0.554s  |  real 00:00:00.277  |  modelled 00:00:00.831  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

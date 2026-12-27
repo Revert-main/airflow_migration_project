@@ -17,12 +17,33 @@
  */
 const readline = require('readline');
 const path = require('path');
+const fs = require('fs');
 const knowledge = require('./lib/knowledge.cjs');
 const references = require('./lib/references.cjs');
 const sessions = require('./lib/sessions.cjs');
 const core = require('./lib/core.cjs');
 const time = require('./lib/time.cjs');
 const binary = require('./lib/binary.cjs');
+
+/* The wtagent gate (api/server.py verify_api_key) compares X-API-Key against
+   <project>/config/api_key.json (tools/api_keygen.py writes it). The MCP
+   server is a direct caller, not a browser: it attaches the key itself.
+   Cached on mtime so a key rotation needs no MCP restart; an absent file
+   leaves the header off, which is the pre-keygen behaviour. */
+let _keyCache = { mtime: -1, key: '' };
+function agentKey() {
+    try {
+        const kf = path.join(__dirname, '..', '..', '..', 'config', 'api_key.json');
+        const st = fs.statSync(kf);
+        if (st.mtimeMs !== _keyCache.mtime) {
+            let key = '';
+            try { key = String((JSON.parse(fs.readFileSync(kf, 'utf8')) || {}).api_key || ''); }
+            catch (e) { key = ''; }
+            _keyCache = { mtime: st.mtimeMs, key };
+        }
+        return _keyCache.key;
+    } catch (e) { return ''; }
+}
 
 const PROTOCOL = '2024-11-05';
 const NAME = 'thiscode';
@@ -235,9 +256,12 @@ const TOOLS = [
             const url = 'http://127.0.0.1:8192/calc';
             let r;
             try {
+                const headers = { 'Content-Type': 'application/json' };
+                const key = agentKey();
+                if (key) headers['x-api-key'] = key;
                 r = await fetch(url, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers,
                     body: JSON.stringify(body),
                     signal: AbortSignal.timeout(30000)
                 });
@@ -322,4 +346,4 @@ rl.on('line', (line) => {
 rl.on('close', () => process.exit(0));
 log('ready, ' + TOOLS.length + ' tools');
 
-// time: real 2026-12-16T04:04:04.429Z  |  warped 2026-12-16T04:04:25.623Z (+00:00:12.978)  |  5.0x  |  saved 12.978s  |  real 00:00:06.489  |  modelled 00:00:19.467  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.101Z  |  warped 2026-12-26T13:03:20.587Z (+00:00:00.307)  |  5.0x  |  saved 0.307s  |  real 00:00:00.153  |  modelled 00:00:00.460  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

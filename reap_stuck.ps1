@@ -57,7 +57,7 @@ param(
     [switch]$DisableMcpDedup,
     [int]$McpDedupMinAgeMinutes = 10,
     [int]$McpKeepRoots = 1,
-    [string]$LogFile = 'F:\Users\User\airflow_migration_project\logs\reap_stuck.log'
+    [string]$LogFile = 'C:\Users\User\airflow_migration_project\logs\reap_stuck.log'
 )
 
 $ErrorActionPreference = 'Continue'
@@ -119,7 +119,15 @@ $AllowCmdPatterns = @(
     # (underscore vs hyphen) - hence the explicit variants below.
     'public_bridge', 'firefox[-_]mcp', 'firefox_http',
     'mode_chat_server', 'infinity_api', 'uvicorn api\.server',
-    'https_443_proxy', 'ngrok', 'restart_choco', 'code-server'
+    'https_443_proxy', 'ngrok', 'restart_choco', 'code-server',
+    # screensys (8097) is start_all/watcher-spawned with a transient launcher,
+    # exactly the class above. Measured 2026-12-26: reap_stuck.log held ~20 REAP
+    # lines for "python.exe C:\screensys\screensys.py" across 12/25-12/26
+    # (05:38, 06:23, 10:23, 15:08, 15:53, 16:38, 17:23, 20:23, ...) -- every
+    # "mysterious screensys death" of those two days matches a REAP line to the
+    # minute. Its own watcher (tools/screensys_watch.ps1) matches this pattern
+    # too, which protects the healer from the same reaper.
+    'screensys'
 )
 
 $procs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)
@@ -294,6 +302,18 @@ foreach ($proc in $procs) {
         continue
     }
 
+    # Rule 5: a process that owns a LISTENING socket is serving its purpose
+    # however orphaned it looks (added 2026-12-26: the established-only check
+    # below let through a healthy screensys -- it listens on 8097 but browser
+    # polls come and go, so at reap time it had 0 established connections).
+    # Matches the rule reap_orphans in auto_supervisor_dag.py documents:
+    # "only those with NO listening socket at all".
+    $listens = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+        Where-Object { $_.OwningProcess -eq $pid_ }).Count
+    if ($listens -gt 0) {
+        $kept += "PID $pid_  $name  owns $listens listening socket(s) -- left alone"
+        continue
+    }
     $conns = @(Get-NetTCPConnection -State Established -ErrorAction SilentlyContinue |
         Where-Object { $_.OwningProcess -eq $pid_ }).Count
     if ($conns -gt 0) {                               # rule 5: busy orphan

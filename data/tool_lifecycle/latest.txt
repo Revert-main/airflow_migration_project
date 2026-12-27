@@ -1,9 +1,9 @@
-[ToolOutput] tool=tool_lifecycle_check ok=False at=2026-12-18T09:07:44Z
+[ToolOutput] tool=tool_lifecycle_check ok=False at=2026-12-27T06:18:38Z
   tool_count: 119
   upgrade_available_count: 0
   missing_file_count: 56
   io_contract_gap_count: 0
-  version_mismatch_count: 5
+  version_mismatch_count: 6
   continuous: True
   apply_mode: plan-only
   plan: (none - all tracked tools up to date or plan-only)

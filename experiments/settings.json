@@ -5,10 +5,10 @@
   "machines": {
     "windows": {
       "host": "This-Pc",
-      "addresses": ["192.168.1.10", "192.168.108.1"],
+      "addresses": ["192.168.1.23", "192.168.108.1"],
       "os": "Microsoft Windows 11 Pro Insider Preview 10.0.29695",
-      "project_root": "F:\\Users\\User\\airflow_migration_project",
-      "experiments": "F:\\Users\\User\\airflow_migration_project\\experiments"
+      "project_root": "C:\\Users\\User\\airflow_migration_project",
+      "experiments": "C:\\Users\\User\\airflow_migration_project\\experiments"
     },
     "mint": {
       "host": "mint-virtual-machine",
@@ -40,7 +40,7 @@
   },
   "mode_chat": {
     "windows": {
-      "file": "F:\\Users\\User\\airflow_migration_project\\mode_chat_server.py",
+      "file": "C:\\Users\\User\\airflow_migration_project\\mode_chat_server.py",
       "supervisor": "chocolate_server/server.cjs starts it on demand",
       "base_url": "http://127.0.0.1:8022",
       "modes": ["dev", "test", "prod", "build", "staging", "experiment"],

@@ -94,4 +94,4 @@ function looksLikeMp3(buf) {
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-12-16T04:04:06.582Z  |  warped 2026-12-16T04:04:32.083Z (+00:00:17.285)  |  5.0x  |  saved 17.285s  |  real 00:00:08.642  |  modelled 00:00:25.927  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.514Z  |  warped 2026-12-26T13:03:21.824Z (+00:00:01.130)  |  5.0x  |  saved 1.130s  |  real 00:00:00.566  |  modelled 00:00:01.696  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

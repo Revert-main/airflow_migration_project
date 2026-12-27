@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const ROOT = 'F:\\Users\\User\\airflow_migration_project';
+const ROOT = 'C:\\Users\\User\\airflow_migration_project';
 const PAGES = path.join(ROOT, 'pages');
 
 const routes = new Set();
@@ -56,4 +56,4 @@ console.log('');
 console.log('=== STALE TEXT (' + staleText.length + ') ===');
 staleText.forEach(r => console.log('  ' + r));
 
-// time: real 2026-12-16T04:04:04.487Z  |  warped 2026-12-16T04:04:25.797Z (+00:00:13.094)  |  5.0x  |  saved 13.094s  |  real 00:00:06.547  |  modelled 00:00:19.641  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.139Z  |  warped 2026-12-26T13:03:20.701Z (+00:00:00.383)  |  5.0x  |  saved 0.383s  |  real 00:00:00.191  |  modelled 00:00:00.574  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

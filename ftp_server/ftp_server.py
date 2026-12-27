@@ -27,7 +27,7 @@ ROOT = r"F:\ "
 BIND_IP = "0.0.0.0"
 PORT = 21
 PASSIVE_PORTS = range(50000, 50101)
-LOG_PATH = Path(r"F:\Users\User\airflow_migration_project\logs\ftp_server.log")
+LOG_PATH = Path(r"C:\Users\User\airflow_migration_project\logs\ftp_server.log")
 
 
 def load_credentials() -> tuple[str, str]:

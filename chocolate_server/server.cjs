@@ -79,10 +79,21 @@ function redirectSara(req, res, tab) {
 }
 // PORT is overridable so one payload runs on Windows (:80) and on
 // Mint without root (:8080 via PORT=8080). Default stays 80.
-const PROJECT_ROOT = 'F:\\Users\\User\\airflow_migration_project';
-// The live ledger (ngrok_url.json, choco_bridge_ledger.json, web tokens) is on F:,
-// the old C: drive moved there. E:\airflow_migration_project is a stale mirror with
-// no ngrok_url.json -- reading it made /tools/health report an empty ngrok_url.
+// PROJECT_ROOT is derived from this file's own location, never hardcoded: the
+// tree has moved C: <-> F: repeatedly and drive letters differ per Windows
+// install (measured 2026-12-18: live tree 450 entries on C:, F: copy empty).
+// From <root>\chocolate_server\server.cjs the root is <root> on any boot; the
+// old hardcoded F:\ value crashed startup with
+// ENOENT mkdir 'C:\Users\User\airflow_migration_project\pages' (server.cjs:282)
+// once the F: copy disappeared.
+const PROJECT_ROOT = path.resolve(__dirname, '..');
+// The auth ledger (web_tokens.json, users.json, provider_tokens.json) lives at
+// E:\sara_memory via pickMemRoot() below (measured live 2026-12-18, users.json
+// written 2026-12-17) -- do not repoint it. INFINITY_MEMORY_ROOT is the
+// project-local ledger (ngrok_url.json, choco_bridge_ledger.json); the old
+// comment claiming it lives on F: was true only while the tree was there.
+// E:\airflow_migration_project is a stale mirror with no ngrok_url.json --
+// reading it made /tools/health report an empty ngrok_url.
 const INFINITY_MEMORY_ROOT = path.join(PROJECT_ROOT, 'infinity_memory');
 const PAGES_FOLDER = path.join(PROJECT_ROOT, 'pages');
 const WORKFLOW_FOLDER = path.join(PAGES_FOLDER, 'workflowder');
@@ -94,9 +105,56 @@ const AI_ENGINE = path.join(BOT_FOLDER, 'ai_process.py');
 const FLOW_ENGINE = path.join(PROJECT_ROOT, 'message_flow.py');
 const LEDGER = path.join(INFINITY_MEMORY_ROOT, 'choco_bridge_ledger.json');
 const GUEST_ID = require('crypto').randomBytes(2).toString('hex'); // privacy: stable-per-run guest id (no IP)
-const MEM_ROOT_F = 'E:\\sara_memory';
+/* Drive letters are not stable across this machine's Windows installs: D: and
+   E: swap between boots (user note 2026-12-18: "E: สลับ D: ... เปิดอีก windows
+   D: จะสลับ E:"). Hardcoding E:\sara_memory therefore SPLIT the auth ledger
+   in two -- measured 2026-12-18: D:\sara_memory\users.json 29734 B written
+   19:32 the same day, E:\sara_memory\users.json 1753 B written 2026-12-17:
+   each boot wrote a DIFFERENT physical partition through the same letter.
+   resolveDataDir() scans every ready drive for the directory and picks the
+   copy whose probe file was written last, so every boot converges on the same
+   physical store no matter which letter it gets. Nothing is deleted: the
+   losing copy stays on disk untouched. */
+let DATA_DRIVE_LETTERS = null;
+function dataDriveLetters() {
+    if (DATA_DRIVE_LETTERS) return DATA_DRIVE_LETTERS;
+    let letters = [];
+    try {
+        const raw = require('child_process').execFileSync('powershell.exe',
+            ['-NoProfile', '-Command',
+             'Get-CimInstance Win32_LogicalDisk | Where-Object { $_.Size -gt 0 } | Select-Object -ExpandProperty DeviceID'],
+            { encoding: 'utf8', timeout: 8000 });
+        letters = String(raw).split(/\r?\n/).map(s => s.trim()).filter(s => /^[A-Za-z]:$/.test(s));
+    } catch (e) { /* fall through to the letter probe below */ }
+    if (!letters.length) letters = 'CDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => c + ':');
+    DATA_DRIVE_LETTERS = letters;
+    return letters;
+}
+function resolveDataDir(dirName, probeFile) {
+    let best = null, bestMtime = -1;
+    for (const l of dataDriveLetters()) {
+        try {
+            const st = fs.statSync(l + '\\' + dirName + '\\' + probeFile);
+            if (st.isFile() && st.mtimeMs > bestMtime) {
+                bestMtime = st.mtimeMs;
+                best = l + '\\' + dirName;
+            }
+        } catch (e) { /* this drive has no such copy */ }
+    }
+    return best;
+}
+const MEM_ROOT_F = (fs.existsSync('E:\\sara_memory\\users.json') ? 'E:\\sara_memory' : null) || resolveDataDir('sara_memory', 'users.json') || 'D:\\sara_memory';
 const MEM_ROOT_LOCAL = INFINITY_MEMORY_ROOT;
 function pickMemRoot() {
+    // SARA_MEM_ROOT wins when set (shared store with Mint: D:\sara_memory == /mnt/D/sara_memory)
+    const envRoot = process.env.SARA_MEM_ROOT;
+    if (envRoot) {
+        try {
+            fs.mkdirSync(envRoot, { recursive: true });
+            fs.accessSync(envRoot, fs.constants.W_OK);
+            return envRoot;
+        } catch (e) { /* fall through to resolveDataDir */ }
+    }
     try {
         fs.mkdirSync(MEM_ROOT_F, { recursive: true });
         fs.accessSync(MEM_ROOT_F, fs.constants.W_OK);
@@ -107,7 +165,29 @@ function pickMemRoot() {
 }
 const MEM_ROOT = pickMemRoot();
 const CHAT_HISTORY_DIR = path.join(MEM_ROOT, 'chat_history');
-const UPLOADS_DIR = 'E:\\sara_uploads';
+/* whoisthis_db resolves the same way as sara_memory: newest portal probe wins.
+   Measured 2026-12-21: E: tododata.json 22:45 > D: 07:48 → WHOISTHIS_DB = E:\whoisthis_db. */
+const WHOISTHIS_DB = resolveDataDir('whoisthis_db', 'tododata.json') || 'E:\\\\whoisthis_db';
+/* Uploads have no single probe file: a copy counts as live if it holds files,
+   and the copy with the newest file wins (an empty dir loses to one with
+   content -- measured 2026-12-18: D:\sara_uploads 0 files, E:\sara_uploads 8). */
+const UPLOADS_DIR = (function () {
+    let best = null, bestMtime = -1;
+    for (const l of dataDriveLetters()) {
+        const dir = l + '\\sara_uploads';
+        try {
+            let newest = -1;
+            for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+                try {
+                    const st = fs.statSync(dir + '\\' + e.name);
+                    if (st.mtimeMs > newest) newest = st.mtimeMs;
+                } catch (e2) { /* skip one unreadable entry */ }
+            }
+            if (newest > bestMtime) { bestMtime = newest; best = dir; }
+        } catch (e) { /* no such dir on this drive */ }
+    }
+    return best || 'E:\\sara_uploads';
+})();
 if (!fs.existsSync(CHAT_HISTORY_DIR)) fs.mkdirSync(CHAT_HISTORY_DIR, { recursive: true });
 if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 const TOKENS = path.join(MEM_ROOT, 'web_tokens.json');
@@ -129,7 +209,7 @@ migrateTokensOnce();
 const SQL_DB = path.join(INFINITY_MEMORY_ROOT, 'sara_sql.db');
 const BUGS_DB = path.join(INFINITY_MEMORY_ROOT, 'bugs.db');
 /* memory review backup — E:\ drive (same volume as music DB) */
-const E_MEM_BACKUP_DIR = 'E:\\whoisthis_db\\memory_backup';
+const E_MEM_BACKUP_DIR = path.join(WHOISTHIS_DB, 'memory_backup');
 const E_MEM_LATEST = path.join(E_MEM_BACKUP_DIR, 'latest.json');
 const bugDbHelper = (() => {
     try { return require(path.join(PROJECT_ROOT, 'data', 'bug_db.js')); }
@@ -213,6 +293,41 @@ const saraMetrics = require('./sara_metrics.cjs');
 const systemBoot = require('./system_boot.cjs');
 const lanIp = require('../data/lan_ip.cjs');
 const saraLanIp = require('./sara_lan_ip.cjs');
+/* Sara's own terminal surface (owner order 2026-12-24): a fixed command
+   registry (pid/port/file/knowledge/exec), a usage meter that tells how much
+   of the shared free-model quota the ask side took, and a service identity
+   file /assistant can read instead of guessing where the ask surface is. */
+const saraCommands = require('./sara_commands.cjs');
+const saraUsage = require('./sara_usage.cjs');
+const saraService = require('./sara_service.cjs');
+/* Conversation memory for the ask surface (owner order 2026-12-24): threads
+   with history, so asks carry referents and style across turns and a reload
+   resumes instead of starting over. Distinct from sara_session.cjs, which is
+   the start/stop work-credit ledger. */
+const saraChat = require('./sara_chat.cjs');
+/* Mint's live address (VMware DHCP lease) -- the CSP below and the duo targets
+   module both name Mint's origin, and a literal there goes stale every time the
+   guest's lease moves (measured 2026-12-24: .128 -> .130 -> .128). */
+const { leaseIp: mintLeaseIp } = require('./mint_ip.cjs');
+saraCommands.register({
+    /* Gateway state is read live through these thunks: OPENCODE_UPSTREAM and
+       openCodeServiceCreds are declared further down, and the command only
+       runs after boot, so the closure is safe and always current. */
+    getGateway: () => {
+        try {
+            const cred = openCodeServiceCreds();
+            return { port: OPENCODE_UPSTREAM.port, host: OPENCODE_UPSTREAM.host,
+                     source: (cred && cred.source) || null };
+        } catch (_) { return { port: 0, host: '127.0.0.1', source: null }; }
+    },
+    opsCollect: () => require('./ops/index.cjs').collect(),
+    whatisthis: saraWhatisthis,
+    saraCapabilities,
+    saraPlan,
+    saraSettings,
+    saraUsage,
+    saraKnowledge: (() => { try { return require('./sara_knowledge.cjs'); } catch (_) { return null; } })(),
+});
 /* One screen switch shared by the owner's button and a bot, so a bot press
    moves every open browser instead of only the tab that pressed it. */
 const duoScreen = require('./duo_screen.cjs');
@@ -382,11 +497,16 @@ app.use((req, res, next) => {
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
     /* The duo console embeds /assistant from a second portal on Mint. Those
        are fixed hosts from the nipip pair, plus loopback for a LAN viewer;
-       no caller-supplied frame URL is ever accepted. */
+       no caller-supplied frame URL is ever accepted. Mint's side comes from
+       the live DHCP lease (mint_ip.cjs) with the nip.io name kept as the
+       box-resolved fallback: both forms stay allowed, so the console works
+       whether it targets the lease address or the stable name. */
     const duoFrameHosts = Array.from(new Set([
         'http://127.0.0.1', 'http://localhost',
         process.env.NIPIP_WINDOWS_HOST ? 'http://' + process.env.NIPIP_WINDOWS_HOST : '',
-        process.env.NIPIP_MINT_HOST ? 'http://' + process.env.NIPIP_MINT_HOST : 'http://192.168.108.1.nip.io'
+        process.env.NIPIP_MINT_HOST ? 'http://' + process.env.NIPIP_MINT_HOST : '',
+        mintLeaseIp() ? 'http://' + mintLeaseIp() : '',
+        'http://192.168.108.128.nip.io'
     ].filter(Boolean))).join(' ');
     const csp = [
         "default-src 'self'",
@@ -840,7 +960,7 @@ app.get('/favicon.svg', (req, res) => {
 });
 /* The second /favicon.ico registration here was unreachable: Express had
    already answered with the fallback at line 479. Kept one handler only. */
-const BG_SNAKE_SVG = 'E:\\whoisthis_db\\portal\\bg_infinity_snake.svg';
+const BG_SNAKE_SVG = path.join(WHOISTHIS_DB, 'portal', 'bg_infinity_snake.svg');
 app.get('/bg/infinity-snake.svg', (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=3600');
     res.type('image/svg+xml');
@@ -1159,7 +1279,13 @@ app.get('/api/servers', fileAuth, async (req, res) => {
 });
 
 /* ================= GEMINI SKILLS — live catalog from C:\Users\User\.gemini + sync into .agents ================= */
-const GEMINI_SKILLS_DIR = 'F:\\Users\\User\\.gemini\\skills';
+const GEMINI_SKILLS_DIR = (() => {
+    for (const d of ['C:', 'F:']) {
+        const p = d + '\\Users\\User\\.gemini\\skills';
+        if (fs.existsSync(p)) return p;
+    }
+    return 'C:\\Users\\User\\.gemini\\skills';
+})();
 const AGENTS_SKILLS_DIR = path.join(PROJECT_ROOT, '.agents', 'skills');
 
 function geminiSkillParse(dir, file) {
@@ -1320,7 +1446,7 @@ app.post('/api/helpbot/learn', (req, res) => {
 });
 
 // --- PORTAL MEMORY on E:\ (music state + prefs) — survives refresh / other devices ---
-const PORTAL_MEM_DIR = 'E:\\whoisthis_db\\portal';
+const PORTAL_MEM_DIR = path.join(WHOISTHIS_DB, 'portal');
 const PORTAL_MUSIC_FILE = path.join(PORTAL_MEM_DIR, 'music_state.json');
 const PORTAL_PREFS_FILE = path.join(PORTAL_MEM_DIR, 'prefs.json');
 const PORTAL_SEARCH_FILE = path.join(PORTAL_MEM_DIR, 'search_history.json');
@@ -1979,7 +2105,7 @@ function whoMailSearch(q, limit, emailFilter) {
     } finally {
         db.close();
     }
-    return { ok: true, type: 'mail', q, items, source: MAIL_DOMAIN + ' mail · E:\\whoisthis_db\\portal\\mail.db', scoped: !!emailFilter };
+    return { ok: true, type: 'mail', q, items, source: MAIL_DOMAIN + ' mail · ' + path.join(WHOISTHIS_DB, 'portal', 'mail.db'), scoped: !!emailFilter };
 }
 
 async function whoWeather(q) {
@@ -2294,7 +2420,7 @@ function whoFormatResults(res, q, type) {
 /* ================= LOCAL BRAIN — full conversational AI, no cloud dependency =================
    Fast (<50ms), Thai+English intent routing, jokes, fortunes, name memory,
    follow-up awareness, F:\ memory log+profile updated on every turn. */
-const F_BRAIN_DIR = 'F:\\sara_memory\\chat';
+const F_BRAIN_DIR = path.join(MEM_ROOT, 'chat');
 const F_BRAIN_LOG = path.join(F_BRAIN_DIR, 'log.jsonl');
 const F_BRAIN_PROFILE = path.join(F_BRAIN_DIR, 'profile.json');
 const F_BRAIN_KNOWLEDGE = path.join(F_BRAIN_DIR, 'knowledge.json'); // New: long-term factual memory
@@ -2449,7 +2575,7 @@ function localBrainReply(text, opts) {
     if (mth && mth[1]) nm = mth[1].trim().slice(0, 40);
     if (nm) {
         fBrainProfileSave({ name: nm });
-        const reply = 'ยินดีที่ได้รู้จัก' + nm + ' 💖 จำชื่อไว้ใน F: แล้ว (F:\\sara_memory\\chat\\profile.json)\nจากนี้เรียก' + nm + 'ได้เลย — คุยอะไรต่อดี?';
+        const reply = 'ยินดีที่ได้รู้จัก' + nm + ' 💖 จำชื่อไว้แล้ว (' + F_BRAIN_PROFILE + ')\nจากนี้เรียก' + nm + 'ได้เลย — คุยอะไรต่อดี?';
         fBrainLogTurn(raw, reply, 'chat · local-brain · name-saved');
         return { reply, meta: 'chat · local-brain · name-saved', cmd: 'chat' };
     }
@@ -2526,7 +2652,7 @@ function localBrainReply(text, opts) {
             const key = parts[0].trim().slice(0, 100);
             const value = parts.length > 1 ? parts.slice(1).join(':').trim() : 'จำไว้แล้ว';
             fBrainKnowledgeSave(key, value);
-            const reply = `บันทึกเรื่อง "${key}" ลงใน F:\\sara_memory\\chat\\knowledge.json เรียบร้อยแล้ว 💾\nข้อมูล: ${value}`;
+            const reply = `บันทึกเรื่อง "${key}" ลงใน ${F_BRAIN_KNOWLEDGE} เรียบร้อยแล้ว 💾\nข้อมูล: ${value}`;
             fBrainLogTurn(raw, reply, 'chat · local-brain · memory-saved');
             return { reply, meta: 'chat · local-brain · memory-saved', cmd: 'chat' };
         }
@@ -2743,7 +2869,7 @@ async function whoGroundedReply(message, pageCtx){
 
         // file & project locations
         if (isPaths){
-            var proj = PROJECT_ROOT || 'F:\\Users\\User\\airflow_migration_project';
+            var proj = PROJECT_ROOT || 'C:\\Users\\User\\airflow_migration_project';
             lines.push((lines.length?'\n':'')+'ตำแหน่งไฟล์/โปรเจกต์ (ของจริง)');
             lines.push('- โปรเจกต์ Windows (หลัก): '+proj+'  (chocolate_server/, pages/, dags/, data/, deploy_out/, thisgood/)');
             lines.push('- Portal server: '+path.join(proj,'chocolate_server','server.cjs')+'  (:80; restart: schtasks /End + /Run choco-restart)');
@@ -2752,7 +2878,7 @@ async function whoGroundedReply(message, pageCtx){
             lines.push('- DAGs (ที่ Airflow ใช้): '+path.join(proj,'dags')+'  (= /mnt/c/Users/User/airflow_migration_project/dags ใน WSL)');
             lines.push('- Airflow cfg LIVE (WSL): \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project\\airflow\\airflow.cfg (Postgres 5433, api 8091)');
             lines.push('- WSL home/เครื่องมือ: \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project (portal_proxy.py 8081, localsync.py 8092, restart_airflow.sh)');
-            lines.push('- KB/ดัชนี: F:\\Users\\User\\whatisthis-knowledge และ BM25 index F:\\ProgramData\\whatisthis\\wt_index');
+            lines.push('- KB/ดัชนี: C:\\Users\\User\\whatisthis-knowledge และ BM25 index C:\\ProgramData\\whatisthis\\wt_index');
             try {
                 var probes=[['server.cjs',path.join(proj,'chocolate_server','server.cjs')],['airflow_showcase.html',path.join(proj,'pages','airflow_showcase.html')],['showcase catalog',path.join(proj,'pages','showcase','catalog.json')],['dags dir',path.join(proj,'dags')]];
                 var ex=probes.map(function(p){ try{return p[0]+': '+(fs.existsSync(p[1])?'มี':'ไม่พบ');}catch(e){return p[0]+': ?';}}).join(' | ');
@@ -3027,13 +3153,13 @@ app.get('/api/whoisthis/web', fileAuth, async (req, res) => {
     }
 });
 
-const MUSIC_DB_DIR = 'E:\\whoisthis_db';
+const MUSIC_DB_DIR = WHOISTHIS_DB;
 const MUSIC_SKILLS_DB = path.join(MUSIC_DB_DIR, 'music_skills.db');
 const MUSIC_HISTORY_DB = path.join(MUSIC_DB_DIR, 'music_history.db');
 const MUSIC_SKILLS_DB_FALLBACK = path.join(INFINITY_MEMORY_ROOT, 'music_skills.db');
 
 // --- Sound Lab · full music-style catalog (server-owned; client renders from here) ---
-const SOUND_LAB_FILE = path.join('E:\\whoisthis_db\\portal', 'sound_lab.json');
+const SOUND_LAB_FILE = path.join(WHOISTHIS_DB, 'portal', 'sound_lab.json');
 function soundBase(p) {
     return Object.assign({
         eq: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -4524,7 +4650,7 @@ app.post('/api/whoisthis/youtube/import', fileAuth, async (req, res) => {
 
 // Thai female TTS (edge-tts th-TH-PremwadeeNeural) → audio/mpeg
 const TTS_SCRIPT = path.join(PROJECT_ROOT, 'tts_thai.py');
-const TTS_CACHE_DIR = path.join('E:\\whoisthis_db', 'tts');
+const TTS_CACHE_DIR = path.join(WHOISTHIS_DB, 'tts');
 
 app.get('/api/whoisthis/tts', fileAuth, async (req, res) => {
     try {
@@ -4844,20 +4970,33 @@ app.get('/vscode', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 
 
 /* --- VM & Mint Manager (/vmmint, added 2026-11-19) ------------------------------
  * Manages VMware Workstation VMs: list (vmrun), start/poweroff/suspend/reset/
- * deleteVM, and create — clone an existing template VM to K:\VMware\VMs, or
- * clone the Mint template (D:\VMware\VMs\Ubuntu-26.04-Desktop\Ubuntu-26.04-Desktop.vmx)
- * to K:\VMware\Mints\<name> as a new Mint. Mutations are owner-or-loopback,
+ * deleteVM, and create — clone an existing template VM to E:\VMware\VMs, or
+ * clone the Mint template (E:\VMware\VMs\Ubuntu-26.04-Desktop\Ubuntu-26.04-Desktop.vmx)
+ * to E:\VMware\Mints\<name> as a new Mint. Mutations are owner-or-loopback,
  * same gate as /vscode/open. */
 const VMRUN_EXE = (() => {
     for (const p of ['C:\\Program Files\\VMware\\VMware Workstation\\vmrun.exe', 'C:\\Program Files (x86)\\VMware\\VMware Workstation\\vmrun.exe'])
         if (fs.existsSync(p)) return p;
     return null;
 })();
-const K_DRIVE = 'K:';
+/* E: is where VMware lives after the 2026-12-26 Mint move (K: is a retirement
+   candidate and holds no VM tree); keep the letter as one constant so the next
+   move is one line. */
+const K_DRIVE = 'E:';
 // Mint guest creds for runScriptInGuest (user-ordered 2026-11-19, AGENTS.md: id "mint", password "Mint1234")
 const MINT_GUEST_USER = 'mint';
 const MINT_GUEST_PASS = 'Mint1234';
-const VM_MINT_TPL = 'D:\\VMware\\VMs\\Ubuntu-26.04-Desktop\\Ubuntu-26.04-Desktop.vmx';
+const VM_MINT_TPL = (() => {
+    // Letter probe: D:\VMware was the old location, E:\VMware is this boot's,
+    // and the other Windows boot swaps D<->E. Measured 2026-12-18: E:\VMware\VMs
+    // holds Ubuntu-26.04-Desktop.vmx; D:\VMware and K:\VMware do not exist.
+    const rel = path.join('VMware', 'VMs', 'Ubuntu-26.04-Desktop', 'Ubuntu-26.04-Desktop.vmx');
+    for (const d of ['D:', 'E:', 'K:', 'C:', 'F:']) {
+        const p = path.join(d + path.sep, rel);
+        if (fs.existsSync(p)) return p;
+    }
+    return 'E:' + path.sep + rel; // last known location (this boot)
+})();
 const VM_K_VMS_ROOT = path.join(K_DRIVE, 'VMware', 'VMs');
 const VM_K_MINTS_ROOT = path.join(K_DRIVE, 'VMware', 'Mints');
 function vmMintA(args) {
@@ -6608,9 +6747,9 @@ let openCodeCredCache = { at: 0, url: null, port: 0, auth: null };
  * portal process cannot read it. The guard copies the same value into the
  * project's data directory; try that first, then the original. Never log it. */
 const OPENCODE_GUARD_PW = [
-    'F:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.current',
-    'F:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.pw',
-    'F:\\ProgramData\\whatisthis\\opencode-gateway.pw'
+    'C:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.current',
+    'C:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.pw',
+    'C:\\ProgramData\\whatisthis\\opencode-gateway.pw'
 ];
 function openCodeGuardAuth() {
     for (const file of OPENCODE_GUARD_PW) {
@@ -6904,16 +7043,33 @@ function ocFetch(method, p, body, timeoutMs) {
     }
     return new Promise((resolve) => {
         const payload = body ? JSON.stringify(body) : null;
+        /* Sara-owned gateway value (owner order 2026-12-24): owner ask must
+           never break because a shared pointer moved mid-flight. This resolves
+           a LOCAL chain of ports to try -- settings pin, then the live
+           service.json port, then the boot/guarded value -- and never writes
+           any of it back into OPENCODE_UPSTREAM. The shared upstream is
+           ensureOpenCode's and the proxy's state; flipping it while the
+           owner's ask is in flight is exactly the failure this avoids. */
+        const cred = openCodeServiceCreds();
+        let pinned = 0;
+        try { pinned = Number((saraSettings.settings().settings || {}).gateway_port) || 0; } catch (_) { pinned = 0; }
+        const gwChain = [];
+        const gwPush = (p) => { p = Number(p) || 0; if (p > 0 && gwChain.indexOf(p) < 0) gwChain.push(p); };
+        gwPush(pinned);                 // owner pin wins
+        gwPush(cred && cred.port);      // live service.json (the credential's own port)
+        gwPush(OPENCODE_UPSTREAM.port); // boot/guarded value as last resort
+        gwPush(4096);                   // the fixed guarded port, final fallback
+        let gwIdx = 0;
+        const gwHost = OPENCODE_UPSTREAM.host;
         const headers = {
-            host: OPENCODE_UPSTREAM.host + ':' + OPENCODE_UPSTREAM.port,
+            host: gwHost + ':' + gwChain[0],
             connection: 'keep-alive',
             accept: 'application/json'
         };
         /* v2 requires Basic auth on every /api/ route; without this the probe that
            decides whether to spawn a server always sees 401 and concludes the
            gateway is dead. */
-        const cred = openCodeServiceCreds();
-        if (cred.auth) headers['authorization'] = cred.auth;
+        if (cred && cred.auth) headers['authorization'] = cred.auth;
         if (payload) {
             headers['Content-Type'] = 'application/json';
             headers['Content-Length'] = Buffer.byteLength(payload);
@@ -6929,8 +7085,9 @@ function ocFetch(method, p, body, timeoutMs) {
                through untouched (openCodeV2Path returns them as-is). */
             const qi = p.indexOf('?');
             const mapped = openCodeV2Path(qi < 0 ? p : p.slice(0, qi)) + (qi < 0 ? '' : p.slice(qi));
+            headers.host = gwHost + ':' + gwChain[gwIdx];
             const up = http.request({
-                host: OPENCODE_UPSTREAM.host, port: OPENCODE_UPSTREAM.port,
+                host: gwHost, port: gwChain[gwIdx],
                 path: mapped, method: method, headers: headers, timeout: timeoutMs || 30000
             }, (upRes) => {
                 const chunks = [];
@@ -6958,11 +7115,28 @@ function ocFetch(method, p, body, timeoutMs) {
                     finish({ status: status, json: json, raw: raw });
                 });
             });
+            /* Connection-level failure (refused/reset/timeout): the port may
+               simply be the wrong member of the chain -- step to the next one
+               and try again WITHOUT recording a circuit failure, because a
+               dead port in a chain is not a dead gateway. Only when the chain
+               is exhausted does the old behaviour stand. */
+            const gwFallback = () => {
+                if (gwIdx + 1 < gwChain.length) {
+                    gwIdx++;
+                    console.log('[ocFetch] gateway ' + gwHost + ':' + gwChain[gwIdx - 1] + ' unreachable on ' + method + ' ' + p
+                        + ' -- trying next in chain ' + gwHost + ':' + gwChain[gwIdx]);
+                    attempt(retries);
+                    return true;
+                }
+                return false;
+            };
             up.on('error', (e) => {
+                if (gwFallback()) return;
                 ocCbRecordFailure();
                 finish({ status: 0, error: e.message });
             });
             up.on('timeout', () => {
+                if (gwFallback()) { try { up.destroy(); } catch (_) {} return; }
                 ocCbRecordFailure();
                 up.destroy();
                 finish({ status: 0, error: 'opencode gateway timeout', timedOut: true });
@@ -7694,7 +7868,7 @@ app.get('/assistant/boot', fileAuth, (req, res) =>
 
 /* PS1 engine, inside the assistant family too: the same pages/ps1.html that
    /ps1 serves, now at /assistant/ps1 so the system lives with the rest of the
-   workbench and answers at both LAN addresses (192.168.1.23 / 192.168.108.1).
+   workbench and answers at both LAN addresses (192.168.1.23 / 192.168.196.1).
    Registered before registerWhatIsThis so the generic /assistant/:panel handler
    cannot swallow the deep link - same rule as /assistant/boot above. Behind
    assistantGate like every other /assistant page: sign-in session or ?token=. */
@@ -8473,7 +8647,7 @@ function runTailscale(args, timeoutMs) {
 
 function vpnStatusPayload() {
     const exe = tailscaleExe();
-    if (!exe) return { ok: false, installed: false, error: 'Tailscale is not installed on this machine.' };
+    if (!exe) return Promise.resolve({ ok: false, installed: false, error: 'Tailscale is not installed on this machine.' });
     return runTailscale(['status', '--json'], 8000).then(r => {
         if (!r.ok) return { ok: false, installed: true, error: r.error };
         let j = null;
@@ -8839,7 +9013,7 @@ function botHandleMemoryReview(text) {
         const last = hist[hist.length - 1] || null;
         return {
             reply: [
-                '🧠 memory review · backup E:\\whoisthis_db\\memory_backup',
+                '🧠 memory review · backup ' + E_MEM_BACKUP_DIR + '',
                 snap && snap.ok ? ('✓ snapshot keys=' + (snap.keys != null ? snap.keys : mem.length) + ' history=' + (snap.history != null ? snap.history : hist.length)) : ('⚠ ' + (snap && snap.error || 'no write')),
                 bak ? ('last backup @ ' + (bak.backed_up_at || '?')) : 'no prior backup on E:',
                 '',
@@ -8953,9 +9127,9 @@ function botHelpText() {
         '  time | /time          online triple TZ · primary UTC-5 / UTC-4 / UTC+7',
         '  gs status|check|deploy|all [local|gcs|auto]',
         '  memory list|get <k>|set <k> <v>|del <k>|wipe',
-        '  memory backup | ทบทวน | review   snapshot memory+chat → E:\\whoisthis_db\\memory_backup · open /whoisthis',
+        '  memory backup | ทบทวน | review   snapshot memory+chat → ' + E_MEM_BACKUP_DIR + ' · open /whoisthis',
         '  tododata | %งาน | ความคืบหน้า   progress +1%/day · ประมาณ 2 เดือน · ±% · เช็คคอม',
-        '  estore | e | storage    E:\\whoisthis_db\\storage · list/read/write files · HTML /estore',
+        '  estore | e | storage    ' + E_STORE_ROOT + ' · list/read/write files · HTML /estore',
         '  timestamp | เวลาอัพเดต   daily job anchor 23:30 UTC+7 · every 24h · open /timestamp',
         '  ts run                 force run daily timestamp jobs now',
         '  remember <k> is <v>  save a fact',
@@ -9077,7 +9251,7 @@ function botSmartReply(text) {
         if (k && v) {
             const at = botMemorySet(k, v);
             memBackupAuto();
-            return { reply: 'บันทึกแล้ว ✓ ' + k + ' = ' + v + '\n@ ' + at + '\n→ E:\\whoisthis_db\\memory_backup\\latest.json', meta: 'memory set', cmd: 'memory', memory_changed: true };
+            return { reply: 'บันทึกแล้ว ✓ ' + k + ' = ' + v + '\n@ ' + at + '\n→ ' + E_MEM_LATEST + '', meta: 'memory set', cmd: 'memory', memory_changed: true };
         }
         return { reply: 'format: remember <key> is <value>\nหรือ remember <key>: <value>', meta: 'error', cmd: 'memory' };
     }
@@ -9249,7 +9423,7 @@ async function botHandleCommand(raw) {
                 cmd: 'help'
             };
         }
-        if (c === 'next') return { reply: '⏭ next queued · open /whoisthis to play · mode from DB E:\\whoisthis_db', meta: 'music --next', cmd: 'next' };
+        if (c === 'next') return { reply: '⏭ next queued · open /whoisthis to play · mode from DB ' + MUSIC_DB_DIR + '', meta: 'music --next', cmd: 'next' };
         if (c === 'random') return { reply: '🎲 random · open /whoisthis · GET /api/whoisthis/music/random', meta: 'music --random', cmd: 'random' };
         if (c === 'auto') return { reply: 'auto ' + (a === 'off' || a === '0' ? 'OFF' : a === 'on' || a === '1' ? 'ON' : 'toggle in /whoisthis'), meta: 'music --auto', cmd: 'auto' };
         if (c === 'mode') return { reply: 'mode → ' + (a === 'random' || a === 'next' ? a.toUpperCase() : 'see /whoisthis'), meta: 'music --mode', cmd: 'mode' };
@@ -9260,7 +9434,7 @@ async function botHandleCommand(raw) {
         if (c === 'say') return { reply: 'say · เปิด /whoisthis แล้วพิมพ์ --say <phrase> บอทจะพูดด้วยเสียงที่เลือก', meta: 'bot --say', cmd: 'say' };
         if (c === 'voice') return { reply: '🔊 voice ' + (a === 'off' ? 'OFF' : 'ON · เลือกได้ 11 เสียง (สาวน้อย/Premwadee/Niwat/Sweet/Chip/Deep/Robot/Grumpy/Child/Guy/Jenny) ใน voiceBar'), meta: 'bot --voice', cmd: 'voice' };
         if (c === 'walk' || c === 'hop') return { reply: 'hop!', meta: 'bot --hop', cmd: 'hop' };
-        if (c === 'bot') return { reply: 'bot · forms: 24 (robot|cat|ghost|cyber|star|slime|ninja|banana|dino|wizard|pirate|angel|demon|melon|astro|witch|cow|panda|dragon|ufo|ice|lava|shadow|phoenix) · fly · voices ×11 · music DB E:\\whoisthis_db', meta: 'bot --bot', cmd: 'bot' };
+        if (c === 'bot') return { reply: 'bot · forms: 24 (robot|cat|ghost|cyber|star|slime|ninja|banana|dino|wizard|pirate|angel|demon|melon|astro|witch|cow|panda|dragon|ufo|ice|lava|shadow|phoenix) · fly · voices ×11 · music DB ' + MUSIC_DB_DIR, meta: 'bot --bot', cmd: 'bot' };
     }
 
     if (head === 'help' || head === '?' || head === 'commands') {
@@ -9431,15 +9605,15 @@ async function botHandleCommand(raw) {
                 if (!k || !v) return { reply: 'memory set <key> <value>', meta: 'error', cmd: 'memory' };
                 const t = botMemorySet(k, v);
                 memBackupAuto();
-                return { reply: 'saved ' + k + ' @ ' + t + '\n→ E:\\whoisthis_db\\memory_backup\\latest.json', meta: 'memory set', cmd: 'memory', memory_changed: true };
+                return { reply: 'saved ' + k + ' @ ' + t + '\n→ ' + E_MEM_LATEST + '', meta: 'memory set', cmd: 'memory', memory_changed: true };
             }
             if (sub === 'backup' || sub === 'save' || sub === 'snapshot' || sub === 'review') {
                 const snap = memBackupSnapshot();
                 const review = botHandleMemoryReview('memory backup');
                 if (snap && snap.ok) {
                     return Object.assign({}, review, {
-                        reply: (review && review.reply) || ('✓ backup E:\\whoisthis_db\\memory_backup\\latest.json · keys=' + snap.keys + ' history=' + snap.history),
-                        meta: 'memory backup · E: · keys=' + snap.keys + ' hist=' + snap.history
+                        reply: (review && review.reply) || ('✓ backup ' + E_MEM_LATEST + ' · keys=' + snap.keys + ' history=' + snap.history),
+                        meta: 'memory backup · ' + E_MEM_BACKUP_DIR + ' · keys=' + snap.keys + ' hist=' + snap.history
                     });
                 }
                 return { reply: 'backup failed: ' + ((snap && snap.error) || 'unknown'), meta: 'error', cmd: 'memory' };
@@ -9677,7 +9851,7 @@ const MAIL_OWNER_PASS = (function () {
 // $WHATISTHIS_MAIL_DIR or ~/whoisthis_db/portal.
 const MAIL_DB_DIR = process.platform !== 'win32'
     ? (process.env.WHATISTHIS_MAIL_DIR || path.join(os.homedir(), 'whoisthis_db', 'portal'))
-    : 'E:\\whoisthis_db\\portal';
+    : path.join(WHOISTHIS_DB, 'portal');
 const MAIL_DB = path.join(MAIL_DB_DIR, 'mail.db');
 const MAIL_ATT_DIR = path.join(MAIL_DB_DIR, 'mail_attach');
 
@@ -10956,7 +11130,7 @@ app.post('/mail/api/register', (req, res) => {
             school: String(body.school || '').slice(0, 120),
             created_at: new Date().toISOString(),
             source: 'mail-register',
-            storage: 'E:\\whoisthis_db\\portal\\profiles'
+            storage: path.join(WHOISTHIS_DB, 'portal', 'profiles')
         };
         const profilePath = saveMailProfile(email, profile);
         let idchat = null;
@@ -11094,7 +11268,7 @@ app.get('/mail/api/profile', mailAuth, (req, res) => {
             id: mailAccountId(email),
             email,
             handle: String(email).split('@')[0],
-            storage: 'E:\\whoisthis_db\\portal\\profiles'
+            storage: path.join(WHOISTHIS_DB, 'portal', 'profiles')
         };
         res.json({ ok: true, email, profile, path: mailProfilePath(email), dir: PORTAL_PROFILE_DIR });
     } catch (e) {
@@ -11119,7 +11293,7 @@ app.post('/mail/api/profile', mailAuth, (req, res) => {
             school: String(body.school != null ? body.school : (prev.school || '')).slice(0, 120),
             created_at: prev.created_at || new Date().toISOString(),
             source: prev.source || 'mail-profile',
-            storage: 'E:\\whoisthis_db\\portal\\profiles'
+            storage: path.join(WHOISTHIS_DB, 'portal', 'profiles')
         });
         const file = saveMailProfile(email, profile);
         try { idchatUpsertUser(profile.handle, profile.display_name || profile.full_name || profile.handle, 'you'); } catch (e) {}
@@ -11555,7 +11729,25 @@ const TOOLS_PORT_CHECKS = [
     { port: 4097, service: 'e2e gateway cross', group: 'dev', page: '-' },
     { port: 4098, service: 'e2e gateway merge', group: 'dev', page: '-' },
     { port: 4099, service: 'e2e gateway unified', group: 'dev', page: '-' },
-    { port: 8098, service: 'vscode0 localhost ui', group: 'dev', page: '-' }
+    { port: 8098, service: 'vscode0 localhost ui', group: 'dev', page: '-' },
+    /* system — Windows itself plus the portproxy doors (measured 2026-12-19:
+       all rows below had a live listener; the 2222/10080/14096/18080/18091/
+       18092/18443 doors forward to the Mint VM at 192.168.108.128, and
+       192.168.196.1:49374 forwards to this host's own 445) */
+    { port: 22, service: 'OpenSSH server (Windows)', group: 'system', page: '-' },
+    { port: 445, service: 'SMB (Windows file sharing)', group: 'system', page: '-' },
+    { port: 3389, service: 'RDP', group: 'system', page: '-' },
+    { port: 5985, service: 'WinRM HTTP', group: 'system', page: '-' },
+    { port: 49374, service: 'portproxy .1:49374 -> 127.0.0.1:445 (Mint SMB door)', group: 'system', page: '-' },
+    { port: 4100, service: 'sara-portal SMTP loopback peer', group: 'system', page: '-' },
+    { port: 4125, service: 'sara-portal ESMTP (220 ready)', group: 'system', page: '-' },
+    { port: 2222, service: 'portproxy -> Mint :22 (ssh)', group: 'system', page: '-' },
+    { port: 10080, service: 'portproxy -> Mint :80', group: 'system', page: '-' },
+    { port: 14096, service: 'portproxy -> Mint :4096', group: 'system', page: '-' },
+    { port: 18080, service: 'portproxy -> Mint :8080', group: 'system', page: '-' },
+    { port: 18091, service: 'portproxy -> Mint :8091 (Airflow API)', group: 'system', page: '-' },
+    { port: 18092, service: 'portproxy -> Mint :8092', group: 'system', page: '-' },
+    { port: 18443, service: 'portproxy -> Mint :8443', group: 'system', page: '-' }
 ];
 const TOOLS_LOG_MAP = {
     gs: path.join(PROJECT_ROOT, 'data', 'gs_pipeline.log'),
@@ -12087,8 +12279,8 @@ app.get('/tools/portmap', fileAuth, async (req, res) => {
         }
         doorJobs.push(httpDoor('https://wtassistant2.loca.lt/', 10000).then(lt =>
             Object.assign({ id: 'localtunnel', name: 'localtunnel', url: 'https://wtassistant2.loca.lt', running: true }, lt)));
-        doorJobs.push(httpDoor('http://192.168.108.1:8088/', 6000).then(pp =>
-            Object.assign({ id: 'portproxy', name: 'LAN door (portproxy -> :80)', url: 'http://192.168.108.1:8088/', running: true }, pp)));
+        doorJobs.push(httpDoor('http://192.168.196.1:8088/', 6000).then(pp =>
+            Object.assign({ id: 'portproxy', name: 'LAN door (portproxy -> :80)', url: 'http://192.168.196.1:8088/', running: true }, pp)));
         const doors = await Promise.all(doorJobs);
         res.json({
             ok: true,
@@ -12415,7 +12607,7 @@ app.post('/api/bugs/auto-fix', fileAuth, (req, res) => {
 // ---- AI HTML / local error check (home live board) + fix history on E: ----
 const HTML_CHECK_REPORT = path.join(INFINITY_MEMORY_ROOT, 'html_check_report.json');
 const HTML_CHECK_SCRIPT = path.join(PROJECT_ROOT, 'data', 'ai_html_scan.js');
-const HTML_CHECK_E_DB = 'E:\\whoisthis_db\\ai_html_check.db';
+const HTML_CHECK_E_DB = path.join(WHOISTHIS_DB, 'ai_html_check.db');
 let htmlCheckRunning = false;
 let htmlCheckLastLog = null;
 
@@ -12759,7 +12951,7 @@ app.get('/html-check/history', fileAuth, (req, res) => res.sendFile(path.join(PA
 
 // ---- Security scanner: malware/tracking code in project + user spaces · auto-repair ----
 const SEC_SCAN_SCRIPT = path.join(PROJECT_ROOT, 'data', 'security_scan.js');
-const SEC_SCAN_REPORT = 'E:\\whoisthis_db\\portal\\security_scan.json';
+const SEC_SCAN_REPORT = path.join(WHOISTHIS_DB, 'portal', 'security_scan.json');
 let secScanRunning = false;
 let secScanLastLog = null;
 
@@ -12839,7 +13031,7 @@ const API_DB_ROOTS = [
     path.join(PROJECT_ROOT, 'infinity_memory'),
     path.join(PROJECT_ROOT, 'infinity_memory', 'backup_whoisthis_db'),
     path.join(PROJECT_ROOT, 'chocolate_server'),
-    'E:\\whoisthis_db'
+    WHOISTHIS_DB
 ];
 
 function isSafeDbPath(p) {
@@ -14087,7 +14279,7 @@ app.delete('/api/todos', fileAuth, (req, res) => {
 
 // ================= TODODATA (daily +1% · PC check · ±% · ~2 months) =================
 const TODODATA_FILE = path.join(INFINITY_MEMORY_ROOT, 'tododata.json');
-const TODODATA_E_FILE = 'E:\\whoisthis_db\\tododata.json';
+const TODODATA_E_FILE = path.join(WHOISTHIS_DB, 'tododata.json');
 const TODODATA_DAILY_PCT = 1;
 const TODODATA_PLAN_DAYS = 60; /* ~2 เดือน */
 const TODODATA_MAX_MANUAL = 5; /* บวกลบได้นิดหน่อยต่อครั้ง */
@@ -14402,8 +14594,8 @@ app.post('/api/tododata', fileAuth, (req, res) => {
 });
 
 // ================= E: STORAGE (local HTML · update via server) =================
-const E_STORE_ROOT = 'E:\\whoisthis_db\\storage';
-const E_DB_ROOT = 'E:\\whoisthis_db';
+const E_STORE_ROOT = path.join(WHOISTHIS_DB, 'storage');
+const E_DB_ROOT = WHOISTHIS_DB;
 const E_STORE_MAX_BYTES = 2 * 1024 * 1024; /* 2MB per file via UI */
 
 function eStoreEnsure() {
@@ -14610,7 +14802,7 @@ function eStoreOverview() {
             try { const s = fs.statSync(full); size = s.size; mtime = s.mtime.toISOString(); } catch (e) { /* */ }
             return {
                 name: ent.name,
-                path: 'E:\\whoisthis_db' + (ent.isDirectory() ? '\\' : '') + ent.name,
+                path: path.join(WHOISTHIS_DB, ent.name),
                 type: ent.isDirectory() ? 'dir' : 'file',
                 size, mtime
             };
@@ -14990,7 +15182,12 @@ function workIndex(force, limit, full) {
        the route then called .then on it — so the second visitor of the minute got
        "workIndex(...).then is not a function" instead of their file list. */
     if (!force && workIndexCache.data && Date.now() - workIndexCache.at < 60000) {
-        return Promise.resolve(Object.assign({}, workIndexCache.data, { cached: true }));
+        /* Apply the caller's limit here too: the cached object holds the full walk, so
+           serving it verbatim made every request during the 60s window return the whole
+           index (measured 32.8 MB) no matter what limit the caller asked for. */
+        const d = workIndexCache.data;
+        const files = (limit >= d.files.length) ? d.files : d.files.slice(0, limit);
+        return Promise.resolve(Object.assign({}, d, { files: files, cached: true }));
     }
     /* One walk at a time. Without this, several visitors refreshing at once would each
        start a full machine-wide walk and the server would be doing the same work many
@@ -15018,7 +15215,7 @@ const roots = workFileRoots();
         const PRIORITY = [
             { path: PROJECT_ROOT },
             { path: 'E:\\sara_memory' },
-            { path: 'E:\\whoisthis_db' }
+            { path: WHOISTHIS_DB }
         ];
         const perDrive = [];
         const counter = { n: 0 };
@@ -15060,7 +15257,10 @@ const roots = workFileRoots();
             files: (limit == null ? acc : acc.slice(0, limit)),
             dual_time: dualNow()
         };
-        workIndexCache.data = data;
+        /* Cache the full walk, not the sliced response: the slice belongs to the caller's
+           limit, and baking it into the cache meant a later caller with a different limit
+           could never get the size it asked for. */
+        workIndexCache.data = Object.assign({}, data, { files: acc });
         workIndexCache.at = Date.now();
         workIndexCache.building = false;
         workIndexCache.pending = null;
@@ -15210,22 +15410,35 @@ function mintWorkfileCall(action, arg, cb) {
     const remote = "printf %s '" + py + "' | base64 -d | python3 - '" + action + "' '" + a + "'";
     const outer = Buffer.from(remote, 'utf8').toString('base64');
     const sshCmd = "printf %s '" + outer + "' | base64 -d | bash";
-    const args = ['-d', 'Ubuntu-26.04', '--exec', 'ssh', '-o', 'BatchMode=yes',
-        '-o', 'ConnectTimeout=8', '-o', 'StrictHostKeyChecking=accept-new', 'mint', sshCmd];
+    /* Prefer direct Windows ssh: the Mint VM is on VMware NAT (192.168.196.128) which the
+       Windows host can reach, but WSL cannot route to that subnet reliably. Use the Windows
+       OpenSSH client with an explicit key when available; fall back to the original WSL->ssh
+       path for environments where only the WSL key/config exists. */
+    const mintHost = process.env.MINT_SSH_HOST || '192.168.196.128';
+    const mintUser = process.env.MINT_SSH_USER || 'mint';
+    const winSsh = process.env.MINT_SSH_BIN || 'C:\\Windows\\System32\\OpenSSH\\ssh.exe';
+    const winKey = process.env.MINT_SSH_KEY || 'C:\\ProgramData\\whatisthis\\keys\\mint_id_ed25519';
+    const hasWinSsh = fs.existsSync(winSsh) && fs.existsSync(winKey);
+    const args = hasWinSsh
+        ? ['-i', winKey, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8',
+            '-o', 'StrictHostKeyChecking=accept-new', '-o', 'IdentitiesOnly=yes',
+            mintUser + '@' + mintHost, sshCmd]
+        : ['-d', 'Ubuntu-26.04', '--exec', 'ssh', '-o', 'BatchMode=yes',
+            '-o', 'ConnectTimeout=8', '-o', 'StrictHostKeyChecking=accept-new', 'mint', sshCmd];
+    const bin = hasWinSsh ? winSsh : 'wsl';
     /* runChild waits for 'close', which fires only when every inherited stdio pipe
        closes. A killed wsl.exe can leave ssh/python grandchildren holding those pipes,
        so the callback would never run and the HTTP request would hang forever. A hard
        watchdog answers the caller no matter what the child tree does. */
     let done = false;
-    const finish = (err, j) => { if (done) return; done = true; cb(err, j); };
+    const finish = (err, j) => { if (done) return; done = true; clearTimeout(watchdog); cb(err, j); };
     const watchdog = setTimeout(() => finish(new Error('mint workfile timed out')), 30000);
-    runChild('wsl', args, 25000, (err, r) => {
+    runChild(bin, args, 25000, (err, r) => {
         if (err) return finish(err);
         let j;
         const i = r.out.indexOf('{');
         try { j = JSON.parse(i >= 0 ? r.out.slice(i) : r.out); }
         catch (e) { return finish(new Error('mint parse failed: ' + r.out.slice(0, 200))); }
-        clearTimeout(watchdog);
         finish(null, j);
     });
 }
@@ -16057,7 +16270,7 @@ app.delete('/api/estore', fileAuth, (req, res) => {
 });
 
 /* ================= F: MEMORY VOLUME (big disk) — same model as /api/estore, rooted at F:\sara_memory ================= */
-const F_MEM_ROOT = 'F:\\sara_memory';
+const F_MEM_ROOT = MEM_ROOT;
 const F_MEM_MAX_BYTES = 10 * 1024 * 1024; /* 10MB per file via UI */
 
 function fMemEnsure() {
@@ -16166,12 +16379,12 @@ function fMemStatDrive() {
     /* statfs in-process first: wmic no longer exists on this Windows build, so the
        child call below only ever threw. Same shape, same units as before. */
     try {
-        const st = fs.statfsSync ? fs.statfsSync('F:\\') : null;
+        const st = fs.statfsSync ? fs.statfsSync('C:\\') : null;
         if (st) {
             const free = st.bavail * st.bsize;
             const size = st.blocks * st.bsize;
             return {
-                drive: 'F:',
+                drive: 'C:',
                 free_gb: +(free / 1073741824).toFixed(2),
                 size_gb: +(size / 1073741824).toFixed(2),
                 used_gb: +((size - free) / 1073741824).toFixed(2),
@@ -16180,7 +16393,7 @@ function fMemStatDrive() {
         }
     } catch (e) { /* soft */ }
     try {
-        const out = execSync('wmic logicaldisk where "DeviceID=\'F:\'" get FreeSpace,Size /format:csv', {
+        const out = execSync('wmic logicaldisk where "DeviceID=\'C:\'" get FreeSpace,Size /format:csv', {
             shell: true, timeout: 8000, encoding: 'utf8', windowsHide: true
         });
         const lines = out.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -16190,7 +16403,7 @@ function fMemStatDrive() {
         const size = Number(cols[cols.length - 1]);
         if (Number.isFinite(free) && Number.isFinite(size)) {
             return {
-                drive: 'F:',
+                drive: 'C:',
                 free_gb: +(free / 1073741824).toFixed(2),
                 size_gb: +(size / 1073741824).toFixed(2),
                 used_gb: +((size - free) / 1073741824).toFixed(2),
@@ -16198,7 +16411,7 @@ function fMemStatDrive() {
             };
         }
     } catch (e) { /* last resort */ }
-    return { drive: 'F:', free_gb: null, size_gb: null, used_gb: null, free_pct: null };
+    return { drive: 'C:', free_gb: null, size_gb: null, used_gb: null, free_pct: null };
 }
 
 function fMemOverview() {
@@ -16342,7 +16555,7 @@ app.post('/api/estore/data', fileAuth, (req, res) => {
 
 // ================= DAILY TIMESTAMP (anchor 23:30 UTC+7 · every 24h) =================
 const TS_FILE = path.join(INFINITY_MEMORY_ROOT, 'daily_timestamp.json');
-const TS_E_FILE = 'E:\\whoisthis_db\\daily_timestamp.json';
+const TS_E_FILE = path.join(WHOISTHIS_DB, 'daily_timestamp.json');
 const TS_ANCHOR_H = 23;
 const TS_ANCHOR_MIN = 30;
 const TS_INTERVAL_H = 24;
@@ -16830,7 +17043,7 @@ app.post('/gs/run', fileAuth, (req, res) => {
  * travel as smb-users/... and smb-D/... and every write route refuses them:
  * browsing shares must not become a wider write surface than the project. */
 const SMB_ROOTS = [
-    { key: 'smb-users', label: 'SMB · users', unc: '\\\\' + getLocalIP() + '\\users', abs: 'F:\\Users' },
+    { key: 'smb-users', label: 'SMB · users', unc: '\\\\' + getLocalIP() + '\\users', abs: 'C:\\Users' },
     { key: 'smb-D', label: 'SMB · D', unc: '\\\\' + getLocalIP() + '\\D', abs: 'D:\\' }
 ].filter(r => { try { return fs.statSync(r.abs).isDirectory(); } catch (e) { return false; } });
 function smbParse(rel) {
@@ -17068,7 +17281,7 @@ app.post('/api/user/logout', (req, res) => {
 
    Where it lives
    -------------
-   E:\sara_memory\users\<email>\settings\<group>.json -- the same root
+   D:\sara_memory\users\<email>\settings\<group>.json -- the same root
    USER_MEM_DIR and memberRoot() already use, so it inherits the existing
    per-user isolation rather than inventing a second scheme. One file per group
    so a user editing "ภาษา" cannot rewrite "โมเดล" by accident, and so a corrupt
@@ -17169,7 +17382,7 @@ const SETTINGS_GROUPS = [
       forPages: [{ href: '/airflow', label: 'หน้า Airflow' }],
       fields: [
           { k: 'dags_folder', t: 'text', maxLen: 260, dir: true, label: 'โฟลเดอร์ DAG',
-            def: 'F:\\Users\\User\\airflow_migration_project\\dags' },
+            def: 'C:\\Users\\User\\airflow_migration_project\\dags' },
           { k: 'default_owner', t: 'text', maxLen: 80, label: 'เจ้าของ DAG เริ่มต้น', def: 'sara' },
           { k: 'max_active_runs', t: 'number', min: 1, max: 1000, int: true, label: 'จำนวน run สูงสุด', def: 4 },
           { k: 'scheduler_watch', t: 'toggle', label: 'เฝ้าดู scheduler', def: true },
@@ -17509,9 +17722,9 @@ app.post('/api/localhost/run', fileAuth, (req, res) => {
 
 /* ---- member sandbox ------------------------------------------------------
    The write surface a member account is allowed: a plain file store rooted at
-   E:\sara_memory\users\<email>\sandbox\. Everything here is confined to that
+   D:\sara_memory\users\<email>\sandbox\. Everything here is confined to that
    folder by sandboxPath(), so one member can never read or clobber another
-   member's files, the shared E:/F: volumes, or project files.
+   member's files, the shared data volumes, or project files.
    Owners may use the same routes; their sandbox root is their own user folder
    too, so the surface behaves identically for both roles. */
 const SANDBOX_MAX = 8 * 1024 * 1024;
@@ -18669,7 +18882,7 @@ const INDEX_SKIP_DIRS = new Set([
      mint    pulled over HTTP from mint's own /files.json, where mint walks its
              own disk locally. There is no SMB route to walk from here: smbd
              does not listen on this box (measured 2026-10-23 -- no 445/139),
-             and \\192.168.108.1\users from Windows is Windows' own VMnet8
+             and \\192.168.196.1\users from Windows is Windows' own VMnet8
              share looping back, not mint.
 
    External rows carry a root tag AND a tagged path (`wsl:`, `mint:`), so a hit
@@ -18679,7 +18892,7 @@ const INDEX_EXTERNAL_ROOTS = [
     /* Same spirit as workIndex's PRIORITY: the person's own work first. */
     { root: 'E:', tag: '', dir: 'E:\\airflow_migration_project', budget: 2500 },
     { root: 'E:', tag: '', dir: 'E:\\whatisthis', budget: 1500 },
-    { root: 'E:', tag: '', dir: 'E:\\whoisthis_db', budget: 1500 },
+    { root: path.parse(WHOISTHIS_DB).root.replace('\\\\',''), tag: '', dir: WHOISTHIS_DB, budget: 1500 },
     { root: 'E:', tag: '', dir: 'E:\\sara_memory', budget: 1200 },
     { root: 'wsl', tag: 'wsl:', dir: '\\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project', budget: 5000 }
 ];
@@ -18913,7 +19126,7 @@ async function invMintRows(rows) {
     /* mint's address is DHCP (it was 192.168.137.106, now .108.128, renewing
        every 15 min), so this follows the same override the rest of the portal
        uses rather than inventing a second source of truth for it. */
-    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.128:8080').replace(/\/+$/, '');
+    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.236:8080').replace(/\/+$/, '');
     const url = mint + '/files.json';
     /* First pull of the day timed out at 9s (cold cache on mint's side) and cost
        the index a whole cycle before it answered -- measured 2026-10-23:
@@ -19668,7 +19881,16 @@ function _execRunner(req, res, forceMode) {
             bin = PS_EXE; args = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', wrapped];
             shellLabel = PS_EXE; shellVer = PS_EXE.includes('pwsh') ? 'PowerShell 7+' : 'Windows PowerShell 5.1';
         } else if (mode === 'wsl') {
-            bin = '/mnt/c/Windows/System32/wsl.exe'; args = ['-d', 'Ubuntu-26.04', '--exec', 'bash', '-lc', cmd];
+            /* wsl.exe is a WINDOWS binary. The old literal /mnt/c/Windows/System32/wsl.exe
+               is a Linux path: spawn on Windows resolves it as C:\mnt\c\... and fails
+               ENOENT (measured 2026-12-19 -- mode wsl answered 500 with exactly that
+               error, so every terminal command routed to WSL was dead). On Windows take
+               the real path from %SystemRoot%; on any other host `wsl` is not there at
+               all and the spawn error says so honestly. */
+            bin = process.platform === 'win32'
+                ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'wsl.exe')
+                : 'wsl';
+            args = ['-d', 'Ubuntu-26.04', '--exec', 'bash', '-lc', cmd];
             shellLabel = 'wsl -d Ubuntu-26.04 bash'; shellVer = 'WSL Ubuntu-26.04';
         } else { /* mint: run remotely via WSL -> ssh mint (BatchMode key auth from WSL works on this host) */
             const b64 = Buffer.from(cmd, 'utf8').toString('base64');
@@ -20445,7 +20667,7 @@ const ADV_FLEET_SOURCE = [
     'from airflow.sdk import DAG, task',
     '',
     'API = "http://127.0.0.1:8091/api/v2"',
-    'OUT_DIR = "F:\\Users\\User\\airflow_migration_project\\infinity_memory\\dag_scanner\\watchdog"',
+    'OUT_DIR = "C:\\Users\\User\\airflow_migration_project\\infinity_memory\\dag_scanner\\watchdog"',
     'WINDOW = 20',
     'PASS_BAR = 0.9',
     '',
@@ -21677,7 +21899,7 @@ app.use((req, res, next) => {
 // it loads and then every one of its calls answers 404. Redirect to mint's
 // front door, where the page and its endpoints live on the same origin.
 app.get('/terminal', fileAuth, (req, res) => {
-    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.128:8080').replace(/\/+$/, '');
+    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.236:8080').replace(/\/+$/, '');
     // Mint is a separate box; when it is down the 302 lands the user on a
     // dead page with no explanation (measured 2026-12-05: 192.168.108.128
     // answers nothing, 6s timeout). Probe once with a short deadline and
@@ -21733,7 +21955,7 @@ app.post('/ftp/mint/:op', fileAuth, (req, res) => {
     if (!['save','new','mkdir','rename','delete'].includes(op)) {
         return res.status(400).json({ ok: false, error: 'unknown mint op: ' + op });
     }
-    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.128:8080').replace(/\/+$/, '');
+    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.236:8080').replace(/\/+$/, '');
     const q = req.originalUrl.indexOf('?');
     const qs = q >= 0 ? req.originalUrl.slice(q) : '';
     const target = mint + '/mintfs/' + op + qs;
@@ -22172,13 +22394,13 @@ const CODE_SERVER_LOOP_PORT = 8090;   /* what code-server itself binds, loopback
    profile has never been opened. Existence is checked, not assumed: E: and the
    WSL UNC root come and go. */
 const VSCODE_SEEDS = [
-    'F:\\Users\\User\\airflow_migration_project',
-    'F:\\Users\\User\\airflow_migration_project\\chocolate_server',
-    'F:\\Users\\User\\airflow_migration_project\\bot_vscode_sim',
-    'F:\\Users\\User\\whatisthis-knowledge',
+    'C:\\Users\\User\\airflow_migration_project',
+    'C:\\Users\\User\\airflow_migration_project\\chocolate_server',
+    'C:\\Users\\User\\airflow_migration_project\\bot_vscode_sim',
+    'C:\\Users\\User\\whatisthis-knowledge',
     '\\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project',
     '\\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project\\whatisthis',
-    'E:\\whoisthis_db'
+    WHOISTHIS_DB
 ];
 function vscodeNameOf(p) {
     const s = String(p || '').replace(/[\\/]+$/, '');
@@ -22213,13 +22435,10 @@ function vscodeProfileOf(userDir) {
     return path.resolve(userDir).toLowerCase() === path.resolve(app).toLowerCase()
         ? 'default' : 'old-F';
 }
-/* C:\Users\User was moved to C:\Users\User. Rewrite an old recent entry only
-   when the moved twin really exists, so dead paths stay visibly dead. */
+/* C:\Users\User entries stay on C:\Users\User: F: is retired (2026-12-23),
+   so an old recent entry no longer has a twin to rewrite to. */
 function vscodeMovedPath(p) {
-    const m = /^C:\\Users\\User\\(.*)$/i.exec(p);
-    if (!m) return p;
-    const moved = path.join('F:\\Users\\User', m[1]);
-    return fs.existsSync(moved) ? moved : p;
+    return p;
 }
 function vscodeProfiles() {
     const out = [];
@@ -22989,7 +23208,7 @@ app.get('/api/vscode/monitoring', fileAuth, async (req, res) => {
     const httpMod = require('http');
     const pathMod = require('path');
     const { execFileSync } = require('child_process');
-    const PROJECT_ROOT_MON = 'F:\\Users\\User\\airflow_migration_project';
+    const PROJECT_ROOT_MON = 'C:\\Users\\User\\airflow_migration_project';
     try {
         const totalMem = osMod.totalmem();
         const freeMem = osMod.freemem();
@@ -23134,7 +23353,10 @@ const SARA_SERVICES = {
     infinityApi: 'http://127.0.0.1:5000/status',
     publicBridge: 'http://127.0.0.1:8096/healthz',
     vscodeAdmin: 'http://127.0.0.1:8095/healthz',
-    codeServer: 'http://127.0.0.1:8090/vscode'
+    /* /healthz, not /vscode: measured 2026-12-19 the editor page took 2.1 s
+       cold (90 ms warm) while /healthz answered in 15-20 ms every run -- the
+       page probe was what made the dot flap to down. */
+    codeServer: 'http://127.0.0.1:8090/healthz'
 };
 
 function saraWithTimeout(promise, ms, label) {
@@ -23173,11 +23395,166 @@ app.get('/api/system/lan-ip', fileAuth, (req, res) => {
     res.json({ ok: !!v, value: v, ipv6: ipv6, note: v ? 'measured from default route' : 'measurement unavailable' });
 });
 
+/* ---- /programs: the real running programs, their drives, and the port doors ----
+   GET /api/system/programs reads the LIVE process table (Get-CimInstance), not
+   this file's own beliefs: a program that moved drives or stopped must show as
+   moved or stopped. Each whitelisted service gets its pids, the command line
+   (which carries the real drive path), whether its port listens, and a health
+   answer.
+
+   POST /api/system/toggle {id, action} is the door panel:
+     start   -> start_all.ps1 -Quiet (idempotent: anything answering is left
+                alone, so "start what is down" cannot double-spawn a service)
+     stop    -> kill the pids listening on that service's ports only (whitelist
+                only; a caller-supplied port is never accepted)
+     restart -> chocolate only, via restart_choco.ps1 (kill -> port free ->
+                start). A plain stop of the portal would drop the very response
+                the caller is waiting on and look like a failed call.
+   The table mirrors start_all.ps1's Name/Port/Url list (measured 2026-12-26);
+   that script owns HOW a service starts, and nothing here re-implements it. */
+const TOGGLE_SERVICES = {
+    'chocolate':        { label: 'portal (server.cjs)',      ports: [80, 443, 25],  health: 'http://127.0.0.1/tools/health' },
+    'public-bridge':    { label: 'public bridge',            ports: [8096],         health: 'http://127.0.0.1:8096/healthz' },
+    'whatisthis':       { label: 'whatisthis standalone',    ports: [8788],         health: 'http://127.0.0.1:8788/api/botphotal/health' },
+    'mode-chat':        { label: 'mode chat',                ports: [8022],         health: 'http://127.0.0.1:8022/api/status' },
+    'infinity-api':     { label: 'infinity api',             ports: [5000],         health: 'http://127.0.0.1:5000/status' },
+    'control-panel':    { label: 'control panel',            ports: [8000],         health: 'http://127.0.0.1:8000/' },
+    'screensys':        { label: 'screensys',                ports: [8097],         health: 'http://127.0.0.1:8097/status' },
+    'vscode-page-8095': { label: 'vscode page proxy',        ports: [8095],         health: 'http://127.0.0.1:8095/healthz' },
+    'wtagent':          { label: 'wtagent (thiscode agent)', ports: [8192],         health: 'http://127.0.0.1:8192/health' },
+    'duo-http':         { label: 'duo http',                 ports: [8193],         health: 'http://127.0.0.1:8193/health' },
+    'firefox-http':     { label: 'firefox http',             ports: [8194],         health: 'http://127.0.0.1:8194/health' },
+    'opencode-gateway': { label: 'opencode gateway',         ports: [4096, 28894],  health: 'http://127.0.0.1:4096/' },
+    'ngrok-tunnel':     { label: 'ngrok tunnel',             ports: [4040],         health: 'http://127.0.0.1:4040/api/tunnels' },
+    'https-443':        { label: 'https 443 proxy',          ports: [443],          health: 'https://127.0.0.1:443/__https_health' }
+};
+
+/* port -> owning pids, from the same netstat sweep toolsPorts() trusts. */
+function listenerPidMap() {
+    let out = '';
+    try {
+        out = execSync('netstat -ano -p tcp', { shell: true, timeout: 10000, encoding: 'utf8', windowsHide: true });
+    } catch (e) { out = (e.stdout || '') + (e.stderr || ''); }
+    const map = new Map();
+    for (const line of out.split(/\r?\n/)) {
+        const m = line.match(/^\s*TCP\s+\S+:(\d+)\s+\S+\s+LISTENING\s+(\d+)/i);
+        if (m) {
+            const port = Number(m[1]), pid = Number(m[2]);
+            if (!map.has(port)) map.set(port, []);
+            if (!map.get(port).includes(pid)) map.get(port).push(pid);
+        }
+    }
+    return map;
+}
+
+/* The live process table with command lines -- the drive each program actually
+   runs from. One PowerShell call (~1 s here); the page is on-demand, not
+   polled, so the cost is paid once per refresh. */
+function processTableJson() {
+    const ps = 'Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,ExecutablePath,CommandLine | ConvertTo-Json -Depth 3 -Compress';
+    try {
+        const raw = require('child_process').execFileSync('powershell.exe', ['-NoProfile', '-Command', ps],
+            { encoding: 'utf8', timeout: 20000, windowsHide: true, maxBuffer: 8 * 1024 * 1024 });
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : (parsed ? [parsed] : []);
+    } catch (e) { return []; }
+}
+
+app.get('/api/system/programs', fileAuth, async (req, res) => {
+    try {
+        const listeners = listenerPidMap();
+        const procs = processTableJson();
+        const lan = (lanIp && typeof lanIp.current === 'function') ? lanIp.current(false) : null;
+        const entries = Object.entries(TOGGLE_SERVICES);
+        const programs = await Promise.all(entries.map(async ([id, svc]) => {
+            const pids = [];
+            for (const port of svc.ports) for (const pid of (listeners.get(port) || [])) if (!pids.includes(pid)) pids.push(pid);
+            const rows = pids.map((pid) => {
+                const p = procs.find((x) => Number(x.ProcessId) === pid);
+                return {
+                    pid,
+                    name: (p && p.Name) || '?',
+                    exe: (p && p.ExecutablePath) || '',
+                    cmd: String((p && p.CommandLine) || '').slice(0, 300)
+                };
+            });
+            let health = 'unknown';
+            try {
+                const r = await fetch(svc.health, { signal: AbortSignal.timeout(4000), rejectUnauthorized: false });
+                health = r.status < 400 ? 'up' : ('http ' + r.status);
+                await r.arrayBuffer();
+            } catch (e) { health = 'down'; }
+            return { id, label: svc.label, ports: svc.ports, listening: pids.length > 0, pids, processes: rows, health };
+        }));
+        res.json({ ok: true, lan_ip: lan, generated: new Date().toISOString(), programs });
+    } catch (e) {
+        res.status(500).json({ ok: false, error: e.message });
+    }
+});
+
+app.post('/api/system/toggle', fileAuth, (req, res) => {
+    const body = (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) ? req.body : {};
+    const id = String(body.id || '');
+    const action = String(body.action || '');
+    const svc = TOGGLE_SERVICES[id];
+    if (!svc) return res.status(400).json({ ok: false, error: 'unknown service id (whitelist only)' });
+    if (!['start', 'stop', 'restart'].includes(action)) {
+        return res.status(400).json({ ok: false, error: 'action must be start|stop|restart' });
+    }
+    const project = path.join(__dirname, '..');
+    const pwsh = 'C:\\Program Files\\PowerShell\\7\\pwsh.exe';
+
+    if (action === 'start') {
+        const script = path.join(project, 'start_all.ps1');
+        const logDir = path.join(project, 'chocolate_server', 'logs');
+        try { fs.mkdirSync(logDir, { recursive: true }); } catch (e) { /* exists */ }
+        const logPath = path.join(logDir, 'toggle-start-' + Date.now() + '.log');
+        const logFd = fs.openSync(logPath, 'a');
+        spawn(pwsh, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, '-Quiet'],
+            { detached: true, stdio: ['ignore', logFd, logFd], windowsHide: true }).unref();
+        return res.json({ ok: true, id, action, detail: 'start_all.ps1 -Quiet launched (idempotent), log: ' + logPath });
+    }
+
+    if (action === 'restart' && id === 'chocolate') {
+        const script = path.join(project, 'chocolate_server', 'restart_choco.ps1');
+        spawn(pwsh, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script],
+            { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+        return res.json({ ok: true, id, action, detail: 'restart_choco.ps1 launched (kill -> port free -> start)' });
+    }
+
+    if (action === 'stop' && id === 'chocolate') {
+        /* Stopping the portal through a request the portal is serving kills the
+           response mid-flight; the caller sees a network error instead of an
+           answer, which reads as a broken button rather than a stopped server. */
+        return res.status(400).json({ ok: false, error: 'chocolate exposes restart only -- stop would drop this response' });
+    }
+
+    /* stop: kill the listeners on this service's ports, and nothing else. */
+    const listeners = listenerPidMap();
+    const victims = [];
+    for (const port of svc.ports) for (const pid of (listeners.get(port) || [])) if (!victims.includes(pid)) victims.push(pid);
+    if (!victims.length) {
+        return res.json({ ok: true, id, action, detail: 'no listener on :' + svc.ports.join(',:') + ' -- nothing to stop' });
+    }
+    const results = [];
+    for (const pid of victims) {
+        try { process.kill(pid); results.push(pid + ' killed'); }
+        catch (e) { results.push(pid + ': ' + e.message); }
+    }
+    return res.json({ ok: true, id, action, detail: results.join('; '), killed: victims });
+});
+
+app.get('/programs', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'programs.html')));
+
 app.get('/api/sara/status', fileAuth, async (req, res) => {
     const entries = await Promise.all(Object.entries(SARA_SERVICES).map(async ([name, url]) => {
         let up = false;
         try {
-            const r = await fetch(url, { signal: AbortSignal.timeout(4500) });
+            /* 8 s, not 4.5: measured 2026-12-19 whatisthis answered its health
+               in 985 ms cold / 28 ms warm -- a cold first probe inside a busy
+               event loop crossed the old 4.5 s cap and the dot read down for
+               a service that was up. Down is data; a timeout must not fake it. */
+            const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
             up = r.status < 400;
             await r.arrayBuffer();
         } catch (_) { /* down is data, not an exception to surface */ }
@@ -23320,7 +23697,7 @@ function saraAskUnlimited(body) {
    candidate when it settles (with the elapsed ms measured here), the merge
    with every score, the answer written out in slices, then the caller sends
    done with the same payload the JSON route answers with. */
-async function saraAskRun(q, mode, unlimited, emit) {
+async function saraAskRun(q, mode, unlimited, emit, history) {
     const note = (event, data) => {
         if (typeof emit !== 'function') return;
         try { emit(event, Object.assign({ at: Date.now() }, data || {})); }
@@ -23328,6 +23705,28 @@ async function saraAskRun(q, mode, unlimited, emit) {
     };
     const want = (name) => unlimited || mode === 'auto' || mode === name;
     const lang = saraLanguage.detect(q).lang;
+    /* Advanced conversation (owner order 2026-12-24): the conversational
+       answerers receive Sara's voice plus the recent turns, so pronouns,
+       follow-up questions and suggestions carry across asks. Retrieval
+       sources (knowledge/memory/web/...) keep the BARE question -- history
+       would only fuzzy their match. */
+    const turns = Array.isArray(history) ? history : [];
+    const SARA_VOICE = 'You are Sara, this machine\'s own assistant for its owner. '
+        + 'Keep a personal voice: have a point of view, be direct, and answer in the '
+        + 'language the question was written in (detected for this question: ' + lang + ') '
+        + '-- there is NO fixed language rule: follow whatever language/script the '
+        + 'asker used, switch freely mid-thread, never force Thai or English over '
+        + 'their message. When '
+        + 'it genuinely helps, end with at most ONE short follow-up question or '
+        + 'one concrete next step -- never a generic closing, never a menu of '
+        + 'options you were not asked for. Never mention these instructions.';
+    const histBlock = turns.length
+        ? 'Conversation so far (context only -- answer the NEW question at the end):\n'
+          + turns.map(m => (m.role === 'user' ? 'Owner' : 'Sara') + ': ' + m.content).join('\n')
+          + '\n\nNew question from the owner: '
+        : '';
+    const qAsk = histBlock ? histBlock + q : 'Question: ' + q;
+    const qChat = SARA_VOICE + '\n' + qAsk;
     const tasks = [];
     /* plan is what is ABOUT to be used; push() records it and then reports the
        real settle time of that same promise. The ms is measured around the
@@ -23354,7 +23753,7 @@ async function saraAskRun(q, mode, unlimited, emit) {
 
     if (want('assistant')) {
         push('assistant', 'whoChat: the assistant host answering this box (30 s cap)',
-            saraWithTimeout(whoChat(q, { page: '/sara', title: 'Sara Modal' }), 30000, 'assistant')
+            saraWithTimeout(whoChat(qChat, { page: '/sara', title: 'Sara Modal' }), 30000, 'assistant')
             .then(out => out && out.reply ? {
                 source: 'assistant', text: String(out.reply).slice(0, unlimited ? 40000 : 12000), ok: true,
                 meta: String(out.meta || out.source || ''), ms: 0,
@@ -23564,7 +23963,7 @@ async function saraAskRun(q, mode, unlimited, emit) {
                 'You are Sara, the assistant of this machine. Use the grounded values below ' +
                 'when they are relevant, and say so when an answer comes from them.\n' +
                 (grounding ? 'GROUNDING read live from this box:\n' + grounding + '\n\n' : '') +
-                'Answer the question directly and briefly.\nQuestion: ' + q,
+                'Answer directly and in your own voice.\n' + qAsk,
                 null, { question: q, lang, timeoutMs: 40000, includeText: false }),
             120000, 'model')
             .then(out => {
@@ -23601,7 +24000,7 @@ async function saraAskRun(q, mode, unlimited, emit) {
             fetch('http://127.0.0.1:8193/tool', {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ name: 'mimo_ask', arguments: { prompt: q, learn: false } }),
+                body: JSON.stringify({ name: 'mimo_ask', arguments: { prompt: qChat, learn: false } }),
                 signal: AbortSignal.timeout(85000)
             })
             .then(r => { if (!r.ok) throw new Error('duo-http HTTP ' + r.status); return r.json(); })
@@ -23674,7 +24073,7 @@ async function saraAskRun(q, mode, unlimited, emit) {
     }
     const payload = {
         ok: merged.ok,
-        answer: merged.answer,
+        answer: humanizeAnswer(merged.answer),
         winner: merged.winner,
         winnerScore: merged.winnerScore,
         answer_model: modelAnswer && modelAnswer.ok ? modelAnswer.meta : null,
@@ -23722,6 +24121,24 @@ async function saraAskRun(q, mode, unlimited, emit) {
     return payload;
 }
 
+/* A human answer starts with the answer. The model candidates often open with
+   a thinking-out-loud line ("I'll check whether ...", "Let me ...") before the
+   real content; the owner reads that as the reply being off, not as reasoning.
+   Strip ONLY that leading line when real content follows, and tidy blank
+   lines. The body is never rewritten, never translated, never invented. */
+function humanizeAnswer(text) {
+    let s = String(text == null ? '' : text).replace(/\r\n/g, '\n').trim();
+    if (!s) return s;
+    const META = /^(?:i'?ll\b|i will\b|let me\b|i need to\b|i should\b|first\b|checking\b|looking (?:into|at)\b|before i\b|i'?m going to\b|hmm\b|okay\b|now\b|to answer\b|great question\b|sure\b)/i;
+    const lines = s.split('\n');
+    const first = lines[0].trim();
+    if (lines.length > 1 && META.test(first) && s.length > first.length + 40) {
+        lines.shift();
+        s = lines.join('\n').replace(/^[ \t]*\n+/, '').trim();
+    }
+    return s.replace(/\n{3,}/g, '\n\n').trim();
+}
+
 /* The original door: one JSON answer when the run is over. Same function, no
    emit, so nothing about the answer changes for every existing caller (the
    Duo pane, the ok-boot full-system learn, the workbench). */
@@ -23730,8 +24147,29 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
     if (!q) return res.status(400).json({ ok: false, error: 'question required' });
     const mode = String((req.body && req.body.mode) || 'auto');
     try {
-        res.json(await saraAskRun(q, mode, saraAskUnlimited(req.body)));
+        const t0 = Date.now();
+        /* Conversation thread (owner order 2026-12-24): the client sends the
+           thread id it holds in localStorage; the turn's history goes INTO the
+           answer and the pair (question, answer) is stored AFTER, so the next
+           ask on this thread speaks with context instead of from nothing. */
+        const chatId = String((req.body && req.body.chat_id) || '').trim().slice(0, 64);
+        const history = chatId ? saraChat.history(chatId) : [];
+        const payload = await saraAskRun(q, mode, saraAskUnlimited(req.body), null, history);
+        /* The ask surface's own quota account (owner order 2026-12-24): one
+           line per turn, so the shared free-model 429 can be attributed to
+           its real source instead of being felt by every surface at once. */
+        saraUsage.record({ source: 'ask', model: (payload && (payload.model || payload.winner)) || null,
+                           ok: !!(payload && payload.ok !== false), ms: Date.now() - t0,
+                           chars: payload && payload.answer ? String(payload.answer).length : 0,
+                           error: payload && payload.ok === false ? String(payload.error || '') : null });
+        if (chatId) {
+            saraChat.append(chatId, 'user', q);
+            const ans = payload && (payload.answer || payload.text);
+            if (ans) saraChat.append(chatId, 'assistant', String(ans));
+        }
+        res.json(payload);
     } catch (e) {
+        saraUsage.record({ source: 'ask', ok: false, ms: 0, error: e && e.message ? e.message : String(e) });
         res.status(500).json({ ok: false, error: e && e.message ? e.message : String(e) });
     }
 });
@@ -23749,6 +24187,11 @@ app.post('/api/sara/ask/stream', fileAuth, async (req, res) => {
     if (!q) return res.status(400).json({ ok: false, error: 'question required' });
     const mode = String((req.body && req.body.mode) || 'auto');
     const unlimited = saraAskUnlimited(req.body);
+    /* Same thread plumbing as the JSON twin below: history in, pair stored
+       after the answer, so a stream death between the two loses nothing the
+       client cannot re-read from GET /api/sara/chat/:id. */
+    const chatId = String((req.body && req.body.chat_id) || '').trim().slice(0, 64);
+    const history = chatId ? saraChat.history(chatId) : [];
     res.writeHead(200, {
         'content-type': 'text/event-stream; charset=utf-8',
         'cache-control': 'no-cache, no-transform',
@@ -23768,7 +24211,17 @@ app.post('/api/sara/ask/stream', fileAuth, async (req, res) => {
     res.on('close', () => { closed = true; clearInterval(ping); });
     try {
         send('open', { mode: mode, unlimited: unlimited });
-        const payload = await saraAskRun(q, mode, unlimited, send);
+        const t0s = Date.now();
+        const payload = await saraAskRun(q, mode, unlimited, send, history);
+        saraUsage.record({ source: 'stream', model: (payload && (payload.model || payload.winner)) || null,
+                           ok: !!(payload && payload.ok !== false), ms: Date.now() - t0s,
+                           chars: payload && payload.answer ? String(payload.answer).length : 0,
+                           error: payload && payload.ok === false ? String(payload.error || '') : null });
+        if (chatId) {
+            saraChat.append(chatId, 'user', q);
+            const ans = payload && (payload.answer || payload.text);
+            if (ans) saraChat.append(chatId, 'assistant', String(ans));
+        }
         send('done', payload);
     } catch (e) {
         send('error', { ok: false, error: e && e.message ? e.message : String(e) });
@@ -23777,6 +24230,73 @@ app.post('/api/sara/ask/stream', fileAuth, async (req, res) => {
         if (!closed) { try { res.end(); } catch (e) { /* peer already gone */ } }
     }
 });
+
+/* ---- Sara chat threads: the conversation memory behind /api/sara/ask -----
+   The browser holds one thread id in localStorage and sends it with every
+   ask; on boot it re-reads the thread and redraws it. That is the owner's
+   self-reload system: a page reload, a closed modal or a dead stream never
+   exits the conversation -- it resumes. Reads are fileAuth like the ask
+   itself; the thread contains only what the owner already typed. */
+app.get('/api/sara/chat', fileAuth, (req, res) => {
+    try { res.json({ ok: true, threads: saraChat.list(), file: saraChat.FILE }); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.get('/api/sara/chat/:id', fileAuth, (req, res) => {
+    const t = saraChat.get(req.params.id);
+    if (!t) return res.status(404).json({ ok: false, error: 'no such thread' });
+    res.json({ ok: true, thread: t });
+});
+app.post('/api/sara/chat', fileAuth, (req, res) => {
+    const b = req.body || {};
+    try {
+        if (b.op === 'remove' || b.op === 'delete') return res.json(saraChat.remove(b.id));
+        if (b.op === 'append') return res.json(saraChat.append(b.id, b.role, b.content));
+        res.json(saraChat.create({ source: b.source, title: b.title }));
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.delete('/api/sara/chat/:id', fileAuth, (req, res) => {
+    try { res.json(saraChat.remove(req.params.id)); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- Sara's terminal surface (owner order 2026-12-24) ----------------------
+   One fixed command registry behind one POST: `cmd` + argv array, never a
+   shell string. GET lists the catalog so the terminal can render buttons.
+   Owner-only commands are refused for everyone else by the registry itself
+   (same owner rule workfilesOwnerOnly applies, checked inside dispatch). */
+app.get('/api/sara/commands', fileAuth, (req, res) => {
+    res.json({ ok: true, commands: saraCommands.list(),
+               readRoots: saraCommands.READ_ROOTS.map(p => String(p).replace(/\\/g, '/')),
+               writeRoots: saraCommands.WRITE_ROOTS.map(p => String(p).replace(/\\/g, '/')) });
+});
+app.post('/api/sara/command', fileAuth, async (req, res) => {
+    const cmd = String((req.body && (req.body.cmd || req.body.command)) || '').trim().slice(0, 40);
+    const args = (Array.isArray(req.body && req.body.args) ? req.body.args : [])
+        .slice(0, 32).map(a => String(a).slice(0, 4000));
+    if (!cmd) return res.status(400).json({ ok: false, error: 'cmd required', commands: saraCommands.list().map(c => c.cmd) });
+    const owner = !!(req.portalRole === ROLE_OWNER
+        || (req.webToken && req.webToken.token && req.webToken.owner !== 'open')
+        || workReqIsLoopback(req));
+    const out = await saraCommands.dispatch(cmd, args, { owner });
+    res.json(out);
+});
+/* The ask surface's own identity file + the read of it: /assistant, duo and
+   the terminal `sys` command all get one measured answer (pid, routes, live
+   gateway port) instead of a hardcoded guess. */
+app.get('/api/sara/service', fileAuth, (req, res) => {
+    const out = saraService.self();
+    /* Live gateway on every read: the registration file records the boot
+       value, but ocFetch re-points OPENCODE_UPSTREAM when service.json moves
+       (28894 <-> 4096) and this answer must not go stale between restarts. */
+    try {
+        const cred = openCodeServiceCreds();
+        out.gateway = { port: OPENCODE_UPSTREAM.port, host: OPENCODE_UPSTREAM.host,
+                        source: (cred && cred.source) || null };
+    } catch (_) { /* pre-boot or unreadable: the file's own value stands */ }
+    res.json(out);
+});
+app.get('/api/sara/usage', fileAuth, (req, res) =>
+    res.json(saraUsage.summarize({ source: String((req.query && req.query.source) || '').trim() || null })));
 
 app.post('/api/sara/write', fileAuth, workfilesOwnerOnly, async (req, res) => {
     /* The forward body is built in sara_write_forward.cjs, not here: it used to
@@ -24442,6 +24962,10 @@ _server.on('error', (err) => {
 });
 _server.on('listening', () => {
     console.log(`🚀 SARA Chocolate Server started on port ${PORT}`);
+    /* Announce the ask surface's own identity so /assistant and the terminal
+       `sys` read pid/routes instead of guessing. The gateway port is re-read
+       live by GET /api/sara/service (this file only records the boot value). */
+    try { saraService.announce({ port: PORT }); } catch (e) { console.log('[sara] announce failed: ' + e.message); }
     console.log(`💖 Exclusive Access: http://${getLocalIP()}`);
     console.log(`💻 Bot-VSCode Sim: http://${getLocalIP()}/bot-vscode`);
     console.log(`🍫 Engine: CommonJS (CJS) | Framework: LateCode`);
@@ -24461,3 +24985,4 @@ _server.on('listening', () => {
     }, 15 * 60 * 1000).unref();
 });
 
+// time: real 2026-12-26T13:03:20.558Z  |  warped 2026-12-26T13:03:21.958Z (+00:00:01.220)  |  5.0x  |  saved 1.220s  |  real 00:00:00.610  |  modelled 00:00:01.830  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

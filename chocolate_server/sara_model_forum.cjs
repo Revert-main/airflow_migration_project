@@ -130,23 +130,37 @@ function members(models, allowUnresolved) {
     return out;
 }
 
+/* Errors that are NOT the model's answer: upstream protocol noise under quota
+   pressure (measured 2026-12-24: "OpenAI Chat tool call delta is missing id or
+   name" from the free opencode endpoint, plus HTTP 429 quota). One retry turns
+   a dropped forum member back into an answer; a second failure stays evidence. */
+const RETRYABLE = /tool call delta|missing id or name|\b429\b|too many requests|rate limit/i;
+
 async function one(member, prompt, timeoutMs) {
     const t0 = Date.now();
-    try {
-        const out = await whatisthis.run(prompt, member.typed, timeoutMs);
-        const text = String((out && out.output) || '');
-        return Object.assign({}, member, {
-            ok: !!(out && out.ok) && text.length > 0,
-            text,
-            error: (out && out.error) || null,
-            resolved: (out && out.resolved) || null,
-            ms: Date.now() - t0
-        });
-    } catch (e) {
-        return Object.assign({}, member, {
-            ok: false, text: '', error: e.message, resolved: null, ms: Date.now() - t0
-        });
-    }
+    const attempt = async () => {
+        try {
+            const out = await whatisthis.run(prompt, member.typed, timeoutMs);
+            const text = String((out && out.output) || '');
+            return Object.assign({}, member, {
+                ok: !!(out && out.ok) && text.length > 0,
+                text,
+                error: (out && out.error) || null,
+                resolved: (out && out.resolved) || null,
+                ms: Date.now() - t0
+            });
+        } catch (e) {
+            return Object.assign({}, member, {
+                ok: false, text: '', error: e.message, resolved: null, ms: Date.now() - t0
+            });
+        }
+    };
+    const first = await attempt();
+    if (first.ok || !RETRYABLE.test(String(first.error || ''))) return first;
+    /* Owner-approved retry (2026-12-24): one more turn, fresh deadline. */
+    const second = await attempt();
+    second.retried = true;
+    return second;
 }
 
 /* Compare once. Resolves always; a failed member is evidence, not an exception. */

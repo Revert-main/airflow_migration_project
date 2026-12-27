@@ -14,4 +14,4 @@ while ((m = re.exec(html))) {
 console.log(n + ' inline script block(s), ' + bad + ' bad');
 process.exit(bad ? 1 : 0);
 
-// time: real 2026-12-16T04:04:05.132Z  |  warped 2026-12-16T04:04:27.731Z (+00:00:14.383)  |  5.0x  |  saved 14.383s  |  real 00:00:07.192  |  modelled 00:00:21.575  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.176Z  |  warped 2026-12-26T13:03:20.812Z (+00:00:00.457)  |  5.0x  |  saved 0.457s  |  real 00:00:00.228  |  modelled 00:00:00.685  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

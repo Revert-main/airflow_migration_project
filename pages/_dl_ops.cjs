@@ -145,7 +145,7 @@ const TOOLS = [
     },
     {
         id: 'config-validate', label: 'Validate all configs', hint: 'checks opencode.json, thiscode config, keys.json',
-        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import json, os; paths=[os.path.expanduser("~/.config/opencode/opencode.json"),"F:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/config.json","F:/Users/User/AppData/Local/whatisthis/thiscode/keys.json"]; [print(p, "OK" if os.path.exists(p) else "MISSING") for p in paths]'], timeout: 30000, kind: 'read'
+        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import json, os; paths=[os.path.expanduser("~/.config/opencode/opencode.json"),"C:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/config.json","F:/Users/User/AppData/Local/whatisthis/thiscode/keys.json"]; [print(p, "OK" if os.path.exists(p) else "MISSING") for p in paths]'], timeout: 30000, kind: 'read'
     },
     {
         id: 'fix-dag-imports', label: 'Fix common DAG import issues', hint: 'updates deprecated imports in DAG files',

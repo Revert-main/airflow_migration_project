@@ -72,7 +72,7 @@ if ($WhatIf) {
 }
 
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$backup = 'F:\Users\User\airflow_migration_project\data\opencode.json.c-profile.browsefix.bak'
+$backup = 'C:\Users\User\airflow_migration_project\data\opencode.json.c-profile.browsefix.bak'
 [IO.File]::WriteAllText($backup, $raw, (New-Object Text.UTF8Encoding($false)))
 [IO.File]::WriteAllText($path, $new, (New-Object Text.UTF8Encoding($false)))
 
@@ -93,4 +93,4 @@ Write-Host ("OK    browse re-enabled in C: profile; disabled count {0} -> {1}; b
     $dakOld, $checkDisabled, $backup)
 exit 0
 
-# time: real 2026-12-16T04:04:05.990Z  |  warped 2026-12-16T04:04:30.308Z (+00:00:16.102)  |  5.0x  |  saved 16.102s  |  real 00:00:08.050  |  modelled 00:00:24.152  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.287Z  |  warped 2026-12-26T13:03:21.144Z (+00:00:00.678)  |  5.0x  |  saved 0.678s  |  real 00:00:00.339  |  modelled 00:00:01.017  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -9,7 +9,7 @@
 set -uo pipefail
 
 PROJECT="/mnt/c/Users/User/airflow_migration_project"
-[ -f "${PROJECT}/wsl_units/share_port80.sh" ] || PROJECT="/mnt/f/Users/User/airflow_migration_project"
+[ -f "${PROJECT}/wsl_units/share_port80.sh" ] || PROJECT="/mnt/c/Users/User/airflow_migration_project"
 SRC="${PROJECT}/wsl_units/share_port80.sh"
 UNIT=/etc/systemd/system/port80-share.service
 DISTRO="${DISTRO:-Ubuntu-26.04}"

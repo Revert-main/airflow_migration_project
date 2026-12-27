@@ -30,7 +30,7 @@ function req(p) {
   const root = path.resolve(__dirname, '..');
   const win = (p) => fs.existsSync(p) ? p : p.replace(/^F:/i, '/mnt/f');
   const moduleSrc = fs.readFileSync(win(
-    'F:/Users/User/airflow_migration_project/chocolate_server/whatisthis/index.cjs'), 'utf8');
+    'C:/Users/User/airflow_migration_project/chocolate_server/whatisthis/index.cjs'), 'utf8');
   const pageSrc = fs.readFileSync(path.join(root, 'pages', 'duo_console.html'), 'utf8');
 
   add(/app\.get\(base \+ '\/console', fileAuth, duoConsolePage\)/.test(moduleSrc),
@@ -74,4 +74,4 @@ function req(p) {
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-12-16T04:04:06.486Z  |  warped 2026-12-16T04:04:31.796Z (+00:00:17.094)  |  5.0x  |  saved 17.094s  |  real 00:00:08.546  |  modelled 00:00:25.640  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.479Z  |  warped 2026-12-26T13:03:21.719Z (+00:00:01.061)  |  5.0x  |  saved 1.061s  |  real 00:00:00.531  |  modelled 00:00:01.592  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -9,7 +9,7 @@
    are the things the machine depends on:
 
      /api/wt/*            an API prefix other code calls
-     F:\ProgramData\whatisthis\wt_index   an installed data directory with an index in it
+     C:\ProgramData\whatisthis\wt_index   an installed data directory with an index in it
      the whatisthis service and folder    what the installer registers
      module file names                    what the ISO payload and the imports use
      pages/whatisthis.html                the portal home page, a different file entirely
@@ -128,4 +128,4 @@ console.log('');
 console.log('  the launcher file is still called whatisthis-launcher.js and the page');
 console.log('  wt-assistant.html: the bot has a new name, its files keep theirs.');
 
-// time: real 2026-12-16T04:04:06.089Z  |  warped 2026-12-16T04:04:30.603Z (+00:00:16.299)  |  5.0x  |  saved 16.299s  |  real 00:00:08.149  |  modelled 00:00:24.448  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.352Z  |  warped 2026-12-26T13:03:21.339Z (+00:00:00.808)  |  5.0x  |  saved 0.808s  |  real 00:00:00.404  |  modelled 00:00:01.212  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

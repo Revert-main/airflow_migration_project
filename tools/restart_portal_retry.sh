@@ -3,7 +3,7 @@
 # Each restart_choco.ps1 run may fail at launch with a vsock error; retry until
 # /tools/health really answers. Safe to run detached via wshell.sh run -- the
 # loop survives an opencode server restart because it has its own process group.
-PS='F:\Users\User\airflow_migration_project\chocolate_server\restart_choco.ps1'
+PS='C:\Users\User\airflow_migration_project\chocolate_server\restart_choco.ps1'
 PSEXE=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
 for i in $(seq 1 6); do
   echo "=== restart attempt $i $(date +%H:%M:%S) ==="

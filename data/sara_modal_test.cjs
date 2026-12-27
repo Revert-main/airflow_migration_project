@@ -110,14 +110,26 @@ ok('memory refuses credential-like text', refused.ok === false);
 ok('addSource refuses secret-like names', knowledge.addSource('F:/x/web_tokens.json').ok === false);
 ok('addSource refuses paths outside owned roots', knowledge.addSource('C:/Windows/System32').ok === false);
 
-/* systems registry: every system must be backed by a measured file. */
+/* systems registry: every system must be backed by a measured file.
+   present is an honest conjunction of evidence: dll stays false without a C
+   toolchain (sara_systems.cjs, 2026-12-13) -- the old assert present===true
+   here went red on any box without MSVC and contradicted that design. */
 const probe = systems.probe();
 ok('systems registry covers iso/dll/dev/pyc/gcs/gs/deploy/ms/hashes/map/plan/vscode', probe.systems.length >= 15);
-for (const id of ['iso', 'dll', 'pyc', 'gcs', 'gs', 'deployes', 'ms', 'md5', 'sha1', 'sha2', 'sha256', 'localhost_map', 'plan', 'vscode']) {
+for (const id of ['iso', 'dll', 'dev', 'pyc', 'gcs', 'gs', 'deployes', 'ms', 'md5', 'sha1', 'sha2', 'sha256', 'localhost_map', 'drive_find', 'plan', 'vscode']) {
     ok('system present: ' + id, probe.systems.some(s => s.id === id));
 }
-ok('every system has all of its evidence on this box', probe.systems.every(s => s.present));
-ok('directory evidence counts as present', probe.systems.find(s => s.id === 'dll').present === true);
+ok('every system present flag equals its evidence conjunction',
+   probe.systems.every(s => s.present === (s.evidence.length ? s.evidence.every(e => e.present) : true)));
+const dllSys = probe.systems.find(s => s.id === 'dll');
+ok('dll carries toolchain evidence (not only .py files)',
+   !!dllSys && dllSys.evidence.some(e => /toolchain|compiler|nuitka/i.test(e.file || e.detail || '')));
+ok('dll source files are present even when the toolchain is not',
+   !!dllSys && dllSys.evidence.some(e => e.file === 'build_dll.py' && e.present === true));
+/* exists() accepts directories (chocolate_server/whatisthis); prove a
+   non-file evidence path can be present without asserting dll's toolchain. */
+ok('evidence entries expose a present boolean',
+   !!dllSys && dllSys.evidence.every(e => typeof e.present === 'boolean'));
 ok('knowledge-base plan evidence resolves', probe.systems.find(s => s.id === 'plan').evidence.some(e => e.file === '../whatisthis-knowledge/30-knowledge/next-steps.md' && e.present));
 ok('plan tasks parse with TASK ids', systems.planTasks().some(t => /^TASK-\d+$/.test(t.task)));
 let repairUnknown = null;
@@ -181,4 +193,4 @@ hash.then(r => {
     console.log('PASS ' + pass);
 }).catch(e => { console.error('HASH TEST ERROR ' + e.message); process.exitCode = 1; });
 
-// time: real 2026-12-16T04:04:06.112Z  |  warped 2026-12-16T04:04:30.672Z (+00:00:16.345)  |  5.0x  |  saved 16.345s  |  real 00:00:08.172  |  modelled 00:00:24.517  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.367Z  |  warped 2026-12-26T13:03:21.384Z (+00:00:00.838)  |  5.0x  |  saved 0.838s  |  real 00:00:00.419  |  modelled 00:00:01.257  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

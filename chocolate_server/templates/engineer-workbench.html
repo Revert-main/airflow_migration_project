@@ -377,7 +377,7 @@
     }).catch(function(e){$('vMsg').textContent='error: '+e.message;});};
 
   $('codeSave').onclick=function(){var p=$('codePath').value.trim(),c=$('codeText').value;
-    if(!p)return;var abs=p.startsWith('F:')||p.startsWith('/')?p:'F:/Users/User/airflow_migration_project/'+p;
+    if(!p)return;var abs=p.startsWith('F:')||p.startsWith('C:')||p.startsWith('/')?p:'C:/Users/User/airflow_migration_project/'+p;
     postJSON('/api/workfiles/save',{path:abs,content:c,create:'1'}).then(function(j){
       $('codeMsg').textContent=j.ok?'saved with backup + guards':'blocked: '+(j.error||'unknown');
     }).catch(function(e){$('codeMsg').textContent='error: '+e.message;});};

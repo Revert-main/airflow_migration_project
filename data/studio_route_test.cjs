@@ -343,4 +343,4 @@ const call = async (key, body) => {
     process.exit(1);
 });
 
-// time: real 2026-12-16T04:04:06.153Z  |  warped 2026-12-16T04:04:30.795Z (+00:00:16.426)  |  5.0x  |  saved 16.426s  |  real 00:00:08.213  |  modelled 00:00:24.639  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.396Z  |  warped 2026-12-26T13:03:21.471Z (+00:00:00.896)  |  5.0x  |  saved 0.896s  |  real 00:00:00.448  |  modelled 00:00:01.344  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

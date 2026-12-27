@@ -22,8 +22,14 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const SERVER = path.join(__dirname, 'server.cjs');
-const DUO_SERVER = 'C:\\duo\\mcp\\server.py';
-const DUO_JSON = 'C:\\duo\\duo.json';
+/* The duo tree was moved off the C: root onto F: (measured 2026-12-19: C:\duo
+   does not exist, C:\duo\mcp\server.py and C:\duo\duo.json do). These were the
+   only two paths still pointing at the old root, so the doctor reported the
+   duo MCP tool and duo.json as broken when both were fine. WT_DUO_HOME can name
+   the tree without a code edit. */
+const DUO_HOME = process.env.WT_DUO_HOME || 'C:\\duo';
+const DUO_SERVER = path.join(DUO_HOME, 'mcp', 'server.py');
+const DUO_JSON = path.join(DUO_HOME, 'duo.json');
 /* The banned legacy name is assembled from code points, never written as a
    literal in source. AGENTS.md bans the token in every file; the guard still
    detects a reintroduction in text that Sara reads. */

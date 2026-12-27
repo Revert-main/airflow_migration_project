@@ -3,7 +3,7 @@
  * Airflow file guard - REACTIVE integrity check.
  *
  * Deployed to the Windows host at:
- *   F:\Users\User\airflow_migration_project\chocolate_server\airflow_file_guard.js
+ *   C:\Users\User\airflow_migration_project\chocolate_server\airflow_file_guard.js
  *
  * It does NOT scan continuously. It runs when /api/airflow/run raises an
  * error, or when invoked by hand:  node airflow_file_guard.js diagnose
@@ -52,8 +52,8 @@ const FAST_ROOTS = [
   'D:\\airflow_venv\\Scripts',
   'D:\\github_extract',
   'D:\\airflow_migration_project',
-  'F:\\Users\\User\\airflow_migration_project',
-  'F:\\Users\\User\\airflow_migration_project\\data',
+  'C:\\Users\\User\\airflow_migration_project',
+  'C:\\Users\\User\\airflow_migration_project\\data',
   'E:\\airflow_migration_project',
 ];
 
@@ -182,7 +182,7 @@ function run(bin, args, timeout) {
 // A moved venv often still points at its old base interpreter. Probe and pick
 // the first Python that actually starts before trusting it with a syntax check.
 function pythonEngine(preferred) {
-  const candidates = [preferred, 'F:\\Python314\\python.exe', 'python'].filter(Boolean);
+  const candidates = [preferred, 'C:\\Python314\\python.exe', 'python'].filter(Boolean);
   for (const bin of candidates) {
     const r = run(bin, ['--version'], 12000);
     if (r.status === 0 && /\d+\.\d+/.test(r.text)) return bin;

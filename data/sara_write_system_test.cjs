@@ -163,13 +163,17 @@ console.log('=== the dll system reports what it can actually do ===');
         'evidence=' + (tc && tc.present) + ' state=' + dll.state.toolchain.buildable);
 }
 
-console.log('=== the other fourteen systems were not disturbed ===');
+console.log('=== the other systems were not disturbed ===');
 {
     const p = systems.probe();
     const others = p.systems.filter(s => s.id !== 'dll');
+    /* The registry grows (measured 2026-12-26: 24 entries -- wsl1/2/3,
+       smb/smbd/samba, ubuntu, mint joined the original fifteen), so guard the
+       FLOOR and the type, not a frozen count: a system silently disappearing
+       must fail this, adding one must not. */
     ok('all other systems still report their own presence',
-        others.length === 14 && others.every(s => typeof s.present === 'boolean'),
-        others.filter(s => !s.present).map(s => s.id).join(',') || 'all present');
+        others.length >= 14 && others.every(s => typeof s.present === 'boolean'),
+        others.length + ' others; bad=' + (others.filter(s => typeof s.present !== 'boolean').map(s => s.id).join(',') || 'none'));
     ok('only systems that define a state report one',
         p.systems.filter(s => s.state !== undefined).every(s => s.id === 'dll'),
         p.systems.filter(s => s.state !== undefined).map(s => s.id).join(','));
@@ -239,4 +243,4 @@ console.log('');
 console.log('sara write system: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-12-16T04:04:06.117Z  |  warped 2026-12-16T04:04:30.688Z (+00:00:16.355)  |  5.0x  |  saved 16.355s  |  real 00:00:08.177  |  modelled 00:00:24.532  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.374Z  |  warped 2026-12-26T13:03:21.404Z (+00:00:00.850)  |  5.0x  |  saved 0.850s  |  real 00:00:00.426  |  modelled 00:00:01.276  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

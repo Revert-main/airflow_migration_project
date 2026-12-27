@@ -161,7 +161,7 @@
     el.innerHTML =
       '<h3>เข้าสู่ระบบ · สร้างบัญชีของตัวเอง</h3>' +
       '<p class="sub">หน้าแรกคือจุดเริ่มต้นของ login — สร้างบัญชีแล้วระบบจะออก token ส่วนตัวให้ เก็บไว้ที่ ' +
-        '<code>' + esc(st.mem || 'F:\\sara_memory') + '</code> ไม่ปะปนกับของคนอื่น</p>' +
+        '<code>' + esc(st.mem || 'E:\\sara_memory') + '</code> ไม่ปะปนกับของคนอื่น</p>' +
       '<div class="row2">' +
         '<div class="col"><label>อีเมล</label><input id="accEmail" type="email" placeholder="you@sara.com" autocomplete="username">' +
           '<label>รหัสผ่าน</label><input id="accPass" type="password" placeholder="อย่างน้อย 6 ตัว" autocomplete="current-password">' +

@@ -31,4 +31,4 @@ if (Test-Path $npm) {
     & $npm view '@opencode/cli' version 2>&1 | Select-Object -First 3
 }
 
-# time: real 2026-12-16T04:04:06.065Z  |  warped 2026-12-16T04:04:30.530Z (+00:00:16.250)  |  5.0x  |  saved 16.250s  |  real 00:00:08.125  |  modelled 00:00:24.375  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.334Z  |  warped 2026-12-26T13:03:21.284Z (+00:00:00.771)  |  5.0x  |  saved 0.771s  |  real 00:00:00.386  |  modelled 00:00:01.157  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

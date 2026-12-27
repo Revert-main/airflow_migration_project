@@ -134,4 +134,4 @@ function opTab(id) {
 
 main();
 
-// time: real 2026-12-16T04:04:04.505Z  |  warped 2026-12-16T04:04:25.850Z (+00:00:13.130)  |  5.0x  |  saved 13.130s  |  real 00:00:06.565  |  modelled 00:00:19.695  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.152Z  |  warped 2026-12-26T13:03:20.738Z (+00:00:00.407)  |  5.0x  |  saved 0.407s  |  real 00:00:00.204  |  modelled 00:00:00.611  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

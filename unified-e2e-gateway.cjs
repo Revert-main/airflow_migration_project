@@ -79,7 +79,7 @@ const PORT_CROSS = 4097;
 const PORT_MERGE = 4098;
 const PORT_UNIFIED = 4099;
 
-const USERPROFILE = process.env.USERPROFILE || 'F:\\Users\\User';
+const USERPROFILE = process.env.USERPROFILE || 'C:\\Users\\User';
 const PROJECT_ROOT = path.join(USERPROFILE, 'airflow_migration_project');
 const OC_CONFIG = path.join(USERPROFILE, '.config', 'opencode', 'opencode.json');
 const OC_CMD = path.join(process.env.APPDATA || '', 'npm', 'opencode.cmd');

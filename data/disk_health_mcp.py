@@ -225,4 +225,4 @@ def selftest():
 if __name__ == "__main__":
     sys.exit(main() or 0)
 
-# time: real 2026-12-16T04:04:05.199Z  |  warped 2026-12-16T04:04:27.934Z (+00:00:14.519)  |  5.0x  |  saved 14.519s  |  real 00:00:07.259  |  modelled 00:00:21.778  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.196Z  |  warped 2026-12-26T13:03:20.872Z (+00:00:00.497)  |  5.0x  |  saved 0.497s  |  real 00:00:00.248  |  modelled 00:00:00.745  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

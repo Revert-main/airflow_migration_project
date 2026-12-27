@@ -72,4 +72,4 @@ $rows | Group-Object Ppid | ForEach-Object {
     '   ppid={0,-7} {1,-16} x{2}' -f $_.Name, $pn, $_.Count
 }
 
-# time: real 2026-12-16T04:04:05.995Z  |  warped 2026-12-16T04:04:30.320Z (+00:00:16.109)  |  5.0x  |  saved 16.109s  |  real 00:00:08.055  |  modelled 00:00:24.164  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.289Z  |  warped 2026-12-26T13:03:21.149Z (+00:00:00.681)  |  5.0x  |  saved 0.681s  |  real 00:00:00.341  |  modelled 00:00:01.022  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

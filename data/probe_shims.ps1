@@ -42,4 +42,4 @@ Write-Output '=== scheduled tasks mentioning serve/guard ==='
 Get-ScheduledTask | Where-Object { ($_.TaskName + $_.TaskPath) -match 'serve|guard|choco|sara' } |
     ForEach-Object { '{0}{1}  {2}' -f $_.TaskPath, $_.TaskName, $_.State }
 
-# time: real 2026-12-16T04:04:06.067Z  |  warped 2026-12-16T04:04:30.538Z (+00:00:16.256)  |  5.0x  |  saved 16.256s  |  real 00:00:08.127  |  modelled 00:00:24.383  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.336Z  |  warped 2026-12-26T13:03:21.291Z (+00:00:00.776)  |  5.0x  |  saved 0.776s  |  real 00:00:00.388  |  modelled 00:00:01.164  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

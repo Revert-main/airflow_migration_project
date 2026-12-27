@@ -1,7 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const ROOT = 'F:\\Users\\User\\airflow_migration_project';
+const ROOT = 'C:\\Users\\User\\airflow_migration_project';
 let pass = 0, fail = 0;
 function ok(c, m) { console.log((c ? 'PASS ' : 'FAIL ') + m); if (c) pass++; else fail++; }
 
@@ -91,4 +91,4 @@ const PROBES = ['zz_probe.py', 'zz_probe.json', 'zz_probe.sql', 'zz_probe.yaml',
     process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-12-16T04:04:06.485Z  |  warped 2026-12-16T04:04:31.792Z (+00:00:17.092)  |  5.0x  |  saved 17.092s  |  real 00:00:08.545  |  modelled 00:00:25.637  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.478Z  |  warped 2026-12-26T13:03:21.717Z (+00:00:01.060)  |  5.0x  |  saved 1.060s  |  real 00:00:00.530  |  modelled 00:00:01.590  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

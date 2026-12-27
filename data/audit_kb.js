@@ -22,7 +22,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 
 const KB = process.env.KB_ROOT || path.join(process.env.USERPROFILE, 'whatisthis-knowledge');
-const PROJECT = 'F:\\Users\\User\\airflow_migration_project';
+const PROJECT = 'C:\\Users\\User\\airflow_migration_project';
 const HOME = process.env.USERPROFILE;
 
 function kbFiles() {
@@ -231,4 +231,4 @@ function main() {
 }
 main();
 
-// time: real 2026-12-16T04:04:04.480Z  |  warped 2026-12-16T04:04:25.778Z (+00:00:13.082)  |  5.0x  |  saved 13.082s  |  real 00:00:06.540  |  modelled 00:00:19.622  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.135Z  |  warped 2026-12-26T13:03:20.689Z (+00:00:00.375)  |  5.0x  |  saved 0.375s  |  real 00:00:00.187  |  modelled 00:00:00.562  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

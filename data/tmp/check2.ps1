@@ -25,7 +25,7 @@ Get9091 'http://127.0.0.1:8091/api/vmmint/status'
 Get9091 'http://127.0.0.1:8091/api/vmmint/jobs'
 
 P "3. server.cjs vmmint refs (proper grep)"
-$t = Get-Content -Raw 'F:\Users\User\airflow_migration_project\chocolate_server\server.cjs'
+$t = Get-Content -Raw 'C:\Users\User\airflow_migration_project\chocolate_server\server.cjs'
 if ($t) {
   $lines = $t.Split("`n")
   $i = 1
@@ -55,4 +55,4 @@ if ($found.Count -eq 0) { "    (none found)" } else { $found | ForEach-Object { 
 P "6. K:\VMware\Mints top-level files"
 Get-ChildItem 'K:\VMware\Mints' -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object { "  $($_.Name) ($($_.Length)b)" }
 
-# time: real 2026-12-16T04:04:06.346Z  |  warped 2026-12-16T04:04:31.373Z (+00:00:16.812)  |  5.0x  |  saved 16.812s  |  real 00:00:08.406  |  modelled 00:00:25.218  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.420Z  |  warped 2026-12-26T13:03:21.544Z (+00:00:00.945)  |  5.0x  |  saved 0.945s  |  real 00:00:00.472  |  modelled 00:00:01.417  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

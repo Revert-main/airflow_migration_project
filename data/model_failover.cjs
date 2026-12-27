@@ -35,8 +35,8 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const OC = 'F:\\Users\\User\\AppData\\Roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe';
-const LOG = 'F:\\Users\\User\\airflow_migration_project\\logs\\model_failover.log';
+const OC = 'C:\\Users\\User\\AppData\\Roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe';
+const LOG = 'C:\\Users\\User\\airflow_migration_project\\logs\\model_failover.log';
 const PORTAL_RUN = 'http://127.0.0.1/api/whatisthis/run';
 
 const MIMO = { providerID: 'opencode', id: 'mimo-v2.6-flash-free' };
@@ -160,4 +160,4 @@ main().catch((e) => {
     process.exit(1);
 });
 
-// time: real 2026-12-16T04:04:06.002Z  |  warped 2026-12-16T04:04:30.341Z (+00:00:16.123)  |  5.0x  |  saved 16.123s  |  real 00:00:08.062  |  modelled 00:00:24.185  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.296Z  |  warped 2026-12-26T13:03:21.171Z (+00:00:00.695)  |  5.0x  |  saved 0.695s  |  real 00:00:00.348  |  modelled 00:00:01.044  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

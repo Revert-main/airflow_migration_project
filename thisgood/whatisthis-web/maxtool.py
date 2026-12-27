@@ -45,7 +45,7 @@ except Exception:                                  # pragma: no cover
     _exec = None
 
 MAX_EXE = r"C:\Program Files\Autodesk\3ds Max 2026\3dsmaxbatch.exe"
-WS = r"F:\Users\User\airflow_migration_project\bot_vscode_sim\workspace"
+WS = r"C:\Users\User\airflow_migration_project\bot_vscode_sim\workspace"
 MAX_LOG = (r"F:\Users\User\AppData\Local\Autodesk\3dsMax\2026 - 64bit"
            r"\ENU\Network\Max.log")
 LOG_NAME = "_maxtool_log.txt"

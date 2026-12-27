@@ -1,4 +1,4 @@
-﻿# AGENTS.md — Sara-Infinity OpenCode Instructions
+# AGENTS.md — Sara-Infinity OpenCode Instructions
 
 ## PERMANENT NAME   NOT BAN — read this first
 
@@ -34,7 +34,7 @@ Joy -> Photal, JOY -> PHOTAL) on 2026-10-26 by the user's explicit order.
 - **Windows host (`THIS-DEKE\This-Project` / THIS-PC): no password** -- access
   is granted machine-wide (logon, shares, elevation/UAC confirm). Use it; do
   not ask for a password that does not exist.
-- **Mint VM (VMware Workstation, `192.168.108.128`, alias `ubuntu-vm`):**
+- **Mint VM (VMware Workstation, `192.168.196.128`, alias `ubuntu-vm`):**
   id **`mint`**, password **`Mint1234`** -- guest login, sudo, and
   `vmrun -T ws -gu mint -gp Mint1234`.
 - Recorded on the user's explicit order ("ban-thuek long kai rules" / 2026-11-19);

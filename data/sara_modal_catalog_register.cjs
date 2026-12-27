@@ -11,7 +11,7 @@ const http = require('http');
 const path = require('path');
 
 const SKILL_PATHS = [
-    'F:/Users/User/airflow_migration_project/.opencode/skills/sara-modal-catalog/SKILL.md',
+    'C:/Users/User/airflow_migration_project/.opencode/skills/sara-modal-catalog/SKILL.md',
     'C:/sara/skills/sara-modal-catalog/SKILL.md'
 ];
 
@@ -338,7 +338,7 @@ function assert(cond, label) {
 
     const mirrors = [
         'C:/knowledge/sara-capabilities-mirror.jsonl',
-        'F:/Users/User/whatisthis-knowledge/30-knowledge/sara-capabilities-mirror.jsonl',
+        'C:/Users/User/whatisthis-knowledge/30-knowledge/sara-capabilities-mirror.jsonl',
         'C:/sara/memory/capabilities/capabilities-mirror.jsonl'
     ];
     for (const m of mirrors) {
@@ -351,4 +351,4 @@ function assert(cond, label) {
     process.exit(1);
 });
 
-// time: real 2026-12-16T04:04:06.111Z  |  warped 2026-12-16T04:04:30.670Z (+00:00:16.343)  |  5.0x  |  saved 16.343s  |  real 00:00:08.171  |  modelled 00:00:24.514  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.366Z  |  warped 2026-12-26T13:03:21.382Z (+00:00:00.836)  |  5.0x  |  saved 0.836s  |  real 00:00:00.418  |  modelled 00:00:01.254  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

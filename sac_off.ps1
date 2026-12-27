@@ -20,7 +20,7 @@
 #
 # ELEVATED. Exits 0 only if go.exe actually printed a version.
 $ErrorActionPreference = 'Continue'
-$root = 'F:\Users\User\airflow_migration_project'
+$root = 'C:\Users\User\airflow_migration_project'
 $log  = Join-Path $root 'logs\sac_off.log'
 $CI   = 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy'
 $GO   = 'D:\Program Files\Go\bin\go.exe'

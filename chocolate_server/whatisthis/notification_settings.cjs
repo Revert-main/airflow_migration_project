@@ -97,4 +97,4 @@ function register(app, o) {
 
 module.exports = { register: register, PORTS: PORTS };
 
-// time: real 2026-12-16T04:04:03.254Z  |  warped 2026-12-16T04:04:22.097Z (+00:00:10.627)  |  5.0x  |  saved 10.627s  |  real 00:00:05.314  |  modelled 00:00:15.941  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.068Z  |  warped 2026-12-26T13:03:20.487Z (+00:00:00.239)  |  5.0x  |  saved 0.239s  |  real 00:00:00.120  |  modelled 00:00:00.359  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

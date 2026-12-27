@@ -20,7 +20,7 @@ const fs = require('fs');
 
 const TOKEN_FILE = 'E:\\sara_memory\\web_tokens.json';
 const LAN_HOSTS = ['192.168.1.23', '192.168.108.1'];
-const PS1_PAGE = 'F:\\Users\\User\\airflow_migration_project\\pages\\ps1.html';
+const PS1_PAGE = 'C:\\Users\\User\\airflow_migration_project\\pages\\ps1.html';
 
 let fails = 0;
 function check(name, ok, detail) {
@@ -130,4 +130,4 @@ main().catch((e) => {
     process.exit(2);
 });
 
-// time: real 2026-12-16T04:04:06.471Z  |  warped 2026-12-16T04:04:31.749Z (+00:00:17.062)  |  5.0x  |  saved 17.062s  |  real 00:00:08.531  |  modelled 00:00:25.593  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.472Z  |  warped 2026-12-26T13:03:21.699Z (+00:00:01.048)  |  5.0x  |  saved 1.048s  |  real 00:00:00.524  |  modelled 00:00:01.572  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

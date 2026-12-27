@@ -170,7 +170,11 @@ function passwordCandidates(src) {
         files.push(require('path').join(home, '.config', 'whatisthis', 'opencode-gateway.pw'));
     } catch (e) { /* the listed paths still apply */ }
     files.push('C:\\Users\\This-Project\\.local\\state\\opencode\\service.json');
-    files.push('F:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.pw');
+    files.push('C:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.pw');
+    /* start_all syncs the plain-serve gateway's fresh password here on every
+       launch (opencode prints one per serve); without this candidate every
+       discover() 401s after a respawn and /thiscode/models reports 0. */
+    files.push('C:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.current');
     for (const f of files) {
         try {
             const raw = require('fs').readFileSync(f, 'utf8');
@@ -196,13 +200,18 @@ async function fetchSource(src) {
     const a = src && src.auth;
     const needs = !!(a && a.type === 'basic');
     const pws = needs ? passwordCandidates(src) : [];
+    /* Per-source deadline from config (discovery.timeoutMs), not a literal: the
+     * gateway answers /api/model in ~370ms warm (measured 2026-12-19) but was
+     * measured timing out at the old hardcoded 8000ms while it was busy, which
+     * reported a live source as absent. */
+    const budget = Number((config().discovery || {}).timeoutMs) || 8000;
     if (!pws.length) {
-        return getJson(src.host, src.port, src.modelsPath, 8000, src.protocol === 'https', needs ? authHeaders(src) : null);
+        return getJson(src.host, src.port, src.modelsPath, budget, src.protocol === 'https', needs ? authHeaders(src) : null);
     }
     let last = null;
     for (const pw of pws) {
         const headers = { Authorization: 'Basic ' + Buffer.from(String(a.username || 'opencode') + ':' + pw).toString('base64') };
-        const r = await getJson(src.host, src.port, src.modelsPath, 8000, src.protocol === 'https', headers);
+        const r = await getJson(src.host, src.port, src.modelsPath, budget, src.protocol === 'https', headers);
         if (r.ok) return r;
         last = r;
         if (r.status !== 401) break;
@@ -721,4 +730,4 @@ latencyPath, legacyLatencyPath, latencySource, LATENCY_DIR,
     HTTP_TIMEOUT_DEFAULT: 8000
 };
 
-// time: real 2026-12-16T04:04:04.421Z  |  warped 2026-12-16T04:04:25.598Z (+00:00:12.961)  |  5.0x  |  saved 12.961s  |  real 00:00:06.481  |  modelled 00:00:19.442  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.098Z  |  warped 2026-12-26T13:03:20.576Z (+00:00:00.299)  |  5.0x  |  saved 0.299s  |  real 00:00:00.150  |  modelled 00:00:00.449  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

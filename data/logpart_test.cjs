@@ -130,4 +130,4 @@ fs.rmSync(ROOT, { recursive: true, force: true });
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-12-16T04:04:05.983Z  |  warped 2026-12-16T04:04:30.287Z (+00:00:16.088)  |  5.0x  |  saved 16.088s  |  real 00:00:08.043  |  modelled 00:00:24.131  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.283Z  |  warped 2026-12-26T13:03:21.131Z (+00:00:00.669)  |  5.0x  |  saved 0.669s  |  real 00:00:00.335  |  modelled 00:00:01.004  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

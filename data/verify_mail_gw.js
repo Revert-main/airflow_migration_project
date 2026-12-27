@@ -159,4 +159,4 @@ function smtpRaw(cmds) {
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-12-16T04:04:06.534Z  |  warped 2026-12-16T04:04:31.940Z (+00:00:17.190)  |  5.0x  |  saved 17.190s  |  real 00:00:08.594  |  modelled 00:00:25.784  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.496Z  |  warped 2026-12-26T13:03:21.771Z (+00:00:01.096)  |  5.0x  |  saved 1.096s  |  real 00:00:00.548  |  modelled 00:00:01.644  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

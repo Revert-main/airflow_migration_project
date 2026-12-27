@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const MEMORY_ROOT = 'E:\\airflow_migration_project\\tools_memory';
+const MEMORY_ROOT = 'D:\\airflow_migration_project\\tools_memory';
 const FOLDERS_DIR = path.join(MEMORY_ROOT, 'folders');
 const FILES_DIR = path.join(MEMORY_ROOT, 'files');
 const CERT_DIR = path.join(MEMORY_ROOT, 'certification');
@@ -302,4 +302,4 @@ module.exports = {
     cleanupExpired
 };
 
-// time: real 2026-12-16T04:04:04.428Z  |  warped 2026-12-16T04:04:25.619Z (+00:00:12.976)  |  5.0x  |  saved 12.976s  |  real 00:00:06.488  |  modelled 00:00:19.464  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.101Z  |  warped 2026-12-26T13:03:20.586Z (+00:00:00.305)  |  5.0x  |  saved 0.305s  |  real 00:00:00.153  |  modelled 00:00:00.458  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

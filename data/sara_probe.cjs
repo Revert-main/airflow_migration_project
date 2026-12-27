@@ -33,8 +33,8 @@ const W = (p) => path.join(ROOT, p).replace(/\\/g, '/');
 /* Named sources only. The caller names a source; the probe resolves the path.
    A raw path is never accepted from the caller on a write action. */
 const SOURCES = Object.freeze({
-    'wiki-code': 'F:/ProgramData/whatisthis/wt_index/docs.jsonl',
-    'knowledge': 'F:/Users/User/whatisthis-knowledge/30-knowledge/next-steps.md',
+    'wiki-code': 'C:/ProgramData/whatisthis/wt_index/docs.jsonl',
+    'knowledge': 'C:/Users/User/whatisthis-knowledge/30-knowledge/next-steps.md',
     'modal-settings': W('chocolate_server/sara_settings.cjs'),
     'live-settings': null // served by the settings route, not by the file guard
 });
@@ -420,4 +420,4 @@ async function run() {
     console.log('SARA_PROBE ' + JSON.stringify(out));
 })().catch((e) => { console.error('ERR ' + String(e.message || e)); process.exit(1); });
 
-// time: real 2026-12-16T04:04:06.113Z  |  warped 2026-12-16T04:04:30.675Z (+00:00:16.346)  |  5.0x  |  saved 16.346s  |  real 00:00:08.173  |  modelled 00:00:24.519  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.369Z  |  warped 2026-12-26T13:03:21.391Z (+00:00:00.843)  |  5.0x  |  saved 0.843s  |  real 00:00:00.421  |  modelled 00:00:01.264  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

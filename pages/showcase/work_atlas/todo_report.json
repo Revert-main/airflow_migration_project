@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-11-17T08:46:34",
-  "files_scanned": 1136,
+  "generated_at": "2026-12-19T14:25:25",
+  "files_scanned": 1707,
   "counts": {
-    "TODO": 133,
+    "TODO": 161,
     "FIXME": 0,
     "HACK": 0,
     "XXX": 1,
-    "BUG": 79,
-    "NOTE": 927
+    "BUG": 117,
+    "NOTE": 1670
   },
-  "total_markers": 1140,
+  "total_markers": 1949,
   "samples": [
     {
       "file": "AGENTS.md",
-      "line": 34,
+      "line": 60,
       "tag": "NOTE",
-      "text": "- **Four-shifts shift record**: After substantive work, log into `http://127.0.0.1:8091/api/truth/note` (kind: note/work/fix/decision, source: photal/whatisthis"
+      "text": "- **Four-shifts shift record**: After substantive work, log into `http://127.0.0.1/api/truth/note` (kind: note/work/fix/decision, source: photal/whatisthis/open"
     },
     {
       "file": "AGENTS.md",
-      "line": 71,
+      "line": 97,
       "tag": "NOTE",
-      "text": "After finishing any substantive work, log into `http://127.0.0.1:8091/api/truth/note` (kind: note/work/fix/decision, source: photal/whatisthis/opencode)"
+      "text": "After finishing any substantive work, log into `http://127.0.0.1/api/truth/note` (kind: note/work/fix/decision, source: photal/whatisthis/opencode)"
     },
     {
       "file": "apply_vm_memory.ps1",
@@ -30,10 +30,28 @@
       "text": "# arithmetic the .wslconfig note on this host already made for WSL."
     },
     {
+      "file": "ASSISTANT_SDK.md",
+      "line": 174,
+      "tag": "NOTE",
+      "text": "After substantive work, log the shift through `data/note.js` and append the same fact to"
+    },
+    {
       "file": "create.py",
       "line": 24,
       "tag": "TODO",
       "text": "# TODO: Add your tasks here"
+    },
+    {
+      "file": "file_inventory.md",
+      "line": 1635,
+      "tag": "NOTE",
+      "text": "| 1617 | `note.cmd` | 76 | 2026-12-05 08:00:32 | 2026-12-05 03:00:32 | 2026-12-05 04:00:32 | 2026-12-05 15:00:32 | .cmd | batch | yes | 5 |"
+    },
+    {
+      "file": "file_inventory.md",
+      "line": 1636,
+      "tag": "NOTE",
+      "text": "| 1618 | `note.js` | 9981 | 2026-12-05 08:00:23 | 2026-12-05 03:00:23 | 2026-12-05 04:00:23 | 2026-12-05 15:00:23 | .js | javascript | yes | 276 |"
     },
     {
       "file": "gs_inventory.ps1",
@@ -66,6 +84,12 @@
       "text": "$warnings += \"Found TODO/FIXME markers: $(@($hits).Count)\""
     },
     {
+      "file": "hub_translate.py",
+      "line": 53,
+      "tag": "NOTE",
+      "text": "'<b>Port note</b> — the one the portal really uses is <b>8091</b> (WSL)'),"
+    },
+    {
       "file": "key_audit.py",
       "line": 195,
       "tag": "NOTE",
@@ -73,303 +97,279 @@
     },
     {
       "file": "LOCALHOST_MAP.md",
-      "line": 146,
+      "line": 147,
       "tag": "NOTE",
       "text": "| **2121–2124** | — | `node ftp_server.cjs` | FTP server (2026-11-13) — note: its cmdline must be excluded when greping for `server.cjs`, or restart scripts kil"
     },
     {
       "file": "LOCALHOST_MAP.md",
-      "line": 148,
+      "line": 149,
       "tag": "NOTE",
       "text": "| **4094, 4096** | 4096 on **0.0.0.0** | `opencode` | the model gateway on Windows (2026-11-13) — **note this contradicts the 2026-10-28 finding \"no listener on"
     },
     {
       "file": "LOCALHOST_MAP.md",
-      "line": 223,
+      "line": 236,
       "tag": "NOTE",
-      "text": "Note over S: still reachable from the LAN directly<br/>or via cloudflared → Airflow UI"
+      "text": "Note over C: /code/* → :8095 (via public-bridge :8096 when used) (code-server)<br/>/local/<key>/* → fixed allowlist (Mint services)<br/>other paths → portal :80"
     },
     {
       "file": "LOCALHOST_MAP.md",
-      "line": 351,
+      "line": 364,
       "tag": "BUG",
       "text": "**The rule that follows from this table:** a bug in *page content* belongs to the"
     },
     {
       "file": "LOCALHOST_MAP.md",
-      "line": 352,
+      "line": 365,
       "tag": "BUG",
       "text": "Windows portal and should be fixed in `chocolate_server/server.cjs`; a bug in"
     },
     {
+      "file": "LOCALHOST_MAP.md",
+      "line": 593,
+      "tag": "NOTE",
+      "text": "| port | owner | note |"
+    },
+    {
+      "file": "LOCALHOST_MAP.md",
+      "line": 965,
+      "tag": "BUG",
+      "text": "not a proxy/CSP bug: `code_server_8095_relay.py` is a pure raw TCP relay with no"
+    },
+    {
+      "file": "LOCALHOST_MAP.md",
+      "line": 1114,
+      "tag": "NOTE",
+      "text": "localtunnel_keeper.cmd, localtunnel_control.ps1, start_all.ps1 (process check + note),"
+    },
+    {
+      "file": "LOCALHOST_MAP.md",
+      "line": 1156,
+      "tag": "NOTE",
+      "text": "| Result | Route(s) | Note |"
+    },
+    {
+      "file": "LOCALHOST_MAP.md",
+      "line": 1169,
+      "tag": "NOTE",
+      "text": "`POST /api/truth/note` (port 80, not 8091) accepted both shift-log entries for"
+    },
+    {
+      "file": "LOCALHOST_MAP.md",
+      "line": 1174,
+      "tag": "NOTE",
+      "text": "| URL | Status | Note |"
+    },
+    {
+      "file": "LOCALHOST_MAP.md",
+      "line": 1184,
+      "tag": "NOTE",
+      "text": "| `:8091/api/v2/monitor/health` | 200 | Airflow API (this probe; see flakiness note D) |"
+    },
+    {
+      "file": "LOCALHOST_MAP.md",
+      "line": 1291,
+      "tag": "NOTE",
+      "text": "Note: the first probe round used a 700 ms TCP budget and reported most Mint"
+    },
+    {
+      "file": "LOCALHOST_MAP.md",
+      "line": 1394,
+      "tag": "NOTE",
+      "text": "Note: Actions/Modify/Run/Inspect/Display/Utils also exist as Command-dock"
+    },
+    {
+      "file": "localhost_sentry.cjs",
+      "line": 15,
+      "tag": "NOTE",
+      "text": "*   2. writes a `work` note to the shift ledger (POST /api/truth/note),"
+    },
+    {
+      "file": "localhost_sentry.cjs",
+      "line": 121,
+      "tag": "NOTE",
+      "text": "// Note: the built-in ai_fix is deliberately stood down (SENTRY_OWNS_FIX) so"
+    },
+    {
+      "file": "localhost_sentry.cjs",
+      "line": 206,
+      "tag": "NOTE",
+      "text": "api('/api/truth/note', {"
+    },
+    {
+      "file": "localhost_sentry.cjs",
+      "line": 247,
+      "tag": "NOTE",
+      "text": "'Finish with one line: FIXED <target> <short note>  or  SKIP <target> <reason>.';"
+    },
+    {
+      "file": "localhost_sentry.cjs",
+      "line": 283,
+      "tag": "NOTE",
+      "text": "api('/api/truth/note', {"
+    },
+    {
       "file": "make_atlas.py",
-      "line": 217,
+      "line": 222,
       "tag": "TODO",
       "text": "# --- todo markers -------------------------------------------------------"
     },
     {
       "file": "make_atlas.py",
-      "line": 385,
+      "line": 390,
       "tag": "TODO",
       "text": "<div class=\"card\"><h3 id=\"t-h-todo\"></h3>"
     },
     {
       "file": "make_atlas.py",
-      "line": 401,
+      "line": 406,
       "tag": "TODO",
       "text": "\"h-todo\":\"ตัวบ่งชี้งานค้าง <span>TODO/FIXME/HACK/XXX/BUG ที่พบในโค้ด</span>\","
     },
     {
       "file": "make_atlas.py",
-      "line": 414,
+      "line": 419,
       "tag": "TODO",
       "text": "\"h-todo\":\"Pending markers <span>TODO/FIXME/HACK/XXX/BUG found in code</span>\","
     },
     {
       "file": "make_atlas.py",
-      "line": 442,
+      "line": 447,
       "tag": "TODO",
       "text": "document.getElementById(\"t-h-todo\").innerHTML = d[\"h-todo\"];"
     },
     {
       "file": "ngrok_tunnel.py",
-      "line": 255,
+      "line": 356,
       "tag": "BUG",
       "text": "# documented launch paths opened it -- the same bug that ps1:141 and"
     },
     {
-      "file": "start_all.ps1",
-      "line": 60,
+      "file": "note.js",
+      "line": 71,
       "tag": "NOTE",
-      "text": "Note    = 'portal + /control + /api pages'"
+      "text": "return notes.filter(note => ["
     },
     {
-      "file": "start_all.ps1",
+      "file": "note.js",
+      "line": 72,
+      "tag": "NOTE",
+      "text": "note.title,"
+    },
+    {
+      "file": "note.js",
       "line": 73,
       "tag": "NOTE",
-      "text": "Note    = 'assistant + /setup'"
+      "text": "note.body,"
     },
     {
-      "file": "start_all.ps1",
-      "line": 82,
+      "file": "note.js",
+      "line": 74,
       "tag": "NOTE",
-      "text": "Note    = 'modes dev/test/prod/build/staging'"
+      "text": "note.id,"
     },
     {
-      "file": "start_all.ps1",
-      "line": 91,
+      "file": "note.js",
+      "line": 75,
       "tag": "NOTE",
-      "text": "Note    = 'the \"api\" system of mode-chat'"
+      "text": "note.done ? 'done' : 'open',"
     },
     {
-      "file": "start_all.ps1",
-      "line": 100,
+      "file": "note.js",
+      "line": 76,
       "tag": "NOTE",
-      "text": "Note    = 'auto runner control panel, LAN bind since 2026-10-16'"
+      "text": "note.pinned ? 'pinned' : '',"
     },
     {
-      "file": "start_all.ps1",
-      "line": 109,
+      "file": "note.js",
+      "line": 84,
       "tag": "NOTE",
-      "text": "Note    = 'public tunnel + ftp 2121 keeper (ensures chocolate/ftp then ngrok http 80)'"
+      "text": ": filtered.map(note => `"
     },
     {
-      "file": "start_all.ps1",
-      "line": 243,
+      "file": "note.js",
+      "line": 85,
       "tag": "NOTE",
-      "text": "Say (\"  {0,-12} :{1,-5} {2,-8} {3}\" -f $svc.Name, $svc.Port, $(if ($already) { 'up' } else { 'DOWN' }), $svc.Note)"
+      "text": "<article class=\"note ${note.done ? 'done' : ''} ${note.pinned ? 'pinned' : ''}\">"
     },
     {
-      "file": "start_all.ps1",
-      "line": 249,
+      "file": "note.js",
+      "line": 87,
       "tag": "NOTE",
-      "text": "Say (\"  {0,-12} :{1,-5} already up        {2}\" -f $svc.Name, $svc.Port, $svc.Note)"
+      "text": "<h2>${escapeHtml(note.title)}</h2>"
     },
     {
-      "file": "start_all.ps1",
-      "line": 253,
+      "file": "note.js",
+      "line": 88,
       "tag": "NOTE",
-      "text": "Say (\"  {0,-12} :{1,-5} starting...       {2}\" -f $svc.Name, $svc.Port, $svc.Note)"
+      "text": "<div class=\"meta\">${escapeHtml(note.updated || note.created || '')}</div>"
     },
     {
-      "file": "test_work_atlas.py",
-      "line": 33,
-      "tag": "TODO",
-      "text": "chk(\"html has todo section\", \"t-h-todo\" in html)"
-    },
-    {
-      "file": "test_work_atlas.py",
-      "line": 61,
-      "tag": "TODO",
-      "text": "# 6. todo report"
-    },
-    {
-      "file": "test_work_atlas.py",
-      "line": 63,
-      "tag": "TODO",
-      "text": "chk(\"todo report ok\", tr.get(\"ok\") is True and tr.get(\"total_markers\", 0) > 0)"
-    },
-    {
-      "file": "todo_scan.py",
-      "line": 1,
-      "tag": "TODO",
-      "text": "\"\"\"Scan the project's source files for TODO/FIXME/HACK/XXX/BUG markers."
-    },
-    {
-      "file": "todo_scan.py",
-      "line": 44,
-      "tag": "TODO",
-      "text": "MARKERS = [\"TODO\", \"FIXME\", \"HACK\", \"XXX\", \"BUG\", \"NOTE\"]"
-    },
-    {
-      "file": "unified-e2e-gateway.cjs",
-      "line": 46,
+      "file": "note.js",
+      "line": 90,
       "tag": "NOTE",
-      "text": "* The old note here said the HTTP path \"returns 200 but never produces an"
+      "text": "<div class=\"body\">${escapeHtml(note.body)}</div>"
     },
     {
-      "file": "useTheme.ts",
-      "line": 109,
-      "tag": "BUG",
-      "text": "// additional event cycle, which works around a bug that is the"
-    },
-    {
-      "file": "windows_optimizer.ps1",
-      "line": 42,
+      "file": "note.js",
+      "line": 92,
       "tag": "NOTE",
-      "text": "# Note: Actual registry tweaks require full admin and reboot"
+      "text": "<button data-act=\"toggle\" data-id=\"${escapeHtml(note.id)}\">${note.done ? 'Reopen' : 'Done'}</button>"
     },
     {
-      "file": "WORK_ATLAS_README.md",
-      "line": 12,
-      "tag": "TODO",
-      "text": "- Pending-marker scan (TODO/FIXME/HACK/XXX/BUG/NOTE) with file:line samples."
-    },
-    {
-      "file": "WORK_ATLAS_README.md",
-      "line": 35,
-      "tag": "TODO",
-      "text": "| `todo`   | Scan source for `TODO/FIXME/HACK/XXX/BUG/NOTE` markers. |"
-    },
-    {
-      "file": "WORK_ATLAS_README.md",
-      "line": 40,
-      "tag": "TODO",
-      "text": "| `all`    | Run scan -> audit -> todo -> build -> sync (default). |"
-    },
-    {
-      "file": "work_atlas_tool.py",
-      "line": 179,
-      "tag": "TODO",
-      "text": "for name in (\"scan\", \"audit\", \"todo\", \"build\", \"sync\"):"
-    },
-    {
-      "file": "work_atlas_tool.py",
-      "line": 195,
-      "tag": "TODO",
-      "text": "STEPS = {\"scan\": step_scan, \"audit\": step_audit, \"todo\": step_todo,"
-    },
-    {
-      "file": "work_atlas_tool.py",
-      "line": 203,
-      "tag": "TODO",
-      "text": "choices=[\"all\", \"scan\", \"audit\", \"todo\", \"build\", \"sync\", \"watch\", \"status\"],"
-    },
-    {
-      "file": "work_atlas_tool.py",
-      "line": 215,
-      "tag": "TODO",
-      "text": "for name in (\"scan\", \"audit\", \"todo\", \"build\", \"sync\"):"
-    },
-    {
-      "file": "chocolate_server/portal_sync.js",
-      "line": 270,
+      "file": "note.js",
+      "line": 93,
       "tag": "NOTE",
-      "text": "note: 'tokens minted by portal :80 - the only tokens the system uses',"
+      "text": "<button data-act=\"pin\" data-id=\"${escapeHtml(note.id)}\">${note.pinned ? 'Unpin' : 'Pin'}</button>"
     },
     {
-      "file": "chocolate_server/server.cjs",
-      "line": 2320,
+      "file": "note.js",
+      "line": 94,
       "tag": "NOTE",
-      "text": "if (has('จำไว้ว่า', 'จำเรื่อง', 'remember that', 'note that')) {"
+      "text": "<button data-act=\"delete\" data-id=\"${escapeHtml(note.id)}\" class=\"danger\">Delete</button>"
     },
     {
-      "file": "chocolate_server/server.cjs",
-      "line": 2321,
+      "file": "note.js",
+      "line": 103,
       "tag": "NOTE",
-      "text": "const m = raw.match(/(?:จำไว้ว่า|จำเรื่อง|remember that|note that)\\s*(.+)/i);"
+      "text": "<title>note.js</title>"
     },
     {
-      "file": "chocolate_server/server.cjs",
-      "line": 3607,
+      "file": "note.js",
+      "line": 110,
       "tag": "NOTE",
-      "text": "note TEXT DEFAULT '',"
+      "text": "form, .note { background:var(--card); border:1px solid #e3e9ed; border-radius:14px; padding:16px; box-shadow:0 8px 24px rgba(0,0,0,.04); }"
     },
     {
-      "file": "chocolate_server/server.cjs",
-      "line": 3635,
+      "file": "note.js",
+      "line": 120,
       "tag": "NOTE",
-      "text": "return db.prepare('SELECT id, name, note, created_at, updated_at FROM playlists WHERE id = ?').get(id);"
+      "text": ".note { display:grid; gap:10px; }"
     },
     {
-      "file": "chocolate_server/server.cjs",
-      "line": 3650,
+      "file": "note.js",
+      "line": 121,
       "tag": "NOTE",
-      "text": "SELECT p.id, p.name, p.note, p.created_at, p.updated_at,"
+      "text": ".note.pinned { border-left:4px solid #f1c40f; }"
     },
     {
-      "file": "chocolate_server/server.cjs",
-      "line": 3670,
+      "file": "note.js",
+      "line": 122,
       "tag": "NOTE",
-      "text": "const note = String((req.body && req.body.note) || '').slice(0, 300);"
+      "text": ".note.done { opacity:.65; }"
     },
     {
-      "file": "chocolate_server/server.cjs",
-      "line": 3677,
+      "file": "note.js",
+      "line": 123,
       "tag": "NOTE",
-      "text": "db.prepare('UPDATE playlists SET note = ?, updated_at = ? WHERE id = ?').run(note, now, id);"
+      "text": ".note.done h2 { text-decoration:line-through; }"
     },
     {
-      "file": "chocolate_server/server.cjs",
-      "line": 3679,
+      "file": "note.js",
+      "line": 136,
       "tag": "NOTE",
-      "text": "const r = db.prepare('INSERT INTO playlists (name, note, created_at, updated_at) VALUES (?,?,?,?)')"
-    },
-    {
-      "file": "chocolate_server/server.cjs",
-      "line": 3680,
-      "tag": "NOTE",
-      "text": ".run(name, note, now, now);"
-    },
-    {
-      "file": "chocolate_server/server.cjs",
-      "line": 4178,
-      "tag": "NOTE",
-      "text": "if (!/\\.py$/i.test(rel)) return res.json({ ok: true, path: rel, info: { isDag: false, note: 'dag check is for .py files' } });"
-    },
-    {
-      "file": "chocolate_server/server.cjs",
-      "line": 4190,
-      "tag": "NOTE",
-      "text": "if (ext !== 'py') return res.json({ ok: true, path: rel, lang: ext, supported: false, note: 'debug run (py_compile) is for .py files' });"
-    },
-    {
-      "file": "chocolate_server/server.cjs",
-      "line": 4341,
-      "tag": "NOTE",
-      "text": "if (!/\\.py$/i.test(rel)) return res.json({ ok: true, path: rel, info: { isDag: false, note: 'dag check is for .py files' } });"
-    },
-    {
-      "file": "chocolate_server/server.cjs",
-      "line": 4351,
-      "tag": "NOTE",
-      "text": "if (ext !== 'py') return res.json({ ok: true, path: rel, lang: ext, supported: false, note: 'debug run (py_compile) is for .py files' });"
-    },
-    {
-      "file": "chocolate_server/server.cjs",
-      "line": 4649,
-      "tag": "NOTE",
-      "text": "created: rec.created, owner: mail, note: 'private sandbox - visible only to this account'"
+      "text": "<h1>note.js</h1>"
     }
   ],
   "ok": true

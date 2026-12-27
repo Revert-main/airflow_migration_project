@@ -130,4 +130,4 @@ if (img[0] !== 0xeb || img[1] !== 0x3c || img[2] !== 0x90) {
 }
 console.log('  boot signature 0xAA55 present, short jump present');
 
-// time: real 2026-12-16T04:04:05.985Z  |  warped 2026-12-16T04:04:30.291Z (+00:00:16.090)  |  5.0x  |  saved 16.090s  |  real 00:00:08.045  |  modelled 00:00:24.135  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.284Z  |  warped 2026-12-26T13:03:21.135Z (+00:00:00.672)  |  5.0x  |  saved 0.672s  |  real 00:00:00.336  |  modelled 00:00:01.008  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -3,8 +3,8 @@ $ErrorActionPreference = 'SilentlyContinue'
 
 '=== ngrok url files ==='
 foreach ($f in @(
-        'F:\Users\User\airflow_migration_project\infinity_memory\ngrok_url.json',
-        'F:\Users\User\airflow_migration_project\infinity_memory\ngrok_endpoints.json'
+        'C:\Users\User\airflow_migration_project\infinity_memory\ngrok_url.json',
+        'C:\Users\User\airflow_migration_project\infinity_memory\ngrok_endpoints.json'
     )) {
     if (Test-Path $f) {
         $i = Get-Item $f
@@ -37,4 +37,4 @@ try {
     '   config model = ' + $j.model
 } catch { '   config failed: ' + $_.Exception.Message }
 
-# time: real 2026-12-16T04:04:06.000Z  |  warped 2026-12-16T04:04:30.335Z (+00:00:16.120)  |  5.0x  |  saved 16.120s  |  real 00:00:08.060  |  modelled 00:00:24.180  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.292Z  |  warped 2026-12-26T13:03:21.158Z (+00:00:00.686)  |  5.0x  |  saved 0.686s  |  real 00:00:00.344  |  modelled 00:00:01.030  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

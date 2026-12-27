@@ -8,7 +8,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$LocalDags = 'F:\Users\User\airflow_migration_project\dags'
+$LocalDags = 'C:\Users\User\airflow_migration_project\dags'
 $GcsBucket = 'gs://airflow-dags-bucket/dags'
 # Where the deployed DAG copies land. Was G: from 2026-10-06, but that drive
 # was disconnected and is no longer on the box (all 3 local disks = C/D/E).
@@ -18,11 +18,11 @@ $LocalDeployRoot = 'E:\gs\deploy_out'
 # gcs_activate.ps1 and dags/infinity_gcs_deploy_dag.py both compute it from
 # PROJECT_ROOT, so moving it would flip the pipeline back to GCS while billing
 # is still closed - the deploy would then fail instead of falling back.
-$ForceLocalMarker = 'F:\Users\User\airflow_migration_project\deploy_out\FORCE_LOCAL.txt'
+$ForceLocalMarker = 'C:\Users\User\airflow_migration_project\deploy_out\FORCE_LOCAL.txt'
 $DeployMode = $Target
-$LogFile = 'F:\Users\User\airflow_migration_project\data\gs_pipeline.log'
-$StateFile = 'F:\Users\User\airflow_migration_project\data\gs_pipeline_state.json'
-$GcsKeyFile = 'F:\Users\User\airflow_migration_project\infinity_memory\gcs\tr4200812-sa.json'
+$LogFile = 'C:\Users\User\airflow_migration_project\data\gs_pipeline.log'
+$StateFile = 'C:\Users\User\airflow_migration_project\data\gs_pipeline_state.json'
+$GcsKeyFile = 'C:\Users\User\airflow_migration_project\infinity_memory\gcs\tr4200812-sa.json'
 
 function Get-DualTimestamp {
     $now = Get-Date
@@ -83,7 +83,7 @@ function Get-GsBillingInfo {
         billing_account = ''
         billing_open    = $false
         watch_running   = $false
-        activated       = (Test-Path 'F:\Users\User\airflow_migration_project\data\gcs_activated.flag')
+        activated       = (Test-Path 'C:\Users\User\airflow_migration_project\data\gcs_activated.flag')
     }
     try {
         # Billing path retired 2026-10-06 by decision: the Google Cloud account is
@@ -101,7 +101,7 @@ function Get-GsBillingInfo {
             Where-Object { $_.CommandLine -like '*gcs_watch.ps1*' }
         if ($watcher) { $info.watch_running = $true }
         else {
-            $watchLog = 'F:\Users\User\airflow_migration_project\data\gcs_watch.log'
+            $watchLog = 'C:\Users\User\airflow_migration_project\data\gcs_watch.log'
             if ((Test-Path $watchLog) -and ((Get-Date) - (Get-Item $watchLog).LastWriteTime).TotalMinutes -lt 120) {
                 $info.watch_running = $true
             }

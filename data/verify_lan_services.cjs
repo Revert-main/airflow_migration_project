@@ -56,4 +56,4 @@ const CHECKS = [
   process.exitCode = failed.length ? 1 : 0;
 })();
 
-// time: real 2026-12-16T04:04:06.522Z  |  warped 2026-12-16T04:04:31.902Z (+00:00:17.164)  |  5.0x  |  saved 17.164s  |  real 00:00:08.582  |  modelled 00:00:25.746  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.490Z  |  warped 2026-12-26T13:03:21.754Z (+00:00:01.085)  |  5.0x  |  saved 1.085s  |  real 00:00:00.542  |  modelled 00:00:01.627  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

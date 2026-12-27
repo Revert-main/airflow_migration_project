@@ -44,13 +44,30 @@ function parts() {
 }
 
 function readAll() {
+    /* Owner order 2026-12-24: the primary DIR (infinity_memory/sara_capabilities)
+       was missing on this box - a moved junction - so count() answered 0 while
+       35 real records sat in the C:\sara drive mirror. READ now merges primary
+       plus every mirror that exists (deduped by content), so capability recall
+       reflects the ledger wherever it actually lives. Writes still go through
+       the guarded save route to the primary/shard path only. */
+    const files = [...parts()];
+    for (const m of [MIRROR_DUO, MIRROR_KB, MIRROR_DRIVE]) {
+        try { if (fs.statSync(m).isFile()) files.push(m); } catch (_) { /* absent mirror skipped */ }
+    }
     const out = [];
-    for (const p of parts()) {
+    const seen = new Set();
+    for (const p of files) {
         let text = '';
         try { text = fs.readFileSync(p, 'utf8'); } catch (_) { continue; }
         for (const line of text.split(/\r?\n/)) {
             if (!line.trim()) continue;
-            try { out.push(JSON.parse(line)); } catch (_) { /* torn line skipped, never fatal */ }
+            try {
+                const rec = JSON.parse(line);
+                const key = [rec.at, rec.kind, rec.skill, rec.text].join('|');
+                if (seen.has(key)) continue;   /* mirrors repeat primary records */
+                seen.add(key);
+                out.push(rec);
+            } catch (_) { /* torn line skipped, never fatal */ }
         }
     }
     return out;

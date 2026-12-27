@@ -12,7 +12,7 @@
 
 const { spawn } = require('child_process');
 
-const PY = process.env.DUO_TEST_PY || 'F:\\Python314\\python.exe';
+const PY = process.env.DUO_TEST_PY || 'C:\\Python314\\python.exe';
 const BRIDGE = process.env.DUO_TEST_BRIDGE || 'C:\\duo\\http_bridge.py';
 
 let pass = 0, fail = 0;
@@ -79,4 +79,4 @@ const run = () => new Promise((resolve) => {
     process.exit(1);
 });
 
-// time: real 2026-12-16T04:04:05.204Z  |  warped 2026-12-16T04:04:27.947Z (+00:00:14.527)  |  5.0x  |  saved 14.527s  |  real 00:00:07.264  |  modelled 00:00:21.791  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.202Z  |  warped 2026-12-26T13:03:20.890Z (+00:00:00.508)  |  5.0x  |  saved 0.508s  |  real 00:00:00.254  |  modelled 00:00:00.762  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

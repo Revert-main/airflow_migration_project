@@ -7,7 +7,7 @@
 #     (Mint -> 192.168.108.1) were already wide open; the gap was the Wi-Fi LAN.
 #   - Rule "SARA-portal-80-LAN" is Profile=Private -> inactive while Wi-Fi is Public.
 #   - No allow rule existed at all for 5000 / 8022 / 8788 / 8091, and 4096 was
-#     scoped to 192.168.108.0/24 only (SARA-mint-vmnet).
+#     scoped to 192.168.196.0/24 only (SARA-mint-vmnet).
 #
 # Remote scope: the owner explicitly authorized internet-wide exposure
 # (2026-12-16: "อนุญาตให้เปิดอินเทอร์เน็ตทั้งหมด รวมถึงทุกเครื่องเครือข่าย
@@ -18,7 +18,7 @@
 # Must run elevated. Log: logs\lan_access.log
 
 $ErrorActionPreference = 'Stop'
-$log = 'F:\Users\User\airflow_migration_project\logs\lan_access.log'
+$log = 'C:\Users\User\airflow_migration_project\logs\lan_access.log'
 
 function Log($m) {
     $line = '[{0}] {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m

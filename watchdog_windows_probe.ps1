@@ -42,7 +42,7 @@ $wanted = @{
 # "windows services not listening: ngrok agent api" for 1 d 16 h while the
 # keeper (ngrok_tunnel.py) was alive and doing its job -- measured
 # 2026-11-13. Same reason start_all.ps1 Test-Ready was patched the same day.
-if (Test-Path 'F:\Users\User\airflow_migration_project\infinity_memory\lan_only') {
+if (Test-Path 'C:\Users\User\airflow_migration_project\infinity_memory\lan_only') {
   $wanted.Remove('4040')
 }
 $ports = @{}

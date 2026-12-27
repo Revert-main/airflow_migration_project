@@ -9,7 +9,7 @@
 #     '-NoProfile','-ExecutionPolicy','Bypass','-File',<this file>
 # Idempotent: safe to run again after any router or task change.
 $ErrorActionPreference = 'Continue'
-$root = 'F:\Users\User\airflow_migration_project'
+$root = 'C:\Users\User\airflow_migration_project'
 $log  = Join-Path $root 'logs\static_ip_elevate.log'
 
 function W([string]$m) {

@@ -88,4 +88,4 @@ ok('ws patched in js-code-sandbox lock', !!wsV && versionAtLeast(wsV, '8.23.0'),
 console.log(failures ? '\nFAIL ' + failures + ' dependency security check(s)' : '\nPASS dependency security checks');
 process.exit(failures ? 1 : 0);
 
-// time: real 2026-12-16T04:04:05.188Z  |  warped 2026-12-16T04:04:27.901Z (+00:00:14.497)  |  5.0x  |  saved 14.497s  |  real 00:00:07.248  |  modelled 00:00:21.745  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.190Z  |  warped 2026-12-26T13:03:20.853Z (+00:00:00.484)  |  5.0x  |  saved 0.484s  |  real 00:00:00.242  |  modelled 00:00:00.726  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

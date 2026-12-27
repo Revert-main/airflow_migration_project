@@ -208,7 +208,7 @@ def wsl_half(selected) -> dict:
 
 
 def mint_half(selected) -> dict:
-    host = os.environ.get("MINT_HOST", "192.168.108.131")
+    host = os.environ.get("MINT_HOST", "192.168.196.128")
     user = os.environ.get("MINT_USER", "mint")
     password = os.environ.get("MINT_PASS", "")
     result = {"host": host,
@@ -282,4 +282,4 @@ def main(argv=None) -> int:
 if __name__ == "__main__":
     sys.exit(main())
 
-# time: real 2026-12-16T04:04:06.128Z  |  warped 2026-12-16T04:04:30.721Z (+00:00:16.377)  |  5.0x  |  saved 16.377s  |  real 00:00:08.188  |  modelled 00:00:24.565  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.380Z  |  warped 2026-12-26T13:03:21.424Z (+00:00:00.865)  |  5.0x  |  saved 0.865s  |  real 00:00:00.432  |  modelled 00:00:01.297  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -6,7 +6,7 @@ import sys
 
 paths = [
     os.path.expanduser("~/.config/opencode/opencode.json"),
-    "F:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/config.json",
+    "C:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/config.json",
     "F:/Users/User/AppData/Local/whatisthis/thiscode/keys.json",
 ]
 

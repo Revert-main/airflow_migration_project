@@ -22,7 +22,7 @@ Write-Host "[airflow] REFUSING TO START: Airflow 3.3.1 cannot run on Windows." -
 Write-Host "[airflow] Use the WSL2 stack instead: http://localhost:8091" -ForegroundColor Yellow
 exit 1
 
-$project = "F:\Users\User\airflow_migration_project"
+$project = "C:\Users\User\airflow_migration_project"
 $venvPython = Join-Path $project ".venv\Scripts\python.exe"
 $airflowExe = Join-Path $project ".venv\Scripts\airflow.exe"
 $env:AIRFLOW_HOME = $project

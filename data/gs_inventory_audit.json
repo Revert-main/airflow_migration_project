@@ -1,11 +1,13 @@
 {
  "ok": true,
- "at": "2026-12-13T10:17:01.634751Z",
- "file_count": 1680,
- "inventory_age_days": 17.3,
- "stale": true,
- "dotless_count": 6,
+ "at": "2026-12-20T10:17:00.546508Z",
+ "file_count": 2912,
+ "inventory_age_days": 1.1,
+ "stale": false,
+ "dotless_count": 8,
  "dotless_sample": [
+  "=== config keys ===",
+  "4096",
   "experiments/VERSION",
   "manifests/registry.ollama.ai/library/gemma4/26b",
   "manifests/registry.ollama.ai/library/gemma4/31b-cloud",
@@ -13,73 +15,75 @@
   "this_project.egg-info/PKG-INFO",
   "VERSION"
  ],
- "multi_dot_count": 345,
+ "multi_dot_count": 709,
  "multi_dot_sample": [
+  "_ftp_manual.log.err",
+  "_mcp_tmp_webui/index.html.bak-20261121-deep",
+  "_mcp_tmp_webui/index.html.bak-20261121-drive",
+  "_mcp_tmp_webui/index.html.bak-20261121-runtime",
+  "_mcp_tmp_webui/tg_index.html.bak-20261121-deep",
+  "_mcp_tmp_webui/tg_index.html.bak-20261121-runtime",
+  "_trace.ps1.bak-staticfix-25691204-145444",
   ".foundry/.deployment.json",
   ".gitignore.bak-nodetemplate-20261101",
-  ".mcp.json",
-  ".opencode/opencode.json.bak-20261014",
-  ".opencode/opencode.json.bak-20261014-minifix",
-  ".opencode/opencode.json.bak-model-20261021",
-  ".opencode/opencode.json.bak-repair-20261021-214657",
-  ".opencode/opencode.json.bak-unlock",
-  ".secrets.local.json",
-  "AGENTS.md.bak-20261109-shiftlog"
+  ".mcp.json"
  ],
  "binary_exts_seen": [
+  ".dll",
   ".exe",
   ".jpg",
+  ".pdf",
   ".png",
   ".zip"
  ],
  "top_exts": [
   [
    ".py",
-   368
+   401
   ],
   [
-   ".json",
-   200
+   ".yml",
+   329
   ],
   [
    ".html",
-   135
+   255
+  ],
+  [
+   ".json",
+   220
+  ],
+  [
+   ".log",
+   177
+  ],
+  [
+   ".cjs",
+   164
+  ],
+  [
+   ".ps1",
+   148
+  ],
+  [
+   ".md",
+   108
   ],
   [
    ".bak-20261109-lineart",
    107
   ],
   [
-   ".ps1",
-   100
+   ".bak-langth-20261201",
+   80
   ],
   [
-   ".md",
-   91
-  ],
-  [
-   ".cjs",
-   86
-  ],
-  [
-   ".log",
-   58
-  ],
-  [
-   ".svg",
-   42
+   ".txt",
+   68
   ],
   [
    ".js",
-   41
-  ],
-  [
-   ".yml",
-   34
-  ],
-  [
-   ".png",
-   26
+   61
   ]
  ]
 }

@@ -1,0 +1,45 @@
+{
+ "generated_at": "2026-12-25T23:41:33Z",
+ "destination": "J:\\infinity_backup",
+ "destination_drive": "J:",
+ "source_drive": "C:",
+ "cross_disk": true,
+ "snapshots": [
+  {
+   "name": "snapshot_20261226_062516",
+   "files": 3,
+   "bytes": 3240
+  },
+  {
+   "name": "snapshot_20261226_062758",
+   "files": 2157,
+   "bytes": 50138768
+  },
+  {
+   "name": "snapshot_20261226_062838",
+   "files": 2157,
+   "bytes": 50139157
+  },
+  {
+   "name": "snapshot_20261226_062856",
+   "files": 2157,
+   "bytes": 50139157
+  }
+ ],
+ "newest": "snapshot_20261226_062856",
+ "oldest": "snapshot_20261226_062516",
+ "scheduler_running": 0,
+ "log_tail": [
+  "[2026-12-26 06:25:16.684645] Snapshot created: J:\\infinity_backup\\snapshot_20261226_062516",
+  "[2026-12-26 06:28:00.202117] Snapshot created: J:\\infinity_backup\\snapshot_20261226_062758 | memory_files=2153 | memory_bytes=50134941 | state_files=3 | pruned=0",
+  "[2026-12-26 06:28:40.483144] Snapshot created: J:\\infinity_backup\\snapshot_20261226_062838 | memory_files=2153 | memory_bytes=50135270 | state_files=3 | pruned=0",
+  "[2026-12-26 06:28:57.787323] Snapshot created: J:\\infinity_backup\\snapshot_20261226_062856 | memory_files=2153 | memory_bytes=50135270 | state_files=3 | pruned=0"
+ ],
+ "summary": {
+  "snapshots": 4,
+  "total_bytes": 150420322,
+  "files_in_newest": 2157,
+  "scheduler_running": 0,
+  "cross_disk": true
+ }
+}

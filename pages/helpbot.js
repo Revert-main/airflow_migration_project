@@ -344,7 +344,6 @@
     function startPreviewRealtime() {
         if (replayPreview) return;
         replayPreview = true;
-        document.body.style.setProperty('--preview-alpha', '0.1', 'important');
         previewTimer = setInterval(function() {
             try {
                 var s = buildMusicState();
@@ -358,35 +357,33 @@
                         vol: s.vol,
                         q: s.q ? s.q.slice(0, 5) : []
                     };
-                    // Update UI preview classes for live feedback
-                    document.body.classList.add('previewing');
+                    // Update UI preview for live feedback (only if a page defines it)
                     if (window.updatePreview) window.updatePreview(previewS);
                 }
             } catch (e) {}
         }, 1000);
     }
-    
+
     function stopPreviewRealtime() {
         replayPreview = false;
         if (previewTimer) { clearInterval(previewTimer); previewTimer = null; }
-        document.body.classList.remove('previewing');
-        document.body.style.removeProperty('--preview-alpha', 'important');
     }
-    
+
     // Auto-start preview when music page loads
     if (window.location.pathname.includes('/whoisthis') || window.location.pathname === '') {
         // Start preview after page load
         setTimeout(startPreviewRealtime, 2000);
     }
-    
-    // Preview UI styles
+
+    // Preview UI styles.
+    // 2026-12-19: removed `.previewing` + @keyframes pulse-preview. They animated
+    // <body> opacity between 0.1 and 0.3 for the whole session, which read as a
+    // dark veil over the page and let html.fx-amethyst's bottom pink glow
+    // (rgba(255,107,181,.14)) bleed through as a red wash. The dead
+    // --preview-alpha body property went with it. The preview interval itself
+    // stays: it only forwards state to window.updatePreview when a page opts in.
     var style = document.createElement('style');
     style.textContent = `
-        .previewing { animation: pulse-preview 2s ease-in-out infinite; }
-        @keyframes pulse-preview {
-            0%, 100% { opacity: 0.1; }
-            50% { opacity: 0.3; }
-        }
         .hb-tracklist { transition: background .2s; }
     `;
     document.head.appendChild(style);

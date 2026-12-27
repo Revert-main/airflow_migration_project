@@ -56,7 +56,11 @@ function scoreCandidate(candidate, opts) {
     }
 
     if (STRUCTURE.test(text)) score += 2;
-    score += language.bonus(options.lang, text);
+    /* x2 on 2026-12-24: an answer written in the question's own script is the
+       single strongest signal that the reply "understands" the asker. +1 let an
+       English web dump outrank a Thai local answer on structure alone, which
+       read as a language defect in the modal. */
+    score += language.bonus(options.lang, text) * 2;
 
     const citations = Array.isArray(candidate && candidate.citations) ? candidate.citations : [];
     score += Math.min(citations.filter(c => c && c.url).length, 3);
@@ -96,7 +100,11 @@ function mergeCandidates(candidates, opts) {
     }
 
     const scored = list.map(c => Object.assign({}, c, scoreCandidate(c, opts)));
-    scored.sort((a, b) => b.score - a.score || b.length - a.length);
+    /* Rank: score first, then written in the question's script, then length.
+       The script tie-break only separates near-equal scores, so a grounded
+       measured answer still wins its own domain. */
+    const scriptMatch = (c) => (language.bonus((opts || {}).lang, c.text) ? 1 : 0);
+    scored.sort((a, b) => b.score - a.score || scriptMatch(b) - scriptMatch(a) || b.length - a.length);
 
     const winner = scored[0];
     return {

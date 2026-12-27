@@ -2,38 +2,46 @@
 # Refactor Date: 2026-12-05 14:50:33.235617
 """GCS deploy DAG - publish DAGs to Google Cloud Storage.
 
-DELIBERATELY PAUSED. As measured 2026-11-08, a run of this DAG cannot deploy
-anything that matters, and shipping it enabled would produce a green DAG that
-changes nothing:
+PAUSED, and the pause is still correct as measured 2026-12-26 - but the code
+path is now fixed, so exactly one external decision stands between this DAG and
+a real deploy.
 
-  * run_deploy calls gs_pipeline.ps1 with no -Target, and -Target defaults to
-    'auto', which Resolve-GsDeployTarget resolves to 'local' because billing is
-    retired (gs_pipeline.ps1:71-78). Local copies into E:\\gs\\deploy_out\\dags
-    ($LocalDeployRoot), which is NOT the folder the running Airflow parses
-    (/mnt/c/.../dags), so a 'successful' run changes nothing.
-  * deploy_out\\FORCE_LOCAL.txt still exists but no longer decides anything
-    (gs_pipeline.ps1:74-77): local is the default with or without it. It still
-    blocks an explicit -Target gcs run (gs_pipeline.ps1:195-196), and
-    gcs_activate.ps1 deletes it (gcs_activate.ps1:56-57) once activation
-    succeeds.
-  * GCS billing was retired by decision on 2026-10-06: the Google Cloud account
-    is closed and is not being reopened (gs_pipeline.ps1:89-95).
-    data/gcs_activation.log ends at "Billing still not active" (2026-09-22)
-    and data/gcs_activated.flag was never created, so bucket/SA were never
-    provisioned.
-  * Bucket names now agree across scripts (gs://airflow-dags-bucket in
-    gcs_activate.ps1 and gcs_sa_probe.ps1, +/dags in gs_pipeline.ps1). The old
-    gs://airflow-dags-tr4200812 survives only in comments and in
-    gemini_all_code.txt (a transcript).
+Measured 2026-12-26 (this box):
 
-Unpause only when run_deploy can reach a bucket GCS actually serves: billing
-un-retired, `gcs_activate.ps1` run successfully (it removes FORCE_LOCAL.txt),
-and run_deploy passing -Target gcs.
+  * run_deploy now passes -Target gcs (it did not before; -Target 'auto'
+    resolved to 'local' and copied into E:\\gs\\deploy_out\\dags, which nothing
+    reads). A run now either writes to the bucket or fails loudly on the
+    blockers below - it can no longer go green while changing nothing.
+  * The service account key is PRESENT again: infinity_memory\\gcs\\
+    tr4200812-sa.json was recovered from the E:\\airflow_migration_project
+    copy (sha1-verified) after being missing from C:. gs_pipeline.ps1 reports
+    sa_key_present=true and the SA authenticates against GCS.
+  * gs://airflow-dags-bucket still EXISTS (anonymous probe returns HTTP 401
+    reason=required; a bogus name returns 404 notFound), but neither the SA
+    nor tr4200812@gmail.com can read it: every call is 403 storage.* denied.
+  * The account owns 25 projects; 24 list "0 buckets". The odd one out is
+    single-howl-433818-g9 ("My First Project"), which fails with HTTP 403
+    "There is an account problem for the requested project" - a suspended
+    project, billing attached to 01F07A-D258A6-0F38FA and billingEnabled:
+    false. That suspension is the most likely home of the bucket.
+  * That billing account 1111-sarut is the ONLY one the account has, and
+    `gcloud billing accounts describe` reports open: false (closed). No other
+    open billing account exists to link instead.
+
+The one gate: reopen billing account 01F07A-D258A6-0F38FA (console action,
+gs_pipeline.ps1:244-247 prints the steps), then run gcs_activate.ps1 - it links
+the project, grants the SA roles/storage.objectAdmin on the bucket, deploys,
+and removes deploy_out\\FORCE_LOCAL.txt (gcs_activate.ps1:56-57). If the
+bucket turns out to belong to a third party instead, the fallback is one
+command from data\\GCS_GRANT_REQUEST.txt run by that owner.
+
+Unpause when preflight reports clear: billing open, gcs_activated.flag
+present, FORCE_LOCAL gone. schedule=None, so a trigger is still manual.
 """
 
 
 from __future__ import annotations
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 import datetime
 import shutil
@@ -252,7 +260,14 @@ def infinity_gcs_deploy():
 
     @task
     def run_deploy() -> str:
-        """gs_pipeline.ps1 -Mode all, via Windows PowerShell interop."""
+        """gs_pipeline.ps1 -Mode all -Target gcs, via Windows PowerShell interop.
+
+        -Target gcs was added 2026-12-26: without it 'auto' resolved to 'local'
+        (gs_pipeline.ps1:71-78) and a green run only copied DAGs to
+        E:\\gs\\deploy_out\\dags, which nothing reads. With it the run either
+        publishes to gs://airflow-dags-bucket/dags or exits non-zero naming the
+        blocker (FORCE_LOCAL / billing / never-activated, gs_pipeline.ps1:194-203).
+        """
         script = PROJECT_ROOT / "gs_pipeline.ps1"
         candidates = [
             shutil.which("powershell.exe"),
@@ -267,7 +282,7 @@ def infinity_gcs_deploy():
             )
         proc = subprocess.run(
             [exe, "-NoProfile", "-ExecutionPolicy", "Bypass",
-             "-File", _to_windows_path(script), "-Mode", "all"],
+             "-File", _to_windows_path(script), "-Mode", "all", "-Target", "gcs"],
             capture_output=True, text=True, timeout=3600,
         )
         if proc.stdout:

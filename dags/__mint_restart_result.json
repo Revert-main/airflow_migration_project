@@ -2,7 +2,7 @@
   "started_utc": "2026-10-14T08:44:11.165270Z",
   "cwd": "/home/this-project",
   "exe": "/mnt/c/Program Files/PowerShell/7/pwsh.exe",
-  "win_script": "F:\\Users\\User\\airflow_migration_project\\bot_vscode_sim\\workspace\\_mint_restart.ps1",
+  "win_script": "C:\\Users\\User\\airflow_migration_project\\bot_vscode_sim\\workspace\\_mint_restart.ps1",
   "ps1_exists": true,
   "rc": 0,
   "out": "start: 2026-10-14T15:44:11.6362946+07:00\nportal back: True\n",

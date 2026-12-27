@@ -19,7 +19,7 @@ if ($LASTEXITCODE -eq 0) {
 }
 
 # 2. Add Project Root to the User PATH
-$ProjectPath = "F:\Users\User\airflow_migration_project"
+$ProjectPath = "C:\Users\User\airflow_migration_project"
 Write-Host "📂 Adding Project Root to User PATH..." -ForegroundColor Yellow
 $OldPath = [Environment]::GetEnvironmentVariable("Path", "User")
 if ($OldPath -notlike "*$ProjectPath*") {

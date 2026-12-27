@@ -1,9 +1,9 @@
 $ErrorActionPreference = "Continue"
-$d    = "F:\Users\User\airflow_migration_project\data"
+$d    = "C:\Users\User\airflow_migration_project\data"
 $out  = "$d\upgrade2.txt"
 $exe  = "F:\Users\User\AppData\Roaming\npm\node_modules\opencode-ai\bin\opencode.exe"
 $npm  = "C:\Program Files\nodejs\npm.cmd"
-$proj = "F:\Users\User\airflow_migration_project"
+$proj = "C:\Users\User\airflow_migration_project"
 "เริ่ม " + (Get-Date -Format "HH:mm:ss") | Set-Content $out
 
 # 1) จดว่ามีอะไรรันอยู่ก่อน เพื่อเปิดกลับได้ทีละตัวด้วยคำสั่งเดิม
@@ -46,4 +46,4 @@ if ($v -eq "1.18.34") {
 }
 "จบ " + (Get-Date -Format "HH:mm:ss") | Add-Content $out
 
-# time: real 2026-12-16T04:04:06.459Z  |  warped 2026-12-16T04:04:31.713Z (+00:00:17.039)  |  5.0x  |  saved 17.039s  |  real 00:00:08.519  |  modelled 00:00:25.558  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.466Z  |  warped 2026-12-26T13:03:21.680Z (+00:00:01.035)  |  5.0x  |  saved 1.035s  |  real 00:00:00.518  |  modelled 00:00:01.553  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

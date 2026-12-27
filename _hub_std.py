@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import io, re, json
-PATH = r"F:\Users\User\airflow_migration_project\pages\index.html"
-LOG = r"F:\Users\User\airflow_migration_project\_hub_std.log"
+PATH = r"C:\Users\User\airflow_migration_project\pages\index.html"
+LOG = r"C:\Users\User\airflow_migration_project\_hub_std.log"
 src = io.open(PATH, encoding="utf-8").read()
 # pull the GROUPS block
 i = src.index("const GROUPS = [")

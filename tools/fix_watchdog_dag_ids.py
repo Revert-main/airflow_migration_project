@@ -38,7 +38,7 @@ import shutil
 import sys
 from pathlib import Path
 
-PROJECT = Path(r"F:\Users\User\airflow_migration_project")
+PROJECT = Path(r"C:\Users\User\airflow_migration_project")
 DAGS = PROJECT / "dags"
 BACKUP = PROJECT / ".dag_backups" / "watchdog_dag_id_fix"
 

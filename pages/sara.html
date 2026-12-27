@@ -137,6 +137,12 @@ img.viewimg{max-width:100%;max-height:340px;border:1px solid var(--line);border-
 #mdLog:empty{display:none}
 .rail button[data-tab]{position:relative}
 .rail button[data-tab].new::after{content:'';position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+/* Owner order 2026-12-24: Sara Modal answers through ASK only. The other rail
+   tabs are dead doors on this box (resume/flow/code/files/forge/atlas/status
+   answer 404; mode proxies :8022; mem/tools answer but are tools, not chat)
+   and they made the modal look broken from /vscode and the portal alike.
+   Code stays below - delete this one rule to bring the rail back. */
+.rail button[data-tab]:not([data-tab="ask"]){display:none}
 </style>
 </head>
 <body>
@@ -194,6 +200,7 @@ img.viewimg{max-width:100%;max-height:340px;border:1px solid var(--line);border-
       </select>
       <button class="primary" id="send">Ask</button>
       <button id="clear">Clear</button>
+      <button id="newChat" title="เริ่มบทสนทนาใหม่ (thread ใหม่ เก็บประวัติไว้ใน server)">New chat</button>
       <span class="hint" id="lastWinner"></span>
     </div>
   </div>
@@ -568,6 +575,42 @@ img.viewimg{max-width:100%;max-height:340px;border:1px solid var(--line);border-
       ' sources | ' + (j.knowledgeFiles || 0) + ' files | ' + (j.memoryCount || 0) + ' notes';
     $('log').scrollTop = $('log').scrollHeight;
   }
+  /* ---- conversation thread: survives modal close, reload, dead streams ----
+     One thread id lives in localStorage; every ask carries it, and on boot the
+     thread is re-read from the server and redrawn. That is the self-reload
+     system: the conversation never exits, it resumes. */
+  const chatMem = (() => {
+    try {
+      localStorage.getItem('sara_chat_id'); localStorage.setItem('sara_chat_id', 'x'); localStorage.removeItem('sara_chat_id');
+      return { get: k => localStorage.getItem(k) || '', set: (k, v) => localStorage.setItem(k, v), del: k => localStorage.removeItem(k) };
+    } catch (_) {
+      const mem = {};   // storage unavailable: thread lives for this page only
+      return { get: k => mem[k] || '', set: (k, v) => { mem[k] = v; }, del: k => { delete mem[k]; } };
+    }
+  })();
+  async function ensureChatId(){
+    let id = chatMem.get('sara_chat_id');
+    if (id) return id;
+    try {
+      const j = await api('/api/sara/chat', { source: 'sara-modal' });
+      id = (j && j.thread && j.thread.id) || '';
+      if (id) chatMem.set('sara_chat_id', id);
+    } catch (_) { /* server briefly down: ask still works, just without memory */ }
+    return id;
+  }
+  async function restoreChat(){
+    const id = chatMem.get('sara_chat_id');
+    if (!id) return;
+    try {
+      const j = await api('/api/sara/chat/' + encodeURIComponent(id));
+      const msgs = (j && j.thread && j.thread.messages) || [];
+      if (!msgs.length) return;
+      $('log').innerHTML = '';
+      for (const m of msgs) add(m.role === 'user' ? 'you' : 'Sara', m.content);
+      $('lastWinner').textContent = 'resumed · ' + msgs.length + ' messages';
+      $('log').scrollTop = $('log').scrollHeight;
+    } catch (_) { /* thread gone: next ask self-heals into a fresh one */ }
+  }
   async function ask(){
     const q = $('q').value.trim();
     if (!q) return;
@@ -582,10 +625,23 @@ img.viewimg{max-width:100%;max-height:340px;border:1px solid var(--line);border-
     const phases = el.querySelector('.phases');
     const ansEl = el.querySelector('.ans');
     const mode = $('mode').value;
+    const chat_id = await ensureChatId();
     let answered = '';
     let sawDone = false;
+    let reloaded = false;
     const finish = (j, fb) => { sawDone = true; renderDone(el, j, fb); setPhaseTag(''); };
-    const fail = (msg) => {
+    /* Self-reload: a stream that dies BEFORE any answer re-asks once through
+       the JSON twin, so a dropped connection never exits the conversation. */
+    const fail = async (msg) => {
+      if (!reloaded && !answered && !sawDone) {
+        reloaded = true;
+        try {
+          phaseFinish(phaseRow(phases, 'reload'), true, 'stream lost (' + String(msg).slice(0, 60) + ') · reloading');
+          const j = await api('/api/sara/ask', { question: q, mode: mode, chat_id: chat_id });
+          finish(j, '');
+          return;
+        } catch (_) { /* fall through to the visible error */ }
+      }
       phaseFinish(phaseRow(phases, 'error'), false, msg);
       el.className = 'msg err';
       el.querySelector('.ans').textContent = msg;
@@ -595,7 +651,7 @@ img.viewimg{max-width:100%;max-height:340px;border:1px solid var(--line);border-
       const r = await fetch('/api/sara/ask/stream', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ question: q, mode: mode })
+        body: JSON.stringify({ question: q, mode: mode, chat_id: chat_id })
       });
       if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
       const reader = r.body.getReader();
@@ -668,7 +724,7 @@ img.viewimg{max-width:100%;max-height:340px;border:1px solid var(--line);border-
       try {
         const row = phaseRow(phases, 'fallback', 'stream unavailable (' + streamErr.message + ') - using JSON');
         phaseFinish(row, true, 'stream unavailable (' + streamErr.message + ') - using JSON /api/sara/ask');
-        const j = await api('/api/sara/ask', { question: q, mode: mode });
+        const j = await api('/api/sara/ask', { question: q, mode: mode, chat_id: chat_id });
         finish(j, '');
       } catch (e2) { fail(e2.message); }
     }
@@ -684,6 +740,10 @@ img.viewimg{max-width:100%;max-height:340px;border:1px solid var(--line);border-
   }
 
   $('send').onclick = ask;
+  $('newChat').onclick = () => {
+    chatMem.del('sara_chat_id');
+    $('lastWinner').textContent = 'new chat · thread ใหม่เริ่มในการถามครั้งหน้า';
+  };
   $('save').onclick = save;
   $('clear').onclick = () => { $('log').innerHTML = ''; $('lastWinner').textContent = ''; };
   $('refresh').onclick = status;
@@ -1445,16 +1505,33 @@ img.viewimg{max-width:100%;max-height:340px;border:1px solid var(--line);border-
           localStorage.setItem('saraWebToken', tok);
         } catch (e) { /* private mode */ }
       }
-      const want = (p.get('tab') || (location.hash || '').replace(/^#/, '') || '').toLowerCase();
-      if (!want || !window.showTab) return;
-      if (want === 'chat'){
+      /* Ask-only modal (owner order 2026-12-24): ?tab= and #hash must never
+         open a tool tab - those panels 404 on this box and made the chat look
+         broken. 'chat' still opens the extras block below the composer. */
+      const raw = (p.get('tab') || (location.hash || '').replace(/^#/, '') || '').toLowerCase();
+      const want = 'ask';
+      if (!window.showTab) return;
+      if (raw === 'chat'){
         window.showTab('ask');
         if ($('chatExtras')) $('chatExtras').open = true;
       } else {
         window.showTab(want);
       }
+      /* Self-reload (owner order 2026-12-24): redraw the saved thread on
+         every boot, so a page reload or a reopened modal resumes the same
+         conversation instead of facing an empty log. */
+      restoreChat();
     } catch (e) { /* a bad hash must never break the page */ }
   }, 0);
+
+  /* Ask-only guard (owner order 2026-12-24): every remaining door that calls
+     showTab(...) - Ctrl+K palette, tool cards, the source button - lands on
+     Ask, so no hidden tool panel can open behind the single visible tab. */
+  if (window.showTab && !window.__saraAskOnlyGuard) {
+    window.__saraAskOnlyGuard = true;
+    const _showTab = window.showTab;
+    window.showTab = function () { return _showTab.call(window, 'ask'); };
+  }
 
   capabilities();
   $('q').addEventListener('keydown', e => { if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); ask(); } });

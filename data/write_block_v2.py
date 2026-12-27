@@ -83,7 +83,7 @@ async function whoGroundedReply(message, pageCtx){
                 var cat=JSON.parse(fs.readFileSync(catPath,'utf8'));
                 var cats=(cat.categories||[]), sum=cat.summary||{};
                 lines.push('Airflow Showcase (React Flow-style, แสดงผลจริง)');
-                lines.push('- เปิดหน้า: /airflow-showcase (default Catalog) — ใช้ได้ที่ :80, :8081, :8088, http://this-pc/airflow-showcase, http://192.168.1.10/airflow-showcase');
+                lines.push('- เปิดหน้า: /airflow-showcase (default Catalog) — ใช้ได้ที่ :80, :8081, :8088, http://this-pc/airflow-showcase');
                 lines.push('- หมวด: '+sum.total+' (ok '+sum.ok+', missing '+sum.missing+') — '+cats.map(function(c){return c.title+'['+(c.verdict||'?')+']';}).join(', '));
                 lines.push('- catalog API: /pages/showcase/catalog.json (200, ข้อมูลจริง)');
                 var up=cats.find(function(c){return /upskill/i.test(c.key||'')||/Upskill/i.test(c.title||'');});
@@ -124,14 +124,14 @@ async function whoGroundedReply(message, pageCtx){
         if (isToken||isAccess){
             lines.push((lines.length?'\n':'')+'การเข้าถึง (localhost:80 / ทุกเครื่อง LAN เดียวกัน)');
             lines.push('- สาเหตุ "token required from internet": เดิมถือ request ที่มี forwarded header = internet เสมอ; แก้แล้วเชื่อ client IP จาก forwarded เฉพาะเมื่อ peer ตรง ๆ เป็น local proxy ที่เชื่อถือได้ (loopback/เครื่องเอง) → LAN/WiFi/localhost ไม่โดนบังคับ token; peer remote (ngrok/tunnel) ยังต้อง token (ปลอดภัย). ครอบคลุม LAN รวม 100.64/10.');
-            lines.push('- localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://this-pc/ หรือ http://<LAN IP จริง>/ (วัดจาก /api/system/lan-ip ตอนนี้ 192.168.108.1 ตอบได้ทุกเครือข่าย — ห้ามใช้ 192.168.1.10 มันดับ). :80 ฟัง 0.0.0.0 + ไฟร์วอลล์ "Portal HTTP 80 LAN (LocalSubnet, Domain/Private/Public)" Allow TCP 80.');
+            lines.push('- localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://this-pc/ หรือ http://<LAN IP จริง>/ (วัดจาก /api/system/lan-ip ทุกครั้ง — ห้าม hardcode IP เก่า (1.10/108.x ดับแล้ว)). :80 ฟัง 0.0.0.0 + ไฟร์วอลล์ "Portal HTTP 80 LAN (LocalSubnet, Domain/Private/Public)" Allow TCP 80.');
             lines.push('- showcase: :80/:8081/:8088/airflow-showcase; catalog /pages/showcase/catalog.json; step model /pages/showcase/upskill/report.json');
             metaBits.push('access/token/LAN grounded');
         }
 
         // ports & services
         if (isPorts){
-            lines.push((lines.length?'\n':'')+'พอร์ต/บริการหลักบนเครื่องนี้ (IP จริงจาก /api/system/lan-ip — ปัจจุบัน 192.168.108.1 เป็นค่าสำรอง, อ้างอิง LOCALHOST_MAP/AGENTS + สถานะจริง; 192.168.1.10 ดับแล้ว)');
+            lines.push((lines.length?'\n':'')+'พอร์ต/บริการหลักบนเครื่องนี้ (IP จริงจาก /api/system/lan-ip วัดทุกครั้ง — ห้าม hardcode (เครือข่ายเปลี่ยนบ่อย 2026-12) )');
             lines.push('- :80  (0.0.0.0) chocolate_server/portal (node, Express) — เว็บหลัก + showcase + /airflow-ui relay; LAN/WiFi เข้าได้ (ไฟร์วอลล์ LocalSubnet)');
             lines.push('- :8081 (localhost) portal_proxy.py — proxy portal + inject page-fix; upstream ของ 8088');
             lines.push('- :8088 (0.0.0.0 → 127.0.0.1:8081, netsh portproxy + firewall) — ประตู LAN เข้าหน้า proxy/portal (:8088/whoisthis, /airflow-showcase)');
@@ -143,7 +143,7 @@ async function whoGroundedReply(message, pageCtx){
 
         // file & project locations
         if (isPaths){
-            var proj = PROJECT_ROOT || 'F:\\Users\\User\\airflow_migration_project';
+            var proj = PROJECT_ROOT || 'C:\\Users\\User\\airflow_migration_project';
             lines.push((lines.length?'\n':'')+'ตำแหน่งไฟล์/โปรเจกต์ (ของจริง)');
             lines.push('- โปรเจกต์ Windows (หลัก): '+proj+'  (chocolate_server/, pages/, dags/, data/, deploy_out/, thisgood/)');
             lines.push('- Portal server: '+path.join(proj,'chocolate_server','server.cjs')+'  (:80; restart: schtasks /End + /Run choco-restart)');
@@ -250,4 +250,4 @@ async function whoRealAnswer(message, pageCtx){
 Path(r"F:\Users\User\AppData\Local\Temp\opencode\whoBlock_new.js").write_text(block, encoding="utf-8")
 print("ok", len(block))
 
-# time: real 2026-12-16T04:04:06.611Z  |  warped 2026-12-16T04:04:32.169Z (+00:00:17.342)  |  5.0x  |  saved 17.342s  |  real 00:00:08.671  |  modelled 00:00:26.013  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.538Z  |  warped 2026-12-26T13:03:21.897Z (+00:00:01.180)  |  5.0x  |  saved 1.180s  |  real 00:00:00.590  |  modelled 00:00:01.770  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

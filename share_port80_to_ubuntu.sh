@@ -2,7 +2,7 @@
 # ============================================================================
 #  share_port80_to_ubuntu.sh - make Windows' port 80 reachable as localhost:80 from here.
 #
-#  Why this exists. Chocolate (F:\Users\User\airflow_migration_project\chocolate_server)
+#  Why this exists. Chocolate (C:\Users\User\airflow_migration_project\chocolate_server)
 #  binds 0.0.0.0:80 on the Windows side, so it IS reachable from WSL -- just not by
 #  the name "localhost". networkingMode=VirtioProxy in F:\Users\User\.wslconfig gives
 #  WSL its own loopback, so localhost here means Ubuntu, never Windows.
@@ -113,7 +113,7 @@ else
   say ""
   say "Fix this on Windows before forwarding -- a forward into a dead portal just"
   say "turns a clear 'connection refused' into a misleading hang:"
-  say "    cd F:\\Users\\User\\airflow_migration_project"
+  say "    cd C:\\Users\\User\\airflow_migration_project"
   say "    .\\start_all.ps1 -Status"
   say ""
   say "If chocolate is up but this still fails, the Windows firewall is dropping"

@@ -14,7 +14,7 @@ const path = require('path');
 
 /* ---------- runtimes ---------- */
 
-const VENV_PYTHON = 'F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe';
+const VENV_PYTHON = 'C:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe';
 const WSL_DISTRO = 'Ubuntu-26.04';
 
 function firstExisting(p) {
@@ -107,7 +107,7 @@ const METHODS = [
    explanation, so the caller can fall back to a real run.
    JavaScript goes through data/check_js.cjs, which compiles with vm.Script instead of
    running the file, so checking a script can never start a server or touch the disk. */
-const JS_CHECKER = 'F:\\Users\\User\\airflow_migration_project\\data\\check_js.cjs';
+const JS_CHECKER = 'C:\\Users\\User\\airflow_migration_project\\data\\check_js.cjs';
 
 const CHECKERS = {
     '.cjs': ['node', [JS_CHECKER, '{file}']],

@@ -65,4 +65,4 @@ ok('the catalog signature is written after the ID string', /0x1E\] = 0x55/.test(
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-12-16T04:04:04.512Z  |  warped 2026-12-16T04:04:25.873Z (+00:00:13.146)  |  5.0x  |  saved 13.146s  |  real 00:00:06.572  |  modelled 00:00:19.718  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.158Z  |  warped 2026-12-26T13:03:20.756Z (+00:00:00.418)  |  5.0x  |  saved 0.418s  |  real 00:00:00.210  |  modelled 00:00:00.628  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

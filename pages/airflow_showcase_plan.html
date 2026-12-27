@@ -147,9 +147,9 @@ section[id]{scroll-margin-top:120px}
 </nav>
 
 <h1>Airflow Plan — แผนงานและขั้นตอนละเอียดของทุก DAG ใน Showcase</h1>
-<p class="sub">หน้านี้สร้างจากข้อมูลจริงของ <b>/airflow-showcase</b> (catalog.json + examples.json + โค้ด DAG ใน <code>dags/showcase_*.py</code>) เปิดได้จากสองโฮสต์แล้วได้หน้าเดียวกัน: <code>192.168.108.1</code> และ <code>192.168.1.23</code> (portal ตัวเดียวกันบน Windows, port 80) — แต่ละหมวดมีขั้นตอน task จริง, ตัวจำลองภาพการทำงานให้กดดู, กราฟและตารางข้อมูลจริง, แผนนำไปใช้กับงานจริง และไฟล์สรุป PDF พร้อมหน้าตัวอย่าง (preview)</p>
+<p class="sub">หน้านี้สร้างจากข้อมูลจริงของ <b>/airflow-showcase</b> (catalog.json + examples.json + โค้ด DAG ใน <code>dags/showcase_*.py</code>) เปิดได้จากหลายเส้นทางแล้วได้หน้าเดียวกัน: เส้นทางสั้น <code>/airflow-showcase/airflowplan</code> และผ่าน <code>192.168.1.23</code> (portal ตัวเดียวกันบน Windows, port 80; IP ปัจจุบันของเครื่องดูที่ <a href="/ipmap">/ipmap</a>) — แต่ละหมวดมีขั้นตอน task จริง, ตัวจำลองภาพการทำงานให้กดดู, กราฟและตารางข้อมูลจริง, แผนนำไปใช้กับงานจริง และไฟล์สรุป PDF พร้อมหน้าตัวอย่าง (preview)</p>
 <div class="hostchips mono">
-  <a class="btn" href="http://192.168.108.1/airflow-showcase/airflowplan">http://192.168.108.1/airflow-showcase/airflowplan</a>
+  <a class="btn" href="/airflow-showcase/airflowplan">/airflow-showcase/airflowplan</a>
   <a class="btn" href="http://192.168.1.23/airflow-showcase/airflowplan">http://192.168.1.23/airflow-showcase/airflowplan</a>
   <a class="btn" href="/airflow-showcase">/airflow-showcase</a>
 </div>
@@ -300,7 +300,7 @@ section[id]{scroll-margin-top:120px}
 <div id="mountPdf"></div>
 
 <footer style="margin-top:36px;color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);padding-top:12px">
-แหล่งข้อมูล: <span class="mono">/pages/showcase/catalog.json</span> + <span class="mono">examples.json</span> + report.json ของแต่ละหมวด บน portal (192.168.108.1 / 192.168.1.23) และโค้ด <span class="mono">dags/showcase_*.py</span> — หน้านี้ดึงข้อมูลสดจาก catalog ทุกครั้งที่เปิด และใช้ snapshot ฝังในตัวเมื่อดึงไม่ได้<br>
+แหล่งข้อมูล: <span class="mono">/pages/showcase/catalog.json</span> + <span class="mono">examples.json</span> + report.json ของแต่ละหมวด บน portal (IP ปัจจุบันดูที่ <a href="/ipmap">/ipmap</a>) และโค้ด <span class="mono">dags/showcase_*.py</span> — หน้านี้ดึงข้อมูลสดจาก catalog ทุกครั้งที่เปิด และใช้ snapshot ฝังในตัวเมื่อดึงไม่ได้<br>
 สร้างเมื่อ 2026-12-12 03:14 · หน้า: <span class="mono">/airflow-showcase/airflowplan</span> · ไฟล์: <span class="mono">pages/airflow_showcase_plan.html</span>
 </footer>
 </main>
@@ -391,7 +391,7 @@ function renderAll(){
     kpi(exTotal,"ตัวอย่างที่รันได้จริง (examples)")+
     kpi(okCount+"/"+cats.length,"verdict ok")+
     kpi("09:00","รอบรันรายวัน (กรุงเทพฯ)")+
-    kpi("1 หน้า","เปิดได้ทั้ง 192.168.108.1 และ 192.168.1.23");
+    kpi("1 หน้า","เปิดได้ทั้งเส้นทาง / และ 192.168.1.23");
   function kpi(b,s){return '<div class="kpi"><b>'+esc(b)+'</b><span>'+esc(s)+'</span></div>';}
 
   // sim chips
@@ -517,7 +517,7 @@ function drawPdfSheet(){
   var ph=SCENARIOS.map(function(s){return "<h3 style='margin:14px 0 4px;font-size:14px'>"+esc(s.title)+"</h3><div class='mono' style='font-size:11px;color:#33507e'>"+esc(s.maps)+"</div>"+s.phases.map(function(p){return "<p style='margin:3px 0'><b>"+esc(p.when)+": "+esc(p.t)+"</b> — "+esc(p.steps.join("; "))+" <i>ส่งมอบ: "+esc(p.out)+" · Gate: "+esc(p.gate)+"</i></p>";}).join("");}).join("");
   $("mountPdf").innerHTML='<section id="pdfSheetLive">'+
     "<h1>Airflow Plan — สรุปแผนงาน DAG ทุกตัวใน Showcase</h1>"+
-    "<p style='color:#5a6b86;margin:2px 0'>แหล่งข้อมูล: /airflow-showcase (catalog.json schema "+esc((DATA.generated_at||"").slice(0,10)||"-")+") · โฮสต์: 192.168.108.1 และ 192.168.1.23 (portal port 80) · สร้างเอกสารเมื่อ "+esc(GEN)+" น.</p>"+
+    "<p style='color:#5a6b86;margin:2px 0'>แหล่งข้อมูล: /airflow-showcase (catalog.json schema "+esc((DATA.generated_at||"").slice(0,10)||"-")+") · โฮสต์: portal port 80 (IP ปัจจุบันที่ /ipmap) · สร้างเอกสารเมื่อ "+esc(GEN)+" น.</p>"+
     "<h2>1. DAG ทั้งหมดใน Showcase</h2><table><thead><tr><th>หมวด</th><th>dag_id</th><th>รอบเวลา</th><th>tasks</th><th>examples</th><th>verdict</th><th>metrics สำคัญ</th></tr></thead><tbody>"+rows+"</tbody></table>"+
     "<h2>2. ขั้นตอนของแต่ละ DAG (task chain)</h2>"+
     cats.map(function(c){var ch2=CHAINS[c.dag_id];if(!ch2)return "<p><b>"+esc(c.title)+"</b> — หมวดสำรวจข้อมูล (Work Atlas ไม่มี DAG): "+esc(c.description||"")+"</p>";return "<p><b>"+esc(c.title)+"</b> ("+esc(c.dag_id)+"): "+esc(ch2.tasks.map(function(t){return t[0];}).join(" → "))+" · "+esc((c.how_it_works||[]).join(" ")).slice(0,300)+"</p>";}).join("")+
@@ -830,9 +830,9 @@ function galPreview(c){
   function fb(txt){ return '<div class="cap" style="display:none">'+esc(txt)+'</div>'; }
   if(key==="image-processing"){
     return IMGSTATS.map(function(s){
-      return '<figure style="margin:0 0 10px"><img src="/pages/showcase/image/'+s.file+'" alt="'+esc(s.label)+' — ไฟล์จริงจาก image pipeline" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">'+fb("โหลดไฟล์จาก portal ไม่ได้ (“"+s.file+"”) — เปิดหน้านี้จาก 192.168.108.1 เพื่อดูภาพจริง")+'<figcaption class="cap mono">'+esc(s.label)+' · '+s.bytes.toLocaleString()+' bytes · YAVG '+s.yavg+' · YMIN '+s.ymin+' / YMAX '+s.ymax+'</figcaption></figure>';
+      return '<figure style="margin:0 0 10px"><img src="/pages/showcase/image/'+s.file+'" alt="'+esc(s.label)+' — ไฟล์จริงจาก image pipeline" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">'+fb("โหลดไฟล์จาก portal ไม่ได้ (“"+s.file+"”) — เปิดหน้านี้จาก portal (ดู IP ที่ /ipmap) เพื่อดูภาพจริง")+'<figcaption class="cap mono">'+esc(s.label)+' · '+s.bytes.toLocaleString()+' bytes · YAVG '+s.yavg+' · YMIN '+s.ymin+' / YMAX '+s.ymax+'</figcaption></figure>';
     }).join("")
-    +'<figure style="margin:0"><img src="/pages/showcase/image/animation.gif" alt="animation.gif ภาพเคลื่อนไหวที่ image pipeline สร้างจริง 20 เฟรม" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">'+fb("โหลด animation.gif จาก portal ไม่ได้ — เปิดหน้านี้จาก 192.168.108.1")+'<figcaption class="cap">animation.gif — 20 เฟรม · 10 fps · 2.0 วิ · 264,197 bytes (ไฟล์จริง)</figcaption></figure>';
+    +'<figure style="margin:0"><img src="/pages/showcase/image/animation.gif" alt="animation.gif ภาพเคลื่อนไหวที่ image pipeline สร้างจริง 20 เฟรม" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">'+fb("โหลด animation.gif จาก portal ไม่ได้ — เปิดหน้านี้จาก portal (ดู IP ที่ /ipmap)")+'<figcaption class="cap">animation.gif — 20 เฟรม · 10 fps · 2.0 วิ · 264,197 bytes (ไฟล์จริง)</figcaption></figure>';
   }
   if(key==="audio"){
     return '<svg viewBox="0 0 640 150" style="width:100%" role="img" aria-label="tone waveform"><text x="16" y="18" font-size="11" fill="#8fa3c4">440 Hz · RMS −21.07 dBFS · peak −18.06 dBFS</text>'
@@ -1104,9 +1104,9 @@ function runDag(id,btn){
       reset();
       var msg="สั่งรัน "+id+": HTTP "+res.status;
       try{ var j=JSON.parse(res.text); if(j.dag_run_id)msg+=" · dag_run_id = "+j.dag_run_id; }catch(e){}
-      if(!res.ok)msg+=" · "+(res.text||"").slice(0,160)+" — เปิดหน้านี้จาก portal (192.168.108.1) เพื่อรันจริง";
+      if(!res.ok)msg+=" · "+(res.text||"").slice(0,160)+" — เปิดหน้านี้จาก portal (IP ปัจจุบันที่ /ipmap) เพื่อรันจริง";
       setRunStatus(msg);
-   }).catch(function(err){ reset(); setRunStatus("สั่งรัน "+id+" ไม่สำเร็จ: "+err.message+" — เปิดหน้านี้จาก portal 192.168.108.1 หรือ 192.168.1.23"); });
+   }).catch(function(err){ reset(); setRunStatus("สั่งรัน "+id+" ไม่สำเร็จ: "+err.message+" — เปิดหน้านี้จาก portal (ดู IP ที่ /ipmap)"); });
 }
 
 /* one delegation point for every v2 button (no dead controls) */

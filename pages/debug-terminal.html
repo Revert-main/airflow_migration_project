@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sara — debug terminal</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#0a0e0a; color:#b6f5b6; font:14px/1.55 ui-monospace,Consolas,'Cascadia Mono',monospace; min-height:100vh; display:flex; flex-direction:column; }
+  header { padding:8px 14px; background:#0f1a0f; border-bottom:1px solid #1f3a1f; display:flex; gap:12px; align-items:center; color:#7dff7d; font-size:13px; }
+  header .dot { width:8px; height:8px; border-radius:50%; background:#3dff3d; box-shadow:0 0 6px #3dff3d; flex:none; }
+  header .spacer { flex:1; }
+  header a { color:#7dff7d; text-decoration:none; border:1px solid #1f3a1f; border-radius:4px; padding:2px 8px; }
+  header a:hover { background:#1a431a; }
+  #log { flex:1; overflow-y:auto; padding:14px; }
+  .line { margin:0 0 6px; white-space:pre-wrap; word-break:break-word; }
+  .q::before { content:'owner> '; color:#4f9f4f; }
+  .q { color:#eaffea; }
+  .a::before { content:'sara> '; color:#3dff3d; }
+  .a { color:#b6f5b6; }
+  .err::before { content:'! '; color:#ff5f5f; }
+  .err { color:#ff8f8f; }
+  .boot { color:#3f6f3f; }
+  .meta { color:#3f6f3f; font-size:12px; margin:-3px 0 10px 0; padding-left:6px; }
+  form { display:flex; gap:8px; padding:10px 14px; border-top:1px solid #1f3a1f; background:#0f1a0f; align-items:center; }
+  form .prompt { color:#3dff3d; user-select:none; }
+  input { flex:1; background:transparent; border:0; outline:none; color:#eaffea; font:inherit; caret-color:#3dff3d; min-width:0; }
+  input::placeholder { color:#3f6f3f; }
+  button { background:#123012; color:#7dff7d; border:1px solid #1f3a1f; border-radius:4px; padding:4px 14px; font:inherit; cursor:pointer; }
+  button:hover { background:#1a431a; }
+  button[disabled] { opacity:.5; cursor:default; }
+</style>
+</head>
+<body>
+<header>
+  <span class="dot"></span>
+  <span>sara debug terminal</span>
+  <span class="spacer"></span>
+  <a href="/vscode" title="back to the vscode page">/vscode</a>
+  <a href="/sara" target="_blank" rel="opener" title="full Sara Modal">/sara</a>
+</header>
+<div id="log">
+  <p class="line boot">sara debug terminal · POST /api/sara/ask (mode=auto: assistant + knowledge + web + memory in one merge) · thread kept in localStorage</p>
+  <p class="line boot">knowledge roots: whatisthis-knowledge · project docs/code · memory stores · I:\system_Memory · I:\s11-recovery</p>
+</div>
+<form id="f">
+  <span class="prompt">&gt;</span>
+  <input id="q" autocomplete="off" spellcheck="false" placeholder="ask sara…" autofocus>
+  <button id="go" type="submit">send</button>
+</form>
+<script>
+(function () {
+  var log = document.getElementById('log');
+  var f = document.getElementById('f');
+  var q = document.getElementById('q');
+  var go = document.getElementById('go');
+  var KEY = 'sara-debug-terminal-thread';
+  var chatId = localStorage.getItem(KEY);
+  if (!chatId) {
+    chatId = 'dt-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    localStorage.setItem(KEY, chatId);
+  }
+  function scroll() { log.scrollTop = log.scrollHeight; }
+  function add(cls, text) {
+    var p = document.createElement('p');
+    p.className = 'line ' + cls;
+    p.textContent = text;
+    log.appendChild(p);
+    scroll();
+    return p;
+  }
+  function meta(text) {
+    var p = document.createElement('p');
+    p.className = 'meta';
+    p.textContent = text;
+    log.appendChild(p);
+    scroll();
+  }
+  f.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var text = (q.value || '').trim();
+    if (!text || go.disabled) return;
+    q.value = '';
+    go.disabled = true;
+    add('q', text);
+    var pend = add('a', '…');
+    fetch('/api/sara/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: text, mode: 'auto', chat_id: chatId })
+    })
+      .then(function (r) {
+        return r.json().then(function (j) {
+          if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+          return j;
+        });
+      })
+      .then(function (j) {
+        if (j.ok === false) {
+          pend.className = 'line err';
+          pend.textContent = 'error: ' + (j.error || 'ask failed');
+          return;
+        }
+        pend.textContent = j.answer || j.text || '(empty)';
+        var bits = [];
+        if (j.model || j.winner) bits.push('model=' + (j.model || j.winner));
+        if (j.source) bits.push('source=' + j.source);
+        if (j.ms != null) bits.push(j.ms + ' ms');
+        if (bits.length) meta(bits.join(' · '));
+      })
+      .catch(function (e) {
+        pend.className = 'line err';
+        pend.textContent = String((e && e.message) || e);
+      })
+      .then(function () {
+        go.disabled = false;
+        q.focus();
+      });
+  });
+})();
+</script>
+</body>
+</html>

@@ -33,7 +33,7 @@ app.set('trust proxy', true);
 const PORT = process.env.PORT ? (parseInt(process.env.PORT, 10) || 80) : 80;
 // PORT is overridable so one payload runs on Windows (:80) and on
 // Mint without root (:8080 via PORT=8080). Default stays 80.
-const PROJECT_ROOT = 'F:\\Users\\User\\airflow_migration_project';
+const PROJECT_ROOT = 'C:\\Users\\User\\airflow_migration_project';
 const INFINITY_MEMORY_ROOT = 'E:\\airflow_migration_project\\infinity_memory';
 const PAGES_FOLDER = path.join(PROJECT_ROOT, 'pages');
 const WORKFLOW_FOLDER = path.join(PAGES_FOLDER, 'workflowder');
@@ -1013,7 +1013,7 @@ app.get('/api/servers', fileAuth, async (req, res) => {
 });
 
 /* ================= GEMINI SKILLS — live catalog from F:\Users\User\.gemini + sync into .agents ================= */
-const GEMINI_SKILLS_DIR = 'F:\\Users\\User\\.gemini\\skills';
+const GEMINI_SKILLS_DIR = 'C:\\Users\\User\\.gemini\\skills';
 const AGENTS_SKILLS_DIR = path.join(PROJECT_ROOT, '.agents', 'skills');
 
 function geminiSkillParse(dir, file) {
@@ -2520,7 +2520,7 @@ async function whoGroundedReply(message, pageCtx){
 
         // file & project locations
         if (isPaths){
-            var proj = PROJECT_ROOT || 'F:\\Users\\User\\airflow_migration_project';
+            var proj = PROJECT_ROOT || 'C:\\Users\\User\\airflow_migration_project';
             lines.push((lines.length?'\n':'')+'ตำแหน่งไฟล์/โปรเจกต์ (ของจริง)');
             lines.push('- โปรเจกต์ Windows (หลัก): '+proj+'  (chocolate_server/, pages/, dags/, data/, deploy_out/, thisgood/)');
             lines.push('- Portal server: '+path.join(proj,'chocolate_server','server.cjs')+'  (:80; restart: schtasks /End + /Run choco-restart)');
@@ -5364,7 +5364,7 @@ let openCodeCredCache = { at: 0, url: null, port: 0, auth: null };
    password is simply wrong and every probe answers 401 — which the health check
    reads as "gateway dead" even though it is alive and serving. Measured 2026-10-31:
    4096 answers 200 with the guard password and 401 with the managed one. */
-const OPENCODE_GUARD_PW = 'F:\\ProgramData\\whatisthis\\opencode-gateway.pw';
+const OPENCODE_GUARD_PW = 'C:\\ProgramData\\whatisthis\\opencode-gateway.pw';
 function openCodeGuardAuth() {
     try {
         const pw = fs.readFileSync(OPENCODE_GUARD_PW, 'utf8').trim();
@@ -6568,7 +6568,7 @@ app.delete('/api/dagfiles', fileAuth, async (req, res) => {
 });
 
 /* ================= AIRFLOW PLUGINS =================
-   The plugins folder is F:\Users\User\airflow_migration_project\plugins, which WSL imports
+   The plugins folder is C:\Users\User\airflow_migration_project\plugins, which WSL imports
    as /mnt/c/Users/User/airflow_migration_project/plugins (wired via
    AIRFLOW__CORE__PLUGINS_FOLDER in airflow-standalone.service). Because it lives on the
    Windows side, plugins can be dropped in from Explorer, uploaded from the portal UI, or
@@ -18896,9 +18896,9 @@ const CODE_SERVER_LOOP_PORT = 8090;   /* what code-server itself binds, loopback
    profile has never been opened. Existence is checked, not assumed: E: and the
    WSL UNC root come and go. */
 const VSCODE_SEEDS = [
-    'F:\\Users\\User\\airflow_migration_project',
-    'F:\\Users\\User\\airflow_migration_project\\chocolate_server',
-    'F:\\Users\\User\\airflow_migration_project\\bot_vscode_sim',
+    'C:\\Users\\User\\airflow_migration_project',
+    'C:\\Users\\User\\airflow_migration_project\\chocolate_server',
+    'C:\\Users\\User\\airflow_migration_project\\bot_vscode_sim',
     'F:\\Users\\User\\whatisthis-knowledge',
     '\\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project',
     '\\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project\\whatisthis',

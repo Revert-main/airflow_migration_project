@@ -31,7 +31,7 @@ from airflow.sdk import dag, task
 # (measured 2026-12-10). Derive from this file, F: root as fallback.
 PROJECT = Path(__file__).resolve().parent.parent
 if not (PROJECT / "dags").is_dir():
-    PROJECT = Path("/mnt/f/Users/User/airflow_migration_project")
+    PROJECT = Path("/mnt/c/Users/User/airflow_migration_project")
 CSV_FILE = PROJECT / "file_inventory.csv"
 REPORT = PROJECT / "data" / "gs_inventory_audit.json"
 SHARED = PROJECT / "data" / "agent_memory" / "shared.md"

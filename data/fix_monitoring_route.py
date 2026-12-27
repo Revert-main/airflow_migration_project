@@ -1,6 +1,6 @@
 from pathlib import Path
 
-path = Path(r"F:\Users\User\airflow_migration_project\chocolate_server\server.cjs")
+path = Path(r"C:\Users\User\airflow_migration_project\chocolate_server\server.cjs")
 text = path.read_text(encoding="utf-8", errors="replace")
 
 old = r'''/* ---- /api/vscode/monitoring (added 2026-11-20) -----
@@ -60,7 +60,7 @@ app.get('/api/vscode/monitoring', fileAuth, (req, res) => {
         // GS pipeline check (run ps1 script)
         const gsResult = { last_run: 'pending', exit: null };
         try {
-            const gsScript = 'F:\\Users\\User\\airflow_migration_project\\dags\\gs_pipeline.ps1';
+            const gsScript = 'C:\\Users\\User\\airflow_migration_project\\dags\\gs_pipeline.ps1';
             if (fs.existsSync(gsScript)) {
                 const { exec } = require('child_process');
                 exec('pwsh -NoProfile -File \\"' + gsScript + '\\" -Mode check', { timeout: 30000 }, (err, stdout, stderr) => {
@@ -111,7 +111,7 @@ app.get('/api/vscode/monitoring', fileAuth, async (req, res) => {
     const httpMod = require('http');
     const pathMod = require('path');
     const { execFileSync } = require('child_process');
-    const PROJECT_ROOT_MON = 'F:\\Users\\User\\airflow_migration_project';
+    const PROJECT_ROOT_MON = 'C:\\Users\\User\\airflow_migration_project';
     try {
         const totalMem = osMod.totalmem();
         const freeMem = osMod.freemem();
@@ -244,4 +244,4 @@ text = text.replace(old, new)
 path.write_text(text, encoding="utf-8", newline="\n")
 print('replaced')
 
-# time: real 2026-12-16T04:04:05.847Z  |  warped 2026-12-16T04:04:29.876Z (+00:00:15.814)  |  5.0x  |  saved 15.814s  |  real 00:00:07.907  |  modelled 00:00:23.721  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.224Z  |  warped 2026-12-26T13:03:20.956Z (+00:00:00.553)  |  5.0x  |  saved 0.553s  |  real 00:00:00.276  |  modelled 00:00:00.829  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -17,7 +17,7 @@
       "auth": {
         "type": "basic",
         "username": "opencode",
-        "passwordFile": "F:\\ProgramData\\whatisthis\\opencode-gateway.pw"
+        "passwordFile": "C:\\ProgramData\\whatisthis\\opencode-gateway.pw"
       },
       "note": "The only remote anything, and it is not remote: the opencode gateway on this machine. On v2.0.32 (measured 2026-10-18) every API path moved under /api and the server sits behind basic auth, so /config/providers answers 200 with the SPA html -- a 200 that is not a catalogue -- and /api/model answers 401 without the password file that data/opencode_serve_guard.ps1 writes. It carried 99 models across five providers on that day: 10 opencode models are free by its own cost record and 89 need a key this box does not have. Those 10 are the ones the model set is built from."
     },
@@ -25,10 +25,10 @@
       "id": "thisgood-v2-local",
       "kind": "openai-compatible",
       "host": "127.0.0.1",
-      "port": 8181,
+      "port": 9931,
       "modelsPath": "/v1/models",
       "enabled": true,
-      "note": "llama.cpp on this box serving D:\\thisgood\\models\\thisgood-v2-q4.gguf under the name This-good-v2. Measured 2026-10-18: /v1/models answers with that one model and a real turn returned Pong. No key, no network, ours -- and the reason the config points here and not at 8180, where a note used to describe a server that shut down."
+      "note": "llama.cpp on this box serving J:\\thisgood\\models\\thisgood-v2-q4.gguf under the name This-good-v2. Measured 2026-12-19 (re-measured, the old entry was stale): llama-server runs as --host 127.0.0.1 --port 9931 -c 4096 and /v1/models answers with that one model; the D:\\thisgood path and port 8181 in the old note no longer exist on this machine. No key, no network, ours -- and the reason the config points here and not at 8180, where a note used to describe a server that shut down."
     }
   ],
   "time": {
@@ -86,7 +86,8 @@
   },
   "discovery": {
     "cacheMs": 60000,
-    "note": "How long a fetched catalogue may be reused. The opencode gateway answers /api/model in about 90ms warm and needs the password file named in the source above; without it the answer is 401 and the source is reported absent with that as the reason, rather than as a machine with no models. 0 disables reuse."
+    "timeoutMs": 15000,
+    "note": "How long a fetched catalogue may be reused. The opencode gateway answers /api/model in about 90ms warm and needs the password file named in the source above; without it the answer is 401 and the source is reported absent with that as the reason, rather than as a machine with no models. 0 disables reuse. timeoutMs is the per-source HTTP deadline: measured 2026-12-19 the gateway answered in 370ms warm but timed out once at the old hardcoded 8000ms while busy, and a timeout is reported as `absent`, which reads like a dead source -- 15000 keeps a busy gateway from being buried."
   },
   "latency": {
     "note": "Measured probe results live in ONE place, because they are facts about a machine rather than about an install. They used to be written beside whichever copy of thiscode happened to be running, which made two truths: the installed service held 21 real probe turns for three models and the project's copy found no file at all and reported `proven 0`. The write location now follows the platform: %LOCALAPPDATA%\\whatisthis\\thiscode on Windows, $XDG_DATA_HOME/whatisthis/thiscode on Linux, or WT_THISCODE_LATENCY_DIR to name one directory that both machines share. readAlso lists older locations to READ — those entries are never written to, and their samples are merged rather than one winning over the other, so nothing measured in one tree is lost when it is read from another.",

@@ -152,4 +152,4 @@ const start = ts.start();
     process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-12-16T04:04:06.187Z  |  warped 2026-12-16T04:04:30.897Z (+00:00:16.494)  |  5.0x  |  saved 16.494s  |  real 00:00:08.247  |  modelled 00:00:24.741  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.407Z  |  warped 2026-12-26T13:03:21.505Z (+00:00:00.919)  |  5.0x  |  saved 0.919s  |  real 00:00:00.459  |  modelled 00:00:01.378  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

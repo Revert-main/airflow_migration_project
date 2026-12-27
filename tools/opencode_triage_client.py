@@ -48,7 +48,7 @@ DEFAULT_TOKEN_FILE = Path("/mnt/c/ProgramData/whatisthis/opencode-gateway.pw")
 # Where the session is rooted. The gateway's own root is NOT this machine's
 # project tree, and a session created with the wrong location walks the wrong
 # directories and answers about the wrong files.
-DEFAULT_LOCATION = "F:/Users/User/airflow_migration_project"
+DEFAULT_LOCATION = "C:/Users/User/airflow_migration_project"
 
 # Models that answered a real question on this box, measured 2026-11-10 by
 # tools/gw_model_probe.py. The order is the preference order.
@@ -83,7 +83,7 @@ def _token(token_file: Path | str = DEFAULT_TOKEN_FILE) -> str:
         # The WSL path and the Windows path both exist on this box; try the
         # other spelling before giving up, because a missing token that is
         # actually in the other place looks like a gateway that needs auth.
-        alt = Path(r"F:\ProgramData\whatisthis\opencode-gateway.pw")
+        alt = Path(r"C:\ProgramData\whatisthis\opencode-gateway.pw")
         if alt.exists():
             p = alt
         else:

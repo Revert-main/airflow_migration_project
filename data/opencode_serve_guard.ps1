@@ -11,9 +11,24 @@
 # the value is never a line in a log or a field in a config that gets staged
 # onto an ISO. If the file is gone the password changes, so the readers look
 # for it on every call rather than caching it.
-$exe = 'F:\Users\User\AppData\Roaming\npm\node_modules\@opencode\cli\bin\opencode.exe'
+# Probed, not literal: the tree moved F: -> C: in the 2026-12 migration and the
+# other Windows boot swaps drive letters. Measured 2026-12-19: the F: literal
+# no longer exists, Start-Process failed non-terminating every 10 minutes while
+# the log line after it still printed "started serve --port 4096" -- the log
+# lied for days and 4096 stayed dark.
+$exe = $null
+foreach ($d in 'C:', 'F:') {
+    $p = Join-Path $d 'Users\User\AppData\Roaming\npm\node_modules\@opencode\cli\bin\opencode.exe'
+    if (-not (Test-Path $p)) { $p = Join-Path $d 'Users\Administrator\AppData\Roaming\npm\node_modules\@opencode\cli\bin\opencode.exe' }; if (Test-Path $p) { $exe = $p; break }
+}
 $log = Join-Path $env:TEMP 'opencode-serve-guard.log'
-$pwFile = 'F:\ProgramData\whatisthis\opencode-gateway.pw'
+# pwFile probed C: first (F:\ProgramData absent on 2026-12-21); same order as $exe.
+$pwFile = $null
+foreach ($d in 'C:', 'F:') {
+    $p = Join-Path $d 'ProgramData\whatisthis\opencode-gateway.pw'
+    if (Test-Path $p) { $pwFile = $p; break }
+}
+if (-not $pwFile) { $pwFile = 'C:\ProgramData\whatisthis\opencode-gateway.pw' }
 
 if (Get-NetTCPConnection -State Listen -LocalPort 4096 -ErrorAction SilentlyContinue) {
     Add-Content -Path $log -Value ("{0} port 4096 already up" -f (Get-Date -Format o))
@@ -61,8 +76,12 @@ if (Get-NetTCPConnection -State Listen -LocalPort 4096 -ErrorAction SilentlyCont
     # and the firewall allows 4096 from 192.168.137.0/24 only (rule
     # SARA-mint-subnet). It is not published to the internet: ngrok points at
     # :80, not at 4096.
-    Start-Process -FilePath $exe -ArgumentList 'serve','--hostname','0.0.0.0','--port','4096' -WindowStyle Hidden
-    Add-Content -Path $log -Value ("{0} started serve --port 4096" -f (Get-Date -Format o))
+    if (-not $exe) {
+        Add-Content -Path $log -Value ("{0} opencode.exe missing on C: and F: -- not started" -f (Get-Date -Format o))
+    } else {
+        Start-Process -FilePath $exe -ArgumentList 'serve','--hostname','0.0.0.0','--port','4096' -WindowStyle Hidden
+        Add-Content -Path $log -Value ("{0} started serve --port 4096" -f (Get-Date -Format o))
+    }
 }
 
-# time: real 2026-12-16T04:04:06.016Z  |  warped 2026-12-16T04:04:30.384Z (+00:00:16.152)  |  5.0x  |  saved 16.152s  |  real 00:00:08.076  |  modelled 00:00:24.228  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.302Z  |  warped 2026-12-26T13:03:21.189Z (+00:00:00.708)  |  5.0x  |  saved 0.708s  |  real 00:00:00.354  |  modelled 00:00:01.062  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

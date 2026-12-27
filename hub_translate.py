@@ -4,7 +4,7 @@
 # missing or appears more than once, so a silent partial edit cannot happen.
 import io, sys
 
-PATH = r'F:\Users\User\airflow_migration_project\pages\index.html'
+PATH = r'C:\Users\User\airflow_migration_project\pages\index.html'
 
 R = [
 # --- toolbar / view tabs ---
@@ -128,7 +128,7 @@ R = [
 ("b.textContent = '▶ ไล่ทำงานทุก group';", "b.textContent = '▶ walk every group';"),
 ]
 
-LOG = r'F:\Users\User\airflow_migration_project\hub_translate.log'
+LOG = r'C:\Users\User\airflow_migration_project\hub_translate.log'
 out = io.open(LOG, 'w', encoding='utf-8')
 
 src = io.open(PATH, encoding='utf-8').read()

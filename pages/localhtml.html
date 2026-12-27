@@ -167,7 +167,7 @@
       ['Mint front door :8080', MINT + '/health'],
       ['Portal :80', 'http://' + HOST + '/tools/health'],
       ['Airflow :8091', AIRFLOW],
-      ['Mint gate :8443', 'https://192.168.108.128:8443/localhtml']
+      ['Portal /localhtml', 'http://' + HOST + '/localhtml']
     ];
     box.innerHTML = '';
     targets.forEach(function (t) {

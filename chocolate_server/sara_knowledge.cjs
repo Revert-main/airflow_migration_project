@@ -13,7 +13,17 @@ const fuzzy = require('./sara_fuzzy.cjs');
    index, the merge scorer and /api/sara/ask. */
 const language = require('./sara_language.cjs');
 
-const KB_ROOT = 'F:\\Users\\User\\whatisthis-knowledge';
+/* Letter probe: the KB lived on F: before the 2026-12 move back to C:, and the
+   other Windows boot swaps drive letters, so either literal breaks somewhere.
+   Measured 2026-12-19: F:\Users\User\whatisthis-knowledge ENOENTs and the
+   scandir took /api/sara/status down with it; C: is the live copy. */
+const KB_ROOT = (() => {
+    for (const d of ['C:', 'F:']) {
+        const p = d + '\\Users\\User\\whatisthis-knowledge';
+        if (fs.existsSync(p)) return p;
+    }
+    return 'C:\\Users\\User\\whatisthis-knowledge';
+})();
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const SOURCES_FILE = path.join(PROJECT_ROOT, 'infinity_memory', 'sara_knowledge_sources.json');
 
@@ -22,7 +32,7 @@ const MANIFEST = [
     { id: 'portal', title: 'Portal and assistant', detail: 'portal :80 (/tools/health); whatisthis :8788; mode-chat :8022; infinity-api :5000; public-bridge :8096; vscode admin :8095.' },
     { id: 'editor', title: 'Live editor', detail: 'code-server runs in WSL at 127.0.0.1:8090 with --auth none; the portal link is http://localhost:8090/vscode and may refuse for 1-3 minutes while its systemd user unit restarts.' },
     { id: 'airflow', title: 'Airflow', detail: 'the migration instance is WSL Ubuntu-26.04, AIRFLOW_HOME=/home/this-project/airflow, Postgres unix socket /tmp port 5433, API :8091; Windows dags and plugins folders are scanned directly.' },
-    { id: 'mint', title: 'Mint VM', detail: 'Linux Mint 22.3 in VMware Workstation, VMware shared folder host path F:\\mnt; suspend it to return about 3 GB to the host under memory pressure, with owner approval.' },
+    { id: 'mint', title: 'Mint VM', detail: 'Linux Mint 22.3 in VMware Workstation, VMware shared folder host path C:\\mnt (moved off F:\\ 2026-12-23); suspend it to return about 3 GB to the host under memory pressure, with owner approval.' },
     { id: 'code-write', title: 'Guarded code writing', detail: 'workfiles_save / /api/workfiles/save keeps a .bak-* backup, denies secret-like files, enforces allowed roots and checks mtime before overwrite. Sara Modal writes through that route, never around it.' },
     { id: 'browser', title: 'Online research', detail: 'whoWebSearch supports google/bing-style web results, Thai Wikipedia and validated YouTube results; browse extension drives the owner browser when connected.' },
     { id: 'e2e', title: 'E2E merge', detail: 'cross-check scoring was ported from unified-e2e-gateway.cjs into sara_merge.cjs; no model keys, extra ports or e2e scheduled task are needed for the modal.' },
@@ -56,7 +66,7 @@ const PROJECT_DOCS = [
 
 const CODE_DIRS = ['dags', 'plugins', 'chocolate_server', 'pages', 'data', 'wsl_units', 'thiscode_agent'];
 /* jsonl is here because every memory store on this box is jsonl: the duo
-   permanent ledger, K:\duo_memory, K:\brain and the mimo journal. Without it
+   permanent ledger, duo_memory, brain and the mimo journal. Without it
    the MEMORY_ROOTS below index nothing but README files. */
 const CODE_EXT = /\.(?:md|txt|py|pyi|js|jsx|ts|tsx|cjs|mjs|jsonl|sql|html|htm|css|svg|json|yaml|yml|toml|ps1|sh|cfg|ini)$/i;
 const IGNORE_DIR = /node_modules|\.git$|\.venv|__pycache__|AppData|\.cache|logs$/i;
@@ -77,7 +87,7 @@ function dynamicSources() {
 /* A caller may name a source folder, but only inside roots this box owns.
    Without this check an HTTP caller could make Sara index and then echo any
    absolute path on the machine, including one outside the knowledge base. */
-const SOURCE_ROOTS = [PROJECT_ROOT, KB_ROOT, 'C:\\sara', 'C:\\knowledge'].map(p => path.resolve(p));
+const SOURCE_ROOTS = [PROJECT_ROOT, KB_ROOT, 'C:\\sara', 'C:\\knowledge', 'I:\\system_Memory', 'I:\\s11-recovery'].map(p => path.resolve(p));
 function allowedSource(p) {
     const full = path.resolve(p);
     return SOURCE_ROOTS.some(root => full === root || full.startsWith(root + path.sep));
@@ -90,13 +100,18 @@ function allowedSource(p) {
    whatisthis memory tree and the mimo journal answered no question at all,
    while duo recall already reads them. Read-only, existence-checked (K: and
    H: are removable drives), and bounded by the same walk depth, MAX_FILES
-   and per-file MAX_BYTES as every other source. */
+   and per-file MAX_BYTES as every other source.
+   Measured 2026-12-21: duo_memory and brain live only on M:\ (K:\ copies are
+   gone; memory_storage.cjs documents the F: -> K: -> M: drift). K: roots stay
+   in the list so a letter reshuffle that puts them back is indexed again. */
 const MEMORY_ROOTS = [
     { root: 'C:\\memory', label: 'ledger' },                  /* duo permanent ledger.jsonl + README */
     { root: 'C:\\knowledge', label: 'duo-knowledge' },        /* duo knowledge files (54 .md) */
     { root: 'C:\\mimo_infinity\\learning', label: 'mimo-learning' }, /* mimo daily journal + digests */
-    { root: 'K:\\duo_memory', label: 'duo-memory' },          /* Duo-Mimo-Infinity long-term store */
-    { root: 'K:\\brain', label: 'brain' },                    /* brain jsonl notes */
+    { root: 'M:\\duo_memory', label: 'duo-memory' },          /* live store: memories.jsonl (mtime 2026-12-21) */
+    { root: 'M:\\brain', label: 'brain' },                    /* live store: 4 files on M: */
+    { root: 'K:\\duo_memory', label: 'duo-memory-k' },        /* legacy home; absent 2026-12-21, kept for reshuffle */
+    { root: 'K:\\brain', label: 'brain-k' },                  /* legacy home; absent 2026-12-21 */
     { root: 'H:\\whatisthis-memory', label: 'whatisthis-memory' } /* whatisthis assistant/knowledge/outbox */
 ];
 
@@ -110,6 +125,8 @@ function addSource(input) {
     if (!list.includes(p)) list.push(p);
     fs.mkdirSync(path.dirname(SOURCES_FILE), { recursive: true });
     fs.writeFileSync(SOURCES_FILE, JSON.stringify(list, null, 2));
+    cache = { at: 0, docs: [] };          /* new source: rebuild on next search */
+    sourceCountCache = { at: 0, value: 0 };
     return { ok: true, path: p, total: list.length };
 }
 
@@ -166,9 +183,15 @@ function collectSources() {
     return out;
 }
 
+/* Index cache: a cold build walks every source (KB root, code dirs, memory
+   stores on C/M/K/H) and measured >30s on 2026-12-24, which timed out the
+   first /api/sara/knowledge call of a fresh process. 10 minutes means the
+   build happens once per boot of the server instead of every 30s, and
+   addSource() below invalidates it so a new source is picked up at once. */
 let cache = { at: 0, docs: [] };
+const DOCS_TTL_MS = 600000;
 function docs() {
-    if (cache.docs.length && Date.now() - cache.at < 30000) return cache.docs;
+    if (cache.docs.length && Date.now() - cache.at < DOCS_TTL_MS) return cache.docs;
     const list = [];
     for (const src of collectSources()) {
         try {
@@ -346,7 +369,14 @@ function areas() {
 }
 
 function manifest() { return MANIFEST.slice(); }
-function sourceCount() { return collectSources().length; }
+/* collectSources() walks every root (ask payload called this on EVERY ask).
+   Same TTL as the docs index: the count is stable, the walk is not free. */
+let sourceCountCache = { at: 0, value: 0 };
+function sourceCount() {
+    if (sourceCountCache.value && Date.now() - sourceCountCache.at < DOCS_TTL_MS) return sourceCountCache.value;
+    sourceCountCache = { at: Date.now(), value: collectSources().length };
+    return sourceCountCache.value;
+}
 function languageReport(text) { return detect(text); }
 
 module.exports = { search, manifest, sourceCount, addSource, dynamicSources,

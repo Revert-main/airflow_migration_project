@@ -9,6 +9,14 @@ $ErrorActionPreference = 'SilentlyContinue'
 # at a copy with no logs dir the user can write, so the keeper logged nowhere.
 $dir       = $PSScriptRoot
 $exe       = Join-Path $dir 'cloudflared.exe'
+if (-not (Test-Path $exe)) {
+    $installed = 'C:\Program Files (x86)\cloudflared\cloudflared.exe'
+    if (Test-Path $installed) { $exe = $installed }
+    else {
+        $cmd = Get-Command cloudflared -ErrorAction SilentlyContinue
+        if ($cmd) { $exe = $cmd.Source }
+    }
+}
 $log       = Join-Path $dir 'logs\cloudflared_quick.log'
 $keeperLog = Join-Path $dir 'logs\cloudflared_keeper.log'
 $urlFile   = Join-Path $dir 'logs\cloudflared_url.txt'

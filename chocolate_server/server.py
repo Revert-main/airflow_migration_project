@@ -11,10 +11,10 @@ from pathlib import Path
 app = Flask(__name__)
 CORS(app)
 
-PROJECT_ROOT = Path(r'F:\Users\User\airflow_migration_project')
+PROJECT_ROOT = Path(r'C:\Users\User\airflow_migration_project')
 PAGES_FOLDER = PROJECT_ROOT / 'pages'
-UPLOADS_DIR = Path(r'E:\sara_uploads')
-CHAT_HISTORY_DIR = Path(r'E:\sara_memory\chat_history')
+UPLOADS_DIR = Path(r'C:\sara_uploads') if Path(r'C:\sara_uploads').exists() else Path(r'E:\sara_uploads')
+CHAT_HISTORY_DIR = Path(os.environ.get('SARA_MEM_ROOT', r'E:\sara_memory')) / 'chat_history'
 DB_PATH = PROJECT_ROOT / 'infinity_memory' / 'sara_sql.db'
 MUSIC_STATE_FILE = Path(r'E:\whoisthis_db\portal\music_state.json')
 

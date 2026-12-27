@@ -25,6 +25,10 @@ const http = require('http');
 const net = require('net');
 const path = require('path');
 const fs = require('fs');
+/* Mint's current IP comes from the DHCP lease, read at call time (mint_ip.cjs):
+   the guest drifted 196.128 -> 196.130 on its 2026-12-24 reboot and vmnetdhcp
+   refuses reservations, so a literal address in this table goes stale. */
+const { leaseIp: mintLeaseIp } = require('../mint_ip.cjs');
 
 const PROJECT = path.resolve(__dirname, '..', '..');
 
@@ -33,12 +37,25 @@ const PROJECT = path.resolve(__dirname, '..', '..');
    false failure or, worse, a false pass. */
 const SERVICES = [
     { id: 'chocolate', label: 'Portal', port: 80, url: 'http://127.0.0.1/tools/health', note: 'this page, /control, /hub' },
-    { id: 'whatisthis', label: 'Assistant', port: 8788, url: 'http://127.0.0.1:8788/assistant', note: '/assistant and /setup' },
-    { id: 'mint', label: 'Mint VM', port: 8080, url: 'http://192.168.108.128.nip.io:8080/ops.json', note: 'mint whatisthis backend + sessions', timeout: 20000 },
+    { id: 'whatisthis', label: 'Assistant', port: 8788, url: 'http://127.0.0.1:8788/api/botphotal/health', note: '/assistant and /setup (LAN bind 0.0.0.0)' },
+    { id: 'public-bridge', label: 'Public bridge', port: 8096, url: 'http://127.0.0.1:8096/healthz', note: 'Cloudflare public dispatch: /code, /local/<key>, else portal' },
     { id: 'modechat', label: 'Mode Chat', port: 8022, url: 'http://127.0.0.1:8022/api/status', note: 'dev/test/prod/build/staging' },
     { id: 'infapi', label: 'Infinity API', port: 5000, url: 'http://127.0.0.1:5000/status', note: 'the api system' },
+    { id: 'control-panel', label: 'Control panel', port: 8000, url: 'http://127.0.0.1:8000/', note: 'auto runner control panel, LAN bind' },
+    { id: 'screensys', label: 'Screensys', port: 8097, url: 'http://127.0.0.1:8097/status', note: 'duo eyes/hands transport' },
+    { id: 'vscode-page', label: 'VSCode page proxy', port: 8095, url: 'http://127.0.0.1:8095/healthz', note: 'LAN view of /vscode; code-server on :8090' },
+    { id: 'wtagent', label: 'WT Agent', port: 8192, url: 'http://127.0.0.1:8192/health', note: 'thiscode_agent backend for /assistant: calc, settings, models, files', timeout: 30000 },
+    { id: 'duo-http', label: 'Duo HTTP', port: 8193, url: 'http://127.0.0.1:8193/health', note: 'long-lived HTTP front for the duo MCP tools (loopback only)' },
+    { id: 'firefox-http', label: 'Firefox HTTP', port: 8194, url: 'http://127.0.0.1:8194/health', note: 'long-lived HTTP front for the firefox-launcher tools' },
+    { id: 'opencode-gateway', label: 'OpenCode gateway', port: 4096, url: 'http://127.0.0.1:4096/', note: 'opencode serve --service (LAN bind)' },
+    { id: 'ngrok', label: 'ngrok tunnel', port: 4040, url: 'http://127.0.0.1:4040/api/tunnels', note: 'public HTTPS via static domain -> portal :80' },
     { id: 'ollama', label: 'Ollama', port: 11434, url: 'http://127.0.0.1:11434/api/tags', note: 'local model' },
-    { id: 'airflow', label: 'Airflow', port: 8091, url: 'http://127.0.0.1:8091/api/v2/monitor/health', note: 'WSL2, localhost relay', timeout: 10000 }
+    { id: 'airflow', label: 'Airflow', port: 8091, url: 'http://127.0.0.1:8091/api/v2/monitor/health', note: 'WSL2, localhost relay', timeout: 10000 },
+    /* 2026-12-24: 192.168.196.128 is Mint's current VMnet position (system_Memory 12);
+       the 192.168.108.236 NAT lease is dead again. 6s, not 20s: an absent guest must
+       cost the panel six seconds, not twenty — Promise.all waits for the slowest probe,
+       and this one was holding /api/ops/status at ~21s every call. */
+    { id: 'mint', label: 'Mint VM', port: 8080, get url() { return 'http://' + (mintLeaseIp() || '192.168.196.130') + ':8080/ops.json'; }, note: 'mint whatisthis backend + sessions', timeout: 6000 }
 ];
 
 /* The boolean is "is this a user unit". Measured 2026-10-28, not assumed:
@@ -52,7 +69,8 @@ const SERVICES = [
 const WSL_UNITS = [
     ['airflow-api-server', false], ['airflow-scheduler', false],
     ['airflow-triggerer', false], ['airflow-celery-worker', false],
-    ['airflow-dag-processor', true], ['airflow-tunnel', true], ['postgres', false]
+    ['airflow-dag-processor', true], ['airflow-snapshot', true],
+    ['airflow-tunnel', true], ['postgres', false], ['redis-server', false]
 ];
 
 /* --- the only commands this page may run ---------------------------------------
@@ -94,6 +112,13 @@ const TOOLS = [
         id: 'smb-doctor', label: 'WSL SMB doctor', hint: 'smbd state, 139/445 listeners, share list via smbclient',
         script: '', args: [], timeout: 90000, kind: 'read',
         wslCmd: 'echo "smbd: $(systemctl is-active smbd)"; ss -tln | grep -E ":139|:445" || echo "no 139/445 listener"; smbclient -L 127.0.0.1 -N -p 139 2>&1 | head -20'
+    },
+    {
+        /* Fixed script, read-only, same route as start_all.ps1: engine version,
+           backend process count, the docker-desktop distro and a bounded container
+           list. Pressed from /smbd next to the SMB doctor. */
+        id: 'docker-doctor', label: 'Docker Desktop doctor', hint: 'engine version, backend processes, docker-desktop distro, containers',
+        script: './docker_doctor.ps1', args: [], timeout: 60000, kind: 'read'
     },
     {
         id: 'ops-shift-report', label: 'Push errors / repair work into /shifts', hint: 'collects for real when pressed, then writes a note into today\'s shifts',
@@ -161,7 +186,7 @@ const TOOLS = [
     },
     {
         id: 'config-validate', label: 'Validate all configs', hint: 'checks opencode.json, thiscode config, keys.json',
-        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import json, os; paths=[os.path.expanduser("~/.config/opencode/opencode.json"),"F:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/config.json","F:/Users/User/AppData/Local/whatisthis/thiscode/keys.json"]; [print(p, "OK" if os.path.exists(p) else "MISSING") for p in paths]'], timeout: 30000, kind: 'read'
+        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import json, os; paths=[os.path.expanduser("~/.config/opencode/opencode.json"),"C:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/config.json","C:/Users/User/AppData/Local/whatisthis/thiscode/keys.json"]; [print(p, "OK" if os.path.exists(p) else "MISSING") for p in paths]'], timeout: 30000, kind: 'read'
     },
     {
         id: 'fix-dag-imports', label: 'Fix common DAG import issues', hint: 'updates deprecated imports in DAG files',
@@ -306,7 +331,7 @@ function diskInfo(dir) {
 function readTunnel() {
     const candidates = [
         path.join(PROJECT, 'infinity_memory', 'airflow_url.json'),
-        'F:\\Users\\User\\airflow_migration_project\\infinity_memory\\airflow_url.json'
+        'C:\\Users\\User\\airflow_migration_project\\infinity_memory\\airflow_url.json'
     ];
     for (const f of candidates) {
         try {
@@ -347,12 +372,37 @@ function shFile(file, argv, timeoutMs = 20000) {
     });
 }
 
-/* WSL's `--list --quiet` comes back UTF-16LE, every character followed by a NUL.
-   Matching that raw for a distro name never succeeds, which is how a panel ends up
-   reporting the distro missing while Airflow is answering from inside it. Stripped. */
+/* WSL's `--list` comes back UTF-16LE, every character followed by a NUL. Matching
+   that raw for a distro name never succeeds, which is how a panel ends up reporting
+   the distro missing while Airflow is answering from inside it. Stripped.
+
+   `--verbose` instead of `--quiet`: still ONE client, but the same reply now carries
+   STATE and VERSION per distro as well as the names -- the WSL2 column the /smbd page
+   shows, parsed here rather than paid for with a second wsl.exe (2026-12-19). The
+   header row (NAME STATE VERSION) fails the digit test and drops out on its own. */
 async function wslDistro() {
-    const r = await sh('wsl --list --quiet 2>&1');
-    return r.out.replace(/\x00/g, '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const r = await sh('wsl --list --verbose 2>&1');
+    const txt = r.out.replace(/\x00/g, '');
+    const names = [], info = [];
+    txt.split(/\r?\n/).forEach(line => {
+        const m = /^\s*\*?\s*(\S+)\s+(\S+)\s+(\d+)\s*$/.exec(line);
+        if (m) { names.push(m[1]); info.push({ name: m[1], state: m[2], version: Number(m[3]) }); }
+    });
+    return { names, info };
+}
+
+/* `wsl --version` (WSL / kernel / Windows build) -- the same NUL-stripped UTF-16
+   reply shape. null when the fields are not there: a version the box cannot state
+   is reported as unknown, never as a zero. */
+function parseWslVersion(raw) {
+    const txt = String(raw || '').replace(/\x00/g, '');
+    const g = (re) => { const m = re.exec(txt); return m ? m[1].trim() : null; };
+    const v = {
+        wsl: g(/WSL version:\s*(.+)/),
+        kernel: g(/Kernel version:\s*(.+)/),
+        windows: g(/Windows version:\s*(.+)/)
+    };
+    return v.wsl ? v : null;
 }
 
 async function collect() {
@@ -362,7 +412,8 @@ async function collect() {
         return { ...s, up: r.ok, status: r.status, error: r.error || '', ms: Date.now() - t0 };
     }));
 
-    const distros = await wslDistro();
+    const wslList = await wslDistro();
+    const distros = wslList.names;
     const hasWsl = distros.some(d => /Ubuntu/i.test(d));
 
     let units = [];
@@ -387,7 +438,7 @@ async function collect() {
             `${user ? 'systemctl --user' : 'systemctl'} is-active ${n} 2>/dev/null`).join('; ');
         const script = 'echo ===UNITS===; ' + unitCmds +
             '; echo ===FREE===; free -m' +
-            '; echo ===DAGS===; ls /mnt/f/Users/User/airflow_migration_project/dags/*.py 2>/dev/null | wc -l' +
+            '; echo ===DAGS===; ls /mnt/c/Users/User/airflow_migration_project/dags/*.py 2>/dev/null | wc -l' +
             '; echo ===SMBD139===; ss -tln 2>/dev/null | grep -c :139' +
             '; echo ===SMBDSTATE===; systemctl is-active smbd 2>/dev/null' +
             '; echo ===SHARES===; testparm -s 2>/dev/null | grep -E "^\\["' +
@@ -464,7 +515,14 @@ async function collect() {
     /* Host memory, orphan runners and the Windows SMB share list in parallel: three
        PowerShell spawns used to run back to back and the whole status endpoint took
        30-90 s when WSL was busy. Parallel is safe - independent questions. */
-    const [mem, orphans, winSharesR] = await Promise.all([
+    /* Host memory, orphan runners, the Windows SMB share list, Docker Desktop,
+       `wsl --version` and the Docker engine in parallel: independent questions, one
+       batch. `wsl --version` is a service query rather than a distro session (it
+       answered even on 2026-12-19 while sessions timed out), and it runs AFTER the
+       single session client above, so no extra wsl.exe is left stacked against a busy
+       WSL. The docker engine probe fails fast when the engine is down (~778 ms when
+       up, measured 2026-12-19). */
+    const [mem, orphans, winSharesR, dockerBackendsR, wslVerR, dockerEngR] = await Promise.all([
         sh(
             'powershell -NoProfile -Command ' +
             '"$o=Get-CimInstance Win32_OperatingSystem; ' +
@@ -478,6 +536,16 @@ async function collect() {
             '\"$($_.ProcessId):$([math]::Round($p.PrivateMemorySize64/1GB,2))\" }"', 25000),
         sh('powershell -NoProfile -Command ' +
             '"(Get-SmbShare | ForEach-Object { $_.Name }) -join \',\'"', 25000)
+            .catch(() => ({ out: '' })),
+        /* Docker Desktop's own processes. There is no com.docker.service on this box
+           (measured 2026-12-19: Get-Service finds nothing while Docker runs fine), so
+           a service check would read "missing" on a healthy machine -- the backend
+           process count is the honest Windows-side signal. */
+        sh('powershell -NoProfile -Command ' +
+            '"(@(Get-Process com.docker.backend -ErrorAction SilentlyContinue)).Count"', 15000)
+            .catch(() => ({ out: '' })),
+        sh('wsl --version 2>&1', 15000).catch(() => ({ out: '' })),
+        sh('docker version --format "{{.Server.Version}}" 2>&1', 12000)
             .catch(() => ({ out: '' }))
     ]);
 
@@ -485,6 +553,25 @@ async function collect() {
     const winShares = (winSharesR.out || '').split(',').map(s => s.trim())
         .filter(s => s && !s.endsWith('$'));
     const smb445 = await tcpProbe(445, 3000);
+
+    /* Docker Desktop, deployOut-style: ok / measured / source / note. ok has three
+       states on purpose -- true = engine answered, false = the CLI ran and the engine
+       did not (a real measurement), null = could not ask (CLI missing, empty output).
+       Only a measured false reaches the verdict below. */
+    const engOut = String(dockerEngR.out || '').trim();
+    const engOk = dockerEngR.code === 0 && /^\d[\w.\-+]*$/.test(engOut);
+    let dockerOk = null;
+    if (engOk) dockerOk = true;
+    else if (dockerEngR.code !== 0 && engOut && !/not recognized|not found/i.test(engOut)) dockerOk = false;
+    const backendsN = parseInt(String(dockerBackendsR.out || '').trim(), 10);
+    const docker = {
+        ok: dockerOk,
+        engine: engOk ? engOut : null,
+        backends: isFinite(backendsN) ? backendsN : null,
+        source: 'docker CLI (engine) + Get-Process com.docker.backend',
+        note: 'no com.docker.service exists on this box (measured 2026-12-19) - health = engine answers + backend processes'
+    };
+    const wslVersion = parseWslVersion(wslVerR.out);
     /* Every drive letter that answers within the per-drive timeout, not a
        hand-picked four: a full drive nobody listed (G: measured at 0 GB free
        on 2026-12-13) failed writes while the panel showed only C/F/D/K. */
@@ -515,7 +602,11 @@ async function collect() {
         at: Date.now(),
         services,
         units,
-        wsl: { distros, up: hasWsl, mem: wslFree, swap: wslSwap },
+        wsl: {
+            distros, distroInfo: wslList.info, up: hasWsl,
+            mem: wslFree, swap: wslSwap, version: wslVersion
+        },
+        docker,
         /* agree is null, not false, when either side could not be counted: "we do not
            know" is a different statement from "these disagree", and only the second one
            is evidence of a broken mount. */
@@ -594,6 +685,12 @@ function verdict(d) {
     if (d.smb && d.smb.windows && d.smb.windows.port445 === false) {
         problems.push('Windows SMB server (445) not answering');
     }
+    /* Docker Desktop: only a MEASURED failure verdicts (ok === false). ok === null
+       means the probe could not ask, and "I could not ask" is not "it is down". */
+    if (d.docker && d.docker.ok === false) {
+        problems.push('Docker Desktop engine not answering' +
+            (d.docker.backends ? '' : ' (no com.docker.backend processes either)'));
+    }
     if (d.airflow && typeof d.airflow.importErrors === 'number' && d.airflow.importErrors > 0) {
         problems.push(d.airflow.importErrors + ' DAG import error(s)');
     }
@@ -649,6 +746,11 @@ function registerOps(o) {
             ' shares=' + (data.smb && data.smb.windows ? data.smb.windows.shares.join(',') : '?') +
             '; wsl smbd=' + ((data.smb && data.smb.wsl && data.smb.wsl.state) || '?') +
             ' 139listeners=' + ((data.smb && data.smb.wsl && data.smb.wsl.listening139) ?? '?'));
+        lines.push('docker engine=' + ((data.docker && data.docker.engine) ||
+            (data.docker && data.docker.ok === false ? 'DOWN' : '?')) +
+            ' backends=' + ((data.docker && data.docker.backends) ?? '?') +
+            '; wsl=' + ((data.wsl && data.wsl.version && data.wsl.version.wsl) || '?') +
+            ' kernel=' + ((data.wsl && data.wsl.version && data.wsl.version.kernel) || '?'));
         lines.push('tunnel: ' + (data.tunnel ? data.tunnel.url + ' (age ' + data.tunnel.ageMin + ' min)' : 'NOT PUBLISHED'));
         lines.push('airflow importErrors: ' + (data.airflow ? data.airflow.importErrors : '?'));
         const text = lines.join('\n');
@@ -779,7 +881,9 @@ function registerOps(o) {
     app.get('/api/ops/mint', fileAuth, async (req, res) => {
         if (mintOpsCache && Date.now() - mintOpsCache.at < 5000) return res.json(mintOpsCache.data);
         try {
-            const r = await fetch('http://192.168.108.128.nip.io:8080/ops.json', { signal: AbortSignal.timeout(30000) });
+            /* Same live address as the SERVICES probe above (2026-12-24); 8s so an
+               absent guest answers 502 instead of pinning the zone for 30s. */
+            const r = await fetch('http://' + (mintLeaseIp() || '192.168.196.130') + ':8080/ops.json', { signal: AbortSignal.timeout(8000) });
             if (!r.ok) return res.status(502).json({ ok: false, error: 'mint ops.json HTTP ' + r.status });
             const data = await r.json();
             mintOpsCache = { at: Date.now(), data };

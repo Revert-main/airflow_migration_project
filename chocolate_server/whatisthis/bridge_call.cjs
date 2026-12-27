@@ -160,4 +160,4 @@ async function readStdin() {
     }
 })();
 
-// time: real 2026-12-16T04:04:03.223Z  |  warped 2026-12-16T04:04:22.007Z (+00:00:10.568)  |  5.0x  |  saved 10.568s  |  real 00:00:05.283  |  modelled 00:00:15.851  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.052Z  |  warped 2026-12-26T13:03:20.438Z (+00:00:00.206)  |  5.0x  |  saved 0.206s  |  real 00:00:00.104  |  modelled 00:00:00.310  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

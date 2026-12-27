@@ -118,4 +118,4 @@ function bytes (n) { return Buffer.alloc(n, 0x5a); }
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error('crashed: ' + (e && e.stack)); process.exit(1); });
 
-// time: real 2026-12-16T04:04:06.604Z  |  warped 2026-12-16T04:04:32.149Z (+00:00:17.329)  |  5.0x  |  saved 17.329s  |  real 00:00:08.664  |  modelled 00:00:25.993  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.532Z  |  warped 2026-12-26T13:03:21.878Z (+00:00:01.167)  |  5.0x  |  saved 1.167s  |  real 00:00:00.584  |  modelled 00:00:01.751  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

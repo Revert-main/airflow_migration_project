@@ -78,4 +78,4 @@ function req(method, path, body) {
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-12-16T04:04:06.546Z  |  warped 2026-12-16T04:04:31.974Z (+00:00:17.212)  |  5.0x  |  saved 17.212s  |  real 00:00:08.606  |  modelled 00:00:25.818  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.499Z  |  warped 2026-12-26T13:03:21.781Z (+00:00:01.103)  |  5.0x  |  saved 1.103s  |  real 00:00:00.551  |  modelled 00:00:01.654  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

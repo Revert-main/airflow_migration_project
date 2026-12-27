@@ -28,7 +28,7 @@ const VIEW_LOG = 'C:/sara/memory/notes/sara_duo_terminal_view.jsonl';
 const CREDIT = 'Big Pickle (opencode/big-pickle)';
 
 const TARGETS = Object.freeze({
-    'duo-code': 'F:/Users/User/airflow_migration_project/infinity_memory/sara_duo_authored.cjs',
+    'duo-code': 'C:/Users/User/airflow_migration_project/infinity_memory/sara_duo_authored.cjs',
     'duo-note': 'C:/sara/memory/notes/sara_duo_authored_note.md'
 });
 
@@ -158,4 +158,4 @@ async function verify(name) {
     console.log('DUO_CODE ' + JSON.stringify(out));
 })().catch((e) => { console.error('ERR ' + String(e.message || e)); process.exit(1); });
 
-// time: real 2026-12-16T04:04:06.108Z  |  warped 2026-12-16T04:04:30.659Z (+00:00:16.335)  |  5.0x  |  saved 16.335s  |  real 00:00:08.168  |  modelled 00:00:24.503  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.363Z  |  warped 2026-12-26T13:03:21.373Z (+00:00:00.831)  |  5.0x  |  saved 0.831s  |  real 00:00:00.415  |  modelled 00:00:01.246  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

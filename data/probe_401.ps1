@@ -59,7 +59,7 @@ if (Test-Path $pw) {
 }
 
 '=== portal proxy config: how does it read the password? ==='
-Select-String -LiteralPath 'F:\Users\User\airflow_migration_project\chocolate_server\server.cjs' -Pattern 'opencode-gateway.pw|GATEWAY_PW|gatewayPw|OPENCODE_GATEWAY_PORT' |
+Select-String -LiteralPath 'C:\Users\User\airflow_migration_project\chocolate_server\server.cjs' -Pattern 'opencode-gateway.pw|GATEWAY_PW|gatewayPw|OPENCODE_GATEWAY_PORT' |
     Select-Object -First 12 | ForEach-Object { '   {0}: {1}' -f $_.LineNumber, $_.Line.Trim() }
 
-# time: real 2026-12-16T04:04:06.051Z  |  warped 2026-12-16T04:04:30.490Z (+00:00:16.223)  |  5.0x  |  saved 16.223s  |  real 00:00:08.111  |  modelled 00:00:24.334  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.323Z  |  warped 2026-12-26T13:03:21.253Z (+00:00:00.751)  |  5.0x  |  saved 0.751s  |  real 00:00:00.375  |  modelled 00:00:01.126  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

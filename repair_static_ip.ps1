@@ -6,12 +6,12 @@
 # This wrapper: re-register the task (idempotent -Force), run it once via
 # Start-ScheduledTask, wait, then dump the resulting adapter state.
 $ErrorActionPreference = 'Continue'
-$out = 'F:\Users\User\airflow_migration_project\logs\static_ip_repair_result.txt'
+$out = 'C:\Users\User\airflow_migration_project\logs\static_ip_repair_result.txt'
 function W($m) { Add-Content -Path $out -Value $m }
 Set-Content -Path $out -Value "=== static ip repair $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') (elevated) ==="
 
 # 1. re-register the SYSTEM task from the project's own registrer
-& 'F:\Users\User\airflow_migration_project\register-static-ip.ps1' 2>&1 | ForEach-Object { W ("register: $_") }
+& 'C:\Users\User\airflow_migration_project\register-static-ip.ps1' 2>&1 | ForEach-Object { W ("register: $_") }
 
 # 2. run the actuator once through the task (SYSTEM = the privileged path)
 try {

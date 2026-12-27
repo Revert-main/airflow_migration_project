@@ -409,12 +409,12 @@ async function msLogs(sys){
 
 /* ---------- PS1 ---------- */
 const PS1_CMDS = [
-  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File F:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode status -Quiet'],
-  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File F:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode check -Quiet'],
-  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File F:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode deploy -Target gcs -Quiet'],
-  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File F:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode deploy -Target local -Quiet'],
-  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File F:\\Users\\User\\airflow_migration_project\\gs_inventory.ps1 -Mode rebuild -Hash -Quiet'],
-  ['CMD', 'pwsh -NoProfile -ExecutionPolicy Bypass -File F:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode all -Quiet']
+  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode status -Quiet'],
+  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode check -Quiet'],
+  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode deploy -Target gcs -Quiet'],
+  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode deploy -Target local -Quiet'],
+  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_inventory.ps1 -Mode rebuild -Hash -Quiet'],
+  ['CMD', 'pwsh -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode all -Quiet']
 ];
 function loadPs1(){
   $('ps1Cmds').innerHTML = PS1_CMDS.map((c, i) =>
@@ -570,24 +570,59 @@ async function doSearch(){
 }
 
 /* ---------- NETWORK ---------- */
+/* Synced with TOOLS_PORT_CHECKS in server.cjs (2026-12-19): every tracked port
+   gets a chip here, so nothing tracked is missing from /stack. Chips without a
+   url are status-only; 8097 is screensys (registry), vscode0-ui is 8098
+   (server.cjs VSCODE0_UPSTREAM -- it moved off 8097 on 2026-11-25). */
 const SVC = [
   { port: 80, name: 'chocolate', url: '/' },
+  { port: 25, name: 'smtp-dead', url: '/pages/localhost_control.html' },
   { port: 2121, name: 'ftp', url: '/ftp' },
+  { port: 2122, name: 'ftp2', url: '/ftp' },
+  { port: 2123, name: 'ftp3', url: '/ftp' },
+  { port: 2124, name: 'ftp4', url: '/ftp' },
   { port: 8022, name: 'mode-chat', url: '/mode-chat' },
   { port: 4096, name: 'opencode', url: '/assistant/opencode' },
+  { port: 4097, name: 'e2e-cross' },
+  { port: 4098, name: 'e2e-merge' },
+  { port: 4099, name: 'e2e-unified' },
   { port: 4040, name: 'ngrok', url: '/pages/guide-access.html' },
   { port: 8000, name: 'learner', url: '/ms' },
   { port: 5000, name: 'api', url: '/api-docs' },
+  { port: 8082, name: 'wsl-proxy' },
+  { port: 8088, name: 'lan-door', url: '/guide/showcase' },
   { port: 8090, name: 'code-server', url: '/vscode' },
   { port: 8091, name: 'airflow-api', url: '/airflow' },
   { port: 8092, name: 'localsync', url: '/pages/dag-results.html' },
   { port: 8095, name: 'vscode-page', url: '/pages/vscode.html' },
   { port: 8096, name: 'public-bridge', url: '/create-token' },
-  { port: 8097, name: 'vscode0-ui', url: '/workfiles' },
+  { port: 8097, name: 'screensys', url: '/sara' },
+  { port: 8098, name: 'vscode0-ui', url: '/workfiles' },
+  { port: 4196, name: 'wsl-relay' },
+  { port: 5433, name: 'postgres', url: '/api-docs' },
+  { port: 6379, name: 'redis' },
   { port: 8192, name: 'wtagent', url: '/system' },
+  { port: 8193, name: 'duo-http' },
   { port: 8788, name: 'whatisthis', url: '/whatisthis' },
+  { port: 8793, name: 'serve-logs' },
+  { port: 8794, name: 'serve-logs2' },
   { port: 9931, name: 'llama', url: '/providers' },
-  { port: 11434, name: 'ollama', url: '/dev' }
+  { port: 11434, name: 'ollama', url: '/dev' },
+  { port: 28894, name: 'opencode-service' },
+  { port: 22, name: 'sshd' },
+  { port: 445, name: 'smb' },
+  { port: 3389, name: 'rdp' },
+  { port: 5985, name: 'winrm' },
+  { port: 49374, name: 'mint-smb' },
+  { port: 4100, name: 'smtp-in' },
+  { port: 4125, name: 'esmtp' },
+  { port: 2222, name: 'mint-ssh' },
+  { port: 10080, name: 'mint-80' },
+  { port: 14096, name: 'mint-4096' },
+  { port: 18080, name: 'mint-8080' },
+  { port: 18091, name: 'mint-8091' },
+  { port: 18092, name: 'mint-8092' },
+  { port: 18443, name: 'mint-8443' }
 ];
 async function loadNet(){
   try{

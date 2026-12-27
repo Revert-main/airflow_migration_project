@@ -669,4 +669,4 @@ async function servedModels() {
 
 module.exports = { registerThisCode };
 
-// time: real 2026-12-16T04:04:04.430Z  |  warped 2026-12-16T04:04:25.626Z (+00:00:12.980)  |  5.0x  |  saved 12.980s  |  real 00:00:06.490  |  modelled 00:00:19.470  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.102Z  |  warped 2026-12-26T13:03:20.589Z (+00:00:00.308)  |  5.0x  |  saved 0.308s  |  real 00:00:00.154  |  modelled 00:00:00.462  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

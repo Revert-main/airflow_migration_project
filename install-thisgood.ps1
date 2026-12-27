@@ -55,7 +55,7 @@ $proc = Get-Process llama-server -ErrorAction SilentlyContinue | Select-Object -
 if ($proc) { Ok('v3 server running') }
 elseif ($Fix) {
   $exe = 'D:\thisgood\bin\llama-vulkan\llama-server.exe'
-  if (-not (Test-Path $exe)) { $exe = 'F:\Users\User\airflow_migration_project\bot_vscode_sim\workspace\llama-vulkan\llama-server.exe' }
+  if (-not (Test-Path $exe)) { $exe = 'C:\Users\User\airflow_migration_project\bot_vscode_sim\workspace\llama-vulkan\llama-server.exe' }
   $model = 'D:\thisgood\models\thisgood-v3-q4.gguf'
   if (Test-Path $exe -and Test-Path $model) {
     Start-Process -FilePath $exe -ArgumentList @('-m', $model, '--alias', 'This-good-v3', '--host', '0.0.0.0', '--port', '8181', '-ngl', '99', '-c', '32768', '--threads', '16') -WindowStyle Hidden

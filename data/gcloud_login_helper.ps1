@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Continue'
-$dir = 'F:\Users\User\airflow_migration_project\data'
+$dir = 'C:\Users\User\airflow_migration_project\data'
 $urlFile = Join-Path $dir 'auth_url.txt'
 $codeFile = Join-Path $dir 'auth_code.txt'
 $statusFile = Join-Path $dir 'auth_status.json'
@@ -19,7 +19,7 @@ $psi.RedirectStandardError = $true
 $psi.RedirectStandardInput = $true
 $psi.UseShellExecute = $false
 $psi.CreateNoWindow = $true
-$psi.WorkingDirectory = 'F:\Users\User\airflow_migration_project'
+$psi.WorkingDirectory = 'C:\Users\User\airflow_migration_project'
 $p = [System.Diagnostics.Process]::Start($psi)
 
 $buf = New-Object System.Text.StringBuilder
@@ -90,4 +90,4 @@ $sentDiag = 'len=' + $code.Length + ' head=' + $code.Substring(0, [Math]::Min(6,
 [System.IO.File]::WriteAllText($statusFile, (@{ state = $(if ($has) { 'success' } else { 'failed' }); email = $email; exit_code = $p.ExitCode; sent = $sentDiag; accounts = $accounts.Trim(); output_tail = $out.Substring([Math]::Max(0, $out.Length - 800)) } | ConvertTo-Json), [System.Text.UTF8Encoding]::new($false))
 exit $(if ($has) { 0 } else { 1 })
 
-# time: real 2026-12-16T04:04:05.922Z  |  warped 2026-12-16T04:04:30.104Z (+00:00:15.966)  |  5.0x  |  saved 15.966s  |  real 00:00:07.982  |  modelled 00:00:23.948  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.241Z  |  warped 2026-12-26T13:03:21.005Z (+00:00:00.584)  |  5.0x  |  saved 0.584s  |  real 00:00:00.293  |  modelled 00:00:00.878  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

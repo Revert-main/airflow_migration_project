@@ -90,4 +90,4 @@ check('settings.html inline script parses', () => {
 
 console.log('localhost_targets_test: ' + passes + '/' + passes + ' PASS');
 
-// time: real 2026-12-16T04:04:05.980Z  |  warped 2026-12-16T04:04:30.275Z (+00:00:16.079)  |  5.0x  |  saved 16.079s  |  real 00:00:08.040  |  modelled 00:00:24.119  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.279Z  |  warped 2026-12-26T13:03:21.121Z (+00:00:00.663)  |  5.0x  |  saved 0.663s  |  real 00:00:00.331  |  modelled 00:00:00.994  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

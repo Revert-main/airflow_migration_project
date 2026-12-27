@@ -88,4 +88,4 @@ function ok(n, c, d) {
   console.log('HTMLCHECK_PAGE_OK');
 })().catch((e) => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-12-16T04:04:06.512Z  |  warped 2026-12-16T04:04:31.872Z (+00:00:17.144)  |  5.0x  |  saved 17.144s  |  real 00:00:08.572  |  modelled 00:00:25.716  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.487Z  |  warped 2026-12-26T13:03:21.743Z (+00:00:01.076)  |  5.0x  |  saved 1.076s  |  real 00:00:00.539  |  modelled 00:00:01.615  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

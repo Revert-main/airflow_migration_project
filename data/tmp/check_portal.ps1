@@ -1,4 +1,4 @@
-$proj = 'F:\Users\User\airflow_migration_project'
+$proj = 'C:\Users\User\airflow_migration_project'
 "--- node portal processes ---"
 Get-CimInstance Win32_Process -Filter "Name='node.exe'" |
   Where-Object { $_.CommandLine -like '*chocolate_server*server.cjs*' } |
@@ -15,4 +15,4 @@ if (Test-Path "$proj\logs\direct-restart.out.log") {
   Get-Content "$proj\logs\direct-restart.out.log" -Tail 20 | Out-String
 } else { 'no out log' }
 
-# time: real 2026-12-16T04:04:06.361Z  |  warped 2026-12-16T04:04:31.418Z (+00:00:16.841)  |  5.0x  |  saved 16.841s  |  real 00:00:08.421  |  modelled 00:00:25.262  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.427Z  |  warped 2026-12-26T13:03:21.565Z (+00:00:00.958)  |  5.0x  |  saved 0.958s  |  real 00:00:00.479  |  modelled 00:00:01.437  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

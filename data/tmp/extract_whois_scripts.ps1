@@ -1,4 +1,4 @@
-$html = Get-Content -Raw "F:\Users\User\airflow_migration_project\pages\whoisthis.html"
+$html = Get-Content -Raw "C:\Users\User\airflow_migration_project\pages\whoisthis.html"
 $pattern = '(?s)<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>'
 $matches = [regex]::Matches($html, $pattern)
 "INLINE_SCRIPT_BLOCKS=" + $matches.Count
@@ -13,4 +13,4 @@ for ($i = 1; $i -le $matches.Count; $i++) {
 }
 "DONE"
 
-# time: real 2026-12-16T04:04:06.365Z  |  warped 2026-12-16T04:04:31.432Z (+00:00:16.851)  |  5.0x  |  saved 16.851s  |  real 00:00:08.425  |  modelled 00:00:25.276  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.431Z  |  warped 2026-12-26T13:03:21.577Z (+00:00:00.966)  |  5.0x  |  saved 0.966s  |  real 00:00:00.483  |  modelled 00:00:01.449  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

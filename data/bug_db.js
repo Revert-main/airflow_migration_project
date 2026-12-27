@@ -3,7 +3,7 @@ const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
 const fs = require('fs');
 
-const ROOT = 'F:\\Users\\User\\airflow_migration_project';
+const ROOT = 'C:\\Users\\User\\airflow_migration_project';
 const BUGS_DB = path.join(ROOT, 'infinity_memory', 'bugs.db');
 
 function ensureBugsDb() {
@@ -162,4 +162,4 @@ if (require.main === module) {
   db.close();
 }
 
-// time: real 2026-12-16T04:04:04.501Z  |  warped 2026-12-16T04:04:25.838Z (+00:00:13.121)  |  5.0x  |  saved 13.121s  |  real 00:00:06.561  |  modelled 00:00:19.682  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.150Z  |  warped 2026-12-26T13:03:20.732Z (+00:00:00.403)  |  5.0x  |  saved 0.403s  |  real 00:00:00.202  |  modelled 00:00:00.605  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

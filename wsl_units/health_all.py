@@ -33,7 +33,7 @@ _WT_HOST = os.environ.get("WT_HOST") or "127.0.0.1"
 
 def _lan_token():
     try:
-        with open(r"F:\ProgramData\whatisthis\wt_index\lan.token", "r", encoding="utf-8") as fh:
+        with open(r"C:\ProgramData\whatisthis\wt_index\lan.token", "r", encoding="utf-8") as fh:
             return fh.read().strip()
     except Exception:
         return ""
@@ -168,7 +168,7 @@ head("3b. the dags folder, from BOTH sides")
 # cases apart.
 win = subprocess.run(
     ["powershell", "-NoProfile", "-Command",
-     "(Get-ChildItem '" + r"F:\Users\User\airflow_migration_project\dags" +
+     "(Get-ChildItem '" + r"C:\Users\User\airflow_migration_project\dags" +
      "' -Filter *.py -ErrorAction SilentlyContinue | Measure-Object).Count"],
     capture_output=True, text=True, timeout=60)
 win_n = win.stdout.strip()

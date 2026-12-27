@@ -8,6 +8,6 @@ for p in /usr/local/bin/python3 /opt/airflow/bin/python /root/.venv/bin/python /
   [ -x "$p" ] && echo "  $p -> $($p -c 'import airflow;print(airflow.__version__)' 2>&1 | head -1)"
 done
 echo "=== venv in the project ==="
-ls -d /mnt/f/Users/User/airflow_migration_project/.venv 2>/dev/null && /mnt/f/Users/User/airflow_migration_project/.venv/bin/python -c "import airflow;print('venv airflow', airflow.__version__)" 2>&1 | head -2
+ls -d /mnt/c/Users/User/airflow_migration_project/.venv 2>/dev/null && /mnt/c/Users/User/airflow_migration_project/.venv/bin/python -c "import airflow;print('venv airflow', airflow.__version__)" 2>&1 | head -2
 
 # time: real 2026-10-05T00:11:42.941Z  |  warped 2026-10-05T00:11:43.038Z (+00:00:00.096)  |  5.0x  |  saved 0.096s  |  real 00:00:00.024  |  modelled 00:00:00.120  |  timesession: saved by the session that wrote it

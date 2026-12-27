@@ -237,7 +237,7 @@ nav a{margin-left:16px;font-size:13.5px}
   <div class="card" id="mintSessions"><p class="row note">loading…</p></div>
   <div class="card" id="mintTools"><p class="row note">loading…</p></div>
   <div class="card" id="mintDisks"><p class="row note">loading…</p></div>
-  <p class="note" style="margin-top:8px">Mint's own page (<a href="http://192.168.108.128.nip.io:8080/ops" target="_blank" rel="noopener">mint :8080/ops</a>) moved in here — live data from <span class="mono">/ops.json</span> through the server-side <span class="mono">/api/ops/mint</span></p>
+  <p class="note" style="margin-top:8px">Mint's own page (<a href="http://192.168.108.236:8080/ops" target="_blank" rel="noopener">mint :8080/ops</a>) moved in here — live data from <span class="mono">/ops.json</span> through the server-side <span class="mono">/api/ops/mint</span></p>
 </section>
 
 <section class="zone">
@@ -892,13 +892,13 @@ nav a{margin-left:16px;font-size:13.5px}
         var cls = x.state === 'ok' ? 'good' : (x.state === 'warn' ? 'warn' : 'bad');
         var pill = x.state === 'ok' ? 'up' : (x.state === 'warn' ? '' : 'down');
         asRow(hTools, pill, x.name, (x.path || '') + (x.note ? ' · ' + x.note : ''), cls, x.state || '?',
-          x.path ? 'http://192.168.108.128.nip.io:8080' + x.path : null);
+          x.path ? 'http://192.168.108.236:8080' + x.path : null);
       });
       var hDisks = $('mintDisks');
       if (hDisks) {
         hDisks.textContent = '';
         var mdisks = d.disks || [];
-        asRow(hDisks, 'up', 'disks from the Mint side (SMB)', 'Mint measures its own //192.168.108.1/D and /K — a different layer from Windows statfs, so the numbers may differ slightly', 'good', 'mint view');
+        asRow(hDisks, 'up', 'disks from the Mint side (SMB)', 'Mint measures its own //192.168.196.1/D and /K — a different layer from Windows statfs, so the numbers may differ slightly', 'good', 'mint view');
         mdisks.forEach(function (dk) {
           asRow(hDisks, dk.freeGB > 0 ? 'up' : 'down', dk.path, 'used ' + dk.usedGB + ' GB · left ' + dk.freeGB + ' GB', dk.freeGB > 0 ? 'good' : 'bad', dk.freeGB + ' GB free');
         });

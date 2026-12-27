@@ -19,7 +19,7 @@ foreach ($u in @('http://127.0.0.1:8091/api/vmmint/status', 'http://127.0.0.1/ap
 }
 
 P "3. server.cjs: constants near vmMintA + job route body"
-$t = Get-Content -Raw 'F:\Users\User\airflow_migration_project\chocolate_server\server.cjs'
+$t = Get-Content -Raw 'C:\Users\User\airflow_migration_project\chocolate_server\server.cjs'
 $lines = $t.Split("`n")
 Write-Host "  -- vmrun/Mint constants + vmMintA (L4120-4162) --"
 for ($j = 4120; $j -le 4162; $j++) {
@@ -33,9 +33,9 @@ for ($j = 4226; $j -le 4272; $j++) {
 }
 
 P "4. who starts Windows 8778 whatisthis?"
-$f = Get-ChildItem -Recurse -File -Filter '*.ps1' -Path 'F:\Users\User\airflow_migration_project\data\tmp' -ErrorAction SilentlyContinue 2>$null | Select-Object -First 20
+$f = Get-ChildItem -Recurse -File -Filter '*.ps1' -Path 'C:\Users\User\airflow_migration_project\data\tmp' -ErrorAction SilentlyContinue 2>$null | Select-Object -First 20
 $f | ForEach-Object { if ($_.Name -match '8778') { "  " + $_.FullName } }
-$t2 = Get-Content -Raw 'F:\Users\User\airflow_migration_project\data\make_google_oauth.js' 2>$null
+$t2 = Get-Content -Raw 'C:\Users\User\airflow_migration_project\data\make_google_oauth.js' 2>$null
 if ($t2 -and $t2.Contains('8778')) { "  data\make_google_oauth.js mentions 8778" }
 
 P "5. server.cjs mentions of 8778 (Windows whatisthis)"
@@ -46,4 +46,4 @@ $f2 = Get-ChildItem -File -Recurse -Filter 'job_dispatch_proof.txt' -Path 'C:\Us
 "  exists C:\job_dispatch_proof.txt = " + (Test-Path 'C:\job_dispatch_proof.txt')
 $f2 | ForEach-Object { "  " + $_.FullName + " mtime=" + $_.LastWriteTime.ToString('yyyy-MM-dd HH:mm') }
 
-# time: real 2026-12-16T04:04:06.350Z  |  warped 2026-12-16T04:04:31.387Z (+00:00:16.821)  |  5.0x  |  saved 16.821s  |  real 00:00:08.410  |  modelled 00:00:25.231  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.423Z  |  warped 2026-12-26T13:03:21.551Z (+00:00:00.949)  |  5.0x  |  saved 0.949s  |  real 00:00:00.475  |  modelled 00:00:01.424  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

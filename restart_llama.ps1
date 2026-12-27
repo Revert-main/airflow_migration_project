@@ -17,7 +17,7 @@ if ($llamaProcesses) {
 
 # Start new llama-server
 $modelPath = "D:\thisgood\models\thisgood-v4-koa.gguf"
-$exePath = "F:\Users\User\airflow_migration_project\bin\amd_llm\llama-server.exe"
+$exePath = "C:\Users\User\airflow_migration_project\bin\amd_llm\llama-server.exe"
 $args = "-m `"$modelPath`" -c 4096 --port 8180 --host 127.0.0.1 -ngl 999 --no-warmup -t 8"
 
 if (-not (Test-Path $exePath)) {

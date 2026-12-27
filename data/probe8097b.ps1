@@ -23,4 +23,4 @@ Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup" | For
 "--- screensys config port ---"
 (Get-Content 'C:\screensys\config.json' -Raw | ConvertFrom-Json).port
 
-# time: real 2026-12-16T04:04:06.045Z  |  warped 2026-12-16T04:04:30.471Z (+00:00:16.210)  |  5.0x  |  saved 16.210s  |  real 00:00:08.105  |  modelled 00:00:24.315  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.320Z  |  warped 2026-12-26T13:03:21.243Z (+00:00:00.744)  |  5.0x  |  saved 0.744s  |  real 00:00:00.372  |  modelled 00:00:01.116  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

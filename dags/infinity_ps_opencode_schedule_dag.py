@@ -86,10 +86,10 @@ GATEWAY_PORT = 4096
 # ordered fallbacks, never as the first pick.
 GATEWAY_TOKEN_FILES = (
     Path("/mnt/c/Users/This-Project/.local/state/opencode/service.json"),
-    Path("/mnt/f/Users/User/.local/state/opencode/service.json"),
-    Path("/mnt/f/Users/User/airflow_migration_project/data/opencode-gateway.current"),
-    Path("/mnt/f/Users/User/airflow_migration_project/data/opencode-gateway.pw"),
-    Path("/mnt/f/ProgramData/whatisthis/opencode-gateway.pw"),
+    Path("/mnt/c/Users/User/.local/state/opencode/service.json"),
+    Path("/mnt/c/Users/User/airflow_migration_project/data/opencode-gateway.current"),
+    Path("/mnt/c/Users/User/airflow_migration_project/data/opencode-gateway.pw"),
+    Path("/mnt/c/ProgramData/whatisthis/opencode-gateway.pw"),
     Path("/mnt/c/ProgramData/whatisthis/opencode-gateway.pw"),
 )
 

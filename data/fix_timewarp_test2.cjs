@@ -67,4 +67,4 @@ c = c.replace(`        let n = 0;
 fs.writeFileSync(P, c);
 console.log('  ' + n + ' of 2 blocks corrected');
 
-// time: real 2026-12-16T04:04:05.912Z  |  warped 2026-12-16T04:04:30.072Z (+00:00:15.944)  |  5.0x  |  saved 15.944s  |  real 00:00:07.972  |  modelled 00:00:23.916  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.234Z  |  warped 2026-12-26T13:03:20.984Z (+00:00:00.571)  |  5.0x  |  saved 0.571s  |  real 00:00:00.286  |  modelled 00:00:00.857  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

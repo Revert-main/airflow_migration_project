@@ -33,4 +33,4 @@ try {
   console.log('SYNC THROW: ' + e.message + ' | code=' + e.code);
 }
 
-// time: real 2026-12-16T04:04:06.057Z  |  warped 2026-12-16T04:04:30.506Z (+00:00:16.233)  |  5.0x  |  saved 16.233s  |  real 00:00:08.117  |  modelled 00:00:24.350  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.328Z  |  warped 2026-12-26T13:03:21.266Z (+00:00:00.759)  |  5.0x  |  saved 0.759s  |  real 00:00:00.380  |  modelled 00:00:01.139  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

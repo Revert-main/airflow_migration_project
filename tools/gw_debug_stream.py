@@ -49,7 +49,7 @@ time.sleep(3)
 
 body = {"title": "debug-" + str(int(time.time())),
         "model": {"providerID": "opencode", "id": "mimo-v2.6-flash-free"},
-        "location": {"directory": "F:/Users/User/airflow_migration_project"}}
+        "location": {"directory": "C:/Users/User/airflow_migration_project"}}
 req = urllib.request.Request(BASE + "/api/session", data=json.dumps(body).encode(),
                              headers=H, method="POST")
 with urllib.request.urlopen(req, timeout=30) as r:

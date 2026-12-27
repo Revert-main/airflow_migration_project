@@ -6,7 +6,7 @@ description: Operate the Windows host (This-Pc / ap) from this Mint box: how eac
 # Windows host operations (This-Pc / ap — one machine, two names)
 
 Identity: a single Windows 11 host, `This-Pc`, also called `ap`. Count is 1 —
-never treat them as two machines. Current addresses: `192.168.108.1` (alive,
+never treat them as two machines. Current addresses: `192.168.196.1` (alive,
 SMB only), `192.168.1.37` (dead NIC, 2026-10-11), `192.168.144.1` (dead
 VMware NIC — the portal once advertised itself here). Runner user is
 `This-Project` (limited token unless elevated). Elevate deliberately:
@@ -76,7 +76,7 @@ dark, the job needs the human at the keyboard — say so, do not thrash.
   (`ensure-default-route.service`); wedged virtio loopback = 127.0.0.1
   SYNs vanish (`ip link set loopback0 down/up` as root); DNS only when
   unresolving (`ensure-network.service`). WSL never had a route to the
-  VMware `192.168.108.x` side — that is permanent, not a regression.
+  VMware `192.168.196.x` side — that is permanent, not a regression.
 
 ## Life signs order (cheapest first)
 

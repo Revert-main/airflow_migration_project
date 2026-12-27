@@ -205,4 +205,4 @@ function progress (what) {
     }
 })();
 
-// time: real 2026-12-16T04:04:04.496Z  |  warped 2026-12-16T04:04:25.824Z (+00:00:13.113)  |  5.0x  |  saved 13.113s  |  real 00:00:06.556  |  modelled 00:00:19.669  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.147Z  |  warped 2026-12-26T13:03:20.723Z (+00:00:00.397)  |  5.0x  |  saved 0.397s  |  real 00:00:00.199  |  modelled 00:00:00.596  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

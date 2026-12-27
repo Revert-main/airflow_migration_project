@@ -21,7 +21,7 @@ for ($i = 0; $i -lt 30; $i++) {
     Start-Sleep -Milliseconds 300
   }
 }
-$proj = 'F:\Users\User\airflow_migration_project'
+$proj = 'C:\Users\User\airflow_migration_project'
 Start-Process -FilePath 'node' -ArgumentList @("$proj\chocolate_server\server.cjs") -WorkingDirectory "$proj\chocolate_server" -WindowStyle Hidden
 $status = 'down'
 for ($i = 0; $i -lt 50; $i++) {
@@ -59,4 +59,4 @@ if ($p.Count -gt 1 -and $status -eq '200') {
 $p = @(Get-Choco)
 Write-Output ("PID=" + (($p | ForEach-Object { $_.ProcessId }) -join ',') + " count=" + $p.Count + " status=" + $status)
 
-# time: real 2026-12-16T04:04:06.098Z  |  warped 2026-12-16T04:04:30.630Z (+00:00:16.316)  |  5.0x  |  saved 16.316s  |  real 00:00:08.158  |  modelled 00:00:24.474  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.357Z  |  warped 2026-12-26T13:03:21.355Z (+00:00:00.819)  |  5.0x  |  saved 0.819s  |  real 00:00:00.409  |  modelled 00:00:01.228  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

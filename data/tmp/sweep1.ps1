@@ -6,7 +6,7 @@ $roots = @(
  'C:\memory','C:\knowledge','C:\duo','C:\mimo_infinity','C:\Users\This-Project',
  'D:\airflow_migration_project','D:\Airflow_Config','D:\gs',
  'E:\agent_memory','E:\sara_memory','E:\max_work','E:\opencode-whatisthis','E:\recovered','E:\whoisthis_db',
- 'F:\sara_memory','F:\home','F:\tmp','F:\scripts','F:\Users\User\airflow_migration_project',
+ 'F:\sara_memory','F:\home','F:\tmp','F:\scripts','C:\Users\User\airflow_migration_project',
  'I:\sara_memory','I:\phone-from-a555','J:\backup','J:\dags','J:\MixedOpencode',
  'K:\brain','K:\duo_memory','K:\mint-archive','K:\design_bot',
  'M:\My Drive'
@@ -20,4 +20,4 @@ foreach($r in $roots){
   }
 }
 
-# time: real 2026-12-16T04:04:06.382Z  |  warped 2026-12-16T04:04:31.483Z (+00:00:16.885)  |  5.0x  |  saved 16.885s  |  real 00:00:08.442  |  modelled 00:00:25.327  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.441Z  |  warped 2026-12-26T13:03:21.607Z (+00:00:00.987)  |  5.0x  |  saved 0.987s  |  real 00:00:00.493  |  modelled 00:00:01.480  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

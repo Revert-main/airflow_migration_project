@@ -1,8 +1,8 @@
 # Runs whatisthis-static-ip and records what happened, for an elevated caller.
 # Every step appends to the log as it happens: if the IP change drops our own
 # connection halfway through, the lines written so far still survive.
-$LOG = 'F:\Users\User\airflow_migration_project\static_ip_task.log'
-$SL  = 'F:\Users\User\airflow_migration_project\static_ip.log'
+$LOG = 'C:\Users\User\airflow_migration_project\static_ip_task.log'
+$SL  = 'C:\Users\User\airflow_migration_project\static_ip.log'
 
 function W([string]$m) {
     try { Add-Content -Path $LOG -Value ("{0} {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m) } catch {}

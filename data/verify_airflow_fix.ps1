@@ -1,12 +1,12 @@
 $ErrorActionPreference = 'Stop'
-$py = 'F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe'
-$src = 'F:\Users\User\airflow_migration_project\auto_runner_server.py'
+$py = 'C:\Users\User\airflow_migration_project\.venv\Scripts\python.exe'
+$src = 'C:\Users\User\airflow_migration_project\auto_runner_server.py'
 & $py -m py_compile $src
 if ($LASTEXITCODE -eq 0) { Write-Host 'PY_OK' } else { Write-Host ('PY_FAIL code=' + $LASTEXITCODE); exit 1 }
 
 # syntax-check start_airflow.ps1 by parsing
 $errors = $null
-$null = [System.Management.Automation.Language.Parser]::ParseFile('F:\Users\User\airflow_migration_project\start_airflow.ps1', [ref]$null, [ref]$errors)
+$null = [System.Management.Automation.Language.Parser]::ParseFile('C:\Users\User\airflow_migration_project\start_airflow.ps1', [ref]$null, [ref]$errors)
 if ($errors -and $errors.Count -gt 0) {
   Write-Host ('PS1_FAIL count=' + $errors.Count)
   $errors | ForEach-Object { Write-Host $_.Message }
@@ -34,4 +34,4 @@ if ($srcText -match '"airflow"' -and $srcText -match 'Airflow UI') {
 }
 Write-Host 'ALL_OK'
 
-# time: real 2026-12-16T04:04:06.467Z  |  warped 2026-12-16T04:04:31.737Z (+00:00:17.054)  |  5.0x  |  saved 17.054s  |  real 00:00:08.527  |  modelled 00:00:25.581  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.470Z  |  warped 2026-12-26T13:03:21.693Z (+00:00:01.044)  |  5.0x  |  saved 1.044s  |  real 00:00:00.522  |  modelled 00:00:01.566  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

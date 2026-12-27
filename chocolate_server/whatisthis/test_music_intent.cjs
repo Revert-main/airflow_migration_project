@@ -224,4 +224,4 @@ const CASES = [
     process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-12-16T04:04:04.414Z  |  warped 2026-12-16T04:04:25.579Z (+00:00:12.949)  |  5.0x  |  saved 12.949s  |  real 00:00:06.474  |  modelled 00:00:19.423  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.091Z  |  warped 2026-12-26T13:03:20.556Z (+00:00:00.286)  |  5.0x  |  saved 0.286s  |  real 00:00:00.143  |  modelled 00:00:00.429  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

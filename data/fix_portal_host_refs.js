@@ -63,4 +63,4 @@ for (const name of PAGES) {
 }
 console.log(touched + ' file(s) updated');
 
-// time: real 2026-12-16T04:04:05.907Z  |  warped 2026-12-16T04:04:30.058Z (+00:00:15.936)  |  5.0x  |  saved 15.936s  |  real 00:00:07.967  |  modelled 00:00:23.903  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.228Z  |  warped 2026-12-26T13:03:20.966Z (+00:00:00.559)  |  5.0x  |  saved 0.559s  |  real 00:00:00.280  |  modelled 00:00:00.839  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

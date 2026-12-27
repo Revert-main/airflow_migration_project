@@ -17,9 +17,9 @@ const { spawn } = require('child_process');
 const PROJECT = path.resolve(__dirname, '..');
 const CONFIGS = [
     'C:\\Users\\This-Project\\.config\\opencode\\opencode.json',
-    'F:\\Users\\User\\.config\\opencode\\opencode.json'
+    'C:\\Users\\User\\.config\\opencode\\opencode.json'
 ];
-const PY = 'F:\\Python314\\python.exe';
+const PY = 'C:\\Python314\\python.exe';
 const BRIDGE = 'C:\\duo\\http_bridge.py';
 const HEALTH = 'http://127.0.0.1:8193/health';
 const TOOLS = 'http://127.0.0.1:8193/tools';
@@ -157,4 +157,4 @@ function bridgeRPC(messages) {
     process.exit(1);
 });
 
-// time: real 2026-12-16T04:04:05.204Z  |  warped 2026-12-16T04:04:27.949Z (+00:00:14.529)  |  5.0x  |  saved 14.529s  |  real 00:00:07.264  |  modelled 00:00:21.793  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.203Z  |  warped 2026-12-26T13:03:20.891Z (+00:00:00.509)  |  5.0x  |  saved 0.509s  |  real 00:00:00.255  |  modelled 00:00:00.764  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

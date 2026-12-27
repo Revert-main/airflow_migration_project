@@ -2,7 +2,7 @@
 # Run elevated. Idempotent: -Force replaces an existing copy.
 $ErrorActionPreference = 'Stop'
 
-$script = 'F:\Users\User\airflow_migration_project\static-ip-permanent.ps1'
+$script = 'C:\Users\User\airflow_migration_project\static-ip-permanent.ps1'
 if (-not (Test-Path $script)) { throw "missing $script" }
 
 $xml = @'
@@ -57,14 +57,14 @@ $xml = @'
   <Actions Context="Author">
     <Exec>
       <Command>powershell.exe</Command>
-      <Arguments>-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "F:\Users\User\airflow_migration_project\static-ip-permanent.ps1"</Arguments>
-      <WorkingDirectory>F:\Users\User\airflow_migration_project</WorkingDirectory>
+      <Arguments>-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "C:\Users\User\airflow_migration_project\static-ip-permanent.ps1"</Arguments>
+      <WorkingDirectory>C:\Users\User\airflow_migration_project</WorkingDirectory>
     </Exec>
   </Actions>
 </Task>
 '@
 
-$tmp = 'F:\Users\User\airflow_migration_project\_static_ip_task.xml'
+$tmp = 'C:\Users\User\airflow_migration_project\_static_ip_task.xml'
 [IO.File]::WriteAllText($tmp, $xml, [Text.Encoding]::Unicode)
 Register-ScheduledTask -TaskName 'whatisthis-static-ip' -Xml (Get-Content -Raw $tmp) -Force | Out-Null
 Remove-Item $tmp -Force

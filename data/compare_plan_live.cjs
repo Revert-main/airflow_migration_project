@@ -61,4 +61,4 @@ console.log(JSON.stringify({
   generated: live.generated
 }, null, 2));
 
-// time: real 2026-12-16T04:04:05.181Z  |  warped 2026-12-16T04:04:27.879Z (+00:00:14.482)  |  5.0x  |  saved 14.482s  |  real 00:00:07.241  |  modelled 00:00:21.723  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.185Z  |  warped 2026-12-26T13:03:20.837Z (+00:00:00.473)  |  5.0x  |  saved 0.473s  |  real 00:00:00.237  |  modelled 00:00:00.710  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

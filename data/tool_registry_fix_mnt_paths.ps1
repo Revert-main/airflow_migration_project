@@ -15,13 +15,13 @@
 # Idempotent -- a second run finds no /mnt/c/ left and changes nothing.
 param([switch]$WhatIf)
 
-$path = 'F:\Users\User\airflow_migration_project\data\tool_registry.json'
+$path = 'C:\Users\User\airflow_migration_project\data\tool_registry.json'
 $raw = [IO.File]::ReadAllText($path)
 
 $projectC = '/mnt/c/Users/User/airflow_migration_project'
-$projectF = '/mnt/f/Users/User/airflow_migration_project'
+$projectF = '/mnt/c/Users/User/airflow_migration_project'
 $winCodeC = '/mnt/c/Users/User/win_code_mcp.py'
-$winCodeF = '/mnt/f/Users/User/win_code_mcp.py'
+$winCodeF = '/mnt/c/Users/User/win_code_mcp.py'
 
 $hitsProject = ([regex]::Matches($raw, [regex]::Escape($projectC))).Count
 $hitsWinCode = ([regex]::Matches($raw, [regex]::Escape($winCodeC))).Count
@@ -63,7 +63,7 @@ if ($WhatIf) {
 }
 
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$backup = "F:\Users\User\airflow_migration_project\data\tool_registry.json.bak-mntfix-$stamp"
+$backup = "C:\Users\User\airflow_migration_project\data\tool_registry.json.bak-mntfix-$stamp"
 [IO.File]::WriteAllText($backup, $raw, (New-Object Text.UTF8Encoding($false)))
 [IO.File]::WriteAllText($path, $new, (New-Object Text.UTF8Encoding($false)))
 
@@ -80,4 +80,4 @@ Write-Host ("OK    rewrote {0} project + {1} win_code path(s); backup {2}" -f `
     $hitsProject, $hitsWinCode, (Split-Path $backup -Leaf))
 exit 0
 
-# time: real 2026-12-16T04:04:06.450Z  |  warped 2026-12-16T04:04:31.687Z (+00:00:17.021)  |  5.0x  |  saved 17.021s  |  real 00:00:08.510  |  modelled 00:00:25.531  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.458Z  |  warped 2026-12-26T13:03:21.657Z (+00:00:01.020)  |  5.0x  |  saved 1.020s  |  real 00:00:00.510  |  modelled 00:00:01.530  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

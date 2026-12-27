@@ -58,7 +58,7 @@ case "$MODE" in
     ;;
 
   search)
-    pat=$2; dir=${3:-/mnt/f/Users/User/airflow_migration_project}; shift 2 || shift $#
+    pat=$2; dir=${3:-/mnt/c/Users/User/airflow_migration_project}; shift 2 || shift $#
     args=(-n --no-heading -m 200 -g '!node_modules' -g '!.git' -g '!*.log')
     for g in "$@"; do args+=(-g "$g"); done
     timeout 20s rg "${args[@]}" -- "$pat" "$dir" 2>&1 | tee "$ROOT/search.last"

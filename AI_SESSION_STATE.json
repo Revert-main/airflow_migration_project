@@ -31,7 +31,7 @@
         "opencode_gateway_port": 4096,
         "mint_vm": "REACHABLE - Linux Mint 22.3 (installed 2026-10-09), hostname mint-virtual-machine, 192.168.108.128 on VMware NAT vmnet8; host adapter rebuilt 2026-10-25 (see knowledge 30-knowledge/vmnet8-adapter-recreation.md); channel = ssh ubuntu-vm (key auth); mint sudo password unknown (vm.password is the superseded Ubuntu install's)",
         "airflow_api": "http://127.0.0.1:8091 (WSL2 Ubuntu-26.04, Airflow 3.3.2, Postgres unix-socket metadata DB)",
-        "log_file": "F:\\Users\\User\\airflow_migration_project\\chocolate_server\\logs\\server-235224.out.log",
+        "log_file": "C:\\Users\\User\\airflow_migration_project\\chocolate_server\\logs\\server-235224.out.log",
         "knowledge_base": "F:\\Users\\User\\whatisthis-knowledge",
         "disk_free_gb": 27.8,
         "ngrok_url": "https://gloating-parasail-various.ngrok-free.dev",
@@ -49,11 +49,11 @@
         }
     },
     "backups_created": [
-        "F:\\Users\\User\\airflow_migration_project\\chocolate_server\\server.cjs.bak-cjk",
-        "F:\\Users\\User\\airflow_migration_project\\chocolate_server\\server.cjs.bak-ratelimit",
-        "F:\\Users\\User\\airflow_migration_project\\start_all.ps1.bak-port",
-        "F:\\Users\\User\\airflow_migration_project\\chocolate_server\\restart_choco.ps1.bak-port",
-        "F:\\Users\\User\\airflow_migration_project\\chocolate_server\\mint\\index.cjs.bak-ratelimit",
+        "C:\\Users\\User\\airflow_migration_project\\chocolate_server\\server.cjs.bak-cjk",
+        "C:\\Users\\User\\airflow_migration_project\\chocolate_server\\server.cjs.bak-ratelimit",
+        "C:\\Users\\User\\airflow_migration_project\\start_all.ps1.bak-port",
+        "C:\\Users\\User\\airflow_migration_project\\chocolate_server\\restart_choco.ps1.bak-port",
+        "C:\\Users\\User\\airflow_migration_project\\chocolate_server\\mint\\index.cjs.bak-ratelimit",
         "F:\\ProgramData\\whatisthis\\deploy-backup-20261024-224827 (pre-deploy copy of the installed service)"
     ],
     "next_steps": [

@@ -15,7 +15,7 @@ if (Test-Path $log) {
 } else { '   log missing: ' + $log }
 
 '=== A. oauth_config.json ==='
-$oc = 'F:\Users\User\airflow_migration_project\infinity_memory\oauth_config.json'
+$oc = 'C:\Users\User\airflow_migration_project\infinity_memory\oauth_config.json'
 if (Test-Path $oc) {
     $j = Get-Content $oc -Raw | ConvertFrom-Json
     foreach ($k in @('github', 'google', 'microsoft')) {
@@ -29,7 +29,7 @@ if (Test-Path $oc) {
 } else { '   missing: ' + $oc }
 
 '=== E. LOCALHOST_MAP.md ==='
-Get-ChildItem -Path 'F:\Users\User\airflow_migration_project' -Recurse -Filter 'LOCALHOST_MAP.md' -ErrorAction SilentlyContinue |
+Get-ChildItem -Path 'C:\Users\User\airflow_migration_project' -Recurse -Filter 'LOCALHOST_MAP.md' -ErrorAction SilentlyContinue |
     Select-Object -First 5 | ForEach-Object { '   ' + $_.FullName + '  (' + $_.Length + ' B, ' + $_.LastWriteTime + ')' }
 
 '=== F4. model names ==='
@@ -38,11 +38,11 @@ if (Test-Path $oj) {
     $j = Get-Content $oj -Raw | ConvertFrom-Json
     '   opencode.json model = ' + $j.model
 }
-$ch = 'F:\Users\User\airflow_migration_project\pages\control.html'
+$ch = 'C:\Users\User\airflow_migration_project\pages\control.html'
 $ln = Select-String -LiteralPath $ch -Pattern 'space-bunny|flint-40b' -AllMatches | Select-Object -First 4
 foreach ($l in $ln) { '   control.html:{0}  {1}' -f $l.LineNumber, ($l.Line.Trim().Substring(0, [math]::Min(120, $l.Line.Trim().Length))) }
-$sv = 'F:\Users\User\airflow_migration_project\chocolate_server\server.cjs'
+$sv = 'C:\Users\User\airflow_migration_project\chocolate_server\server.cjs'
 $ln2 = Select-String -LiteralPath $sv -Pattern 'OPENCODE_MODEL_ID|flint-40b|space-bunny' | Select-Object -First 6
 foreach ($l in $ln2) { '   server.cjs:{0}  {1}' -f $l.LineNumber, ($l.Line.Trim().Substring(0, [math]::Min(120, $l.Line.Trim().Length))) }
 
-# time: real 2026-12-16T04:04:04.512Z  |  warped 2026-12-16T04:04:25.872Z (+00:00:13.144)  |  5.0x  |  saved 13.144s  |  real 00:00:06.572  |  modelled 00:00:19.716  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.157Z  |  warped 2026-12-26T13:03:20.754Z (+00:00:00.418)  |  5.0x  |  saved 0.418s  |  real 00:00:00.209  |  modelled 00:00:00.627  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const ROOT = 'F:/Users/User/airflow_migration_project';
+const ROOT = 'C:/Users/User/airflow_migration_project';
 const P = path.join(ROOT, 'pages');
 const ARCHIVE = path.join(ROOT, 'data/guide_source.html');
 
@@ -549,4 +549,4 @@ written.push('guide.html ' + indexHtml.length);
 console.log(written.join('\n'));
 console.log('GUIDE_BUILD_OK chapters=' + CHAPTERS.length);
 
-// time: real 2026-12-16T04:04:04.502Z  |  warped 2026-12-16T04:04:25.843Z (+00:00:13.125)  |  5.0x  |  saved 13.125s  |  real 00:00:06.562  |  modelled 00:00:19.687  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.150Z  |  warped 2026-12-26T13:03:20.734Z (+00:00:00.405)  |  5.0x  |  saved 0.405s  |  real 00:00:00.202  |  modelled 00:00:00.607  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

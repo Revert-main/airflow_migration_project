@@ -1,6 +1,6 @@
 const fs = require('fs');
 const http = require('http');
-const P = 'F:/Users/User/airflow_migration_project/pages';
+const P = 'C:/Users/User/airflow_migration_project/pages';
 const chs = ['choose', 'hub', 'access', 'dashboards', 'airflow', 'runjs', 'csv', 'ai', 'gateway', 'files', 'deploy', 'mail', 'maintainer', 'security', 'endpoints', 'faq'];
 
 function get(p) {
@@ -65,4 +65,4 @@ const STALE = [
   console.log('GUIDE_AUDIT ' + (problems === 0 && bad === 0 ? 'CLEAN' : 'issues=' + (problems + bad)));
 })();
 
-// time: real 2026-12-16T04:04:04.473Z  |  warped 2026-12-16T04:04:25.755Z (+00:00:13.066)  |  5.0x  |  saved 13.066s  |  real 00:00:06.533  |  modelled 00:00:19.599  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.132Z  |  warped 2026-12-26T13:03:20.679Z (+00:00:00.368)  |  5.0x  |  saved 0.368s  |  real 00:00:00.184  |  modelled 00:00:00.552  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

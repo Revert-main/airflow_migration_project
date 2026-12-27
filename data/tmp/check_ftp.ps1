@@ -1,4 +1,4 @@
-$proj = 'F:\Users\User\airflow_migration_project'
+$proj = 'C:\Users\User\airflow_migration_project'
 "--- ftp processes ---"
 Get-CimInstance Win32_Process -Filter "Name='node.exe'" |
   Where-Object { $_.CommandLine -like '*ftp_server.cjs*' } |
@@ -7,4 +7,4 @@ Get-CimInstance Win32_Process -Filter "Name='node.exe'" |
 Get-NetTCPConnection -LocalPort 2121,2122,2123,2124 -State Listen -ErrorAction SilentlyContinue |
   Select-Object LocalAddress, LocalPort, OwningProcess | Format-Table | Out-String
 
-# time: real 2026-12-16T04:04:06.357Z  |  warped 2026-12-16T04:04:31.409Z (+00:00:16.836)  |  5.0x  |  saved 16.836s  |  real 00:00:08.417  |  modelled 00:00:25.253  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.426Z  |  warped 2026-12-26T13:03:21.561Z (+00:00:00.956)  |  5.0x  |  saved 0.956s  |  real 00:00:00.478  |  modelled 00:00:01.434  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

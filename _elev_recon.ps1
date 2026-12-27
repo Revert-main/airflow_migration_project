@@ -17,7 +17,7 @@
 #   * New-NetIPAddress from a non-elevated shell answers "Access is denied", so
 #     .23 can only be restored from here.
 $ErrorActionPreference = 'Continue'
-$root = 'F:\Users\User\airflow_migration_project'
+$root = 'C:\Users\User\airflow_migration_project'
 $out  = Join-Path $root '_elev_recon.txt'
 
 function O([string]$m) { Add-Content -Path $out -Value $m -Encoding utf8 }

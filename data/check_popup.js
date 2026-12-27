@@ -2,7 +2,7 @@
 const fs = require('fs');
 let fail = 0;
 for (const f of ['mail.html', 'whatisthis.html']) {
-  const s = fs.readFileSync('F:\\Users\\User\\airflow_migration_project\\pages\\' + f, 'utf8');
+  const s = fs.readFileSync('C:\\Users\\User\\airflow_migration_project\\pages\\' + f, 'utf8');
   const checks = [
     ['no openOAuth google call', !s.includes("openOAuth('google')")],
     ['no openOAuth microsoft call', !s.includes("openOAuth('microsoft')")],
@@ -20,4 +20,4 @@ console.log('----');
 console.log(fail === 0 ? 'POPUP_OK' : 'POPUP_FAIL=' + fail);
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-12-16T04:04:05.135Z  |  warped 2026-12-16T04:04:27.740Z (+00:00:14.390)  |  5.0x  |  saved 14.390s  |  real 00:00:07.195  |  modelled 00:00:21.585  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-26T13:03:20.178Z  |  warped 2026-12-26T13:03:20.817Z (+00:00:00.460)  |  5.0x  |  saved 0.460s  |  real 00:00:00.230  |  modelled 00:00:00.690  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

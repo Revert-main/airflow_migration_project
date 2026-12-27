@@ -66,23 +66,23 @@ const TARGETS = [
         id: 'vscode0-config',
         label: 'VSCODE0 config.json',
         basename: 'config.json',
-        expected: 'K:\\VSCODE0_LOCALHOST_UI\\config.json',
+        expected: 'L:\\VSCODE0_LOCALHOST_UI\\config.json',
         validate: (text) => textChecks(text,
-            ['"name": "VSCODE0_LOCALHOST_UI"', '"port": 8097', 'K:\\\\VSCODE0_LOCALHOST_UI'],
+            ['"name": "VSCODE0_LOCALHOST_UI"', '"port": 8097', 'L:\\\\VSCODE0_LOCALHOST_UI'],
             ['H:\\\\VSCODE0_LOCALHOST_UI']
         ).concat(jsonChecks(text, (j) => [
             { label: 'port === 8097', pass: Number(j.port) === 8097, detail: 'port=' + j.port },
-            { label: 'programRoot on K:', pass: /^K:\\/i.test(String(j.programRoot || '')), detail: String(j.programRoot || '') },
-            { label: 'storageRoot on K:', pass: /^K:\\/i.test(String(j.storageRoot || '')), detail: String(j.storageRoot || '') },
-            { label: 'uiFolder on K:', pass: /^K:\\/i.test(String(j.uiFolder || '')), detail: String(j.uiFolder || '') },
-            { label: 'logFile on K:', pass: /^K:\\/i.test(String(j.logFile || '')), detail: String(j.logFile || '') }
+            { label: 'programRoot on K:', pass: /^L:\\/i.test(String(j.programRoot || '')), detail: String(j.programRoot || '') },
+            { label: 'storageRoot on K:', pass: /^L:\\/i.test(String(j.storageRoot || '')), detail: String(j.storageRoot || '') },
+            { label: 'uiFolder on K:', pass: /^L:\\/i.test(String(j.uiFolder || '')), detail: String(j.uiFolder || '') },
+            { label: 'logFile on K:', pass: /^L:\\/i.test(String(j.logFile || '')), detail: String(j.logFile || '') }
         ]))
     },
     {
         id: 'vscode0-server',
         label: 'VSCODE0 server.js',
         basename: 'server.js',
-        expected: 'K:\\VSCODE0_LOCALHOST_UI\\server.js',
+        expected: 'L:\\VSCODE0_LOCALHOST_UI\\server.js',
         validate: (text) => textChecks(text,
             ['VSCODE0_LOCALHOST_UI', 'CFG.storageRoot', 'CFG.port', '8097'],
             ['drive H:', 'H:\\VSCODE0_LOCALHOST_UI', '127.0.0.1:8096']
@@ -92,9 +92,9 @@ const TARGETS = [
         id: 'vscode0-ui',
         label: 'VSCODE0 ui/index.html',
         basename: 'index.html',
-        expected: 'K:\\VSCODE0_LOCALHOST_UI\\ui\\index.html',
+        expected: 'L:\\VSCODE0_LOCALHOST_UI\\ui\\index.html',
         validate: (text) => textChecks(text,
-            ['VSCODE0_LOCALHOST_UI', 'K:\\VSCODE0_LOCALHOST_UI\\storage', '127.0.0.1:8097', '/VSCODE0_LOCALHOST_UI'],
+            ['VSCODE0_LOCALHOST_UI', 'L:\\VSCODE0_LOCALHOST_UI\\storage', '127.0.0.1:8097', '/VSCODE0_LOCALHOST_UI'],
             ['H:\\VSCODE0_LOCALHOST_UI', 'storage on H:', '127.0.0.1:8096']
         )
     },
@@ -102,7 +102,7 @@ const TARGETS = [
         id: 'portal-vscode-page',
         label: 'Portal /vscode page',
         basename: 'vscode.html',
-        expected: path.join('F:\\Users\\User\\airflow_migration_project', 'pages', 'vscode.html'),
+        expected: path.join('C:\\Users\\User\\airflow_migration_project', 'pages', 'vscode.html'),
         validate: (text) => textChecks(text,
             ['VS Code', ':8095 serves THIS management page', 'vscode_page_8095_proxy.cjs', 'หน้าจัดการนี้', '127.0.0.1:8097'],
             [' storage on H: ', 'H:\\VSCODE0_LOCALHOST_UI', '127.0.0.1:8096']
@@ -112,7 +112,7 @@ const TARGETS = [
         id: 'vscode-8095-proxy',
         label: '8095 management-page proxy',
         basename: 'vscode_page_8095_proxy.cjs',
-        expected: path.join('F:\\Users\\User\\airflow_migration_project', 'chocolate_server', 'vscode_page_8095_proxy.cjs'),
+        expected: path.join('C:\\Users\\User\\airflow_migration_project', 'chocolate_server', 'vscode_page_8095_proxy.cjs'),
         validate: (text) => textChecks(text,
             ['LISTEN_PORT = 8095', 'PORTAL_PORT = 80', "'/vscode'", 'const server = http.createServer'],
             ['code_server_8095_relay.py']
@@ -122,7 +122,7 @@ const TARGETS = [
         id: 'portal-vscode0-relay',
         label: 'Portal VSCODE0 relay',
         basename: 'server.cjs',
-        expected: path.join('F:\\Users\\User\\airflow_migration_project', 'chocolate_server', 'server.cjs'),
+        expected: path.join('C:\\Users\\User\\airflow_migration_project', 'chocolate_server', 'server.cjs'),
         validate: (text) => textChecks(text,
             ["VSCODE0_UPSTREAM = { host: '127.0.0.1', port: 8097 }", 'function vscode0Relay', 'registerShiftBot'],
             ["VSCODE0_LOCALHOST_UI offline (127.0.0.1:8096)"]
@@ -143,7 +143,7 @@ const PORT_CHECKS = [
         eval: (r) => {
             const loc = String(r.headers.location || '');
             const ok = (r.status === 302 || r.status === 200) &&
-                (loc.indexOf('/mnt/f/Users/User/airflow_migration_project') !== -1 ||
+                (loc.indexOf('/mnt/c/Users/User/airflow_migration_project') !== -1 ||
                  /code-server/i.test(r.body));
             return { ok: ok, detail: 'HTTP ' + r.status + ' location=' + clip(loc, 120) };
         }
@@ -178,7 +178,7 @@ const PORT_CHECKS = [
             let detail = 'HTTP ' + r.status + ' ' + clip(r.body, 120);
             try {
                 const j = JSON.parse(r.body);
-                ok = ok && j.ok === true && /^K:\\/i.test(String(j.program_root || ''));
+                ok = ok && j.ok === true && /^L:\\/i.test(String(j.program_root || ''));
                 detail += ' program_root=' + String(j.program_root || '');
             } catch (e) { ok = false; detail += ' invalid JSON'; }
             return { ok: ok, detail: detail };

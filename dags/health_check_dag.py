@@ -103,7 +103,10 @@ def _read_airflow_health() -> dict:
     try:
         import urllib.request
         import urllib.error
-        api = "http://127.0.0.1:8080/airflow-api/api/v2/monitor/health"
+        # 8091 is the Airflow API server (WSL2, published to Windows loopback);
+        # 8080 was the old Airflow UI port and nothing listens there anymore
+        # (measured 2026-12-25: port 8080 NOT-LISTEN, 8091 answers 200).
+        api = "http://127.0.0.1:8091/api/v2/monitor/health"
         req = urllib.request.Request(api, headers={"Accept": "application/json"})
         with urllib.request.urlopen(req, timeout=5) as r:
             result = json.loads(r.read() or b"{}")
@@ -118,7 +121,9 @@ def _read_windows_gate() -> dict:
     try:
         import urllib.request
         import urllib.error
-        api = "http://127.0.0.1:8080/tools/health"
+        # The portal (chocolate server) serves /tools/health on port 80.
+        # Measured 2026-12-25: 127.0.0.1/tools/health -> 200 {"ok":true,...}
+        api = "http://127.0.0.1/tools/health"
         req = urllib.request.Request(api, headers={"Accept": "application/json"})
         with urllib.request.urlopen(req, timeout=5) as r:
             result = json.loads(r.read() or b"{}")

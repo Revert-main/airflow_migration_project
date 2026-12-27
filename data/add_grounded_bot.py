@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys
 
-P = Path(r"F:\Users\User\airflow_migration_project\chocolate_server\server.cjs")
+P = Path(r"C:\Users\User\airflow_migration_project\chocolate_server\server.cjs")
 s = P.read_text(encoding='utf-8', errors='replace')
 
 MARK = "async function whoChat(message, ctx) {"
@@ -45,7 +45,7 @@ async function whoGroundedReply(message, pageCtx){
                 var cats=(cat.categories||[]);
                 var sum=cat.summary||{};
                 lines.push('Airflow Showcase (React Flow-style, แสดงผลจริง)');
-                lines.push('- เปิดหน้า: /airflow-showcase (default มุมมอง Catalog) — ใช้ได้ที่ :80, :8081, :8088, http://this-pc/airflow-showcase, http://192.168.1.10/airflow-showcase');
+                lines.push('- เปิดหน้า: /airflow-showcase (default มุมมอง Catalog) — ใช้ได้ที่ :80, :8081, :8088, http://this-pc/airflow-showcase');
                 lines.push('- หมวด: '+sum.total+' (ok '+sum.ok+', missing '+sum.missing+') — '+cats.map(function(c){return c.title+'['+(c.verdict||'?')+']';}).join(', '));
                 lines.push('- catalog API: /pages/showcase/catalog.json (200, ข้อมูลจริง)');
                 var up=cats.find(function(c){return /upskill/i.test(c.key||'')||/Upskill/i.test(c.title||'');});
@@ -82,7 +82,7 @@ async function whoGroundedReply(message, pageCtx){
         if (isToken||isAccess){
             lines.push((lines.length?'\n':'')+'การเข้าถึง (localhost:80 / ทุกเครื่อง LAN เดียวกัน)');
             lines.push('- สาเหตุ "token required from internet": ระบบเดิมถือว่า request ที่มี forwarded header = internet เสมอ; แก้แล้วให้เชื่อ client IP จาก forwarded เฉพาะเมื่อ peer ตรง ๆ เป็น local proxy ที่เชื่อถือได้ (loopback/เครื่องเอง) — LAN/WiFi/localhost จึงไม่โดนบังคับ token; peer remote (ngrok) ยังต้องใช้ token (ปลอดภัย). ครอบคลุม LAN ranges รวม 100.64/10.');
-            lines.push('- localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://this-pc/ หรือ http://<LAN IP จริง>/ (วัดจาก /api/system/lan-ip ตอนนี้ 192.168.108.1 ตอบได้ทุกเครือข่าย — ห้ามใช้ 192.168.1.10 มันดับ). :80 ฟัง 0.0.0.0 และมีกฎไฟร์วอลล์ Portal HTTP 80 LAN (LocalSubnet, profiles Domain/Private/Public).');
+            lines.push('- localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://this-pc/ หรือ http://<LAN IP จริง>/ (วัดจาก /api/system/lan-ip ทุกครั้ง — ห้าม hardcode IP เก่า (1.10/108.x ดับแล้ว)). :80 ฟัง 0.0.0.0 และมีกฎไฟร์วอลล์ Portal HTTP 80 LAN (LocalSubnet, profiles Domain/Private/Public).');
             lines.push('- showcase: :80/:8081/:8088/airflow-showcase; catalog /pages/showcase/catalog.json; step model /pages/showcase/upskill/report.json');
             metaBits.push('access/token/LAN grounded');
         }
@@ -129,4 +129,4 @@ else:
 P.write_text(s, encoding='utf-8')
 print('wrote', len(s))
 
-# time: real 2026-12-16T04:04:04.449Z  |  warped 2026-12-16T04:04:25.683Z (+00:00:13.018)  |  5.0x  |  saved 13.018s  |  real 00:00:06.509  |  modelled 00:00:19.527  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-26T13:03:20.115Z  |  warped 2026-12-26T13:03:20.628Z (+00:00:00.334)  |  5.0x  |  saved 0.334s  |  real 00:00:00.167  |  modelled 00:00:00.501  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
