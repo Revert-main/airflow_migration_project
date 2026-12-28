@@ -1,0 +1,444 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Datadog API Collection",
+    "version": "1.0.0",
+    "description": "**Note**: The Datadog API Collection features a streamlined process for configuring authentication through [Collection variables](https://learning.postman.com/docs/sending-requests/variables/variables/#defining-collection-variables). This eliminates the previous need to configure and select the Datadog Authentication environment. To access the legacy Datadog API Collection and authentication process, see the [Legacy Datadog API Collection](https://www.postman.com/datadog/workspace/datadog-s-public-workspace/collection/31135111-690dad6a-a926-4eb5-a826-bd7140530209).\n\nIf you're new to Postman, see the [Navigating Postman](https://learning.postman.com/docs/getting-started/basics/navigating-postman/) page to learn about the tools, views, and controls that help you manage your API projects.\n\nDatadog recommends using the **Validate API key** request to ensure that you’ve correctly configured the collection variables with your Datadog credentials.\n\nIf you haven’t already, configure the Datadog API Collection’s `api_key` and `application_key` values with your valid [Datadog API and application key](https://docs.datadoghq.com/account_management/api-app-keys/) values, respectively:\n\n<img src=\"https://lh7-us.googleusercontent.com/YDIVdEB5ZmXJXMgTka3R9rQ4rBm_LHceARzLzQAT17ME88tPHIp5-3XpmRWMNqPYvRSh9ZPJN0mJIGmPTRi8bnpbkWW1kGMx270P8kg3fmSAHQqkucg-L2xd_RR98CMASng-H9m_hI3RBkI2ozVjErM\" alt=\"The%20collection%20variables%20with%20the%20api_key%20and%20application_key%20variables%20configured\" />\n\nWith the collection variables configured, send the [Validate API key](https://www.postman.com/datadog/workspace/datadog-s-public-workspace/request/20651290-e4c2d752-526c-4686-a5eb-5a35e1321236) request to get your first 200 response code. Now you’re ready to explore the Datadog API!\n\nFor the official documentation, see the [API reference](https://docs.datadoghq.com/api/latest/).\n\nThis API collection was last updated on May 23, 2025."
+  },
+  "servers": [
+    {
+      "url": "http://postman-echo.com"
+    },
+    {
+      "url": "https://postman-echo.com/post"
+    },
+    {
+      "url": "https://api.getpostman.com"
+    },
+    {
+      "url": "https://postman-echo.com"
+    },
+    {
+      "url": "https://template.postman-echo.com"
+    },
+    {
+      "url": "https://api.example.com"
+    },
+    {
+      "url": "https://farming-simulator.pstmn.io"
+    },
+    {
+      "url": "https://earthquake.usgs.gov"
+    },
+    {
+      "url": "https://www.sample-videos.com"
+    },
+    {
+      "url": "https://92f58f0f-3c41-42e1-be81-1a9349e09821.mock.pstmn.io"
+    },
+    {
+      "url": "https://jsonplaceholder.typicode.com"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "List IP Ranges",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "agents": {
+                      "type": "object",
+                      "properties": {
+                        "prefixes_ipv4": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "prefixes_ipv6": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "api": {
+                      "type": "object",
+                      "properties": {
+                        "prefixes_ipv4": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "prefixes_ipv6": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "apm": {
+                      "type": "object",
+                      "properties": {
+                        "prefixes_ipv4": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "prefixes_ipv6": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "global": {
+                      "type": "object",
+                      "properties": {
+                        "prefixes_ipv4": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "prefixes_ipv6": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "logs": {
+                      "type": "object",
+                      "properties": {
+                        "prefixes_ipv4": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "prefixes_ipv6": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "modified": {
+                      "type": "string"
+                    },
+                    "orchestrator": {
+                      "type": "object",
+                      "properties": {
+                        "prefixes_ipv4": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "prefixes_ipv6": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "process": {
+                      "type": "object",
+                      "properties": {
+                        "prefixes_ipv4": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "prefixes_ipv6": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "remote-configuration": {
+                      "type": "object",
+                      "properties": {
+                        "prefixes_ipv4": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "prefixes_ipv6": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "synthetics": {
+                      "type": "object",
+                      "properties": {
+                        "prefixes_ipv4": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "prefixes_ipv4_by_location": {
+                          "type": "object",
+                          "properties": {
+                            "quis_b78": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "prefixes_ipv6": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "prefixes_ipv6_by_location": {
+                          "type": "object",
+                          "properties": {
+                            "ipsumf": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "do_c": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "synthetics-private-locations": {
+                      "type": "object",
+                      "properties": {
+                        "prefixes_ipv4": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "prefixes_ipv6": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "webhooks": {
+                      "type": "object",
+                      "properties": {
+                        "prefixes_ipv4": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "prefixes_ipv6": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "agents": {
+                    "prefixes_ipv4": [
+                      "sint nostrud",
+                      "in non aliqua"
+                    ],
+                    "prefixes_ipv6": [
+                      "ipsum",
+                      "aute nostrud nisi Duis sint"
+                    ]
+                  },
+                  "api": {
+                    "prefixes_ipv4": [
+                      "reprehenderit ut aliquip culpa officia",
+                      "in ipsum ea occaecat"
+                    ],
+                    "prefixes_ipv6": [
+                      "dolor consectetur",
+                      "ullamco pariatur"
+                    ]
+                  },
+                  "apm": {
+                    "prefixes_ipv4": [
+                      "in Lorem",
+                      "ipsum"
+                    ],
+                    "prefixes_ipv6": [
+                      "Duis",
+                      "eu proident sit dolore"
+                    ]
+                  },
+                  "global": {
+                    "prefixes_ipv4": [
+                      "sint et",
+                      "dolore ullamco amet qui Ut"
+                    ],
+                    "prefixes_ipv6": [
+                      "velit laboris exercitation consequat nulla",
+                      "in dolor cupidatat"
+                    ]
+                  },
+                  "logs": {
+                    "prefixes_ipv4": [
+                      "ad Lorem amet",
+                      "ut"
+                    ],
+                    "prefixes_ipv6": [
+                      "labore occaecat nulla pariatur",
+                      "Lorem dolor"
+                    ]
+                  },
+                  "modified": "2019-10-31-20-00-00",
+                  "orchestrator": {
+                    "prefixes_ipv4": [
+                      "qui laborum cillum ex",
+                      "ea Lor"
+                    ],
+                    "prefixes_ipv6": [
+                      "dolor nostrud",
+                      "cupidatat do dolore enim"
+                    ]
+                  },
+                  "process": {
+                    "prefixes_ipv4": [
+                      "consectetur n",
+                      "minim i"
+                    ],
+                    "prefixes_ipv6": [
+                      "voluptate irure dolor elit",
+                      "et Duis ad tempor adipisicing"
+                    ]
+                  },
+                  "remote-configuration": {
+                    "prefixes_ipv4": [
+                      "eiusmod",
+                      "eiusmod Excepteur elit in"
+                    ],
+                    "prefixes_ipv6": [
+                      "cupidatat mollit consequat",
+                      "quis mollit in"
+                    ]
+                  },
+                  "synthetics": {
+                    "prefixes_ipv4": [
+                      "mollit est id do",
+                      "officia pariatur occaecat"
+                    ],
+                    "prefixes_ipv4_by_location": {
+                      "quis_b78": [
+                        "et",
+                        "fugiat Lorem"
+                      ]
+                    },
+                    "prefixes_ipv6": [
+                      "laboris officia aute",
+                      "id tempor"
+                    ],
+                    "prefixes_ipv6_by_location": {
+                      "ipsumf": [
+                        "Excepteur sit in eiusmod elit",
+                        "ut nisi"
+                      ],
+                      "do_c": [
+                        "ad",
+                        "fugiat proident"
+                      ]
+                    }
+                  },
+                  "synthetics-private-locations": {
+                    "prefixes_ipv4": [
+                      "nisi deserunt",
+                      "est in ullamco"
+                    ],
+                    "prefixes_ipv6": [
+                      "deserun",
+                      "magna nostrud reprehenderit dolor consequat"
+                    ]
+                  },
+                  "version": 11,
+                  "webhooks": {
+                    "prefixes_ipv4": [
+                      "nisi Duis laboris",
+                      "tempor dolor nisi"
+                    ],
+                    "prefixes_ipv6": [
+                      "enim",
+                      "sed irure"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "errors": [
+                    "Bad Request",
+                    "Bad Request"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "description": "Get information about Datadog IP ranges.",
+        "x-fern-sdk-method-name": "listIPRanges",
+        "x-fern-sdk-group-name": [
+          "IP Ranges"
+        ]
+      }
+    }
+  }
+}

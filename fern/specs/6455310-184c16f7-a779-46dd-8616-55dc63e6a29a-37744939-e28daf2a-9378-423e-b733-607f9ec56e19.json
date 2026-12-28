@@ -1,0 +1,123 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Data Visualization",
+    "version": "1.0.0",
+    "description": "# Get Started Here 👇\n\nThe _Postman Visualizer_ provides a programmable way to visually represent your request [responses](https://learning.postman.com/docs/sending-requests/responses/).\n\n## **Using this collection**\n\nThis collection contains six sample requests and scripts for rendering Bar graph, Table, Map and visualizing any CSV, JSON or XML data.\n\n**Step 1:** Send the sample requests.\n\n**Step 2:** Find the visualization in the \"visualize\" tab in the response near the \"Pretty\" view.\n\n<img src=\"https://content.pstmn.io/a4c4bb63-d25b-460d-b885-38fbe6effcca/dmlzdWFsaXplci1tYXAtdjguanBn\" alt=\"Visualizer%20Map\" />\n\n**Step 3:** You can copy, update and use the test script under the \"Test\" tab for your requests.\n\n**Resource:** [Visualizing responses](https://learning.postman.com/docs/sending-requests/visualizer/#:~:text=as%20an%20object.-,Viewing%20visualizations,be%20in%20a%20web%20browser.)"
+  },
+  "servers": [
+    {
+      "url": "https://test.api.amadeus.com"
+    },
+    {
+      "url": "https://recommendationengine.googleapis.com/"
+    },
+    {
+      "url": "https://graph.microsoft.com"
+    },
+    {
+      "url": "http://localhost:5000"
+    },
+    {
+      "url": "https://api.marketstack.com"
+    },
+    {
+      "url": "https://api.example.com"
+    },
+    {
+      "url": "https://postman-echo.com"
+    },
+    {
+      "url": "https://earthquake.usgs.gov"
+    },
+    {
+      "url": "https://www.sample-videos.com"
+    },
+    {
+      "url": "https://api.getpostman.com"
+    },
+    {
+      "url": "https://postman-rest-api-learner.glitch.me/"
+    }
+  ],
+  "paths": {
+    "/post": {
+      "post": {
+        "summary": "Visualize Bar Chart",
+        "responses": {},
+        "description": "This request takes random numbers between 0-1000 obtained from the request's response and shows them as a bar chart representing it as imaginary population density for some cities. \n\nOpen the request **Tests** to see how Postman builds the response JSON into the visualizer template.\n\nTry tweaking it by changing to a 'line' or 'pie' chart, then send different data types and visualize them your way!",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "message": "Go to Visualize tab on the right 👉 located alongside the Pretty, Raw, and Preview options. We have added the visualization code to the Tests tab for a request.",
+                "content": [
+                  "{{$randomInt}}",
+                  "{{$randomInt}}",
+                  "{{$randomInt}}",
+                  "{{$randomInt}}"
+                ]
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "visualizeBarChart"
+      }
+    },
+    "/fdsnws/event/1/query": {
+      "get": {
+        "summary": "Visualize Map",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "geojson"
+          },
+          {
+            "name": "starttime",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{eq-starttime}}"
+          },
+          {
+            "name": "endtime",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{eq-endtime}}"
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "visualizeMap"
+      }
+    },
+    "/csv/Sample-Spreadsheet-100-rows.csv": {
+      "get": {
+        "summary": "Visualize any CSV data",
+        "responses": {},
+        "description": "This request will help you to visualize any CSV.\n\nChange the URL and run the request, then go to the Visualizer tab to see the CSV as a table.\n\nIn case your CSV isn't rendering correctly, you might need to tweak the delimters or other properties.",
+        "x-fern-sdk-method-name": "visualizeAnyCSVData"
+      }
+    }
+  }
+}

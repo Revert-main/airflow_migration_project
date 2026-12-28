@@ -1,0 +1,24 @@
+---
+title: "Data Visualization"
+---
+
+# Data Visualization
+
+This collection demonstrates the **Postman Visualizer** feature, which allows you to render API responses as rich visual representations directly within the Postman response panel. Instead of reading raw JSON, XML, or CSV data, you can instantly see your data as interactive charts, tables, and maps.
+
+The collection includes six requests covering a range of visualization types and data formats:
+
+- **Visualize Bar Chart** — Renders response data as a bar chart
+- **Visualize Table** — Displays response data in a structured, readable table
+- **Visualize Map** — Plots geographic data on an interactive map
+- **Visualize any CSV data** — Parses and visualizes arbitrary CSV responses
+- **Visualize any JSON data** — Parses and visualizes arbitrary JSON responses
+- **Visualize any XML data** — Parses and visualizes arbitrary XML responses
+
+## How to Use
+
+1. Select any request in this collection and click **Send**.
+2. In the response panel at the bottom, click the **Visualize** tab.
+3. The API response will be rendered as the corresponding visual representation (chart, table, or map).
+
+> **Note:** The Visualizer tab only appears when the request's test script includes a `pm.visualizer.set()` call. All requests in this collection are pre-configured with the necessary scripts.

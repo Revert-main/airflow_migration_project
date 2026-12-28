@@ -1,0 +1,234 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Docusign eSignature REST API",
+    "version": "1.0.0",
+    "description": "Integrate eSignatures into your application in minutes. The secure and award-winning Docusign eSignature API makes requesting signatures, automating forms, and tracking documents directly from your app easy.\n\n**Additional Resources:**\n\n- [Full API Reference](https://developers.docusign.com/docs/esign-rest-api/reference/)\n    \n- [Code Examples](https://developers.docusign.com/docs/esign-rest-api/)\n    \n- [HR Sample App](https://hr.sampleapps.docusign.com/)\n    \n- [SDKs](https://developers.docusign.com/docs/esign-rest-api/sdks/)\n    \n\n<video src=\"https://youtube.com/embed/G4eCTnB_fx4\" width=\"340\"></video>"
+  },
+  "servers": [
+    {
+      "url": "https://test.api.amadeus.com"
+    },
+    {
+      "url": "https://recommendationengine.googleapis.com/"
+    },
+    {
+      "url": "https://graph.microsoft.com"
+    },
+    {
+      "url": "http://localhost:5000"
+    },
+    {
+      "url": "https://api.marketstack.com"
+    },
+    {
+      "url": "https://api.example.com"
+    },
+    {
+      "url": "https://postman-echo.com"
+    },
+    {
+      "url": "https://earthquake.usgs.gov"
+    },
+    {
+      "url": "https://www.sample-videos.com"
+    },
+    {
+      "url": "https://api.getpostman.com"
+    },
+    {
+      "url": "https://postman-rest-api-learner.glitch.me/"
+    }
+  ],
+  "paths": {
+    "/{apiVersion}/accounts/{accountId}/envelopes": {
+      "post": {
+        "summary": "20. Send an Envelope Using CompositeTemplates",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer {{accessToken}}"
+          }
+        ],
+        "responses": {},
+        "description": "In this example, we will use the template we created in previous step and we will use `CompositeTemplates` to add a signer and a tab to it using `inlineTemplates`. You can see how one can create a template and keep reusing it this way.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "emailBlurb": {
+                    "type": "string"
+                  },
+                  "emailSubject": {
+                    "type": "string"
+                  },
+                  "compositeTemplates": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "serverTemplates": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "sequence": {
+                                "type": "string",
+                                "format": "utc-millisec"
+                              },
+                              "templateId": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "inlineTemplates": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "recipients": {
+                                "type": "object",
+                                "properties": {
+                                  "signers": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "email": {
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "type": "string"
+                                        },
+                                        "recipientId": {
+                                          "type": "string",
+                                          "format": "utc-millisec"
+                                        },
+                                        "roleName": {
+                                          "type": "string"
+                                        },
+                                        "tabs": {
+                                          "type": "object",
+                                          "properties": {
+                                            "signHereTabs": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "anchorString": {
+                                                    "type": "string"
+                                                  },
+                                                  "anchorUnits": {
+                                                    "type": "string"
+                                                  },
+                                                  "anchorXOffset": {
+                                                    "type": "string",
+                                                    "format": "color"
+                                                  },
+                                                  "anchorYOffset": {
+                                                    "type": "string",
+                                                    "format": "utc-millisec"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "sequence": {
+                                "type": "string",
+                                "format": "utc-millisec"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "emailBlurb": "Create an envelope with a templateId",
+                "emailSubject": "Template",
+                "compositeTemplates": [
+                  {
+                    "serverTemplates": [
+                      {
+                        "sequence": "1",
+                        "templateId": "{{templateId}}"
+                      }
+                    ],
+                    "inlineTemplates": [
+                      {
+                        "recipients": {
+                          "signers": [
+                            {
+                              "email": "{{user1_email}}",
+                              "name": "{{user1_name}}",
+                              "recipientId": "2",
+                              "roleName": "seller",
+                              "tabs": {
+                                "signHereTabs": [
+                                  {
+                                    "anchorString": "test",
+                                    "anchorUnits": "pixels",
+                                    "anchorXOffset": "200",
+                                    "anchorYOffset": "10"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        "sequence": "2"
+                      }
+                    ]
+                  }
+                ],
+                "status": "sent"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "20SendAnEnvelopeUsingCompositeTemplates",
+        "x-fern-sdk-group-name": [
+          "Examples"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "apiVersion",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{apiVersion}}"
+        },
+        {
+          "name": "accountId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{accountId}}"
+        }
+      ]
+    }
+  }
+}

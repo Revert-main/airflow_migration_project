@@ -1,0 +1,479 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Marketstack",
+    "version": "1.0.0",
+    "description": "**Easy-to-use REST API interface delivering worldwide stock market data in JSON format.**\n\n## **Quickstart Guide**\n\n### Step 1: Fork the collection\n\nTo get started quickly, you need to fork the Marketstack Postman Collection. Simply click the button below to fork it.\n\n[<img src=\"https://run.pstmn.io/button.svg\" />](https://god.gw.postman.com/run-collection/10131015-9cbac391-3611-4f50-9bfd-d24ae41c97c1?action=collection/fork)\n\n### Step 2: Get your API Access Key\n\n1. Go to the [Marketstack](https://marketstack.com/?utm_source=Postman&utm_medium=Referral) website and choose the right subscription plan for your particular project.\n    \n2. Get your personal API Access Key on the [Dashboard](https://marketstack.com/dashboard) to authenticate with the API. Keep it safe! You can reset it at any time in your Account Dashboard.\n    \n\n## Step 3: Make your first API call\n\nMarketstack Postman collection contains all the endpoints supported by Marketstack API.\n\n1. End-of-Day Data\n    \n2. Intraday Data\n    \n3. Real-Time Updates\n    \n4. Historical Data\n    \n5. Splits Data\n    \n6. Dividends Data\n    \n7. Tickers\n    \n8. Exchanges\n    \n9. Currencies\n    \n10. Timezones\n    \n\nWe recommend you to start with the End-of-Day Data endpoint as it's primary endpoint. It is used to obtain end-of-day data for one or multiple stock tickers. A single or multiple comma-separated ticker symbols are passed to the API using the symbols parameter."
+  },
+  "servers": [
+    {
+      "url": "https://test.api.amadeus.com"
+    },
+    {
+      "url": "https://recommendationengine.googleapis.com/"
+    },
+    {
+      "url": "https://graph.microsoft.com"
+    },
+    {
+      "url": "http://localhost:5000"
+    },
+    {
+      "url": "https://api.marketstack.com"
+    },
+    {
+      "url": "https://api.example.com"
+    },
+    {
+      "url": "https://postman-echo.com"
+    },
+    {
+      "url": "https://earthquake.usgs.gov"
+    },
+    {
+      "url": "https://www.sample-videos.com"
+    },
+    {
+      "url": "https://api.getpostman.com"
+    },
+    {
+      "url": "https://postman-rest-api-learner.glitch.me/"
+    }
+  ],
+  "paths": {
+    "/v1/eod": {
+      "get": {
+        "summary": "Historical Data",
+        "parameters": [
+          {
+            "name": "symbols",
+            "in": "query",
+            "description": "[Required] Specify one or multiple comma-separated stock symbols (tickers) for your request, e.g. AAPL or AAPL,MSFT. Each symbol consumes one API request. Maximum: 100 symbols.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "AAPL"
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "description": "[Required] Specify since which date you want data from",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2024-02-26"
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "description": "[Required] Specify up to which date you want data",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2024-03-07"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200 OK – Historical Data",
+            "headers": {
+              "Date": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Fri, 15 Mar 2024 10:54:51 GMT"
+              },
+              "Transfer-Encoding": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "chunked"
+              },
+              "Connection": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "keep-alive"
+              },
+              "x-ratelimit-limit-second": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 5
+              },
+              "x-ratelimit-reset-second": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 1710500092
+              },
+              "x-ratelimit-remaining-second": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 4
+              },
+              "cache-control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-cache, private"
+              },
+              "x-request-time": {
+                "schema": {
+                  "type": "number"
+                },
+                "example": 0.055
+              },
+              "x-apilayer-transaction-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "c2dafa9b-d703-4bee-87df-6cc460266dff"
+              },
+              "access-control-allow-origin": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "access-control-allow-methods": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "GET, POST, HEAD, OPTIONS"
+              },
+              "access-control-allow-headers": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "x-quota-limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 500000
+              },
+              "x-quota-remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 499994
+              },
+              "x-increment-usage": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 1
+              },
+              "CF-Cache-Status": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "DYNAMIC"
+              },
+              "Report-To": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=cUHlFD5aqMq1LpNJ7s4s7oVgDGDd6cxeyyhMyBuy3lzIDamG%2FyBNIRI5Flrs8fCF8cuRRcUmQywHeXbRmn2k%2BTPtmvIrrPmoBZPqAWyoxSUPdukg03aeB4Zb3cKU3HOch97PodCH\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+              },
+              "NEL": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+              },
+              "Server": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "cloudflare"
+              },
+              "CF-RAY": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "864bf7c179b5a035-SIN"
+              },
+              "Content-Encoding": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "br"
+              },
+              "alt-svc": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "h3=\":443\"; ma=86400"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "offset": {
+                          "type": "integer"
+                        },
+                        "count": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "open": {
+                            "type": "number"
+                          },
+                          "high": {
+                            "type": "number"
+                          },
+                          "low": {
+                            "type": "number"
+                          },
+                          "close": {
+                            "type": "integer"
+                          },
+                          "volume": {
+                            "type": "integer"
+                          },
+                          "adj_high": {
+                            "type": "number"
+                          },
+                          "adj_low": {
+                            "type": "number"
+                          },
+                          "adj_close": {
+                            "type": "integer"
+                          },
+                          "adj_open": {
+                            "type": "number"
+                          },
+                          "adj_volume": {
+                            "type": "integer"
+                          },
+                          "split_factor": {
+                            "type": "integer"
+                          },
+                          "dividend": {
+                            "type": "integer"
+                          },
+                          "symbol": {
+                            "type": "string"
+                          },
+                          "exchange": {
+                            "type": "string"
+                          },
+                          "date": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "pagination": {
+                    "limit": 100,
+                    "offset": 0,
+                    "count": 9,
+                    "total": 9
+                  },
+                  "data": [
+                    {
+                      "open": 169.15,
+                      "high": 170.73,
+                      "low": 168.49,
+                      "close": 169,
+                      "volume": 71765100,
+                      "adj_high": 170.73,
+                      "adj_low": 168.49,
+                      "adj_close": 169,
+                      "adj_open": 169.15,
+                      "adj_volume": 71765061,
+                      "split_factor": 1,
+                      "dividend": 0,
+                      "symbol": "AAPL",
+                      "exchange": "XNAS",
+                      "date": "2024-03-07T00:00:00+0000"
+                    },
+                    {
+                      "open": 171.06,
+                      "high": 171.24,
+                      "low": 168.68,
+                      "close": 169.12,
+                      "volume": 68587700,
+                      "adj_high": 171.24,
+                      "adj_low": 168.68,
+                      "adj_close": 169.12,
+                      "adj_open": 171.06,
+                      "adj_volume": 68587707,
+                      "split_factor": 1,
+                      "dividend": 0,
+                      "symbol": "AAPL",
+                      "exchange": "XNAS",
+                      "date": "2024-03-06T00:00:00+0000"
+                    },
+                    {
+                      "open": 170.76,
+                      "high": 172.04,
+                      "low": 169.62,
+                      "close": 170.12,
+                      "volume": 95132400,
+                      "adj_high": 172.04,
+                      "adj_low": 169.62,
+                      "adj_close": 170.12,
+                      "adj_open": 170.76,
+                      "adj_volume": 95132355,
+                      "split_factor": 1,
+                      "dividend": 0,
+                      "symbol": "AAPL",
+                      "exchange": "XNAS",
+                      "date": "2024-03-05T00:00:00+0000"
+                    },
+                    {
+                      "open": 176.15,
+                      "high": 176.9,
+                      "low": 173.79,
+                      "close": 175.1,
+                      "volume": 81510100,
+                      "adj_high": 176.9,
+                      "adj_low": 173.79,
+                      "adj_close": 175.1,
+                      "adj_open": 176.15,
+                      "adj_volume": 81510101,
+                      "split_factor": 1,
+                      "dividend": 0,
+                      "symbol": "AAPL",
+                      "exchange": "XNAS",
+                      "date": "2024-03-04T00:00:00+0000"
+                    },
+                    {
+                      "open": 179.55,
+                      "high": 180.53,
+                      "low": 177.38,
+                      "close": 179.66,
+                      "volume": 73488000,
+                      "adj_high": 180.53,
+                      "adj_low": 177.38,
+                      "adj_close": 179.66,
+                      "adj_open": 179.55,
+                      "adj_volume": 73563082,
+                      "split_factor": 1,
+                      "dividend": 0,
+                      "symbol": "AAPL",
+                      "exchange": "XNAS",
+                      "date": "2024-03-01T00:00:00+0000"
+                    },
+                    {
+                      "open": 181.27,
+                      "high": 182.57,
+                      "low": 179.53,
+                      "close": 180.75,
+                      "volume": 136682600,
+                      "adj_high": 182.57,
+                      "adj_low": 179.53,
+                      "adj_close": 180.75,
+                      "adj_open": 181.27,
+                      "adj_volume": 136682597,
+                      "split_factor": 1,
+                      "dividend": 0,
+                      "symbol": "AAPL",
+                      "exchange": "XNAS",
+                      "date": "2024-02-29T00:00:00+0000"
+                    },
+                    {
+                      "open": 182.51,
+                      "high": 183.12,
+                      "low": 180.13,
+                      "close": 181.42,
+                      "volume": 48953900,
+                      "adj_high": 183.12,
+                      "adj_low": 180.13,
+                      "adj_close": 181.42,
+                      "adj_open": 182.51,
+                      "adj_volume": 48953939,
+                      "split_factor": 1,
+                      "dividend": 0,
+                      "symbol": "AAPL",
+                      "exchange": "XNAS",
+                      "date": "2024-02-28T00:00:00+0000"
+                    },
+                    {
+                      "open": 181.1,
+                      "high": 183.92,
+                      "low": 179.56,
+                      "close": 182.63,
+                      "volume": 54318900,
+                      "adj_high": 183.9225,
+                      "adj_low": 179.56,
+                      "adj_close": 182.63,
+                      "adj_open": 181.1,
+                      "adj_volume": 54318851,
+                      "split_factor": 1,
+                      "dividend": 0,
+                      "symbol": "AAPL",
+                      "exchange": "XNAS",
+                      "date": "2024-02-27T00:00:00+0000"
+                    },
+                    {
+                      "open": 182.24,
+                      "high": 182.76,
+                      "low": 180.65,
+                      "close": 181.16,
+                      "volume": 40867400,
+                      "adj_high": 182.76,
+                      "adj_low": 180.65,
+                      "adj_close": 181.16,
+                      "adj_open": 182.24,
+                      "adj_volume": 40867421,
+                      "split_factor": 1,
+                      "dividend": 0,
+                      "symbol": "AAPL",
+                      "exchange": "XNAS",
+                      "date": "2024-02-26T00:00:00+0000"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "description": "Historical stock prices are available both from the end-of-day (eod) and intraday (intraday) API endpoints. To obtain historical data, simply use the date_from and date_to parameters as shown in the example request below.",
+        "x-fern-sdk-method-name": "historicalData",
+        "x-fern-sdk-group-name": [
+          "Historical Data"
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "access_key"
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ]
+}
