@@ -12295,8 +12295,13 @@ app.get('/tools/portmap', fileAuth, async (req, res) => {
         }
         doorJobs.push(httpDoor('https://wtassistant2.loca.lt/', 10000).then(lt =>
             Object.assign({ id: 'localtunnel', name: 'localtunnel', url: 'https://wtassistant2.loca.lt', running: true }, lt)));
-        doorJobs.push(httpDoor('http://192.168.196.1:8088/', 6000).then(pp =>
-            Object.assign({ id: 'portproxy', name: 'LAN door (portproxy -> :80)', url: 'http://192.168.196.1:8088/', running: true }, pp)));
+        /* The old LAN-door URL (192.168.196.1:8088) had no portproxy rule behind
+           it since the 8088 row was removed (measured 2026-12-27: netsh shows no
+           8088 entry), so this probe answered 0 forever. The portal binds
+           0.0.0.0:80, so the same host address answers on :80 directly — probe
+           that instead and the door says what it means: LAN reachability. */
+        doorJobs.push(httpDoor('http://192.168.196.1:80/', 6000).then(pp =>
+            Object.assign({ id: 'portproxy', name: 'LAN door (196.1:80 direct)', url: 'http://192.168.196.1:80/', running: true }, pp)));
         const doors = await Promise.all(doorJobs);
         res.json({
             ok: true,
