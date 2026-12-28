@@ -244,7 +244,15 @@ $Watch = @(
     # disappear without the desktop app being restarted. Its 26 duo tools and
     # the bridge config are useless while it is down. start_all now owns the
     # fixed start block, so this entry only adds the health signal.
-    @{ Name = 'opencode-gateway'; Url = 'http://127.0.0.1:4096/' }
+    # 2026-12-28: opencode-gateway :4096 REMOVED from the watch -- owner order
+    # is "e2e gateway replaces the old gateway". :4096 was permanently DOWN
+    # (measured in start_all -Status), the portal uses the managed opencode
+    # port restart_choco detects (28894 today), and e2e-gateway now owns the
+    # 4097/4098/4099 doors those consumers actually probe.
+    # e2e merge/cross/unified doors: status answers /api/e2e, chat is a real
+    # `opencode run` spawn (serialised). Added the same day the old gateway
+    # was retired from this table; names must match start_all's service table.
+    @{ Name = 'e2e-gateway';  Url = 'http://127.0.0.1:4098/status' }
     # HTTPS front for the portal on :443 (added 2026-12-12). Its own health
     # path answers without touching the portal, so a dead proxy is visible
     # even while :80 is up. Self-signed cert -> Test-Url skips validation.
