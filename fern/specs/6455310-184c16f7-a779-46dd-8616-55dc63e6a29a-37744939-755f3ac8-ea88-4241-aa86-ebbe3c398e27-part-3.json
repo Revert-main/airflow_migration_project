@@ -1,0 +1,547 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Microsoft Graph",
+    "version": "1.0.0",
+    "description": "[Microsoft Graph](https://learn.microsoft.com/en-us/graph/overview) is the unified API for modern work. It is the gateway to data and intelligence in Microsoft 365. Use the wealth of data in Microsoft Graph to build apps for organizations and consumers that interact with millions of users.\n\nMicrosoft Graph supports [two access scenarios](https://learn.microsoft.com/en-us/graph/auth/auth-concepts), delegated access and app-only access. In delegated access, the app calls Microsoft Graph on behalf of a signed-in user. In app-only access, the app calls Microsoft Graph with its own identity, without a signed in user.\n\nIn this collection, you can try out both delegated and application API calls.\n\n# To Get Started\n\n[Fork this collection](https://www.postman.com/microsoftgraph/workspace/microsoft-graph/collection/455214-085f7047-1bec-4570-9ed0-3a7253be148c/fork) into your workspace to get started with the Microsoft Graph APIs. For more details on how to use Postman with the Microsoft Graph APIs, see our step-by-step guide [here](https://www.postman.com/microsoftgraph/workspace/microsoft-graph/folder/455214-22cdc431-705b-42ab-91d0-4d63ee1bc05c).\n\n# Microsoft Graph API documentation\n\nSee the full API documentation [here](https://learn.microsoft.com/en-us/graph/)."
+  },
+  "servers": [
+    {
+      "url": "https://test.api.amadeus.com"
+    },
+    {
+      "url": "https://recommendationengine.googleapis.com/"
+    },
+    {
+      "url": "https://graph.microsoft.com"
+    },
+    {
+      "url": "http://localhost:5000"
+    },
+    {
+      "url": "https://api.marketstack.com"
+    },
+    {
+      "url": "https://api.example.com"
+    },
+    {
+      "url": "https://postman-echo.com"
+    },
+    {
+      "url": "https://earthquake.usgs.gov"
+    },
+    {
+      "url": "https://www.sample-videos.com"
+    },
+    {
+      "url": "https://api.getpostman.com"
+    },
+    {
+      "url": "https://postman-rest-api-learner.glitch.me/"
+    }
+  ],
+  "paths": {
+    "/v1.0/security/alerts": {
+      "get": {
+        "summary": "Get alerts from Azure Security Center",
+        "parameters": [
+          {
+            "name": "$filter",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "vendorInformation/provider eq 'ASC'"
+          },
+          {
+            "name": "$top",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 5
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "getAlertsFromAzureSecurityCenter",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security"
+        ]
+      }
+    },
+    "/beta/admin/windows/updates/deployments/{DeploymentId}/audience/updateAudience": {
+      "post": {
+        "summary": "Update audience (remove members)",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": "{\n    \"removeMembers\": [\n        {\n            \"@odata.type\": \"#microsoft.graph.windowsUpdates.azureADDevice\",\n            \"id\": \"{{AzureAdDeviceId}}\" // deadbeef-cad1-4da9-b357-3ee3cde5d50a\n        }\n    ]\n}"
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateAudienceRemoveMembers",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Deployment",
+          "Deployment audience"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "DeploymentId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{DeploymentId}}"
+        }
+      ]
+    },
+    "/beta/admin/windows/updates/deployments": {
+      "post": {
+        "summary": "Create deployment (rate-based gradual rollout)",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "object",
+                    "properties": {
+                      "@odata.type": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "settings": {
+                    "type": "object",
+                    "properties": {
+                      "@odata.type": {
+                        "type": "string"
+                      },
+                      "rollout": {
+                        "type": "object",
+                        "properties": {
+                          "devicesPerOffer": {
+                            "type": "integer"
+                          },
+                          "durationBetweenOffers": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "monitoring": {
+                        "type": "object",
+                        "properties": {
+                          "monitoringRules": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "@odata.type": {
+                                  "type": "string"
+                                },
+                                "signal": {
+                                  "type": "string"
+                                },
+                                "threshold": {
+                                  "type": "integer"
+                                },
+                                "action": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "content": {
+                  "@odata.type": "#microsoft.graph.windowsUpdates.featureUpdateReference",
+                  "version": "{{FeatureUpdateVersion}}"
+                },
+                "settings": {
+                  "@odata.type": "microsoft.graph.windowsUpdates.windowsDeploymentSettings",
+                  "rollout": {
+                    "devicesPerOffer": 100,
+                    "durationBetweenOffers": "P7D"
+                  },
+                  "monitoring": {
+                    "monitoringRules": [
+                      {
+                        "@odata.type": "#microsoft.graph.windowsUpdates.monitoringRule",
+                        "signal": "rollback",
+                        "threshold": 5,
+                        "action": "pauseDeployment"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createDeploymentRateBasedGradualRollout",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Deployment"
+        ]
+      }
+    },
+    "/beta/admin/windows/updates/deployments/{DeploymentId}": {
+      "patch": {
+        "summary": "Update deployment (clear requested state)",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "object",
+                    "properties": {
+                      "@odata.type": {
+                        "type": "string"
+                      },
+                      "requestedValue": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "state": {
+                  "@odata.type": "#microsoft.graph.windowsUpdates.deploymentState",
+                  "requestedValue": "none"
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateDeploymentClearRequestedState",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Deployment"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "DeploymentId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{UpdatableAssetId}}"
+        }
+      ],
+      "delete": {
+        "summary": "Delete updatable asset",
+        "responses": {},
+        "x-fern-sdk-method-name": "deleteUpdatableAsset",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Updatable asset"
+        ]
+      }
+    },
+    "/v1.0/me/messages": {
+      "get": {
+        "summary": "Get my messages",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyMessages",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Mail"
+        ]
+      }
+    },
+    "/beta/search/query": {
+      "post": {
+        "summary": "Search teams messages",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "requests": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "entityTypes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "query": {
+                          "type": "object",
+                          "properties": {
+                            "queryString": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "requests": [
+                  {
+                    "entityTypes": [
+                      "chatMessage"
+                    ],
+                    "query": {
+                      "queryString": "contoso"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "searchTeamsMessages",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Search"
+        ]
+      }
+    },
+    "/v1.0/me": {
+      "get": {
+        "summary": "Get my profile",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyProfile",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Users"
+        ]
+      }
+    },
+    "/v1.0/me/people/": {
+      "get": {
+        "summary": "Get people $orderby",
+        "parameters": [
+          {
+            "name": "$orderby",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "DisplayName"
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "getPeopleOrderby",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "People"
+        ]
+      }
+    },
+    "/v1.0/users": {
+      "get": {
+        "summary": "Get users",
+        "responses": {},
+        "x-fern-sdk-method-name": "getUsers",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Set up app-only authentication",
+          "Step 2: Run your first application request"
+        ]
+      }
+    },
+    "/v1.0/external/connections/sampleConnectionId/groups/graphConnectorGroupId/members/": {
+      "post": {
+        "summary": "Add connector group as member",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "id": "childGraphConnectorGroupId",
+                "type": "externalGroup"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "addConnectorGroupAsMember",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Identity Sync"
+        ]
+      }
+    },
+    "/v1.0/sites": {
+      "get": {
+        "summary": "Get sites",
+        "parameters": [
+          {
+            "name": "Prefer",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "apiversion=2.1"
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "getSites",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "SharePoint"
+        ]
+      }
+    },
+    "/v1.0/teams/{GroupId}/channels": {
+      "get": {
+        "summary": "Get team channels",
+        "responses": {},
+        "x-fern-sdk-method-name": "getTeamChannels",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "GroupId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{GroupId}}"
+        }
+      ]
+    },
+    "/v1.0/teams/{TeamId}/channels/{ChannelId}/members": {
+      "post": {
+        "summary": "Create team",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "template@odata.bind": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "template@odata.bind": "https://graph.microsoft.com/v1.0/teamsTemplates('standard')",
+                "displayName": "My Sample Team",
+                "description": "My Sample Team’s Description"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createTeam",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        },
+        {
+          "name": "ChannelId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ChannelId}}"
+        }
+      ]
+    },
+    "/v1.0/invitations": {
+      "post": {
+        "summary": "Invite guest user",
+        "responses": {},
+        "description": "Invite Azure AD B2B Guest User using Application Permission",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": "{ \r\n    \"invitedUserDisplayName\": \"<Display Name of Invited User>\", \r\n    \"invitedUserEmailAddress\": \"<Email Address of Invited User>, \r\n    \"invitedUserMessageInfo\": {\r\n        \"messageLanguage\": \"en-US\",\r\n        \"ccRecipients\": [\r\n             {\r\n                \"emailAddress\": {\r\n                    \"name\": \"<Optional CC for Invitation>\",\r\n                    \"address\": \"<Optional CC Email Address for Invitation>\"\r\n                 }\r\n             }\r\n        ],\r\n        \"customizedMessageBody\": \"Hi, you have just been invited to Azure AD with Postman using Microsoft Graph!\"\r\n     },\r\n    \"sendInvitationMessage\": true, \r\n    \"inviteRedirectUrl\": \"https://myapps.microsoft.com\" \r\n} "
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "inviteGuestUser",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Users"
+        ]
+      }
+    },
+    "/beta/security/labels/retentionLabels": {
+      "get": {
+        "summary": "List retention labels",
+        "responses": {},
+        "x-fern-sdk-method-name": "listRetentionLabels",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Security"
+        ]
+      }
+    }
+  }
+}

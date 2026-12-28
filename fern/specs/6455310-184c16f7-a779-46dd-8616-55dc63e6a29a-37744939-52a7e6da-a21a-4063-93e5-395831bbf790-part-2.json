@@ -1,0 +1,4489 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Amadeus for Developers",
+    "version": "1.0.0",
+    "description": "Welcome to the Amadeus for Developers collection. This collection features a list of [Amadeus Self-Service APIs](https://developers.amadeus.com/self-service), categorized for your convenience and learning.\n\nThe Self-Service catalog is divided into six categories:\n\n- [<b>Flight APIs</b>](https://developers.amadeus.com/self-service/category/flights) (flight search, flight booking and airport information)\n- [<b>Destination Experiences APIs</b>](https://developers.amadeus.com/self-service/category/destination-experiences) (tours and activities, tourist attractions and safety data)\n- [<b>Cars and Transfers APIs</b>](https://developers.amadeus.com/self-service/category/cars-and-transfers) (transfer search, booking and management)\n- [<b>Market Insights</b>](https://developers.amadeus.com/self-service/category/market-insights) (most booked and traveled destinations, plus location scores)\n- [<b>Hotel APIs</b>](https://developers.amadeus.com/self-service/category/hotels) (hotel search, booking and ratings)\n- [<b>Itinerary Management APIs</b>](https://developers.amadeus.com/self-service/category/itinerary-management) (trip-planning functionalities)\n    \n\n## 🛟 Help and support\n\nIf you have any questions of Amadeus Self-Service APIs, please have a look at [Amadeus for Developers Documentation](https://developers.amadeus.com/self-service/apis-docs/guides/developer-guides/) or check out our [discord channel ](https://discord.gg/cVrFBqx) to join the community!"
+  },
+  "servers": [
+    {
+      "url": "https://test.api.amadeus.com"
+    },
+    {
+      "url": "https://recommendationengine.googleapis.com/"
+    },
+    {
+      "url": "https://graph.microsoft.com"
+    },
+    {
+      "url": "http://localhost:5000"
+    },
+    {
+      "url": "https://api.marketstack.com"
+    },
+    {
+      "url": "https://api.example.com"
+    },
+    {
+      "url": "https://postman-echo.com"
+    },
+    {
+      "url": "https://earthquake.usgs.gov"
+    },
+    {
+      "url": "https://www.sample-videos.com"
+    },
+    {
+      "url": "https://api.getpostman.com"
+    },
+    {
+      "url": "https://postman-rest-api-learner.glitch.me/"
+    }
+  ],
+  "paths": {
+    "/v2/shopping/flight-offers": {
+      "get": {
+        "summary": "Flight Offers Search",
+        "parameters": [
+          {
+            "name": "originLocationCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "SYD"
+          },
+          {
+            "name": "destinationLocationCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "BKK"
+          },
+          {
+            "name": "departureDate",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{departureDate}}"
+          },
+          {
+            "name": "returnDate",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{returnDate}}"
+          },
+          {
+            "name": "adults",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 2
+          },
+          {
+            "name": "includedAirlineCodes",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "TG"
+          },
+          {
+            "name": "max",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 5
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Flight Offers Search",
+            "headers": {
+              "Date": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Thu, 21 Mar 2024 13:53:23 GMT"
+              },
+              "Transfer-Encoding": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "chunked"
+              },
+              "Connection": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "keep-alive"
+              },
+              "Ama-Internal-Message-Version": {
+                "schema": {
+                  "type": "number"
+                },
+                "example": 14.1
+              },
+              "Ama-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "0001WWTZGAPAKR"
+              },
+              "Content-Encoding": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "gzip"
+              },
+              "Ama-Gateway-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "rrt-0c11c5408edc0aed5-a-de-8823-316619317-1"
+              },
+              "Access-Control-Allow-Headers": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "origin, x-requested-with, accept, Content-Type, Authorization"
+              },
+              "Access-Control-Max-Age": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 3628800
+              },
+              "Access-Control-Allow-Methods": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "Server": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Amadeus"
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              }
+            },
+            "content": {
+              "application/vnd.amadeus+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
+                        "links": {
+                          "type": "object",
+                          "properties": {
+                            "self": {
+                              "type": "string",
+                              "format": "uri"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "utc-millisec"
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "instantTicketingRequired": {
+                            "type": "boolean"
+                          },
+                          "nonHomogeneous": {
+                            "type": "boolean"
+                          },
+                          "oneWay": {
+                            "type": "boolean"
+                          },
+                          "lastTicketingDate": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "lastTicketingDateTime": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "numberOfBookableSeats": {
+                            "type": "integer"
+                          },
+                          "itineraries": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "duration": {
+                                  "type": "string"
+                                },
+                                "segments": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "departure": {
+                                        "type": "object",
+                                        "properties": {
+                                          "iataCode": {
+                                            "type": "string"
+                                          },
+                                          "terminal": {
+                                            "type": "string",
+                                            "format": "utc-millisec"
+                                          },
+                                          "at": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "arrival": {
+                                        "type": "object",
+                                        "properties": {
+                                          "iataCode": {
+                                            "type": "string"
+                                          },
+                                          "terminal": {
+                                            "type": "string",
+                                            "format": "utc-millisec"
+                                          },
+                                          "at": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "carrierCode": {
+                                        "type": "string"
+                                      },
+                                      "number": {
+                                        "type": "string",
+                                        "format": "color"
+                                      },
+                                      "aircraft": {
+                                        "type": "object",
+                                        "properties": {
+                                          "code": {
+                                            "type": "string",
+                                            "format": "color"
+                                          }
+                                        }
+                                      },
+                                      "operating": {
+                                        "type": "object",
+                                        "properties": {
+                                          "carrierCode": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "duration": {
+                                        "type": "string"
+                                      },
+                                      "id": {
+                                        "type": "string",
+                                        "format": "utc-millisec"
+                                      },
+                                      "numberOfStops": {
+                                        "type": "integer"
+                                      },
+                                      "blacklistedInEU": {
+                                        "type": "boolean"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "price": {
+                            "type": "object",
+                            "properties": {
+                              "currency": {
+                                "type": "string"
+                              },
+                              "total": {
+                                "type": "string"
+                              },
+                              "base": {
+                                "type": "string",
+                                "format": "utc-millisec"
+                              },
+                              "fees": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "amount": {
+                                      "type": "string",
+                                      "format": "utc-millisec"
+                                    },
+                                    "type": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              },
+                              "grandTotal": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "pricingOptions": {
+                            "type": "object",
+                            "properties": {
+                              "fareType": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "includedCheckedBagsOnly": {
+                                "type": "boolean"
+                              }
+                            }
+                          },
+                          "validatingAirlineCodes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "travelerPricings": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "travelerId": {
+                                  "type": "string",
+                                  "format": "utc-millisec"
+                                },
+                                "fareOption": {
+                                  "type": "string"
+                                },
+                                "travelerType": {
+                                  "type": "string"
+                                },
+                                "price": {
+                                  "type": "object",
+                                  "properties": {
+                                    "currency": {
+                                      "type": "string"
+                                    },
+                                    "total": {
+                                      "type": "string"
+                                    },
+                                    "base": {
+                                      "type": "string",
+                                      "format": "utc-millisec"
+                                    }
+                                  }
+                                },
+                                "fareDetailsBySegment": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "segmentId": {
+                                        "type": "string",
+                                        "format": "utc-millisec"
+                                      },
+                                      "cabin": {
+                                        "type": "string"
+                                      },
+                                      "fareBasis": {
+                                        "type": "string"
+                                      },
+                                      "class": {
+                                        "type": "string"
+                                      },
+                                      "includedCheckedBags": {
+                                        "type": "object",
+                                        "properties": {
+                                          "weight": {
+                                            "type": "integer"
+                                          },
+                                          "weightUnit": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "dictionaries": {
+                      "type": "object",
+                      "properties": {
+                        "locations": {
+                          "type": "object",
+                          "properties": {
+                            "BKK": {
+                              "type": "object",
+                              "properties": {
+                                "cityCode": {
+                                  "type": "string"
+                                },
+                                "countryCode": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "SIN": {
+                              "type": "object",
+                              "properties": {
+                                "cityCode": {
+                                  "type": "string"
+                                },
+                                "countryCode": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "MNL": {
+                              "type": "object",
+                              "properties": {
+                                "cityCode": {
+                                  "type": "string"
+                                },
+                                "countryCode": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "SYD": {
+                              "type": "object",
+                              "properties": {
+                                "cityCode": {
+                                  "type": "string"
+                                },
+                                "countryCode": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "aircraft": {
+                          "type": "object",
+                          "properties": {
+                            "321": {
+                              "type": "string"
+                            },
+                            "333": {
+                              "type": "string"
+                            },
+                            "789": {
+                              "type": "string"
+                            },
+                            "32Q": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "currencies": {
+                          "type": "object",
+                          "properties": {
+                            "EUR": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "carriers": {
+                          "type": "object",
+                          "properties": {
+                            "PR": {
+                              "type": "string"
+                            },
+                            "TR": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "meta": {
+                    "count": 5,
+                    "links": {
+                      "self": "https://test.api.amadeus.com/v2/shopping/flight-offers?originLocationCode=SYD&destinationLocationCode=BKK&adults=2&max=5&departureDate=2024-07-16&returnDate=2024-07-30"
+                    }
+                  },
+                  "data": [
+                    {
+                      "type": "flight-offer",
+                      "id": "1",
+                      "source": "GDS",
+                      "instantTicketingRequired": false,
+                      "nonHomogeneous": false,
+                      "oneWay": false,
+                      "lastTicketingDate": "2024-07-16",
+                      "lastTicketingDateTime": "2024-07-16",
+                      "numberOfBookableSeats": 3,
+                      "itineraries": [
+                        {
+                          "duration": "PT14H15M",
+                          "segments": [
+                            {
+                              "departure": {
+                                "iataCode": "SYD",
+                                "terminal": "1",
+                                "at": "2024-07-16T11:35:00"
+                              },
+                              "arrival": {
+                                "iataCode": "MNL",
+                                "terminal": "1",
+                                "at": "2024-07-16T16:50:00"
+                              },
+                              "carrierCode": "PR",
+                              "number": "212",
+                              "aircraft": {
+                                "code": "333"
+                              },
+                              "operating": {
+                                "carrierCode": "PR"
+                              },
+                              "duration": "PT8H15M",
+                              "id": "5",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            },
+                            {
+                              "departure": {
+                                "iataCode": "MNL",
+                                "terminal": "1",
+                                "at": "2024-07-16T19:20:00"
+                              },
+                              "arrival": {
+                                "iataCode": "BKK",
+                                "at": "2024-07-16T21:50:00"
+                              },
+                              "carrierCode": "PR",
+                              "number": "732",
+                              "aircraft": {
+                                "code": "321"
+                              },
+                              "operating": {
+                                "carrierCode": "PR"
+                              },
+                              "duration": "PT3H30M",
+                              "id": "6",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            }
+                          ]
+                        },
+                        {
+                          "duration": "PT16H15M",
+                          "segments": [
+                            {
+                              "departure": {
+                                "iataCode": "BKK",
+                                "at": "2024-07-30T13:30:00"
+                              },
+                              "arrival": {
+                                "iataCode": "MNL",
+                                "terminal": "1",
+                                "at": "2024-07-30T18:00:00"
+                              },
+                              "carrierCode": "PR",
+                              "number": "731",
+                              "aircraft": {
+                                "code": "333"
+                              },
+                              "operating": {
+                                "carrierCode": "PR"
+                              },
+                              "duration": "PT3H30M",
+                              "id": "9",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            },
+                            {
+                              "departure": {
+                                "iataCode": "MNL",
+                                "terminal": "1",
+                                "at": "2024-07-30T22:10:00"
+                              },
+                              "arrival": {
+                                "iataCode": "SYD",
+                                "terminal": "1",
+                                "at": "2024-07-31T09:45:00"
+                              },
+                              "carrierCode": "PR",
+                              "number": "211",
+                              "aircraft": {
+                                "code": "333"
+                              },
+                              "operating": {
+                                "carrierCode": "PR"
+                              },
+                              "duration": "PT8H35M",
+                              "id": "10",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            }
+                          ]
+                        }
+                      ],
+                      "price": {
+                        "currency": "EUR",
+                        "total": "1002.64",
+                        "base": "606.00",
+                        "fees": [
+                          {
+                            "amount": "0.00",
+                            "type": "SUPPLIER"
+                          },
+                          {
+                            "amount": "0.00",
+                            "type": "TICKETING"
+                          }
+                        ],
+                        "grandTotal": "1002.64"
+                      },
+                      "pricingOptions": {
+                        "fareType": [
+                          "PUBLISHED"
+                        ],
+                        "includedCheckedBagsOnly": true
+                      },
+                      "validatingAirlineCodes": [
+                        "PR"
+                      ],
+                      "travelerPricings": [
+                        {
+                          "travelerId": "1",
+                          "fareOption": "STANDARD",
+                          "travelerType": "ADULT",
+                          "price": {
+                            "currency": "EUR",
+                            "total": "501.32",
+                            "base": "303.00"
+                          },
+                          "fareDetailsBySegment": [
+                            {
+                              "segmentId": "5",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "TBAU",
+                              "class": "T",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "6",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "TBAU",
+                              "class": "T",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "9",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "TBAU",
+                              "class": "T",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "10",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "TBAU",
+                              "class": "T",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "travelerId": "2",
+                          "fareOption": "STANDARD",
+                          "travelerType": "ADULT",
+                          "price": {
+                            "currency": "EUR",
+                            "total": "501.32",
+                            "base": "303.00"
+                          },
+                          "fareDetailsBySegment": [
+                            {
+                              "segmentId": "5",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "TBAU",
+                              "class": "T",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "6",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "TBAU",
+                              "class": "T",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "9",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "TBAU",
+                              "class": "T",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "10",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "TBAU",
+                              "class": "T",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "flight-offer",
+                      "id": "2",
+                      "source": "GDS",
+                      "instantTicketingRequired": false,
+                      "nonHomogeneous": false,
+                      "oneWay": false,
+                      "lastTicketingDate": "2024-07-16",
+                      "lastTicketingDateTime": "2024-07-16",
+                      "numberOfBookableSeats": 3,
+                      "itineraries": [
+                        {
+                          "duration": "PT14H15M",
+                          "segments": [
+                            {
+                              "departure": {
+                                "iataCode": "SYD",
+                                "terminal": "1",
+                                "at": "2024-07-16T11:35:00"
+                              },
+                              "arrival": {
+                                "iataCode": "MNL",
+                                "terminal": "1",
+                                "at": "2024-07-16T16:50:00"
+                              },
+                              "carrierCode": "PR",
+                              "number": "212",
+                              "aircraft": {
+                                "code": "333"
+                              },
+                              "operating": {
+                                "carrierCode": "PR"
+                              },
+                              "duration": "PT8H15M",
+                              "id": "5",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            },
+                            {
+                              "departure": {
+                                "iataCode": "MNL",
+                                "terminal": "1",
+                                "at": "2024-07-16T19:20:00"
+                              },
+                              "arrival": {
+                                "iataCode": "BKK",
+                                "at": "2024-07-16T21:50:00"
+                              },
+                              "carrierCode": "PR",
+                              "number": "732",
+                              "aircraft": {
+                                "code": "321"
+                              },
+                              "operating": {
+                                "carrierCode": "PR"
+                              },
+                              "duration": "PT3H30M",
+                              "id": "6",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            }
+                          ]
+                        },
+                        {
+                          "duration": "PT28H15M",
+                          "segments": [
+                            {
+                              "departure": {
+                                "iataCode": "BKK",
+                                "at": "2024-07-30T01:30:00"
+                              },
+                              "arrival": {
+                                "iataCode": "MNL",
+                                "terminal": "1",
+                                "at": "2024-07-30T05:45:00"
+                              },
+                              "carrierCode": "PR",
+                              "number": "741",
+                              "aircraft": {
+                                "code": "321"
+                              },
+                              "operating": {
+                                "carrierCode": "PR"
+                              },
+                              "duration": "PT3H15M",
+                              "id": "11",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            },
+                            {
+                              "departure": {
+                                "iataCode": "MNL",
+                                "terminal": "1",
+                                "at": "2024-07-30T22:10:00"
+                              },
+                              "arrival": {
+                                "iataCode": "SYD",
+                                "terminal": "1",
+                                "at": "2024-07-31T09:45:00"
+                              },
+                              "carrierCode": "PR",
+                              "number": "211",
+                              "aircraft": {
+                                "code": "333"
+                              },
+                              "operating": {
+                                "carrierCode": "PR"
+                              },
+                              "duration": "PT8H35M",
+                              "id": "12",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            }
+                          ]
+                        }
+                      ],
+                      "price": {
+                        "currency": "EUR",
+                        "total": "1062.64",
+                        "base": "666.00",
+                        "fees": [
+                          {
+                            "amount": "0.00",
+                            "type": "SUPPLIER"
+                          },
+                          {
+                            "amount": "0.00",
+                            "type": "TICKETING"
+                          }
+                        ],
+                        "grandTotal": "1062.64"
+                      },
+                      "pricingOptions": {
+                        "fareType": [
+                          "PUBLISHED"
+                        ],
+                        "includedCheckedBagsOnly": true
+                      },
+                      "validatingAirlineCodes": [
+                        "PR"
+                      ],
+                      "travelerPricings": [
+                        {
+                          "travelerId": "1",
+                          "fareOption": "STANDARD",
+                          "travelerType": "ADULT",
+                          "price": {
+                            "currency": "EUR",
+                            "total": "531.32",
+                            "base": "333.00"
+                          },
+                          "fareDetailsBySegment": [
+                            {
+                              "segmentId": "5",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "TBAU",
+                              "class": "T",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "6",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "TBAU",
+                              "class": "T",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "11",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "EBAU",
+                              "class": "E",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "12",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "EBAU",
+                              "class": "E",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "travelerId": "2",
+                          "fareOption": "STANDARD",
+                          "travelerType": "ADULT",
+                          "price": {
+                            "currency": "EUR",
+                            "total": "531.32",
+                            "base": "333.00"
+                          },
+                          "fareDetailsBySegment": [
+                            {
+                              "segmentId": "5",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "TBAU",
+                              "class": "T",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "6",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "TBAU",
+                              "class": "T",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "11",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "EBAU",
+                              "class": "E",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "12",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "EBAU",
+                              "class": "E",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "flight-offer",
+                      "id": "3",
+                      "source": "GDS",
+                      "instantTicketingRequired": false,
+                      "nonHomogeneous": false,
+                      "oneWay": false,
+                      "lastTicketingDate": "2024-03-22",
+                      "lastTicketingDateTime": "2024-03-22",
+                      "numberOfBookableSeats": 9,
+                      "itineraries": [
+                        {
+                          "duration": "PT16H5M",
+                          "segments": [
+                            {
+                              "departure": {
+                                "iataCode": "SYD",
+                                "terminal": "1",
+                                "at": "2024-07-16T20:45:00"
+                              },
+                              "arrival": {
+                                "iataCode": "SIN",
+                                "terminal": "1",
+                                "at": "2024-07-17T03:10:00"
+                              },
+                              "carrierCode": "TR",
+                              "number": "13",
+                              "aircraft": {
+                                "code": "789"
+                              },
+                              "operating": {
+                                "carrierCode": "TR"
+                              },
+                              "duration": "PT8H25M",
+                              "id": "3",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            },
+                            {
+                              "departure": {
+                                "iataCode": "SIN",
+                                "terminal": "1",
+                                "at": "2024-07-17T08:20:00"
+                              },
+                              "arrival": {
+                                "iataCode": "BKK",
+                                "at": "2024-07-17T09:50:00"
+                              },
+                              "carrierCode": "TR",
+                              "number": "624",
+                              "aircraft": {
+                                "code": "32Q"
+                              },
+                              "operating": {
+                                "carrierCode": "TR"
+                              },
+                              "duration": "PT2H30M",
+                              "id": "4",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            }
+                          ]
+                        },
+                        {
+                          "duration": "PT21H45M",
+                          "segments": [
+                            {
+                              "departure": {
+                                "iataCode": "BKK",
+                                "at": "2024-07-30T10:50:00"
+                              },
+                              "arrival": {
+                                "iataCode": "SIN",
+                                "terminal": "1",
+                                "at": "2024-07-30T14:15:00"
+                              },
+                              "carrierCode": "TR",
+                              "number": "625",
+                              "aircraft": {
+                                "code": "32Q"
+                              },
+                              "operating": {
+                                "carrierCode": "TR"
+                              },
+                              "duration": "PT2H25M",
+                              "id": "13",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            },
+                            {
+                              "departure": {
+                                "iataCode": "SIN",
+                                "terminal": "1",
+                                "at": "2024-07-31T02:00:00"
+                              },
+                              "arrival": {
+                                "iataCode": "SYD",
+                                "terminal": "1",
+                                "at": "2024-07-31T11:35:00"
+                              },
+                              "carrierCode": "TR",
+                              "number": "2",
+                              "aircraft": {
+                                "code": "789"
+                              },
+                              "operating": {
+                                "carrierCode": "TR"
+                              },
+                              "duration": "PT7H35M",
+                              "id": "14",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            }
+                          ]
+                        }
+                      ],
+                      "price": {
+                        "currency": "EUR",
+                        "total": "1106.76",
+                        "base": "724.00",
+                        "fees": [
+                          {
+                            "amount": "0.00",
+                            "type": "SUPPLIER"
+                          },
+                          {
+                            "amount": "0.00",
+                            "type": "TICKETING"
+                          }
+                        ],
+                        "grandTotal": "1106.76"
+                      },
+                      "pricingOptions": {
+                        "fareType": [
+                          "PUBLISHED"
+                        ],
+                        "includedCheckedBagsOnly": true
+                      },
+                      "validatingAirlineCodes": [
+                        "SQ"
+                      ],
+                      "travelerPricings": [
+                        {
+                          "travelerId": "1",
+                          "fareOption": "STANDARD",
+                          "travelerType": "ADULT",
+                          "price": {
+                            "currency": "EUR",
+                            "total": "553.38",
+                            "base": "362.00"
+                          },
+                          "fareDetailsBySegment": [
+                            {
+                              "segmentId": "3",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "O2TR24",
+                              "class": "O",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "4",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "N2TR24",
+                              "class": "N",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "13",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "X2TR24",
+                              "class": "X",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "14",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "X2TR24",
+                              "class": "X",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "travelerId": "2",
+                          "fareOption": "STANDARD",
+                          "travelerType": "ADULT",
+                          "price": {
+                            "currency": "EUR",
+                            "total": "553.38",
+                            "base": "362.00"
+                          },
+                          "fareDetailsBySegment": [
+                            {
+                              "segmentId": "3",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "O2TR24",
+                              "class": "O",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "4",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "N2TR24",
+                              "class": "N",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "13",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "X2TR24",
+                              "class": "X",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "14",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "X2TR24",
+                              "class": "X",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "flight-offer",
+                      "id": "4",
+                      "source": "GDS",
+                      "instantTicketingRequired": false,
+                      "nonHomogeneous": false,
+                      "oneWay": false,
+                      "lastTicketingDate": "2024-03-22",
+                      "lastTicketingDateTime": "2024-03-22",
+                      "numberOfBookableSeats": 9,
+                      "itineraries": [
+                        {
+                          "duration": "PT20H55M",
+                          "segments": [
+                            {
+                              "departure": {
+                                "iataCode": "SYD",
+                                "terminal": "1",
+                                "at": "2024-07-16T20:45:00"
+                              },
+                              "arrival": {
+                                "iataCode": "SIN",
+                                "terminal": "1",
+                                "at": "2024-07-17T03:10:00"
+                              },
+                              "carrierCode": "TR",
+                              "number": "13",
+                              "aircraft": {
+                                "code": "789"
+                              },
+                              "operating": {
+                                "carrierCode": "TR"
+                              },
+                              "duration": "PT8H25M",
+                              "id": "7",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            },
+                            {
+                              "departure": {
+                                "iataCode": "SIN",
+                                "terminal": "1",
+                                "at": "2024-07-17T13:10:00"
+                              },
+                              "arrival": {
+                                "iataCode": "BKK",
+                                "at": "2024-07-17T14:40:00"
+                              },
+                              "carrierCode": "TR",
+                              "number": "604",
+                              "aircraft": {
+                                "code": "32Q"
+                              },
+                              "operating": {
+                                "carrierCode": "TR"
+                              },
+                              "duration": "PT2H30M",
+                              "id": "8",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            }
+                          ]
+                        },
+                        {
+                          "duration": "PT21H45M",
+                          "segments": [
+                            {
+                              "departure": {
+                                "iataCode": "BKK",
+                                "at": "2024-07-30T10:50:00"
+                              },
+                              "arrival": {
+                                "iataCode": "SIN",
+                                "terminal": "1",
+                                "at": "2024-07-30T14:15:00"
+                              },
+                              "carrierCode": "TR",
+                              "number": "625",
+                              "aircraft": {
+                                "code": "32Q"
+                              },
+                              "operating": {
+                                "carrierCode": "TR"
+                              },
+                              "duration": "PT2H25M",
+                              "id": "13",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            },
+                            {
+                              "departure": {
+                                "iataCode": "SIN",
+                                "terminal": "1",
+                                "at": "2024-07-31T02:00:00"
+                              },
+                              "arrival": {
+                                "iataCode": "SYD",
+                                "terminal": "1",
+                                "at": "2024-07-31T11:35:00"
+                              },
+                              "carrierCode": "TR",
+                              "number": "2",
+                              "aircraft": {
+                                "code": "789"
+                              },
+                              "operating": {
+                                "carrierCode": "TR"
+                              },
+                              "duration": "PT7H35M",
+                              "id": "14",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            }
+                          ]
+                        }
+                      ],
+                      "price": {
+                        "currency": "EUR",
+                        "total": "1106.76",
+                        "base": "724.00",
+                        "fees": [
+                          {
+                            "amount": "0.00",
+                            "type": "SUPPLIER"
+                          },
+                          {
+                            "amount": "0.00",
+                            "type": "TICKETING"
+                          }
+                        ],
+                        "grandTotal": "1106.76"
+                      },
+                      "pricingOptions": {
+                        "fareType": [
+                          "PUBLISHED"
+                        ],
+                        "includedCheckedBagsOnly": true
+                      },
+                      "validatingAirlineCodes": [
+                        "SQ"
+                      ],
+                      "travelerPricings": [
+                        {
+                          "travelerId": "1",
+                          "fareOption": "STANDARD",
+                          "travelerType": "ADULT",
+                          "price": {
+                            "currency": "EUR",
+                            "total": "553.38",
+                            "base": "362.00"
+                          },
+                          "fareDetailsBySegment": [
+                            {
+                              "segmentId": "7",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "O2TR24",
+                              "class": "O",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "8",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "N2TR24",
+                              "class": "N",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "13",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "X2TR24",
+                              "class": "X",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "14",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "X2TR24",
+                              "class": "X",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "travelerId": "2",
+                          "fareOption": "STANDARD",
+                          "travelerType": "ADULT",
+                          "price": {
+                            "currency": "EUR",
+                            "total": "553.38",
+                            "base": "362.00"
+                          },
+                          "fareDetailsBySegment": [
+                            {
+                              "segmentId": "7",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "O2TR24",
+                              "class": "O",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "8",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "N2TR24",
+                              "class": "N",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "13",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "X2TR24",
+                              "class": "X",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "14",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "X2TR24",
+                              "class": "X",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "flight-offer",
+                      "id": "5",
+                      "source": "GDS",
+                      "instantTicketingRequired": false,
+                      "nonHomogeneous": false,
+                      "oneWay": false,
+                      "lastTicketingDate": "2024-03-22",
+                      "lastTicketingDateTime": "2024-03-22",
+                      "numberOfBookableSeats": 9,
+                      "itineraries": [
+                        {
+                          "duration": "PT23H",
+                          "segments": [
+                            {
+                              "departure": {
+                                "iataCode": "SYD",
+                                "terminal": "1",
+                                "at": "2024-07-16T20:45:00"
+                              },
+                              "arrival": {
+                                "iataCode": "SIN",
+                                "terminal": "1",
+                                "at": "2024-07-17T03:10:00"
+                              },
+                              "carrierCode": "TR",
+                              "number": "13",
+                              "aircraft": {
+                                "code": "789"
+                              },
+                              "operating": {
+                                "carrierCode": "TR"
+                              },
+                              "duration": "PT8H25M",
+                              "id": "1",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            },
+                            {
+                              "departure": {
+                                "iataCode": "SIN",
+                                "terminal": "1",
+                                "at": "2024-07-17T15:25:00"
+                              },
+                              "arrival": {
+                                "iataCode": "BKK",
+                                "at": "2024-07-17T16:45:00"
+                              },
+                              "carrierCode": "TR",
+                              "number": "610",
+                              "aircraft": {
+                                "code": "789"
+                              },
+                              "operating": {
+                                "carrierCode": "TR"
+                              },
+                              "duration": "PT2H20M",
+                              "id": "2",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            }
+                          ]
+                        },
+                        {
+                          "duration": "PT21H45M",
+                          "segments": [
+                            {
+                              "departure": {
+                                "iataCode": "BKK",
+                                "at": "2024-07-30T10:50:00"
+                              },
+                              "arrival": {
+                                "iataCode": "SIN",
+                                "terminal": "1",
+                                "at": "2024-07-30T14:15:00"
+                              },
+                              "carrierCode": "TR",
+                              "number": "625",
+                              "aircraft": {
+                                "code": "32Q"
+                              },
+                              "operating": {
+                                "carrierCode": "TR"
+                              },
+                              "duration": "PT2H25M",
+                              "id": "13",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            },
+                            {
+                              "departure": {
+                                "iataCode": "SIN",
+                                "terminal": "1",
+                                "at": "2024-07-31T02:00:00"
+                              },
+                              "arrival": {
+                                "iataCode": "SYD",
+                                "terminal": "1",
+                                "at": "2024-07-31T11:35:00"
+                              },
+                              "carrierCode": "TR",
+                              "number": "2",
+                              "aircraft": {
+                                "code": "789"
+                              },
+                              "operating": {
+                                "carrierCode": "TR"
+                              },
+                              "duration": "PT7H35M",
+                              "id": "14",
+                              "numberOfStops": 0,
+                              "blacklistedInEU": false
+                            }
+                          ]
+                        }
+                      ],
+                      "price": {
+                        "currency": "EUR",
+                        "total": "1106.76",
+                        "base": "724.00",
+                        "fees": [
+                          {
+                            "amount": "0.00",
+                            "type": "SUPPLIER"
+                          },
+                          {
+                            "amount": "0.00",
+                            "type": "TICKETING"
+                          }
+                        ],
+                        "grandTotal": "1106.76"
+                      },
+                      "pricingOptions": {
+                        "fareType": [
+                          "PUBLISHED"
+                        ],
+                        "includedCheckedBagsOnly": true
+                      },
+                      "validatingAirlineCodes": [
+                        "SQ"
+                      ],
+                      "travelerPricings": [
+                        {
+                          "travelerId": "1",
+                          "fareOption": "STANDARD",
+                          "travelerType": "ADULT",
+                          "price": {
+                            "currency": "EUR",
+                            "total": "553.38",
+                            "base": "362.00"
+                          },
+                          "fareDetailsBySegment": [
+                            {
+                              "segmentId": "1",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "O2TR24",
+                              "class": "O",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "2",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "N2TR24",
+                              "class": "N",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "13",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "X2TR24",
+                              "class": "X",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "14",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "X2TR24",
+                              "class": "X",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "travelerId": "2",
+                          "fareOption": "STANDARD",
+                          "travelerType": "ADULT",
+                          "price": {
+                            "currency": "EUR",
+                            "total": "553.38",
+                            "base": "362.00"
+                          },
+                          "fareDetailsBySegment": [
+                            {
+                              "segmentId": "1",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "O2TR24",
+                              "class": "O",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "2",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "N2TR24",
+                              "class": "N",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "13",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "X2TR24",
+                              "class": "X",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            },
+                            {
+                              "segmentId": "14",
+                              "cabin": "ECONOMY",
+                              "fareBasis": "X2TR24",
+                              "class": "X",
+                              "includedCheckedBags": {
+                                "weight": 30,
+                                "weightUnit": "KG"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "dictionaries": {
+                    "locations": {
+                      "BKK": {
+                        "cityCode": "BKK",
+                        "countryCode": "TH"
+                      },
+                      "SIN": {
+                        "cityCode": "SIN",
+                        "countryCode": "SG"
+                      },
+                      "MNL": {
+                        "cityCode": "MNL",
+                        "countryCode": "PH"
+                      },
+                      "SYD": {
+                        "cityCode": "SYD",
+                        "countryCode": "AU"
+                      }
+                    },
+                    "aircraft": {
+                      "321": "AIRBUS A321",
+                      "333": "AIRBUS A330-300",
+                      "789": "BOEING 787-9",
+                      "32Q": "AIRBUS A321NEO"
+                    },
+                    "currencies": {
+                      "EUR": "EURO"
+                    },
+                    "carriers": {
+                      "PR": "PHILIPPINE AIRLINES",
+                      "TR": "SCOOT"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "The Flight Offers Search API allows to get cheapest flight recommendations and prices on a given journey. It provides a list of flight recommendations and fares from a given origin (city or airport), for a given date (or date range) and for a given list of passengers. Additional information such as bag allowance, first ancillary bag prices or fare details are also provided.",
+        "x-fern-sdk-method-name": "flightOffersSearch2",
+        "x-fern-sdk-group-name": [
+          "Flights",
+          "Flight Booking"
+        ]
+      }
+    },
+    "/v1/shopping/flight-offers/pricing": {
+      "post": {
+        "summary": "Flight Offers Price",
+        "parameters": [
+          {
+            "name": "X-HTTP-Method-Override",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "GET"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Flight Offers Price",
+            "headers": {
+              "Date": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Thu, 21 Mar 2024 13:55:07 GMT"
+              },
+              "Transfer-Encoding": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "chunked"
+              },
+              "Connection": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "keep-alive"
+              },
+              "Ama-Internal-Message-Version": {
+                "schema": {
+                  "type": "number"
+                },
+                "example": 14.1
+              },
+              "Ama-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "0001WWVAAAPANU"
+              },
+              "Content-Encoding": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "gzip"
+              },
+              "Ama-Gateway-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "rrt-0c11c5408edc0aed5-a-de-8823-316619317-3"
+              },
+              "Access-Control-Allow-Headers": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "origin, x-requested-with, accept, Content-Type, Authorization"
+              },
+              "Access-Control-Max-Age": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 3628800
+              },
+              "Access-Control-Allow-Methods": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "Server": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Amadeus"
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              }
+            },
+            "content": {
+              "application/vnd.amadeus+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "flightOffers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string",
+                                "format": "utc-millisec"
+                              },
+                              "source": {
+                                "type": "string"
+                              },
+                              "instantTicketingRequired": {
+                                "type": "boolean"
+                              },
+                              "nonHomogeneous": {
+                                "type": "boolean"
+                              },
+                              "paymentCardRequired": {
+                                "type": "boolean"
+                              },
+                              "lastTicketingDate": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "itineraries": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "segments": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "departure": {
+                                            "type": "object",
+                                            "properties": {
+                                              "iataCode": {
+                                                "type": "string"
+                                              },
+                                              "terminal": {
+                                                "type": "string"
+                                              },
+                                              "at": {
+                                                "type": "string"
+                                              }
+                                            }
+                                          },
+                                          "arrival": {
+                                            "type": "object",
+                                            "properties": {
+                                              "iataCode": {
+                                                "type": "string"
+                                              },
+                                              "terminal": {
+                                                "type": "string"
+                                              },
+                                              "at": {
+                                                "type": "string"
+                                              }
+                                            }
+                                          },
+                                          "carrierCode": {
+                                            "type": "string"
+                                          },
+                                          "number": {
+                                            "type": "string",
+                                            "format": "utc-millisec"
+                                          },
+                                          "aircraft": {
+                                            "type": "object",
+                                            "properties": {
+                                              "code": {
+                                                "type": "string",
+                                                "format": "color"
+                                              }
+                                            }
+                                          },
+                                          "operating": {
+                                            "type": "object",
+                                            "properties": {
+                                              "carrierCode": {
+                                                "type": "string"
+                                              }
+                                            }
+                                          },
+                                          "duration": {
+                                            "type": "string"
+                                          },
+                                          "id": {
+                                            "type": "string",
+                                            "format": "utc-millisec"
+                                          },
+                                          "numberOfStops": {
+                                            "type": "integer"
+                                          },
+                                          "co2Emissions": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "weight": {
+                                                  "type": "integer"
+                                                },
+                                                "weightUnit": {
+                                                  "type": "string"
+                                                },
+                                                "cabin": {
+                                                  "type": "string"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "price": {
+                                "type": "object",
+                                "properties": {
+                                  "currency": {
+                                    "type": "string"
+                                  },
+                                  "total": {
+                                    "type": "string"
+                                  },
+                                  "base": {
+                                    "type": "string",
+                                    "format": "utc-millisec"
+                                  },
+                                  "fees": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "amount": {
+                                          "type": "string",
+                                          "format": "utc-millisec"
+                                        },
+                                        "type": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "grandTotal": {
+                                    "type": "string"
+                                  },
+                                  "billingCurrency": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "pricingOptions": {
+                                "type": "object",
+                                "properties": {
+                                  "fareType": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "includedCheckedBagsOnly": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              "validatingAirlineCodes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "travelerPricings": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "travelerId": {
+                                      "type": "string",
+                                      "format": "utc-millisec"
+                                    },
+                                    "fareOption": {
+                                      "type": "string"
+                                    },
+                                    "travelerType": {
+                                      "type": "string"
+                                    },
+                                    "price": {
+                                      "type": "object",
+                                      "properties": {
+                                        "currency": {
+                                          "type": "string"
+                                        },
+                                        "total": {
+                                          "type": "string"
+                                        },
+                                        "base": {
+                                          "type": "string",
+                                          "format": "utc-millisec"
+                                        },
+                                        "taxes": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "amount": {
+                                                "type": "string",
+                                                "format": "utc-millisec"
+                                              },
+                                              "code": {
+                                                "type": "string"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "refundableTaxes": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "fareDetailsBySegment": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "segmentId": {
+                                            "type": "string",
+                                            "format": "utc-millisec"
+                                          },
+                                          "cabin": {
+                                            "type": "string"
+                                          },
+                                          "fareBasis": {
+                                            "type": "string"
+                                          },
+                                          "brandedFare": {
+                                            "type": "string"
+                                          },
+                                          "class": {
+                                            "type": "string"
+                                          },
+                                          "includedCheckedBags": {
+                                            "type": "object",
+                                            "properties": {
+                                              "quantity": {
+                                                "type": "integer"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "bookingRequirements": {
+                          "type": "object",
+                          "properties": {
+                            "emailAddressRequired": {
+                              "type": "boolean"
+                            },
+                            "mobilePhoneNumberRequired": {
+                              "type": "boolean"
+                            },
+                            "travelerRequirements": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "travelerId": {
+                                    "type": "string",
+                                    "format": "utc-millisec"
+                                  },
+                                  "genderRequired": {
+                                    "type": "boolean"
+                                  },
+                                  "documentRequired": {
+                                    "type": "boolean"
+                                  },
+                                  "dateOfBirthRequired": {
+                                    "type": "boolean"
+                                  },
+                                  "redressRequiredIfAny": {
+                                    "type": "boolean"
+                                  },
+                                  "residenceRequired": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "dictionaries": {
+                      "type": "object",
+                      "properties": {
+                        "locations": {
+                          "type": "object",
+                          "properties": {
+                            "MAD": {
+                              "type": "object",
+                              "properties": {
+                                "cityCode": {
+                                  "type": "string"
+                                },
+                                "countryCode": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "BOS": {
+                              "type": "object",
+                              "properties": {
+                                "cityCode": {
+                                  "type": "string"
+                                },
+                                "countryCode": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "LHR": {
+                              "type": "object",
+                              "properties": {
+                                "cityCode": {
+                                  "type": "string"
+                                },
+                                "countryCode": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "type": "flight-offers-pricing",
+                    "flightOffers": [
+                      {
+                        "type": "flight-offer",
+                        "id": "1",
+                        "source": "GDS",
+                        "instantTicketingRequired": false,
+                        "nonHomogeneous": false,
+                        "paymentCardRequired": false,
+                        "lastTicketingDate": "2024-03-21",
+                        "itineraries": [
+                          {
+                            "segments": [
+                              {
+                                "departure": {
+                                  "iataCode": "BOS",
+                                  "terminal": "E",
+                                  "at": "2024-04-04T17:00:00"
+                                },
+                                "arrival": {
+                                  "iataCode": "MAD",
+                                  "terminal": "4S",
+                                  "at": "2024-04-05T06:00:00"
+                                },
+                                "carrierCode": "IB",
+                                "number": "6166",
+                                "aircraft": {
+                                  "code": "330"
+                                },
+                                "operating": {
+                                  "carrierCode": "IB"
+                                },
+                                "duration": "PT7H",
+                                "id": "1",
+                                "numberOfStops": 0,
+                                "co2Emissions": [
+                                  {
+                                    "weight": 594,
+                                    "weightUnit": "KG",
+                                    "cabin": "BUSINESS"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "segments": [
+                              {
+                                "departure": {
+                                  "iataCode": "MAD",
+                                  "terminal": "4S",
+                                  "at": "2024-04-18T20:45:00"
+                                },
+                                "arrival": {
+                                  "iataCode": "LHR",
+                                  "terminal": "5",
+                                  "at": "2024-04-18T22:00:00"
+                                },
+                                "carrierCode": "IB",
+                                "number": "7467",
+                                "aircraft": {
+                                  "code": "319"
+                                },
+                                "operating": {
+                                  "carrierCode": "BA"
+                                },
+                                "duration": "PT2H15M",
+                                "id": "4",
+                                "numberOfStops": 0,
+                                "co2Emissions": [
+                                  {
+                                    "weight": 116,
+                                    "weightUnit": "KG",
+                                    "cabin": "BUSINESS"
+                                  }
+                                ]
+                              },
+                              {
+                                "departure": {
+                                  "iataCode": "LHR",
+                                  "terminal": "5",
+                                  "at": "2024-04-19T17:15:00"
+                                },
+                                "arrival": {
+                                  "iataCode": "BOS",
+                                  "terminal": "E",
+                                  "at": "2024-04-19T19:50:00"
+                                },
+                                "carrierCode": "AY",
+                                "number": "5503",
+                                "aircraft": {
+                                  "code": "781"
+                                },
+                                "operating": {
+                                  "carrierCode": "BA"
+                                },
+                                "duration": "PT7H35M",
+                                "id": "5",
+                                "numberOfStops": 0,
+                                "co2Emissions": [
+                                  {
+                                    "weight": 282,
+                                    "weightUnit": "KG",
+                                    "cabin": "ECONOMY"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "price": {
+                          "currency": "USD",
+                          "total": "6502.20",
+                          "base": "3898.00",
+                          "fees": [
+                            {
+                              "amount": "0.00",
+                              "type": "SUPPLIER"
+                            },
+                            {
+                              "amount": "0.00",
+                              "type": "TICKETING"
+                            },
+                            {
+                              "amount": "0.00",
+                              "type": "FORM_OF_PAYMENT"
+                            }
+                          ],
+                          "grandTotal": "6502.20",
+                          "billingCurrency": "USD"
+                        },
+                        "pricingOptions": {
+                          "fareType": [
+                            "PUBLISHED"
+                          ],
+                          "includedCheckedBagsOnly": false
+                        },
+                        "validatingAirlineCodes": [
+                          "IB"
+                        ],
+                        "travelerPricings": [
+                          {
+                            "travelerId": "1",
+                            "fareOption": "STANDARD",
+                            "travelerType": "ADULT",
+                            "price": {
+                              "currency": "USD",
+                              "total": "3251.10",
+                              "base": "1949.00",
+                              "taxes": [
+                                {
+                                  "amount": "7.00",
+                                  "code": "XY"
+                                },
+                                {
+                                  "amount": "3.90",
+                                  "code": "QV"
+                                },
+                                {
+                                  "amount": "985.00",
+                                  "code": "YQ"
+                                },
+                                {
+                                  "amount": "5.60",
+                                  "code": "AY"
+                                },
+                                {
+                                  "amount": "0.70",
+                                  "code": "OG"
+                                },
+                                {
+                                  "amount": "186.00",
+                                  "code": "YR"
+                                },
+                                {
+                                  "amount": "3.83",
+                                  "code": "XA"
+                                },
+                                {
+                                  "amount": "6.97",
+                                  "code": "YC"
+                                },
+                                {
+                                  "amount": "16.00",
+                                  "code": "JD"
+                                },
+                                {
+                                  "amount": "38.20",
+                                  "code": "UB"
+                                },
+                                {
+                                  "amount": "44.40",
+                                  "code": "US"
+                                },
+                                {
+                                  "amount": "4.50",
+                                  "code": "XF"
+                                }
+                              ],
+                              "refundableTaxes": "82.20"
+                            },
+                            "fareDetailsBySegment": [
+                              {
+                                "segmentId": "1",
+                                "cabin": "BUSINESS",
+                                "fareBasis": "INX4A3S5",
+                                "brandedFare": "BUSOPTIMA",
+                                "class": "I",
+                                "includedCheckedBags": {
+                                  "quantity": 2
+                                }
+                              },
+                              {
+                                "segmentId": "4",
+                                "cabin": "BUSINESS",
+                                "fareBasis": "INX4A3S5",
+                                "brandedFare": "BUSOPTIMA",
+                                "class": "J",
+                                "includedCheckedBags": {
+                                  "quantity": 1
+                                }
+                              },
+                              {
+                                "segmentId": "5",
+                                "cabin": "ECONOMY",
+                                "fareBasis": "LLX4F0M5",
+                                "brandedFare": "ECLASSIC",
+                                "class": "L",
+                                "includedCheckedBags": {
+                                  "quantity": 1
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "travelerId": "2",
+                            "fareOption": "STANDARD",
+                            "travelerType": "CHILD",
+                            "price": {
+                              "currency": "USD",
+                              "total": "3251.10",
+                              "base": "1949.00",
+                              "taxes": [
+                                {
+                                  "amount": "7.00",
+                                  "code": "XY"
+                                },
+                                {
+                                  "amount": "3.90",
+                                  "code": "QV"
+                                },
+                                {
+                                  "amount": "985.00",
+                                  "code": "YQ"
+                                },
+                                {
+                                  "amount": "5.60",
+                                  "code": "AY"
+                                },
+                                {
+                                  "amount": "0.70",
+                                  "code": "OG"
+                                },
+                                {
+                                  "amount": "186.00",
+                                  "code": "YR"
+                                },
+                                {
+                                  "amount": "3.83",
+                                  "code": "XA"
+                                },
+                                {
+                                  "amount": "6.97",
+                                  "code": "YC"
+                                },
+                                {
+                                  "amount": "16.00",
+                                  "code": "JD"
+                                },
+                                {
+                                  "amount": "38.20",
+                                  "code": "UB"
+                                },
+                                {
+                                  "amount": "44.40",
+                                  "code": "US"
+                                },
+                                {
+                                  "amount": "4.50",
+                                  "code": "XF"
+                                }
+                              ],
+                              "refundableTaxes": "82.20"
+                            },
+                            "fareDetailsBySegment": [
+                              {
+                                "segmentId": "1",
+                                "cabin": "BUSINESS",
+                                "fareBasis": "INX4A3S5",
+                                "brandedFare": "BUSOPTIMA",
+                                "class": "I",
+                                "includedCheckedBags": {
+                                  "quantity": 2
+                                }
+                              },
+                              {
+                                "segmentId": "4",
+                                "cabin": "BUSINESS",
+                                "fareBasis": "INX4A3S5",
+                                "brandedFare": "BUSOPTIMA",
+                                "class": "J",
+                                "includedCheckedBags": {
+                                  "quantity": 1
+                                }
+                              },
+                              {
+                                "segmentId": "5",
+                                "cabin": "ECONOMY",
+                                "fareBasis": "LLX4F0M5",
+                                "brandedFare": "ECLASSIC",
+                                "class": "L",
+                                "includedCheckedBags": {
+                                  "quantity": 1
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "bookingRequirements": {
+                      "emailAddressRequired": true,
+                      "mobilePhoneNumberRequired": true,
+                      "travelerRequirements": [
+                        {
+                          "travelerId": "1",
+                          "genderRequired": true,
+                          "documentRequired": true,
+                          "dateOfBirthRequired": true,
+                          "redressRequiredIfAny": true,
+                          "residenceRequired": true
+                        },
+                        {
+                          "travelerId": "2",
+                          "genderRequired": true,
+                          "documentRequired": true,
+                          "dateOfBirthRequired": true,
+                          "redressRequiredIfAny": true,
+                          "residenceRequired": true
+                        }
+                      ]
+                    }
+                  },
+                  "dictionaries": {
+                    "locations": {
+                      "MAD": {
+                        "cityCode": "MAD",
+                        "countryCode": "ES"
+                      },
+                      "BOS": {
+                        "cityCode": "BOS",
+                        "countryCode": "US"
+                      },
+                      "LHR": {
+                        "cityCode": "LON",
+                        "countryCode": "GB"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "The Flight Offers Price REST/JSON API is an open price API that enables you to get or confirm the price of a flight and obtain information about taxes and fees to be applied to the entire journey.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "flightOffers": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "data": {
+                  "type": "flight-offers-pricing",
+                  "flightOffers": [
+                    ""
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "flightOffersPrice",
+        "x-fern-sdk-group-name": [
+          "Flights",
+          "Flight Booking"
+        ]
+      }
+    },
+    "/v1/booking/flight-orders": {
+      "post": {
+        "summary": "Flight Create Orders",
+        "responses": {
+          "201": {
+            "description": "Flight Create Orders",
+            "headers": {
+              "Date": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Wed, 03 Apr 2024 03:43:12 GMT"
+              },
+              "Transfer-Encoding": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "chunked"
+              },
+              "Connection": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "keep-alive"
+              },
+              "Ama-Internal-Message-Version": {
+                "schema": {
+                  "type": "number"
+                },
+                "example": 14.1
+              },
+              "Ama-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "00011TZG5BCKZV"
+              },
+              "Content-Encoding": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "gzip"
+              },
+              "Ama-Gateway-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "rrt-018d70d145cb0fb28-b-de-32265-389448026-17"
+              },
+              "Access-Control-Allow-Headers": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "origin, x-requested-with, accept, Content-Type, Authorization"
+              },
+              "Access-Control-Max-Age": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 3628800
+              },
+              "Access-Control-Allow-Methods": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "Server": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Amadeus"
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              }
+            },
+            "content": {
+              "application/vnd.amadeus+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "queuingOfficeId": {
+                          "type": "string"
+                        },
+                        "associatedRecords": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "reference": {
+                                "type": "string"
+                              },
+                              "creationDate": {
+                                "type": "string"
+                              },
+                              "originSystemCode": {
+                                "type": "string"
+                              },
+                              "flightOfferId": {
+                                "type": "string",
+                                "format": "utc-millisec"
+                              }
+                            }
+                          }
+                        },
+                        "flightOffers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string",
+                                "format": "utc-millisec"
+                              },
+                              "source": {
+                                "type": "string"
+                              },
+                              "nonHomogeneous": {
+                                "type": "boolean"
+                              },
+                              "lastTicketingDate": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "itineraries": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "segments": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "departure": {
+                                            "type": "object",
+                                            "properties": {
+                                              "iataCode": {
+                                                "type": "string"
+                                              },
+                                              "terminal": {
+                                                "type": "string"
+                                              },
+                                              "at": {
+                                                "type": "string"
+                                              }
+                                            }
+                                          },
+                                          "arrival": {
+                                            "type": "object",
+                                            "properties": {
+                                              "iataCode": {
+                                                "type": "string"
+                                              },
+                                              "terminal": {
+                                                "type": "string"
+                                              },
+                                              "at": {
+                                                "type": "string"
+                                              }
+                                            }
+                                          },
+                                          "carrierCode": {
+                                            "type": "string"
+                                          },
+                                          "number": {
+                                            "type": "string",
+                                            "format": "color"
+                                          },
+                                          "aircraft": {
+                                            "type": "object",
+                                            "properties": {
+                                              "code": {
+                                                "type": "string",
+                                                "format": "color"
+                                              }
+                                            }
+                                          },
+                                          "duration": {
+                                            "type": "string"
+                                          },
+                                          "id": {
+                                            "type": "string",
+                                            "format": "utc-millisec"
+                                          },
+                                          "numberOfStops": {
+                                            "type": "integer"
+                                          },
+                                          "co2Emissions": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "weight": {
+                                                  "type": "integer"
+                                                },
+                                                "weightUnit": {
+                                                  "type": "string"
+                                                },
+                                                "cabin": {
+                                                  "type": "string"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "price": {
+                                "type": "object",
+                                "properties": {
+                                  "currency": {
+                                    "type": "string"
+                                  },
+                                  "total": {
+                                    "type": "string"
+                                  },
+                                  "base": {
+                                    "type": "string",
+                                    "format": "utc-millisec"
+                                  },
+                                  "fees": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "amount": {
+                                          "type": "string",
+                                          "format": "utc-millisec"
+                                        },
+                                        "type": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "grandTotal": {
+                                    "type": "string"
+                                  },
+                                  "billingCurrency": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "pricingOptions": {
+                                "type": "object",
+                                "properties": {
+                                  "fareType": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "includedCheckedBagsOnly": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              "validatingAirlineCodes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "travelerPricings": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "travelerId": {
+                                      "type": "string",
+                                      "format": "utc-millisec"
+                                    },
+                                    "fareOption": {
+                                      "type": "string"
+                                    },
+                                    "travelerType": {
+                                      "type": "string"
+                                    },
+                                    "price": {
+                                      "type": "object",
+                                      "properties": {
+                                        "currency": {
+                                          "type": "string"
+                                        },
+                                        "total": {
+                                          "type": "string"
+                                        },
+                                        "base": {
+                                          "type": "string",
+                                          "format": "utc-millisec"
+                                        },
+                                        "taxes": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "amount": {
+                                                "type": "string"
+                                              },
+                                              "code": {
+                                                "type": "string"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "refundableTaxes": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "fareDetailsBySegment": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "segmentId": {
+                                            "type": "string",
+                                            "format": "utc-millisec"
+                                          },
+                                          "cabin": {
+                                            "type": "string"
+                                          },
+                                          "fareBasis": {
+                                            "type": "string"
+                                          },
+                                          "brandedFare": {
+                                            "type": "string"
+                                          },
+                                          "class": {
+                                            "type": "string"
+                                          },
+                                          "includedCheckedBags": {
+                                            "type": "object",
+                                            "properties": {
+                                              "quantity": {
+                                                "type": "integer"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "travelers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "utc-millisec"
+                              },
+                              "dateOfBirth": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "gender": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "object",
+                                "properties": {
+                                  "firstName": {
+                                    "type": "string"
+                                  },
+                                  "lastName": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "documents": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "number": {
+                                      "type": "string",
+                                      "format": "utc-millisec"
+                                    },
+                                    "issuanceDate": {
+                                      "type": "string",
+                                      "format": "date"
+                                    },
+                                    "expiryDate": {
+                                      "type": "string",
+                                      "format": "date"
+                                    },
+                                    "issuanceCountry": {
+                                      "type": "string"
+                                    },
+                                    "issuanceLocation": {
+                                      "type": "string"
+                                    },
+                                    "nationality": {
+                                      "type": "string"
+                                    },
+                                    "birthPlace": {
+                                      "type": "string"
+                                    },
+                                    "documentType": {
+                                      "type": "string"
+                                    },
+                                    "holder": {
+                                      "type": "boolean"
+                                    }
+                                  }
+                                }
+                              },
+                              "contact": {
+                                "type": "object",
+                                "properties": {
+                                  "purpose": {
+                                    "type": "string"
+                                  },
+                                  "phones": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "deviceType": {
+                                          "type": "string"
+                                        },
+                                        "countryCallingCode": {
+                                          "type": "string",
+                                          "format": "utc-millisec"
+                                        },
+                                        "number": {
+                                          "type": "string",
+                                          "format": "utc-millisec"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "emailAddress": {
+                                    "type": "string",
+                                    "format": "email"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "remarks": {
+                          "type": "object",
+                          "properties": {
+                            "general": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "subType": {
+                                    "type": "string"
+                                  },
+                                  "text": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "ticketingAgreement": {
+                          "type": "object",
+                          "properties": {
+                            "option": {
+                              "type": "string"
+                            },
+                            "delay": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "automatedProcess": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "queue": {
+                                "type": "object",
+                                "properties": {
+                                  "number": {
+                                    "type": "string",
+                                    "format": "utc-millisec"
+                                  },
+                                  "category": {
+                                    "type": "string",
+                                    "format": "utc-millisec"
+                                  }
+                                }
+                              },
+                              "officeId": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "contacts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "addresseeName": {
+                                "type": "object",
+                                "properties": {
+                                  "firstName": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "address": {
+                                "type": "object",
+                                "properties": {
+                                  "lines": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "postalCode": {
+                                    "type": "string",
+                                    "format": "utc-millisec"
+                                  },
+                                  "countryCode": {
+                                    "type": "string"
+                                  },
+                                  "cityName": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "purpose": {
+                                "type": "string"
+                              },
+                              "phones": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "deviceType": {
+                                      "type": "string"
+                                    },
+                                    "countryCallingCode": {
+                                      "type": "string",
+                                      "format": "utc-millisec"
+                                    },
+                                    "number": {
+                                      "type": "string",
+                                      "format": "utc-millisec"
+                                    }
+                                  }
+                                }
+                              },
+                              "companyName": {
+                                "type": "string"
+                              },
+                              "emailAddress": {
+                                "type": "string",
+                                "format": "email"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "dictionaries": {
+                      "type": "object",
+                      "properties": {
+                        "locations": {
+                          "type": "object",
+                          "properties": {
+                            "MAD": {
+                              "type": "object",
+                              "properties": {
+                                "cityCode": {
+                                  "type": "string"
+                                },
+                                "countryCode": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "CDG": {
+                              "type": "object",
+                              "properties": {
+                                "cityCode": {
+                                  "type": "string"
+                                },
+                                "countryCode": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "BOS": {
+                              "type": "object",
+                              "properties": {
+                                "cityCode": {
+                                  "type": "string"
+                                },
+                                "countryCode": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "type": "flight-order",
+                    "id": "eJzTd9cPDAgICfYAAAvRAoY%3D",
+                    "queuingOfficeId": "NCE4D31SB",
+                    "associatedRecords": [
+                      {
+                        "reference": "QPPTSH",
+                        "creationDate": "2024-04-03T03:43:00.000",
+                        "originSystemCode": "GDS",
+                        "flightOfferId": "1"
+                      }
+                    ],
+                    "flightOffers": [
+                      {
+                        "type": "flight-offer",
+                        "id": "1",
+                        "source": "GDS",
+                        "nonHomogeneous": false,
+                        "lastTicketingDate": "2024-04-03",
+                        "itineraries": [
+                          {
+                            "segments": [
+                              {
+                                "departure": {
+                                  "iataCode": "BOS",
+                                  "terminal": "E",
+                                  "at": "2024-04-17T17:20:00"
+                                },
+                                "arrival": {
+                                  "iataCode": "CDG",
+                                  "terminal": "2E",
+                                  "at": "2024-04-18T06:05:00"
+                                },
+                                "carrierCode": "AF",
+                                "number": "333",
+                                "aircraft": {
+                                  "code": "359"
+                                },
+                                "duration": "PT6H45M",
+                                "id": "1",
+                                "numberOfStops": 0,
+                                "co2Emissions": [
+                                  {
+                                    "weight": 556,
+                                    "weightUnit": "KG",
+                                    "cabin": "BUSINESS"
+                                  }
+                                ]
+                              },
+                              {
+                                "departure": {
+                                  "iataCode": "CDG",
+                                  "terminal": "2F",
+                                  "at": "2024-04-18T07:05:00"
+                                },
+                                "arrival": {
+                                  "iataCode": "MAD",
+                                  "terminal": "2",
+                                  "at": "2024-04-18T09:15:00"
+                                },
+                                "carrierCode": "AF",
+                                "number": "1000",
+                                "aircraft": {
+                                  "code": "319"
+                                },
+                                "duration": "PT2H10M",
+                                "id": "2",
+                                "numberOfStops": 0,
+                                "co2Emissions": [
+                                  {
+                                    "weight": 105,
+                                    "weightUnit": "KG",
+                                    "cabin": "BUSINESS"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "segments": [
+                              {
+                                "departure": {
+                                  "iataCode": "MAD",
+                                  "terminal": "2",
+                                  "at": "2024-05-01T20:15:00"
+                                },
+                                "arrival": {
+                                  "iataCode": "CDG",
+                                  "terminal": "2F",
+                                  "at": "2024-05-01T22:20:00"
+                                },
+                                "carrierCode": "AF",
+                                "number": "1101",
+                                "aircraft": {
+                                  "code": "321"
+                                },
+                                "duration": "PT2H5M",
+                                "id": "5",
+                                "numberOfStops": 0,
+                                "co2Emissions": [
+                                  {
+                                    "weight": 105,
+                                    "weightUnit": "KG",
+                                    "cabin": "ECONOMY"
+                                  }
+                                ]
+                              },
+                              {
+                                "departure": {
+                                  "iataCode": "CDG",
+                                  "terminal": "2E",
+                                  "at": "2024-05-02T13:35:00"
+                                },
+                                "arrival": {
+                                  "iataCode": "BOS",
+                                  "terminal": "E",
+                                  "at": "2024-05-02T15:10:00"
+                                },
+                                "carrierCode": "AF",
+                                "number": "334",
+                                "aircraft": {
+                                  "code": "359"
+                                },
+                                "duration": "PT7H35M",
+                                "id": "6",
+                                "numberOfStops": 0,
+                                "co2Emissions": [
+                                  {
+                                    "weight": 278,
+                                    "weightUnit": "KG",
+                                    "cabin": "ECONOMY"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "price": {
+                          "currency": "USD",
+                          "total": "7151.60",
+                          "base": "4410.00",
+                          "fees": [
+                            {
+                              "amount": "0.00",
+                              "type": "TICKETING"
+                            },
+                            {
+                              "amount": "0.00",
+                              "type": "SUPPLIER"
+                            },
+                            {
+                              "amount": "0.00",
+                              "type": "FORM_OF_PAYMENT"
+                            }
+                          ],
+                          "grandTotal": "7151.60",
+                          "billingCurrency": "USD"
+                        },
+                        "pricingOptions": {
+                          "fareType": [
+                            "PUBLISHED"
+                          ],
+                          "includedCheckedBagsOnly": false
+                        },
+                        "validatingAirlineCodes": [
+                          "AF"
+                        ],
+                        "travelerPricings": [
+                          {
+                            "travelerId": "1",
+                            "fareOption": "STANDARD",
+                            "travelerType": "ADULT",
+                            "price": {
+                              "currency": "USD",
+                              "total": "3575.80",
+                              "base": "2205.00",
+                              "taxes": [
+                                {
+                                  "amount": "5.60",
+                                  "code": "AY"
+                                },
+                                {
+                                  "amount": "9.00",
+                                  "code": "FR"
+                                },
+                                {
+                                  "amount": "15.80",
+                                  "code": "JD"
+                                },
+                                {
+                                  "amount": "0.70",
+                                  "code": "OG"
+                                },
+                                {
+                                  "amount": "3.80",
+                                  "code": "QV"
+                                },
+                                {
+                                  "amount": "48.20",
+                                  "code": "QX"
+                                },
+                                {
+                                  "amount": "44.40",
+                                  "code": "US"
+                                },
+                                {
+                                  "amount": "3.83",
+                                  "code": "XA"
+                                },
+                                {
+                                  "amount": "4.50",
+                                  "code": "XF"
+                                },
+                                {
+                                  "amount": "7.00",
+                                  "code": "XY"
+                                },
+                                {
+                                  "amount": "6.97",
+                                  "code": "YC"
+                                },
+                                {
+                                  "amount": "46.00",
+                                  "code": "YQ"
+                                },
+                                {
+                                  "amount": "1175.00",
+                                  "code": "YR"
+                                }
+                              ],
+                              "refundableTaxes": "100.90"
+                            },
+                            "fareDetailsBySegment": [
+                              {
+                                "segmentId": "1",
+                                "cabin": "BUSINESS",
+                                "fareBasis": "ZNX45NDL",
+                                "brandedFare": "BIZSTAND",
+                                "class": "Z",
+                                "includedCheckedBags": {
+                                  "quantity": 2
+                                }
+                              },
+                              {
+                                "segmentId": "2",
+                                "cabin": "BUSINESS",
+                                "fareBasis": "ZNX45NDL",
+                                "brandedFare": "BIZSTAND",
+                                "class": "J",
+                                "includedCheckedBags": {
+                                  "quantity": 2
+                                }
+                              },
+                              {
+                                "segmentId": "5",
+                                "cabin": "ECONOMY",
+                                "fareBasis": "RKX46NMZ",
+                                "brandedFare": "STANDARD6",
+                                "class": "L",
+                                "includedCheckedBags": {
+                                  "quantity": 1
+                                }
+                              },
+                              {
+                                "segmentId": "6",
+                                "cabin": "ECONOMY",
+                                "fareBasis": "RKX46NMZ",
+                                "brandedFare": "STANDARD6",
+                                "class": "R",
+                                "includedCheckedBags": {
+                                  "quantity": 1
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "travelerId": "2",
+                            "fareOption": "STANDARD",
+                            "travelerType": "CHILD",
+                            "price": {
+                              "currency": "USD",
+                              "total": "3575.80",
+                              "base": "2205.00",
+                              "taxes": [
+                                {
+                                  "amount": "5.60",
+                                  "code": "AY"
+                                },
+                                {
+                                  "amount": "9.00",
+                                  "code": "FR"
+                                },
+                                {
+                                  "amount": "15.80",
+                                  "code": "JD"
+                                },
+                                {
+                                  "amount": "0.70",
+                                  "code": "OG"
+                                },
+                                {
+                                  "amount": "3.80",
+                                  "code": "QV"
+                                },
+                                {
+                                  "amount": "48.20",
+                                  "code": "QX"
+                                },
+                                {
+                                  "amount": "44.40",
+                                  "code": "US"
+                                },
+                                {
+                                  "amount": "3.83",
+                                  "code": "XA"
+                                },
+                                {
+                                  "amount": "4.50",
+                                  "code": "XF"
+                                },
+                                {
+                                  "amount": "7.00",
+                                  "code": "XY"
+                                },
+                                {
+                                  "amount": "6.97",
+                                  "code": "YC"
+                                },
+                                {
+                                  "amount": "46.00",
+                                  "code": "YQ"
+                                },
+                                {
+                                  "amount": "1175.00",
+                                  "code": "YR"
+                                }
+                              ],
+                              "refundableTaxes": "100.90"
+                            },
+                            "fareDetailsBySegment": [
+                              {
+                                "segmentId": "1",
+                                "cabin": "BUSINESS",
+                                "fareBasis": "ZNX45NDL",
+                                "brandedFare": "BIZSTAND",
+                                "class": "Z",
+                                "includedCheckedBags": {
+                                  "quantity": 2
+                                }
+                              },
+                              {
+                                "segmentId": "2",
+                                "cabin": "BUSINESS",
+                                "fareBasis": "ZNX45NDL",
+                                "brandedFare": "BIZSTAND",
+                                "class": "J",
+                                "includedCheckedBags": {
+                                  "quantity": 2
+                                }
+                              },
+                              {
+                                "segmentId": "5",
+                                "cabin": "ECONOMY",
+                                "fareBasis": "RKX46NMZ",
+                                "brandedFare": "STANDARD6",
+                                "class": "L",
+                                "includedCheckedBags": {
+                                  "quantity": 1
+                                }
+                              },
+                              {
+                                "segmentId": "6",
+                                "cabin": "ECONOMY",
+                                "fareBasis": "RKX46NMZ",
+                                "brandedFare": "STANDARD6",
+                                "class": "R",
+                                "includedCheckedBags": {
+                                  "quantity": 1
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "travelers": [
+                      {
+                        "id": "1",
+                        "dateOfBirth": "1982-01-16",
+                        "gender": "MALE",
+                        "name": {
+                          "firstName": "JORGE",
+                          "lastName": "GONZALES"
+                        },
+                        "documents": [
+                          {
+                            "number": "00000000",
+                            "issuanceDate": "2015-04-14",
+                            "expiryDate": "2025-04-14",
+                            "issuanceCountry": "ES",
+                            "issuanceLocation": "Madrid",
+                            "nationality": "ES",
+                            "birthPlace": "Madrid",
+                            "documentType": "PASSPORT",
+                            "holder": true
+                          }
+                        ],
+                        "contact": {
+                          "purpose": "STANDARD",
+                          "phones": [
+                            {
+                              "deviceType": "MOBILE",
+                              "countryCallingCode": "34",
+                              "number": "480080076"
+                            }
+                          ],
+                          "emailAddress": "jorge.gonzales833@telefonica.es"
+                        }
+                      },
+                      {
+                        "id": "2",
+                        "dateOfBirth": "2012-10-11",
+                        "gender": "FEMALE",
+                        "name": {
+                          "firstName": "ADRIANA",
+                          "lastName": "GONZALES"
+                        },
+                        "contact": {
+                          "purpose": "STANDARD",
+                          "phones": [
+                            {
+                              "deviceType": "MOBILE",
+                              "countryCallingCode": "34",
+                              "number": "480080076"
+                            }
+                          ],
+                          "emailAddress": "jorge.gonzales833@telefonica.es"
+                        }
+                      }
+                    ],
+                    "remarks": {
+                      "general": [
+                        {
+                          "subType": "GENERAL_MISCELLANEOUS",
+                          "text": "ONLINE BOOKING FROM INCREIBLE VIAJES"
+                        }
+                      ]
+                    },
+                    "ticketingAgreement": {
+                      "option": "DELAY_TO_CANCEL",
+                      "delay": "6D"
+                    },
+                    "automatedProcess": [
+                      {
+                        "code": "IMMEDIATE",
+                        "queue": {
+                          "number": "0",
+                          "category": "0"
+                        },
+                        "officeId": "NCE4D31SB"
+                      }
+                    ],
+                    "contacts": [
+                      {
+                        "addresseeName": {
+                          "firstName": "PABLO RODRIGUEZ"
+                        },
+                        "address": {
+                          "lines": [
+                            "Calle Prado, 16"
+                          ],
+                          "postalCode": "28014",
+                          "countryCode": "ES",
+                          "cityName": "Madrid"
+                        },
+                        "purpose": "STANDARD",
+                        "phones": [
+                          {
+                            "deviceType": "LANDLINE",
+                            "countryCallingCode": "34",
+                            "number": "480080071"
+                          },
+                          {
+                            "deviceType": "MOBILE",
+                            "countryCallingCode": "33",
+                            "number": "480080072"
+                          }
+                        ],
+                        "companyName": "INCREIBLE VIAJES",
+                        "emailAddress": "support@increibleviajes.es"
+                      }
+                    ]
+                  },
+                  "dictionaries": {
+                    "locations": {
+                      "MAD": {
+                        "cityCode": "MAD",
+                        "countryCode": "ES"
+                      },
+                      "CDG": {
+                        "cityCode": "PAR",
+                        "countryCode": "FR"
+                      },
+                      "BOS": {
+                        "cityCode": "BOS",
+                        "countryCode": "US"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "The Flight Create Orders is an API to book flights and ancillary services proposed by the airlines like additional checked bags or seats with extra-legroom. It returns flight order unique ID and details.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "flightOffers": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "travelers": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "utc-millisec"
+                            },
+                            "dateOfBirth": {
+                              "type": "string",
+                              "format": "date"
+                            },
+                            "name": {
+                              "type": "object",
+                              "properties": {
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "lastName": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "gender": {
+                              "type": "string"
+                            },
+                            "contact": {
+                              "type": "object",
+                              "properties": {
+                                "emailAddress": {
+                                  "type": "string",
+                                  "format": "email"
+                                },
+                                "phones": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "deviceType": {
+                                        "type": "string"
+                                      },
+                                      "countryCallingCode": {
+                                        "type": "string",
+                                        "format": "utc-millisec"
+                                      },
+                                      "number": {
+                                        "type": "string",
+                                        "format": "utc-millisec"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "documents": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "documentType": {
+                                    "type": "string"
+                                  },
+                                  "birthPlace": {
+                                    "type": "string"
+                                  },
+                                  "issuanceLocation": {
+                                    "type": "string"
+                                  },
+                                  "issuanceDate": {
+                                    "type": "string",
+                                    "format": "date"
+                                  },
+                                  "number": {
+                                    "type": "string",
+                                    "format": "utc-millisec"
+                                  },
+                                  "expiryDate": {
+                                    "type": "string",
+                                    "format": "date"
+                                  },
+                                  "issuanceCountry": {
+                                    "type": "string"
+                                  },
+                                  "validityCountry": {
+                                    "type": "string"
+                                  },
+                                  "nationality": {
+                                    "type": "string"
+                                  },
+                                  "holder": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "remarks": {
+                        "type": "object",
+                        "properties": {
+                          "general": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "subType": {
+                                  "type": "string"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "ticketingAgreement": {
+                        "type": "object",
+                        "properties": {
+                          "option": {
+                            "type": "string"
+                          },
+                          "delay": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "contacts": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "addresseeName": {
+                              "type": "object",
+                              "properties": {
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "lastName": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "companyName": {
+                              "type": "string"
+                            },
+                            "purpose": {
+                              "type": "string"
+                            },
+                            "phones": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "deviceType": {
+                                    "type": "string"
+                                  },
+                                  "countryCallingCode": {
+                                    "type": "string",
+                                    "format": "utc-millisec"
+                                  },
+                                  "number": {
+                                    "type": "string",
+                                    "format": "utc-millisec"
+                                  }
+                                }
+                              }
+                            },
+                            "emailAddress": {
+                              "type": "string",
+                              "format": "email"
+                            },
+                            "address": {
+                              "type": "object",
+                              "properties": {
+                                "lines": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "postalCode": {
+                                  "type": "string",
+                                  "format": "utc-millisec"
+                                },
+                                "cityName": {
+                                  "type": "string"
+                                },
+                                "countryCode": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "data": {
+                  "type": "flight-order",
+                  "flightOffers": [
+                    ""
+                  ],
+                  "travelers": [
+                    {
+                      "id": "1",
+                      "dateOfBirth": "1982-01-16",
+                      "name": {
+                        "firstName": "JORGE",
+                        "lastName": "GONZALES"
+                      },
+                      "gender": "MALE",
+                      "contact": {
+                        "emailAddress": "jorge.gonzales833@telefonica.es",
+                        "phones": [
+                          {
+                            "deviceType": "MOBILE",
+                            "countryCallingCode": "34",
+                            "number": "480080076"
+                          }
+                        ]
+                      },
+                      "documents": [
+                        {
+                          "documentType": "PASSPORT",
+                          "birthPlace": "Madrid",
+                          "issuanceLocation": "Madrid",
+                          "issuanceDate": "2015-04-14",
+                          "number": "00000000",
+                          "expiryDate": "2025-04-14",
+                          "issuanceCountry": "ES",
+                          "validityCountry": "ES",
+                          "nationality": "ES",
+                          "holder": true
+                        }
+                      ]
+                    },
+                    {
+                      "id": "2",
+                      "dateOfBirth": "2012-10-11",
+                      "gender": "FEMALE",
+                      "contact": {
+                        "emailAddress": "jorge.gonzales833@telefonica.es",
+                        "phones": [
+                          {
+                            "deviceType": "MOBILE",
+                            "countryCallingCode": "34",
+                            "number": "480080076"
+                          }
+                        ]
+                      },
+                      "name": {
+                        "firstName": "ADRIANA",
+                        "lastName": "GONZALES"
+                      }
+                    }
+                  ],
+                  "remarks": {
+                    "general": [
+                      {
+                        "subType": "GENERAL_MISCELLANEOUS",
+                        "text": "ONLINE BOOKING FROM INCREIBLE VIAJES"
+                      }
+                    ]
+                  },
+                  "ticketingAgreement": {
+                    "option": "DELAY_TO_CANCEL",
+                    "delay": "6D"
+                  },
+                  "contacts": [
+                    {
+                      "addresseeName": {
+                        "firstName": "PABLO",
+                        "lastName": "RODRIGUEZ"
+                      },
+                      "companyName": "INCREIBLE VIAJES",
+                      "purpose": "STANDARD",
+                      "phones": [
+                        {
+                          "deviceType": "LANDLINE",
+                          "countryCallingCode": "34",
+                          "number": "480080071"
+                        },
+                        {
+                          "deviceType": "MOBILE",
+                          "countryCallingCode": "33",
+                          "number": "480080072"
+                        }
+                      ],
+                      "emailAddress": "support@increibleviajes.es",
+                      "address": {
+                        "lines": [
+                          "Calle Prado, 16"
+                        ],
+                        "postalCode": "28014",
+                        "cityName": "Madrid",
+                        "countryCode": "ES"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "flightCreateOrders",
+        "x-fern-sdk-group-name": [
+          "Flights",
+          "Flight Booking"
+        ]
+      }
+    },
+    "/v1/security/oauth2/token": {
+      "post": {
+        "summary": "Step 0: Authorization",
+        "responses": {},
+        "description": "To request an access token you need to send a POST request with the following body parameters to the authorization server: \n- \"grant_type\" with the value \"client_credentials\"\n- \"client_id\" with your API Key.\n- \"client_secret\" with your API Secret.",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "client_id": {
+                    "type": "string",
+                    "example": "{{client_id}}"
+                  },
+                  "client_secret": {
+                    "type": "string",
+                    "example": "{{client_secret}}"
+                  },
+                  "grant_type": {
+                    "type": "string",
+                    "example": "client_credentials"
+                  }
+                }
+              },
+              "example": {
+                "client_id": "{{client_id}}",
+                "client_secret": "{{client_secret}}",
+                "grant_type": "client_credentials"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "step0Authorization",
+        "x-fern-sdk-group-name": [
+          "Hotels",
+          "(Scenario)Basic Hotel Booking flow"
+        ]
+      }
+    },
+    "/v1/reference-data/locations/hotels/by-city": {
+      "get": {
+        "summary": "Hotel List by City",
+        "parameters": [
+          {
+            "name": "radius",
+            "in": "query",
+            "description": "Maximum distance from the geographical coordinates express in defined units. The default radius is 5 KM.",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 5
+          },
+          {
+            "name": "radiusUnit",
+            "in": "query",
+            "description": "Unit of measurement used to express the radius. It can be either metric kilometer or imperial mile.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "KM"
+          },
+          {
+            "name": "chainCodes",
+            "in": "query",
+            "description": "Array of hotel chain codes. Each code is a string consisted of 2 capital alphabetic characters.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "amenities",
+            "in": "query",
+            "description": "List of amenities",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "ratings",
+            "in": "query",
+            "description": "Hotel stars. Up to four values can be requested at the same time in a comma separated list.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "hotelSource",
+            "in": "query",
+            "description": "Hotel source with values BEDBANK for aggregators, DIRECTCHAIN for GDS/Distribution and ALL for both",
+            "schema": {
+              "type": "string"
+            },
+            "example": "ALL"
+          },
+          {
+            "name": "cityCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "BLR"
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "hotelListByCity",
+        "x-fern-sdk-group-name": [
+          "Hotels"
+        ]
+      }
+    },
+    "/v3/shopping/hotel-offers": {
+      "get": {
+        "summary": "Hotel Search",
+        "parameters": [
+          {
+            "name": "hotelIds",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{hotelIds}}"
+          },
+          {
+            "name": "adults",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {},
+        "description": "Search for hotels and retrieve availability and rates information",
+        "x-fern-sdk-method-name": "hotelSearch",
+        "x-fern-sdk-group-name": [
+          "Hotels"
+        ]
+      }
+    },
+    "/v1/booking/hotel-bookings": {
+      "post": {
+        "summary": "Hotel Booking v1",
+        "responses": {},
+        "description": "The Hotel Booking REST/JSON API is an open API that allows you to book the best hotel offers you have searched from a wide choice of providers.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "offerId": {
+                        "type": "string"
+                      },
+                      "guests": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "lastName": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "contact": {
+                              "type": "object",
+                              "properties": {
+                                "phone": {
+                                  "type": "string",
+                                  "format": "utc-millisec"
+                                },
+                                "email": {
+                                  "type": "string",
+                                  "format": "email"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "payments": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "method": {
+                              "type": "string"
+                            },
+                            "card": {
+                              "type": "object",
+                              "properties": {
+                                "vendorCode": {
+                                  "type": "string"
+                                },
+                                "cardNumber": {
+                                  "type": "string",
+                                  "format": "utc-millisec"
+                                },
+                                "expiryDate": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "rooms": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "guestIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer"
+                              }
+                            },
+                            "paymentId": {
+                              "type": "integer"
+                            },
+                            "specialRequest": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "data": {
+                  "offerId": "",
+                  "guests": [
+                    {
+                      "id": 1,
+                      "name": {
+                        "title": "MR",
+                        "firstName": "BOB",
+                        "lastName": "SMITH"
+                      },
+                      "contact": {
+                        "phone": "+33679278416",
+                        "email": "bob.smith@email.com"
+                      }
+                    }
+                  ],
+                  "payments": [
+                    {
+                      "id": 1,
+                      "method": "creditCard",
+                      "card": {
+                        "vendorCode": "VI",
+                        "cardNumber": "4111111111111111",
+                        "expiryDate": "2026-08"
+                      }
+                    }
+                  ],
+                  "rooms": [
+                    {
+                      "guestIds": [
+                        1
+                      ],
+                      "paymentId": 1,
+                      "specialRequest": "I will arrive at midnight"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "hotelBookingV1",
+        "x-fern-sdk-group-name": [
+          "Hotels"
+        ]
+      }
+    }
+  }
+}
