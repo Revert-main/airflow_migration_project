@@ -37,9 +37,22 @@
  *   E2E_CHAT_MODELS=a,b  E2E_FORUM_TIMEOUT_MS=20000  E2E_CHAT_MAX_QUEUE=6
  */
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
 const terminal = require('./whatisthis/terminal.cjs');
 const registry = require('./whatisthis/registry.cjs');
 const forum = require('./sara_model_forum.cjs');
+
+/* Chat events go to a real file: the gateway is started three different ways
+   (foreground, ensure_e2e.ps1, start_all) and console output only survives the
+   first. First incident this caught: a chat turn whose client had already
+   timed out kept the room quiet for minutes with no trace anywhere. */
+const LOG_FILE = path.join(__dirname, 'logs', 'e2e_gateway.log');
+function log(msg) {
+    const line = '[' + new Date().toISOString() + '] ' + msg;
+    console.log(line);
+    try { fs.appendFile(LOG_FILE, line + '\n', () => { }); } catch (e) { /* best effort */ }
+}
 
 const PORTS = { cross: 4097, merge: 4098, unified: 4099 };
 const T0 = Date.now();
@@ -81,6 +94,8 @@ function chatEnqueue(prompt, wantModel) {
 }
 
 async function chatRun(prompt, wantModel) {
+    const t0 = Date.now();
+    log('chat enter: prompt=' + prompt.length + 'ch model=' + (wantModel || '(chain)'));
     /* Path 1 -- the forum: Sara Ask's model source and the Sara Modal scorer,
        the same two pieces /api/sara/ask races. includeText so every member's
        reply survives as evidence (sara ask asks for votes only). A named,
@@ -96,6 +111,8 @@ async function chatRun(prompt, wantModel) {
         });
         forumEvidence = out || null;
         if (out && out.ok && String(out.answer || '').trim()) {
+            log('forum ANSWERED in ' + (Date.now() - t0) + 'ms winner=' + out.winner +
+                ' score=' + out.winnerScore);
             return {
                 status: 200, prompt: prompt,
                 model: String(out.winner || 'forum'), output: String(out.answer).trim(),
@@ -117,6 +134,9 @@ async function chatRun(prompt, wantModel) {
     } catch (e) {
         forumEvidence = { ok: false, error: String((e && e.message) || e) };
     }
+    log('forum done in ' + (Date.now() - t0) + 'ms: ok=' +
+        !!(forumEvidence && forumEvidence.ok) + ' err=' +
+        ((forumEvidence && forumEvidence.error) || 'none'));
 
     /* Path 2 -- the direct spawn chain, kept as evidence-backed fallback: the
        forum is file-driven (preference + sets) and files can be unreadable, so
@@ -138,6 +158,7 @@ async function chatRun(prompt, wantModel) {
     const attempts = [];
     for (const model of chain) {
         let r;
+        log('chain attempt ' + model + ' (t+' + (Date.now() - t0) + 'ms)');
         try {
             r = await terminal.runOpencode(exe, prompt, model, CHAT_TIMEOUT_MS);
         } catch (e) {
@@ -145,6 +166,8 @@ async function chatRun(prompt, wantModel) {
         }
         const out = r && r.output ? String(r.output).trim() : '';
         const dead = !out || DEAD_ANSWER.test(out.slice(0, 200));
+        log('chain result ' + model + ' in ' + ((r && r.ms) || 0) + 'ms dead=' + dead +
+            (dead ? ' err=' + ((out ? out.slice(0, 120) : (r && r.error)) || 'empty') : ''));
         attempts.push({
             model: model, ok: !dead, ms: (r && r.ms) || 0,
             error: dead ? (out ? out.slice(0, 200) : ((r && r.error) || 'empty answer')) : null
@@ -162,6 +185,7 @@ async function chatRun(prompt, wantModel) {
             };
         }
     }
+    log('chat FAILED after ' + (Date.now() - t0) + 'ms: every model in the chain failed');
     return {
         status: 503,
         body: {
@@ -403,5 +427,5 @@ process.on('unhandledRejection', (e) => {
 serve(PORTS.cross, 'cross');
 serve(PORTS.merge, 'merge');
 serve(PORTS.unified, 'unified');
-console.log('[e2e] e2e_gateway up: chain=' + CHAIN.join(',') +
+log('e2e_gateway up: chain=' + CHAIN.join(',') +
     ' timeout=' + CHAT_TIMEOUT_MS + 'ms queue<=' + MAX_QUEUE);

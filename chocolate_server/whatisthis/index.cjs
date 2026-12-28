@@ -2287,6 +2287,13 @@ function register(o) {
        portal via the existing /api/wt/duo proxy to 127.0.0.1:8097 (see,
        windows, shortcuts, VMware, desktops). See assistant_screensys_boot.html. */
     const SCREENSYS_BOOT_FILE = path.join(__dirname, 'assistant_screensys_boot.html');
+    /* 2026-12-27: WSL workfile panel -- the WSL workfile API's own UI behind
+       one iframe at mint :80/workfile. See assistant_wslfile_boot.html. */
+    const WSLFILE_BOOT_FILE = path.join(__dirname, 'assistant_wslfile_boot.html');
+    /* 2026-12-27: MS server panel -- the portal's own /ms page (DAG
+       properties + sara-systems catalog) behind one same-origin iframe.
+       See assistant_ms_boot.html. */
+    const MS_BOOT_FILE = path.join(__dirname, 'assistant_ms_boot.html');
     /* 2026-12-13: the new work system -- merged Airflow workbench, plan -> guide
        bridge, processing timeline, deploy_out browser, LAN probe and the written
        /assistant/final record. Concatenated after the boots it rewrites and
@@ -2438,6 +2445,10 @@ function register(o) {
         catch (e) { /* a missing ops-check boot must not break the assistant page */ }
         try { if (fs.existsSync(SCREENSYS_BOOT_FILE)) boot += fs.readFileSync(SCREENSYS_BOOT_FILE, 'utf8'); }
         catch (e) { /* a missing screensys boot must not break the assistant page */ }
+        try { if (fs.existsSync(WSLFILE_BOOT_FILE)) boot += fs.readFileSync(WSLFILE_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing wslfile boot must not break the assistant page */ }
+        try { if (fs.existsSync(MS_BOOT_FILE)) boot += fs.readFileSync(MS_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing ms boot must not break the assistant page */ }
         try { if (fs.existsSync(HEADBAR_BOOT_FILE)) boot += fs.readFileSync(HEADBAR_BOOT_FILE, 'utf8'); }
         catch (e) { /* a missing headbar boot leaves the taskbar at the bottom */ }
         /* Shell boot stays LAST: it adopts bars/sections the boots above add. */
@@ -2479,7 +2490,7 @@ function register(o) {
      * registration order, and "_panels" would otherwise be read as a panel id. */
     const PANEL_PATHS = ['chat', 'hub', 'runtime', 'models', 'studio', 'airflow', 'control', 'deploy', 'profile',
         'case', 'aflowui', 'shifts', 'bot', 'duo', 'plan', 'guide', 'modes', 'firefox', 'screensys', 'tools', 'skills',
-        'plugins', 'extensions', 'calc', 'resources', 'files', 'workfiles', 'settingshub', 'opencode', 'lsps', 'localhtml', 'settings', 'sara',
+        'plugins', 'extensions', 'calc', 'resources', 'files', 'workfiles', 'settingshub', 'opencode', 'lsps', 'wslfile', 'ms', 'localhtml', 'settings', 'sara',
         /* 2026-12-09: Feed -- the merged shared-work list (journal, shift log,
            learned, memory), injected by assistant_feed_boot.html. */
         'feed',
@@ -2624,7 +2635,9 @@ function register(o) {
        credential ever lands in HTML) and returns one aggregate the page
        renders. Cached 10 s; a Mint that is down yields per-key errors,
        not a hung panel. */
-    const WT_MINT_FRONTDOOR = String(process.env.WT_MINT_FRONTDOOR || 'http://192.168.108.236:8080').replace(/\/+$/, '');
+    /* Owner order 2026-12-28: 108 retired. Measured same day: 196.128 answers
+       :8080 (this default), 108.236 answers nothing. Env still overrides. */
+    const WT_MINT_FRONTDOOR = String(process.env.WT_MINT_FRONTDOOR || 'http://192.168.196.128:8080').replace(/\/+$/, '');
     const WT_LOCALHTML_APIS = {
         mcp: '/api/mcp-status',
         truth: '/api/truth',

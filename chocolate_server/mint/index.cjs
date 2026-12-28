@@ -60,7 +60,8 @@ const MINT_CANDIDATES = (process.env.MINT_ENDPOINTS || [
        sweep fails in ~24s instead of 50s; the winner is remembered when the
        guest comes back. */
     'http://192.168.196.128:80',
-    'http://192.168.108.236:80',
+    /* 192.168.108.236 candidate dropped 2026-12-28: owner retired the 108
+       subnet and it answers nothing (measured: ping/80 closed). */
     'http://mint:80',
 ].filter(Boolean).join(',')).split(',')
     .map((s) => s.trim().replace(/\/+$/, ''))
