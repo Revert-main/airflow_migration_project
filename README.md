@@ -1,6 +1,6 @@
 # 🚀 Airflow Migration Project: Infinity Rooted Edition v3.0.0
 # Project Status: Boundaryless Execution Completed
-
+[![publish-docs](https://github.com/torjungkung1989/airflow_migration_project/actions/workflows/publish-docs.yml/badge.svg)](https://github.com/torjungkung1989/airflow_migration_project/actions/workflows/publish-docs.yml)
 ## 📖 Project Overview
 This project is a high-performance migration of Airflow DAGs and GCP resources into a unified, local-first architecture. By leveraging the **SARA-INFINITY** agent, the system has been evolved from a manual key-based process to a fully automated, boundaryless pipeline.
 
