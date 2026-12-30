@@ -20,6 +20,8 @@ navigation:
         layout:
           - page: About us
             path: docs/pages/about-us.mdx
+          - page: Setup
+            path: docs/pages/setup.mdx
           - api: My Workspace API Reference
             api-name: my-workspace
             flattened: true
@@ -107,6 +109,8 @@ navigation:
         layout:
           - page: About us
             path: docs/pages/about-us.mdx
+          - page: Setup
+            path: docs/pages/setup.mdx
           - api: Blacksugarpetfome API Reference
             api-name: blacksugarpetfome
             flattened: true
@@ -194,6 +198,8 @@ navigation:
         layout:
           - page: About us
             path: docs/pages/about-us.mdx
+          - page: Setup
+            path: docs/pages/setup.mdx
           - api: Sarut Limpajeerawong API Reference
             api-name: sarut-limpajeerawong
             flattened: true
