@@ -34,9 +34,11 @@ subtitle: Authenticate with Google Cloud and run the SARA-INFINITY agent on Wind
 
 ## Dependency updates
 
-Dependabot checks npm dependencies weekly, on Mondays, in these folders:
+Dependabot checks npm dependencies every week, on Mondays. Before this schedule existed, nothing rescanned the project, so its security alerts had gone stale. The weekly scan keeps the two folders that contain package manifests in scope, so security alerts reflect the committed code.
 
-- `/chocolate_server`
-- `/js-code-sandbox`
+| Folder | Ecosystem | Schedule | Open pull request limit |
+| --- | --- | --- | --- |
+| `/chocolate_server` | npm | Weekly, Mondays | 5 |
+| `/js-code-sandbox` | npm | Weekly, Mondays | 5 |
 
-Each folder can have at most 5 open Dependabot pull requests at a time.
+The limit applies per folder: each one can have at most 5 open Dependabot pull requests at a time.
