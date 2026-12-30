@@ -1,0 +1,33 @@
+---
+title: Setup
+subtitle: Authenticate with Google Cloud and run the SARA-INFINITY agent on Windows.
+---
+
+## Requirements
+
+- Windows with PowerShell `ExecutionPolicy Bypass` enabled.
+- Python 3, using the `.venv` virtual environment provided with the project.
+- Google Cloud CLI (`gcloud`) on the host, for Application Default Credentials (ADC).
+
+## Quick start
+
+<Steps>
+  <Step title="Authenticate with Google Cloud">
+    Run this command once on the host to set up ADC:
+
+    ```bash
+    gcloud auth application-default login
+    ```
+  </Step>
+  <Step title="Run SARA-INFINITY">
+    From PowerShell, run `sara_infinity.py` with the Python interpreter in the project's `.venv`:
+
+    ```powershell
+    & "F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" "F:\Users\User\airflow_migration_project\sara_infinity.py"
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  Adjust the paths to match where the project lives on your machine.
+</Note>
