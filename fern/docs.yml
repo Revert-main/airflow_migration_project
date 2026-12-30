@@ -18,8 +18,12 @@ navigation:
       - title: My Workspace
         default: true
         layout:
+          - page: Introduction
+            path: docs/pages/introduction.mdx
           - page: About us
             path: docs/pages/about-us.mdx
+          - page: Setup
+            path: docs/pages/setup.mdx
           - api: My Workspace API Reference
             api-name: my-workspace
             flattened: true
@@ -107,6 +111,8 @@ navigation:
         layout:
           - page: About us
             path: docs/pages/about-us.mdx
+          - page: Setup
+            path: docs/pages/setup.mdx
           - api: Blacksugarpetfome API Reference
             api-name: blacksugarpetfome
             flattened: true
@@ -194,6 +200,8 @@ navigation:
         layout:
           - page: About us
             path: docs/pages/about-us.mdx
+          - page: Setup
+            path: docs/pages/setup.mdx
           - api: Sarut Limpajeerawong API Reference
             api-name: sarut-limpajeerawong
             flattened: true
@@ -252,9 +260,6 @@ theme:
 
 ai-examples:
   enabled: false
-
-settings:
-  disable-search: true
 
 logo:
   dark: docs/assets/favicon.png
