@@ -1,0 +1,56 @@
+---
+title: Setting up
+subtitle: Load your catalog, send user events, and register an API key to start using Recommendations AI.
+slug: recommendations-ai/docs/setting-up
+---
+
+[Recommendations AI](/api-reference/my-workspace/recommendations-ai) lets you build personalized recommendation systems without deep machine learning expertise. This guide walks through the order in which to call the API. Each step links to the endpoint reference for full parameters and examples.
+
+## Before you start
+
+Most endpoints take a `parent` resource path. For user events and API key registrations, `parent` is an event store, for example:
+
+```text
+projects/1234/locations/global/catalogs/default_catalog/eventStores/default_event_store
+```
+
+The reference pages list the optional `key` and `access_token` query parameters. `key` is required unless you provide an OAuth 2.0 token.
+
+<Steps>
+  <Step title="Add items to your catalog">
+    Load the items you want to recommend:
+
+    - [Create a catalog item](/api-reference/my-workspace/recommendations-ai-2/parent/catalog-items/recommendationengine-projects-locations-catalogs-catalog-items-create) one at a time.
+    - [Import catalog items](/api-reference/my-workspace/recommendations-ai-2/parent/recommendationengine-projects-locations-catalogs-catalog-items-import) in bulk.
+    - [List catalog items](/api-reference/my-workspace/recommendations-ai-2/parent/catalog-items/recommendationengine-projects-locations-catalogs-catalog-items-list) to check what is loaded.
+    - [Update a catalog item](/api-reference/my-workspace/recommendations-ai-2/name/recommendationengine-projects-locations-catalogs-catalog-items-patch) to change an existing item.
+  </Step>
+  <Step title="Send user events">
+    Record how users interact with your items:
+
+    - [Write a user event](/api-reference/my-workspace/recommendations-ai-2/parent/recommendationengine-projects-locations-catalogs-event-stores-user-events-write) for a single event.
+    - [Import user events](/api-reference/my-workspace/recommendations-ai-2/parent/recommendationengine-projects-locations-catalogs-event-stores-user-events-import) in bulk.
+    - [List user events](/api-reference/my-workspace/recommendations-ai-2/parent/recommendationengine-projects-locations-catalogs-event-stores-user-events-list) to confirm they were recorded.
+
+    <Note>
+      The [collect](/api-reference/my-workspace/recommendations-ai-2/parent/recommendationengine-projects-locations-catalogs-event-stores-user-events-collect) endpoint is used only by the Recommendations AI JavaScript pixel. Don't call it directly.
+    </Note>
+  </Step>
+  <Step title="Register an API key">
+    <Anchor id="register-key" />
+
+    If you use API key authentication, register the key before you request predictions. The predict method requires a registered key.
+
+    - [Register a prediction API key](/api-reference/my-workspace/recommendations-ai-2/parent/prediction-api-key-registrations/recommendationengine-projects-locations-catalogs-event-stores-prediction-api-key-registrations-create)
+    - [List registered keys](/api-reference/my-workspace/recommendations-ai-2/parent/prediction-api-key-registrations/recommendationengine-projects-locations-catalogs-event-stores-prediction-api-key-registrations-list)
+    - [Delete a registered key](/api-reference/my-workspace/recommendations-ai-2/name/recommendationengine-projects-locations-catalogs-event-stores-prediction-api-key-registrations-delete)
+  </Step>
+  <Step title="Request recommendations">
+    [Make a prediction](/api-reference/my-workspace/recommendations-ai-2/recommendationengine-projects-locations-catalogs-event-stores-placements-predict) by sending a `userEvent` in the request body. The response returns `results` and a `recommendationToken`.
+  </Step>
+</Steps>
+
+## Next steps
+
+- Browse the full [Recommendations AI reference](/api-reference/my-workspace/recommendations-ai).
+- Use [List catalogs](/api-reference/my-workspace/recommendations-ai-2/parent/recommendationengine-projects-locations-catalogs-list) to see the catalogs available to you.
