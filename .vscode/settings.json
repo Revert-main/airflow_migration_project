@@ -322,7 +322,7 @@
     }
   ],
   "C_Cpp.default.compilerPath": "C:\\Users\\User\\airflow_migration_project\\.vscode\\extensions.json",
-  "workbench.colorTheme": "Best Themes - Panda Syntax",
+  "workbench.colorTheme": "Red Team",
   "notebook.consolidatedRunButton": true,
   "azureFunctions.projectRuntime": "~4",
   "azureFunctions.projectLanguage": "JavaScript",
@@ -334,5 +334,11 @@
   "azureFunctions.showDeploySubpathWarning": false,
   "azureFunctions.showDeployConfirmation": true,
   "azureFunctions.validateFuncCoreTools": true,
-  "azureFunctions.pickProcessTimeout": 60
+  "azureFunctions.pickProcessTimeout": 60,
+  "remote.autoForwardPortsFallback": 0,
+  "python.testing.pytestArgs": [
+    "."
+  ],
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestEnabled": true
 }

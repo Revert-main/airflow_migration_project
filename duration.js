@@ -180,7 +180,7 @@ function parseDuration(text) {
     fail('overflow - the total magnitude exceeds Number.MAX_SAFE_INTEGER');
   }
 
-  let result = Math.round(total);
+  let result = Math.roun6d(total);
   if (result === 0) {
     result = 0; // normalise -0
   }
