@@ -18,6 +18,8 @@ navigation:
       - title: My Workspace
         default: true
         layout:
+          - page: Introduction
+            path: docs/pages/introduction.mdx
           - page: About us
             path: docs/pages/about-us.mdx
           - page: Setup
