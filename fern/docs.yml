@@ -1,0 +1,282 @@
+title: Blacksugarpetfome API Docs
+
+layout:
+  page-width: full
+  tabs-placement: header
+
+instances:
+  - url: blacksugarpetfome.docs.buildwithfern.com
+
+tabs:
+  api:
+    display-name: API Reference
+    icon: fa-regular fa-code
+
+navigation:
+  - tab: api
+    variants:
+      - title: My Workspace
+        default: true
+        layout:
+          - page: Introduction
+            path: docs/pages/introduction.mdx
+          - page: About us
+            path: docs/pages/about-us.mdx
+          - page: Setup
+            path: docs/pages/setup.mdx
+          - api: My Workspace API Reference
+            api-name: my-workspace
+            flattened: true
+            skip-slug: true
+            layout:
+              - section: Amadeus for Developers
+                slug: amadeus-for-developers
+                summary: docs/pages/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-52a7e6da-a21a-4063-93e5-395831bbf790-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - amadeus-for-developers
+                contents: []
+              - section: Recommendations AI
+                slug: recommendations-ai
+                summary: docs/pages/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-6b5e86fb-b733-4db3-8c5c-6aaa78dc9245-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - recommendations-ai
+                contents: []
+              - section: Recommendations AI
+                slug: recommendations-ai-2
+                summary: docs/pages/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-d18fd837-d9f8-4a7e-8c56-032674613d66-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - recommendations-ai-2
+                contents: []
+              - section: Recommendations AI
+                slug: recommendations-ai-3
+                summary: docs/pages/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-fee67507-1623-40fe-bc9b-1395fe9ff59b-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - recommendations-ai-3
+                contents: []
+              - section: Microsoft Graph
+                slug: microsoft-graph
+                summary: docs/pages/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - microsoft-graph
+                contents: []
+              - section: Marketstack
+                slug: marketstack
+                summary: docs/pages/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-a265e269-60fa-4ef8-b201-13b2952fa6cc-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - marketstack
+                contents: []
+              - section: Support API
+                slug: support-api
+                summary: docs/pages/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-1ebbd4c4-8a5c-4529-898d-9f04296a8886-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - support-api
+                contents: []
+              - section: Docusign eSignature REST API
+                slug: docusign-esignature-rest-api
+                summary: docs/pages/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-d84c3cdd-f86e-4bca-8471-9bdf630ba7dd-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - docusign-esignature-rest-api
+                contents: []
+              - section: Data Visualization
+                slug: data-visualization
+                summary: docs/pages/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-e28daf2a-9378-423e-b733-607f9ec56e19-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - data-visualization
+                contents: []
+              - section: "API Documentation #reference"
+                slug: api-documentation-reference
+                summary: docs/pages/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-3b99ccbb-1af2-40dc-a892-b62604dcef5a-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - api-documentation-reference
+                contents: []
+              - section: "RESTful API Basics #blueprint"
+                slug: restful-api-basics-blueprint
+                summary: docs/pages/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-ef177007-ca2f-4878-979d-f55cd0bc2464-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - restful-api-basics-blueprint
+                contents: []
+
+      - title: Blacksugarpetfome
+        layout:
+          - page: About us
+            path: docs/pages/about-us.mdx
+          - page: Setup
+            path: docs/pages/setup.mdx
+          - api: Blacksugarpetfome API Reference
+            api-name: blacksugarpetfome
+            flattened: true
+            skip-slug: true
+            layout:
+              - section: API scenario testing
+                slug: api-scenario-testing
+                summary: docs/pages/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-4df1747e-e2c3-4f62-9de3-a7343ce0200a-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - api-scenario-testing
+                contents: []
+              - section: "API Documentation #reference"
+                slug: api-documentation-reference-2
+                summary: docs/pages/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-673e3ac8-4390-4806-a6b2-066b7588f83d-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - api-documentation-reference
+                contents: []
+              - section: Postman API
+                slug: postman-api
+                summary: docs/pages/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-82ea34ff-3e20-4730-9ff7-06e906194dc3-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - postman-api
+                contents: []
+              - section: End-to-End Tests
+                slug: end-to-end-tests
+                summary: docs/pages/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-688d6eca-48b4-4b43-bcef-5c8627ee73b5-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - end-to-end-tests
+                contents: []
+              - section: End-to-End Tests
+                slug: end-to-end-tests-2
+                summary: docs/pages/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-8fa56c5f-7e4a-4f35-a473-c3b04118e86d-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - end-to-end-tests-2
+                contents: []
+              - section: End-to-End Tests
+                slug: end-to-end-tests-3
+                summary: docs/pages/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-d1c6cb0e-6cdb-4f37-9549-558f1fadb92a-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - end-to-end-tests-3
+                contents: []
+              - section: Datadog API Collection
+                slug: datadog-api-collection
+                summary: docs/pages/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-a9791e2a-c9eb-48fb-b059-14998b5b2b2c-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - datadog-api-collection
+                contents: []
+              - section: API documentation
+                slug: api-documentation
+                summary: docs/pages/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-4a864bb0-6c7d-403e-b9c2-f48eab953a6d-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - api-documentation
+                contents: []
+              - section: Data Visualization
+                slug: data-visualization-2
+                summary: docs/pages/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-ad3e52be-620e-408f-87db-2a18ac21bb30-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - data-visualization
+                contents: []
+              - section: "RESTful API Basics #blueprint"
+                slug: restful-api-basics-blueprint-2
+                summary: docs/pages/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-eecfbd95-9bb7-45b7-8315-fabcc641a3dc-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - restful-api-basics-blueprint
+                contents: []
+              - section: "API Documentation #reference"
+                slug: api-documentation-reference-3
+                summary: docs/pages/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-a3151522-e058-45f8-acc3-fd097ab8410a-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - api-documentation-reference-2
+                contents: []
+
+      - title: Sarut Limpajeerawong
+        layout:
+          - page: About us
+            path: docs/pages/about-us.mdx
+          - page: Setup
+            path: docs/pages/setup.mdx
+          - api: Sarut Limpajeerawong API Reference
+            api-name: sarut-limpajeerawong
+            flattened: true
+            skip-slug: true
+            layout:
+              - section: Data Visualization
+                slug: data-visualization-3
+                summary: docs/pages/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-88f6501c-b819-47e3-a9ef-c84179ea4ad7-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - data-visualization
+                contents: []
+              - section: "RESTful API Basics #blueprint"
+                slug: restful-api-basics-blueprint-3
+                summary: docs/pages/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-fd4668ba-6a48-42cf-8274-4f570cf0322e-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - restful-api-basics-blueprint
+                contents: []
+              - section: "API Documentation #reference"
+                slug: api-documentation-reference-4
+                summary: docs/pages/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-f9219dbb-8981-4c40-a040-287d7cf59da5-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - api-documentation-reference
+                contents: []
+              - section: OpenAI API
+                slug: openai-api
+                summary: docs/pages/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-2546ddd9-9fce-4423-a991-0427390ce7b5-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - openai-api
+                contents: []
+              - section: OpenAI API
+                slug: openai-api-2
+                summary: docs/pages/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-8f33c005-5926-4e4c-9220-1762c4a1acfa-overview.mdx
+                collapsed: open-by-default
+                referenced-packages:
+                  - openai-api-2
+                contents: []
+
+colors:
+  accent-primary:
+    light: "#008700"
+    dark: "#4ADE80"
+  background:
+    light: "#FFFFFF"
+    dark: "#111113"
+  border:
+    light: "#E5E7EB"
+    dark: "#222325"
+
+theme:
+  page-actions: toolbar
+  footer-nav: minimal
+
+ai-examples:
+  enabled: false
+
+logo:
+  dark: docs/assets/favicon.png
+  light: docs/assets/favicon.png
+  height: 32
+
+favicon: docs/assets/favicon.png
+
+typography:
+  headingsFont:
+    name: Inter
+  bodyFont:
+    name: Inter
+
+css:
+  - docs/assets/onboarding-theme.css
+
+js:
+  - path: docs/assets/expand-sidebar.js
+    strategy: afterInteractive

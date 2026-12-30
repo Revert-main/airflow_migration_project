@@ -48,7 +48,7 @@ const STANDARD = [
         en: 'This PC\'s permanent address on the home Wi-Fi (two-tier) — present only on the SKYWORTH LAN; down since 2026-12-16 (network moved to 10.221.57.231); the machine is on another network now, see the live row on top' },
     { ip: '10.212.166.212', role: 'host', th: 'เครื่องนี้ — ที่อยู่บน Wi-Fi ของเครือข่ายก่อนหน้า (default route เดิมผ่าน 10.212.166.21) ใช้ไม่ได้แล้วตอนนี้',
         en: 'This PC — address on the previous network\'s Wi-Fi (old default route via 10.212.166.21); not usable now' },
-    { ip: '192.168.108.236', role: 'guest', th: 'Mint VM เครื่องแรก (VMware) — ยังตอบ ping',
+    { ip: '192.168.108.236', role: 'guest', th: 'Mint VM เครื่องแรก (VMware) — ดับแล้ว (วัด 2026-12-28: ping/80/4096 ตาย) — เครื่องเดียวกับ 192.168.196.128',
         en: 'First Mint VM (VMware) — still answers ping' },
     { ip: '192.168.196.1', role: 'host', th: 'VMware VMnet8 (NAT) — ที่อยู่ฝั่งโฮสต์; ตอบ :80/:445 (วัด 2026-12-16) เป็นค่า fallback ของเครื่องนี้เมื่อไม่มี route',
         en: 'VMware VMnet8 (NAT) — host-side address; answers :80/:445 (measured 2026-12-16), this PC fallback when no route can be read' },

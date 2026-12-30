@@ -1,0 +1,114 @@
+api:
+  specs:
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-4df1747e-e2c3-4f62-9de3-a7343ce0200a.json
+      namespace: api-scenario-testing
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-4df1747e-e2c3-4f62-9de3-a7343ce0200a-part-2.json
+      namespace: api-scenario-testing
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-673e3ac8-4390-4806-a6b2-066b7588f83d.json
+      namespace: api-documentation-reference
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-82ea34ff-3e20-4730-9ff7-06e906194dc3.json
+      namespace: postman-api
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-82ea34ff-3e20-4730-9ff7-06e906194dc3-part-2.json
+      namespace: postman-api
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-688d6eca-48b4-4b43-bcef-5c8627ee73b5.json
+      namespace: end-to-end-tests
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-688d6eca-48b4-4b43-bcef-5c8627ee73b5-part-2.json
+      namespace: end-to-end-tests
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-688d6eca-48b4-4b43-bcef-5c8627ee73b5-part-3.json
+      namespace: end-to-end-tests
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-688d6eca-48b4-4b43-bcef-5c8627ee73b5-part-4.json
+      namespace: end-to-end-tests
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-8fa56c5f-7e4a-4f35-a473-c3b04118e86d.json
+      namespace: end-to-end-tests-2
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-8fa56c5f-7e4a-4f35-a473-c3b04118e86d-part-2.json
+      namespace: end-to-end-tests-2
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-8fa56c5f-7e4a-4f35-a473-c3b04118e86d-part-3.json
+      namespace: end-to-end-tests-2
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-8fa56c5f-7e4a-4f35-a473-c3b04118e86d-part-4.json
+      namespace: end-to-end-tests-2
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-d1c6cb0e-6cdb-4f37-9549-558f1fadb92a.json
+      namespace: end-to-end-tests-3
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-d1c6cb0e-6cdb-4f37-9549-558f1fadb92a-part-2.json
+      namespace: end-to-end-tests-3
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-d1c6cb0e-6cdb-4f37-9549-558f1fadb92a-part-3.json
+      namespace: end-to-end-tests-3
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-d1c6cb0e-6cdb-4f37-9549-558f1fadb92a-part-4.json
+      namespace: end-to-end-tests-3
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-a9791e2a-c9eb-48fb-b059-14998b5b2b2c.json
+      namespace: datadog-api-collection
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-a9791e2a-c9eb-48fb-b059-14998b5b2b2c-part-2.json
+      namespace: datadog-api-collection
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-a9791e2a-c9eb-48fb-b059-14998b5b2b2c-part-3.json
+      namespace: datadog-api-collection
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-a9791e2a-c9eb-48fb-b059-14998b5b2b2c-part-4.json
+      namespace: datadog-api-collection
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-4a864bb0-6c7d-403e-b9c2-f48eab953a6d.json
+      namespace: api-documentation
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-ad3e52be-620e-408f-87db-2a18ac21bb30.json
+      namespace: data-visualization
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-ad3e52be-620e-408f-87db-2a18ac21bb30-part-2.json
+      namespace: data-visualization
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-ad3e52be-620e-408f-87db-2a18ac21bb30-part-3.json
+      namespace: data-visualization
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-ad3e52be-620e-408f-87db-2a18ac21bb30-part-4.json
+      namespace: data-visualization
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-eecfbd95-9bb7-45b7-8315-fabcc641a3dc.json
+      namespace: restful-api-basics-blueprint
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-42bb683f-0001-4045-891a-2f1650c8d49d-37744939-a3151522-e058-45f8-acc3-fd097ab8410a.json
+      namespace: api-documentation-reference-2
+      settings:
+        ignore-tags: true

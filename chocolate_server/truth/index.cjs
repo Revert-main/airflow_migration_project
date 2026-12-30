@@ -465,7 +465,9 @@ function mintCandidates() {
     const raw = [process.env.MINT_NOTIFY_URL, process.env.SHIFTS_MINT_NOTIFY_URL, process.env.MINT_ENDPOINT, process.env.MINT_ENDPOINTS]
         .filter(Boolean).join(',');
     const list = raw.split(',').map(s => s.trim()).filter(Boolean);
-    if (!list.length) list.push('http://192.168.108.236:80');
+    /* Owner order 2026-12-28: 108 retired, 196 replaces it. Measured same day:
+       196.128 answers :80, 108.236 answers nothing. */
+    if (!list.length) list.push('http://192.168.196.128:80');
     return list.map(s => s.replace(/\/+$/, ''));
 }
 

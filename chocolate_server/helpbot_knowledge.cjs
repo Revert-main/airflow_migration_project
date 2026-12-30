@@ -210,7 +210,9 @@ function knowledgeBrief(kb) {
         'SERVER / PID MAP (measured; source data/server_map.json — refresh with data/server_map_refresh.py):',
         'Windows: ' + winLines.join(' · '),
         'WSL ' + (sm.wsl && sm.wsl.distro || 'Ubuntu-26.04') + ': ' + wslLines.join(' · '),
-        'Mint VM ' + (mint.host || '192.168.108.236') + ': reachable=' + !!mint.reachable +
+        /* Owner order 2026-12-28: 108 retired; 196.128 measured answering :80
+           the same day, 108.236 answers nothing. */
+        'Mint VM ' + (mint.host || '192.168.196.128') + ': reachable=' + !!mint.reachable +
         ' ports ' + mintLines.join(',') + ' — both sides are live; do not answer a server question from one side only.'
     ];
     return [

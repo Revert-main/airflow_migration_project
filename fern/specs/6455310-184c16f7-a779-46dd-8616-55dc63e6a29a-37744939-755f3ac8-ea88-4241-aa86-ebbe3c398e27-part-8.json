@@ -1,0 +1,101 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Microsoft Graph",
+    "version": "1.0.0",
+    "description": "[Microsoft Graph](https://learn.microsoft.com/en-us/graph/overview) is the unified API for modern work. It is the gateway to data and intelligence in Microsoft 365. Use the wealth of data in Microsoft Graph to build apps for organizations and consumers that interact with millions of users.\n\nMicrosoft Graph supports [two access scenarios](https://learn.microsoft.com/en-us/graph/auth/auth-concepts), delegated access and app-only access. In delegated access, the app calls Microsoft Graph on behalf of a signed-in user. In app-only access, the app calls Microsoft Graph with its own identity, without a signed in user.\n\nIn this collection, you can try out both delegated and application API calls.\n\n# To Get Started\n\n[Fork this collection](https://www.postman.com/microsoftgraph/workspace/microsoft-graph/collection/455214-085f7047-1bec-4570-9ed0-3a7253be148c/fork) into your workspace to get started with the Microsoft Graph APIs. For more details on how to use Postman with the Microsoft Graph APIs, see our step-by-step guide [here](https://www.postman.com/microsoftgraph/workspace/microsoft-graph/folder/455214-22cdc431-705b-42ab-91d0-4d63ee1bc05c).\n\n# Microsoft Graph API documentation\n\nSee the full API documentation [here](https://learn.microsoft.com/en-us/graph/)."
+  },
+  "servers": [
+    {
+      "url": "https://test.api.amadeus.com"
+    },
+    {
+      "url": "https://recommendationengine.googleapis.com/"
+    },
+    {
+      "url": "https://graph.microsoft.com"
+    },
+    {
+      "url": "http://localhost:5000"
+    },
+    {
+      "url": "https://api.marketstack.com"
+    },
+    {
+      "url": "https://api.example.com"
+    },
+    {
+      "url": "https://postman-echo.com"
+    },
+    {
+      "url": "https://earthquake.usgs.gov"
+    },
+    {
+      "url": "https://www.sample-videos.com"
+    },
+    {
+      "url": "https://api.getpostman.com"
+    },
+    {
+      "url": "https://postman-rest-api-learner.glitch.me/"
+    }
+  ],
+  "paths": {
+    "/beta/search/query": {
+      "post": {
+        "summary": "Search list items",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "requests": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "entityTypes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "query": {
+                          "type": "object",
+                          "properties": {
+                            "queryString": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "requests": [
+                  {
+                    "entityTypes": [
+                      "listItem"
+                    ],
+                    "query": {
+                      "queryString": "contoso"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "searchListItems",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Search"
+        ]
+      }
+    }
+  }
+}

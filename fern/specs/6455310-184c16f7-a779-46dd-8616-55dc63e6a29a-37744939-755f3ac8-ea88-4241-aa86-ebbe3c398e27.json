@@ -1,0 +1,6185 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Microsoft Graph",
+    "version": "1.0.0",
+    "description": "[Microsoft Graph](https://learn.microsoft.com/en-us/graph/overview) is the unified API for modern work. It is the gateway to data and intelligence in Microsoft 365. Use the wealth of data in Microsoft Graph to build apps for organizations and consumers that interact with millions of users.\n\nMicrosoft Graph supports [two access scenarios](https://learn.microsoft.com/en-us/graph/auth/auth-concepts), delegated access and app-only access. In delegated access, the app calls Microsoft Graph on behalf of a signed-in user. In app-only access, the app calls Microsoft Graph with its own identity, without a signed in user.\n\nIn this collection, you can try out both delegated and application API calls.\n\n# To Get Started\n\n[Fork this collection](https://www.postman.com/microsoftgraph/workspace/microsoft-graph/collection/455214-085f7047-1bec-4570-9ed0-3a7253be148c/fork) into your workspace to get started with the Microsoft Graph APIs. For more details on how to use Postman with the Microsoft Graph APIs, see our step-by-step guide [here](https://www.postman.com/microsoftgraph/workspace/microsoft-graph/folder/455214-22cdc431-705b-42ab-91d0-4d63ee1bc05c).\n\n# Microsoft Graph API documentation\n\nSee the full API documentation [here](https://learn.microsoft.com/en-us/graph/)."
+  },
+  "servers": [
+    {
+      "url": "https://test.api.amadeus.com"
+    },
+    {
+      "url": "https://recommendationengine.googleapis.com/"
+    },
+    {
+      "url": "https://graph.microsoft.com"
+    },
+    {
+      "url": "http://localhost:5000"
+    },
+    {
+      "url": "https://api.marketstack.com"
+    },
+    {
+      "url": "https://api.example.com"
+    },
+    {
+      "url": "https://postman-echo.com"
+    },
+    {
+      "url": "https://earthquake.usgs.gov"
+    },
+    {
+      "url": "https://www.sample-videos.com"
+    },
+    {
+      "url": "https://api.getpostman.com"
+    },
+    {
+      "url": "https://postman-rest-api-learner.glitch.me/"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "New Request",
+        "responses": {},
+        "x-fern-sdk-method-name": "newRequest",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Set up delegated authentication",
+          "Step 1: Get a delegated access token"
+        ]
+      }
+    },
+    "/v1.0/me/messages": {
+      "get": {
+        "summary": "Get my messages",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyMessages",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Set up delegated authentication",
+          "Step 2: Run your first delegated request"
+        ]
+      }
+    },
+    "/v1.0/me": {
+      "get": {
+        "summary": "Get my profile",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyProfile",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Set up delegated authentication",
+          "Sample delegated requests"
+        ]
+      }
+    },
+    "/v1.0/me/photo/$value": {
+      "get": {
+        "summary": "Get my photo",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyPhoto",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Set up delegated authentication",
+          "Sample delegated requests"
+        ]
+      }
+    },
+    "/beta/me/insights/trending": {
+      "get": {
+        "summary": "Get items trending around me",
+        "responses": {},
+        "x-fern-sdk-method-name": "getItemsTrendingAroundMe",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Set up delegated authentication",
+          "Sample delegated requests"
+        ]
+      }
+    },
+    "/v1.0/me/manager": {
+      "get": {
+        "summary": "Get my manager",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyManager",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Set up delegated authentication",
+          "Sample delegated requests"
+        ]
+      }
+    },
+    "/v1.0/me/todo/lists": {
+      "get": {
+        "summary": "Get my To Do lists",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyToDoLists",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Set up delegated authentication",
+          "Sample delegated requests"
+        ]
+      }
+    },
+    "/v1.0/me/onenote/notebooks": {
+      "get": {
+        "summary": "Get my notebooks",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyNotebooks",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Set up delegated authentication",
+          "Sample delegated requests"
+        ]
+      },
+      "post": {
+        "summary": "Create notebook",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "displayName": "Postman Notebook 1"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createNotebook",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Notebooks"
+        ]
+      }
+    },
+    "/v1.0/me/joinedTeams": {
+      "get": {
+        "summary": "Get my joined teams",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyJoinedTeams",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Set up delegated authentication",
+          "Sample delegated requests"
+        ]
+      }
+    },
+    "/v1.0/teams/{TeamId}/channels": {
+      "get": {
+        "summary": "Get channels of a team Copy",
+        "responses": {},
+        "description": "Use the output of the previous Get my joined teams request as the input to TeamID of this request.",
+        "x-fern-sdk-method-name": "getChannelsOfATeamCopy",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Set up delegated authentication",
+          "Sample delegated requests"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        }
+      ],
+      "post": {
+        "summary": "Create channel",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "displayName": "Architecture Discussion",
+                "description": "This channel is where we debate all future architecture plans"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createChannel",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Teams"
+        ]
+      }
+    },
+    "/v1.0/me/onenote/sections": {
+      "get": {
+        "summary": "Get my notebook sections",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyNotebookSections",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Notebooks"
+        ]
+      }
+    },
+    "/v1.0/me/onenote/pages": {
+      "get": {
+        "summary": "Get my notebook pages",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyNotebookPages",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Notebooks"
+        ]
+      }
+    },
+    "/v1.0/me/onenote/notebooks/{NotebookId}/sections": {
+      "post": {
+        "summary": "Create section",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "displayName": "Section 1"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createSection",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Notebooks"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "NotebookId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{NotebookId}}"
+        }
+      ]
+    },
+    "/v1.0/sites/root": {
+      "get": {
+        "summary": "Get my organization's default site collection",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyOrganizationSDefaultSiteCollection",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "SharePoint"
+        ]
+      }
+    },
+    "/v1.0/sites/root/drives": {
+      "get": {
+        "summary": "Get the doc libs in root site",
+        "responses": {},
+        "x-fern-sdk-method-name": "getTheDocLibsInRootSite",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "SharePoint"
+        ]
+      }
+    },
+    "/v1.0/sites": {
+      "get": {
+        "summary": "Search for site by name",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "contoso"
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "searchForSiteByName",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "SharePoint"
+        ]
+      }
+    },
+    "/v1.0/sites/root/sites": {
+      "get": {
+        "summary": "Get subsites of site",
+        "responses": {},
+        "x-fern-sdk-method-name": "getSubsitesOfSite",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "SharePoint"
+        ]
+      }
+    },
+    "/v1.0/sites/root/columns": {
+      "get": {
+        "summary": "Get site columns",
+        "responses": {},
+        "x-fern-sdk-method-name": "getSiteColumns",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "SharePoint"
+        ]
+      }
+    },
+    "/v1.0/sites/root/contentTypes": {
+      "get": {
+        "summary": "Get site content types",
+        "responses": {},
+        "x-fern-sdk-method-name": "getSiteContentTypes",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "SharePoint"
+        ]
+      }
+    },
+    "/v1.0/sites/root/lists": {
+      "get": {
+        "summary": "Get site lists",
+        "responses": {},
+        "x-fern-sdk-method-name": "getSiteLists",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "SharePoint"
+        ]
+      }
+    },
+    "/v1.0/sites/root/lists/{ListId}/columns": {
+      "get": {
+        "summary": "Get list columns",
+        "responses": {},
+        "x-fern-sdk-method-name": "getListColumns",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "SharePoint"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ListId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ListId}}"
+        }
+      ]
+    },
+    "/v1.0/sites/root/lists/{ListId}/contentTypes": {
+      "get": {
+        "summary": "Get list content types",
+        "responses": {},
+        "x-fern-sdk-method-name": "getListContentTypes",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "SharePoint"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ListId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ListId}}"
+        }
+      ]
+    },
+    "/v1.0/sites/root/lists/{ListId}/items": {
+      "get": {
+        "summary": "Get list items",
+        "responses": {},
+        "x-fern-sdk-method-name": "getListItems",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "SharePoint"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ListId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ListId}}"
+        }
+      ]
+    },
+    "/v1.0/applications": {
+      "get": {
+        "summary": "Get applications",
+        "responses": {},
+        "x-fern-sdk-method-name": "getApplications",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Applications"
+        ]
+      },
+      "post": {
+        "summary": "Create an application",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "displayName": "My App"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createAnApplication",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Applications"
+        ]
+      }
+    },
+    "/v1.0/applications/{ApplicationId}": {
+      "get": {
+        "summary": "Get application",
+        "responses": {},
+        "x-fern-sdk-method-name": "getApplication",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Applications"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ApplicationId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ApplicationId}}"
+        }
+      ],
+      "patch": {
+        "summary": "Update application",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "signInAudience": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "signInAudience": "AzureADMyOrg"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateApplication",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Applications"
+        ]
+      }
+    },
+    "/v1.0/applications/{ApplicationId}/owners": {
+      "get": {
+        "summary": "Get application owners",
+        "responses": {},
+        "x-fern-sdk-method-name": "getApplicationOwners",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Applications"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ApplicationId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ApplicationId}}"
+        }
+      ]
+    },
+    "/beta/applications/{ApplicationId}": {
+      "delete": {
+        "summary": "Delete application",
+        "responses": {},
+        "x-fern-sdk-method-name": "deleteApplication",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Applications"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ApplicationId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ApplicationId}}"
+        }
+      ]
+    },
+    "/v1.0/subscriptions": {
+      "get": {
+        "summary": "Get subscriptions",
+        "responses": {},
+        "x-fern-sdk-method-name": "getSubscriptions",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Subscriptions"
+        ]
+      }
+    },
+    "/v1.0/privacy/subjectRightsRequests": {
+      "post": {
+        "summary": "Create subjectRightsRequest",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "dataSubjectType": {
+                    "type": "string"
+                  },
+                  "regulations": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "internalDueDateTime": {
+                    "type": "string"
+                  },
+                  "dataSubject": {
+                    "type": "object",
+                    "properties": {
+                      "firstName": {
+                        "type": "string"
+                      },
+                      "lastName": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "residency": {
+                        "type": "string"
+                      },
+                      "phoneNumber": {
+                        "type": "string"
+                      },
+                      "SSN": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "type": "access",
+                "dataSubjectType": "currentEmployee",
+                "regulations": [
+                  "Test Regulation"
+                ],
+                "displayName": "{{createRequestDisplayName}}",
+                "description": "{{createRequestDescription}}",
+                "internalDueDateTime": "{{internalDueDateTime}}",
+                "dataSubject": {
+                  "firstName": "{{firstName}}",
+                  "lastName": "{{lastName}}",
+                  "email": "{{email}}",
+                  "residency": "5000 148th Ave NE, Redmond, WA 98052",
+                  "phoneNumber": "(425) 867-6537",
+                  "SSN": "555-55-5555"
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createSubjectRightsRequest",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Subject Rights Request",
+          "Create DSR"
+        ]
+      },
+      "get": {
+        "summary": "List subjectRightsRequests",
+        "responses": {},
+        "x-fern-sdk-method-name": "listSubjectRightsRequests",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Subject Rights Request",
+          "Create DSR"
+        ]
+      }
+    },
+    "/v1.0/privacy/subjectRightsRequests/{subjectRightsRequestId}": {
+      "get": {
+        "summary": "Get subjectRightsRequest",
+        "responses": {},
+        "x-fern-sdk-method-name": "getSubjectRightsRequest",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Subject Rights Request",
+          "Track DSR Status"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "subjectRightsRequestId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{subjectRightsRequestId}}"
+        }
+      ]
+    },
+    "/v1.0/privacy/subjectRightsRequests/{subjectRightsRequestId}/getFinalReport": {
+      "get": {
+        "summary": "subjectRightsRequest: getFinalReport",
+        "responses": {},
+        "x-fern-sdk-method-name": "subjectRightsRequestGetFinalReport",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Subject Rights Request",
+          "Track DSR Status"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "subjectRightsRequestId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{subjectRightsRequestId}}"
+        }
+      ]
+    },
+    "/v1.0/privacy/subjectRightsRequests/{subjectRightsRequestId}/getFinalAttachment": {
+      "get": {
+        "summary": "subjectRightsRequest: getFinalAttachment",
+        "responses": {},
+        "x-fern-sdk-method-name": "subjectRightsRequestGetFinalAttachment",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Subject Rights Request",
+          "Track DSR Status"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "subjectRightsRequestId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{subjectRightsRequestId}}"
+        }
+      ]
+    },
+    "/v1.0/privacy/subjectRightsRequests/{subjectRightsRequestId}/notes": {
+      "post": {
+        "summary": "Create authoredNote",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "object",
+                    "properties": {
+                      "content": {
+                        "type": "string"
+                      },
+                      "contentType": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "content": {
+                  "content": "This is a Microsoft Graph note!",
+                  "contentType": "text"
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createAuthoredNote",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Subject Rights Request",
+          "Track DSR Status"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "subjectRightsRequestId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{subjectRightsRequestId}}"
+        }
+      ],
+      "get": {
+        "summary": "List notes",
+        "responses": {},
+        "x-fern-sdk-method-name": "listNotes",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Subject Rights Request",
+          "Track DSR Status"
+        ]
+      }
+    },
+    "/beta/security/labels/retentionLabels": {
+      "get": {
+        "summary": "List retentionLabels",
+        "responses": {},
+        "x-fern-sdk-method-name": "listRetentionLabels",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Records Management",
+          "Label Management"
+        ]
+      },
+      "post": {
+        "summary": "Create retentionLabel",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "behaviorDuringRetentionPeriod": {
+                    "type": "string"
+                  },
+                  "actionAfterRetentionPeriod": {
+                    "type": "string"
+                  },
+                  "retentionTrigger": {
+                    "type": "string"
+                  },
+                  "retentionDuration": {
+                    "type": "object",
+                    "properties": {
+                      "@odata.type": {
+                        "type": "string"
+                      },
+                      "days": {
+                        "type": "string",
+                        "format": "utc-millisec"
+                      }
+                    }
+                  },
+                  "descriptionForAdmins": {
+                    "type": "string"
+                  },
+                  "descriptionForUsers": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "displayName": "{{labelDisplayName}}",
+                "behaviorDuringRetentionPeriod": "retain",
+                "actionAfterRetentionPeriod": "none",
+                "retentionTrigger": "dateLabeled",
+                "retentionDuration": {
+                  "@odata.type": "microsoft.graph.security.retentionDurationInDays",
+                  "days": "2555"
+                },
+                "descriptionForAdmins": "{{labelDescriptionForAdmins}}",
+                "descriptionForUsers": "{{labelDescriptionForUsers}}"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createRetentionLabel",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Records Management",
+          "Label Management"
+        ]
+      }
+    },
+    "/beta/security/labels/retentionLabels/{retentionLabelId}": {
+      "get": {
+        "summary": "Get retentionLabel",
+        "responses": {},
+        "x-fern-sdk-method-name": "getRetentionLabel",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Records Management",
+          "Label Management"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "retentionLabelId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{retentionLabelId}}"
+        }
+      ],
+      "patch": {
+        "summary": "Update retentionLabel",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "descriptionForAdmins": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "descriptionForAdmins": "Updated description for Admins"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateRetentionLabel",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Records Management",
+          "Label Management"
+        ]
+      },
+      "delete": {
+        "summary": "Delete rentionionLabel",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "deleteRentionionLabel",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Records Management",
+          "Label Management"
+        ]
+      }
+    },
+    "/beta/security/triggerTypes/retentionEventTypes": {
+      "get": {
+        "summary": "List retentionEventTypes",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "listRetentionEventTypes",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Records Management",
+          "Trigger Event for Existing Label"
+        ]
+      }
+    },
+    "/beta/security/triggerTypes/retentionEventTypes/{retentionEventTypeId}": {
+      "get": {
+        "summary": "Get retentionEventType",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "getRetentionEventType",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Records Management",
+          "Trigger Event for Existing Label"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "retentionEventTypeId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{retentionEventTypeId}}"
+        }
+      ]
+    },
+    "/beta/security/triggers/retentionEvents": {
+      "post": {
+        "summary": "Create retentionEvent",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "eventQueries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "queryType": {
+                          "type": "string"
+                        },
+                        "query": {
+                          "type": "string",
+                          "format": "utc-millisec"
+                        }
+                      }
+                    }
+                  },
+                  "eventTriggerDateTime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "retentionEventType@odata.bind": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              },
+              "example": {
+                "displayName": "{{eventDisplayName}}",
+                "description": "{{eventDescription}}",
+                "eventQueries": [
+                  {
+                    "queryType": "files",
+                    "query": "12345"
+                  },
+                  {
+                    "queryType": "messages",
+                    "query": "test"
+                  }
+                ],
+                "eventTriggerDateTime": "2022-09-14T00:00:00Z",
+                "retentionEventType@odata.bind": "https://graph.microsoft.com/beta/security/triggerTypes/retentionEventTypes/{{retentionEventTypeId}}"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createRetentionEvent",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Records Management",
+          "Trigger Event for Existing Label"
+        ]
+      },
+      "get": {
+        "summary": "List retentionEvents",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "listRetentionEvents",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Records Management",
+          "Trigger Event for Existing Label"
+        ]
+      }
+    },
+    "/beta/security/triggers/retentionEvents/{retentionEventId}": {
+      "get": {
+        "summary": "Get retentionEvent",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "getRetentionEvent",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Compliance",
+          "Records Management",
+          "Trigger Event for Existing Label"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "retentionEventId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{retentionEventId}}"
+        }
+      ]
+    },
+    "/v1.0/me/extensions": {
+      "post": {
+        "summary": "Create an open extension",
+        "responses": {},
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "@odata.type": {
+                    "type": "string"
+                  },
+                  "extensionName": {
+                    "type": "string"
+                  },
+                  "theme": {
+                    "type": "string"
+                  },
+                  "color": {
+                    "type": "string",
+                    "format": "color"
+                  },
+                  "lang": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "@odata.type": "microsoft.graph.openTypeExtension",
+                "extensionName": "com.contoso.roamingSettings",
+                "theme": "dark",
+                "color": "purple",
+                "lang": "Japanese"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createAnOpenExtension",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Extensions",
+          "Open extensions"
+        ]
+      }
+    },
+    "/v1.0/me/extensions/{ExtensionId}": {
+      "patch": {
+        "summary": "Update an open extension",
+        "responses": {},
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "theme": {
+                    "type": "string"
+                  },
+                  "color": {
+                    "type": "string",
+                    "format": "color"
+                  },
+                  "lang": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "theme": "light",
+                "color": "red",
+                "lang": "Swahili"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateAnOpenExtension",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Extensions",
+          "Open extensions"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ExtensionId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ExtensionId}}"
+        }
+      ]
+    },
+    "/v1.0/schemaExtensions": {
+      "get": {
+        "summary": "Get avaiable schema extensions",
+        "responses": {},
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-fern-sdk-method-name": "getAvaiableSchemaExtensions",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Extensions",
+          "Schema extensions"
+        ]
+      }
+    },
+    "/v1.0/groups": {
+      "post": {
+        "summary": "Create a group with extension",
+        "responses": {},
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "groupTypes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "mailEnabled": {
+                    "type": "boolean"
+                  },
+                  "mailNickname": {
+                    "type": "string"
+                  },
+                  "securityEnabled": {
+                    "type": "boolean"
+                  },
+                  "adatumisv_courses": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "color"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "displayName": "Extensions sample group",
+                "description": "Extensions sample group",
+                "groupTypes": [
+                  "Unified"
+                ],
+                "mailEnabled": true,
+                "mailNickname": "extSample123",
+                "securityEnabled": false,
+                "adatumisv_courses": {
+                  "id": "123",
+                  "name": "New Managers",
+                  "type": "Online"
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createAGroupWithExtension",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Extensions",
+          "Schema extensions"
+        ]
+      },
+      "get": {
+        "summary": "Filter groups by extensions",
+        "parameters": [
+          {
+            "name": "$filter",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "adatumisv_courses/id eq '123'"
+          },
+          {
+            "name": "$select",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "id,displayName,adatumisv_courses"
+          }
+        ],
+        "responses": {},
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-fern-sdk-method-name": "filterGroupsByExtensions",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Extensions",
+          "Schema extensions"
+        ]
+      }
+    },
+    "/v1.0/groups/{GroupId}": {
+      "patch": {
+        "summary": "Update a group with extension",
+        "parameters": [
+          {
+            "name": "SdkVersion",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "postman-graph/v2.0"
+          }
+        ],
+        "responses": {},
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "adatumisv_courses": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "color"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "adatumisv_courses": {
+                  "id": "123",
+                  "name": "More Managers",
+                  "type": "Online"
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateAGroupWithExtension",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Extensions",
+          "Schema extensions"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "GroupId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{GroupId}}"
+        }
+      ],
+      "delete": {
+        "summary": "Delete team",
+        "responses": {},
+        "x-fern-sdk-method-name": "deleteTeam",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams"
+        ]
+      }
+    },
+    "/v1.0/$batch": {
+      "post": {
+        "summary": "Perform parallel GETS",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "requests": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "method": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string",
+                          "format": "utc-millisec"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "requests": [
+                  {
+                    "url": "/me?$select=displayName,jobTitle,userPrincipalName",
+                    "method": "GET",
+                    "id": "1"
+                  },
+                  {
+                    "url": "/me/messages?$filter=importance eq 'high'&$select=from,subject,receivedDateTime,bodyPreview",
+                    "method": "GET",
+                    "id": "2"
+                  },
+                  {
+                    "url": "/me/events",
+                    "method": "GET",
+                    "id": "3"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "performParallelGETS",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Batch"
+        ]
+      }
+    },
+    "/v1.0/security/cases/ediscoveryCases": {
+      "get": {
+        "summary": "List ediscoveryCases",
+        "responses": {},
+        "x-fern-sdk-method-name": "listEdiscoveryCases",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Case Creation"
+        ]
+      },
+      "post": {
+        "summary": "Create ediscoveryCase",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "externalId": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "displayName": "{{displayName}}",
+                "description": "{{description}}",
+                "externalId": "{{externalId}}"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createEdiscoveryCase",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Case Creation"
+        ]
+      }
+    },
+    "/v1.0/security/cases/ediscoveryCases/{ediscoveryCaseId}": {
+      "get": {
+        "summary": "Get ediscoveryCase",
+        "responses": {},
+        "x-fern-sdk-method-name": "getEdiscoveryCase",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Case Creation"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ediscoveryCaseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryCaseId}}"
+        }
+      ],
+      "patch": {
+        "summary": "Update ediscoveryCase",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "externalId": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "externalId": "Updated external case value 12345"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateEdiscoveryCase",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Case Creation"
+        ]
+      }
+    },
+    "/v1.0/security/cases/ediscoveryCases/{ediscoveryCaseId}/custodians": {
+      "post": {
+        "summary": "Create Custodians",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "email": "{{custodianEmail}}"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createCustodians",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Case Creation"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ediscoveryCaseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryCaseId}}"
+        }
+      ],
+      "get": {
+        "summary": "List ediscoveryCustodian",
+        "responses": {},
+        "x-fern-sdk-method-name": "listEdiscoveryCustodian",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Case Creation"
+        ]
+      }
+    },
+    "/v1.0/security/cases/ediscoveryCases/{ediscoveryCaseId}/custodians/{custodianId}/userSources": {
+      "post": {
+        "summary": "Create custodian userSource",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "includedSources": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "email": "{{custodianEmail}}",
+                "includedSources": "mailbox, site"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createCustodianUserSource",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Case Creation"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ediscoveryCaseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryCaseId}}"
+        },
+        {
+          "name": "custodianId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{custodianId}}"
+        }
+      ],
+      "get": {
+        "summary": "List userSources",
+        "responses": {},
+        "x-fern-sdk-method-name": "listUserSources",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Case Creation"
+        ]
+      }
+    },
+    "/v1.0/security/cases/ediscoveryCases/{ediscoveryCaseId}/custodians/applyHold": {
+      "post": {
+        "summary": "ediscoveryCustodian: applyHold",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "ids": [
+                  "{{custodianId}}"
+                ]
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "ediscoveryCustodianApplyHold",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Case Creation"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ediscoveryCaseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryCaseId}}"
+        }
+      ]
+    },
+    "/v1.0/security/cases/ediscoveryCases/{ediscoveryCaseId}/noncustodialDataSources": {
+      "post": {
+        "summary": "Create ediscoveryNoncustodialDataSources",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dataSource": {
+                    "type": "object",
+                    "properties": {
+                      "@odata.type": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "dataSource": {
+                  "@odata.type": "microsoft.graph.security.userSource",
+                  "email": "{{noncustodialEmail}}"
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createEdiscoveryNoncustodialDataSources",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Case Creation"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ediscoveryCaseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryCaseId}}"
+        }
+      ],
+      "get": {
+        "summary": "List ediscoveryNoncustodialDataSources",
+        "responses": {},
+        "x-fern-sdk-method-name": "listEdiscoveryNoncustodialDataSources",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Case Creation"
+        ]
+      }
+    },
+    "/v1.0/security/cases/ediscoveryCases/{ediscoveryCaseId}/noncustodialDataSources/applyHold": {
+      "post": {
+        "summary": "ediscoveryNoncustodialDataSource: applyHold",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "ids": [
+                  "{{noncustodialId}}"
+                ]
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "ediscoveryNoncustodialDataSourceApplyHold",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Case Creation"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ediscoveryCaseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryCaseId}}"
+        }
+      ]
+    },
+    "/v1.0/security/cases/ediscoveryCases/{ediscoveryCaseId}/searches": {
+      "post": {
+        "summary": "Create searches",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "contentQuery": {
+                    "type": "string"
+                  },
+                  "custodianSources@odata.bind": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "noncustodialSources@odata.bind": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "displayName": "Microsoft Graph Search",
+                "description": "This is an eDiscovery Premium search using Microsoft Graph",
+                "contentQuery": "HasAttachment=true",
+                "custodianSources@odata.bind": [
+                  "https://graph.microsoft.com/v1.0/security/cases/ediscoveryCases/{{ediscoveryCaseId}}/custodians/{{custodianId}}/userSources/{{custodianUserSource}}"
+                ],
+                "noncustodialSources@odata.bind": [
+                  "https://graph.microsoft.com/v1.0/security/cases/ediscoveryCases/{{ediscoveryCaseId}}/noncustodialdatasources/{{noncustodialDataSource}}"
+                ]
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createSearches",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Workflow automation"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ediscoveryCaseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryCaseId}}"
+        }
+      ],
+      "get": {
+        "summary": "List searches",
+        "responses": {},
+        "x-fern-sdk-method-name": "listSearches",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Workflow automation"
+        ]
+      }
+    },
+    "/v1.0/security/cases/ediscoveryCases/{ediscoveryCaseId}/searches/{ediscoverySearchId}/estimateStatistics": {
+      "post": {
+        "summary": "ediscoverySearch: estimate Statistics",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "ediscoverySearchEstimateStatistics",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Workflow automation"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ediscoveryCaseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryCaseId}}"
+        },
+        {
+          "name": "ediscoverySearchId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoverySearchId}}"
+        }
+      ]
+    },
+    "/v1.0/security/cases/ediscoveryCases/{ediscoveryCaseId}/searches/{ediscoverySearchId}/lastEstimateStatisticsOperation": {
+      "get": {
+        "summary": "List lastEstimateStatisticsOperation",
+        "responses": {},
+        "x-fern-sdk-method-name": "listLastEstimateStatisticsOperation",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Workflow automation"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ediscoveryCaseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryCaseId}}"
+        },
+        {
+          "name": "ediscoverySearchId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoverySearchId}}"
+        }
+      ]
+    },
+    "/v1.0/security/cases/ediscoveryCases/{ediscoveryCaseId}/reviewSets": {
+      "post": {
+        "summary": "Create reviewSets",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "displayName": "My Microsoft Graph Review Set"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createReviewSets",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Workflow automation"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ediscoveryCaseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryCaseId}}"
+        }
+      ],
+      "get": {
+        "summary": "List reviewSets",
+        "responses": {},
+        "x-fern-sdk-method-name": "listReviewSets",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Workflow automation"
+        ]
+      }
+    },
+    "/v1.0/security/cases/ediscoveryCases/{ediscoveryCaseId}/reviewSets/{ediscoveryReviewSetId}/addToReviewSet": {
+      "post": {
+        "summary": "ediscoveryReviewSet: addToReviewSet",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "search": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalDataOptions": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "search": {
+                  "id": "{{ediscoverySearchId}}"
+                },
+                "additionalDataOptions": "linkedFiles"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "ediscoveryReviewSetAddToReviewSet",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Workflow automation"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ediscoveryCaseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryCaseId}}"
+        },
+        {
+          "name": "ediscoveryReviewSetId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryReviewSetId}}"
+        }
+      ]
+    },
+    "/v1.0/security/cases/ediscoveryCases/{ediscoveryCaseId}/reviewSets/{ediscoveryReviewSetId}/queries": {
+      "post": {
+        "summary": "Create ediscoveryReviewSetQuery",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "contentQuery": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "displayName": "Microsoft Graph Query",
+                "contentQuery": "(Author=\"edison\")"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createEdiscoveryReviewSetQuery",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Workflow automation"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ediscoveryCaseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryCaseId}}"
+        },
+        {
+          "name": "ediscoveryReviewSetId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryReviewSetId}}"
+        }
+      ],
+      "get": {
+        "summary": "List queries",
+        "responses": {},
+        "x-fern-sdk-method-name": "listQueries",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Workflow automation"
+        ]
+      }
+    },
+    "/v1.0/security/cases/ediscoveryCases/{ediscoveryCaseId}/reviewSets/{ediscoveryReviewSetId}/queries/{ediscoveryReviewSetQueryId}": {
+      "patch": {
+        "summary": "Update ediscoveryReviewSetQuery",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "contentQuery": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "displayName": "Microsoft Graph Query (Update)",
+                "contentQuery": "(ContentType=document)"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateEdiscoveryReviewSetQuery",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Workflow automation"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ediscoveryCaseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryCaseId}}"
+        },
+        {
+          "name": "ediscoveryReviewSetId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryReviewSetId}}"
+        },
+        {
+          "name": "ediscoveryReviewSetQueryId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryReviewSetQueryId}}"
+        }
+      ],
+      "delete": {
+        "summary": "Delete ediscoveryReviewSetQuery",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "deleteEdiscoveryReviewSetQuery",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Workflow automation"
+        ]
+      }
+    },
+    "/v1.0/security/cases/ediscoveryCases/{ediscoveryCaseId}/operations": {
+      "get": {
+        "summary": "List caseOperations",
+        "responses": {},
+        "x-fern-sdk-method-name": "listCaseOperations",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security",
+          "eDiscovery",
+          "Workflow automation"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ediscoveryCaseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ediscoveryCaseId}}"
+        }
+      ]
+    },
+    "/v1.0/security/alerts": {
+      "get": {
+        "summary": "Get alerts",
+        "responses": {},
+        "x-fern-sdk-method-name": "getAlerts",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security"
+        ]
+      }
+    },
+    "/v1.0/security/secureScores": {
+      "get": {
+        "summary": "Get secure scores",
+        "parameters": [
+          {
+            "name": "$top",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 5
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "getSecureScores",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security"
+        ]
+      }
+    },
+    "/beta/security/secureScoreControlProfiles": {
+      "get": {
+        "summary": "Get secure scores control profiles",
+        "parameters": [
+          {
+            "name": "$top",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 5
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "getSecureScoresControlProfiles",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security"
+        ]
+      }
+    },
+    "/beta/security/tiIndicators": {
+      "get": {
+        "summary": "Get TI indicators",
+        "responses": {},
+        "x-fern-sdk-method-name": "getTIIndicators",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security"
+        ]
+      }
+    },
+    "/beta/security/tiIndicators/{TIIndicatorId}": {
+      "get": {
+        "summary": "Get TI indicator by id",
+        "responses": {},
+        "x-fern-sdk-method-name": "getTIIndicatorById",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TIIndicatorId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TIIndicatorId}}"
+        }
+      ]
+    },
+    "/beta/security/securityActions": {
+      "get": {
+        "summary": "Get security actions",
+        "responses": {},
+        "x-fern-sdk-method-name": "getSecurityActions",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security"
+        ]
+      }
+    },
+    "/beta/security/securityActions/{SecurityActionsId}": {
+      "get": {
+        "summary": "Get security action by id",
+        "responses": {},
+        "x-fern-sdk-method-name": "getSecurityActionById",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Security"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "SecurityActionsId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{SecurityActionsId}}"
+        }
+      ]
+    },
+    "/beta/admin/windows/updates/catalog/entries": {
+      "get": {
+        "summary": "List catalog entries",
+        "responses": {},
+        "x-fern-sdk-method-name": "listCatalogEntries",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Catalog"
+        ]
+      }
+    },
+    "/beta/admin/windows/updates/deployments/{DeploymentId}/audience/members": {
+      "get": {
+        "summary": "List members",
+        "responses": {},
+        "x-fern-sdk-method-name": "listMembers",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Deployment",
+          "Deployment audience"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "DeploymentId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{DeploymentId}}"
+        }
+      ]
+    },
+    "/beta/admin/windows/updates/deployments/{DeploymentId}/audience/exclusions": {
+      "get": {
+        "summary": "List exclusions",
+        "responses": {},
+        "x-fern-sdk-method-name": "listExclusions",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Deployment",
+          "Deployment audience"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "DeploymentId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{DeploymentId}}"
+        }
+      ]
+    },
+    "/beta/admin/windows/updates/deployments/{DeploymentId}/audience/updateAudience": {
+      "post": {
+        "summary": "Update audience (add members)",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": "{\n    \"addMembers\": [\n        {\n            \"@odata.type\": \"#microsoft.graph.windowsUpdates.azureADDevice\",\n            \"id\": \"{{AzureAdDeviceId}}\" // deadbeef-cad1-4da9-b357-3ee3cde5d50a\n        }\n    ]\n}"
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateAudienceAddMembers",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Deployment",
+          "Deployment audience"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "DeploymentId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{DeploymentId}}"
+        }
+      ]
+    },
+    "/beta/admin/windows/updates/deployments": {
+      "post": {
+        "summary": "Create deployment (feature update)",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "object",
+                    "properties": {
+                      "@odata.type": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "content": {
+                  "@odata.type": "#microsoft.graph.windowsUpdates.featureUpdateReference",
+                  "version": "{{FeatureUpdateVersion}}"
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createDeploymentFeatureUpdate",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Deployment"
+        ]
+      },
+      "get": {
+        "summary": "List deployments",
+        "responses": {},
+        "x-fern-sdk-method-name": "listDeployments",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Deployment"
+        ]
+      }
+    },
+    "/beta/admin/windows/updates/deployments/{DeploymentId}": {
+      "get": {
+        "summary": "Get deployment",
+        "responses": {},
+        "x-fern-sdk-method-name": "getDeployment",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Deployment"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "DeploymentId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{DeploymentId}}"
+        }
+      ],
+      "patch": {
+        "summary": "Update deployment (replace monitoring rules)",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "settings": {
+                    "type": "object",
+                    "properties": {
+                      "@odata.type": {
+                        "type": "string"
+                      },
+                      "monitoring": {
+                        "type": "object",
+                        "properties": {
+                          "monitoringRules": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "signal": {
+                                  "type": "string"
+                                },
+                                "threshold": {
+                                  "type": "integer"
+                                },
+                                "action": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "settings": {
+                  "@odata.type": "microsoft.graph.windowsUpdates.windowsDeploymentSettings",
+                  "monitoring": {
+                    "monitoringRules": [
+                      {
+                        "signal": "rollback",
+                        "threshold": 5,
+                        "action": "pauseDeployment"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateDeploymentReplaceMonitoringRules",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Deployment"
+        ]
+      },
+      "delete": {
+        "summary": "Delete deployment",
+        "responses": {},
+        "x-fern-sdk-method-name": "deleteDeployment",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Deployment"
+        ]
+      }
+    },
+    "/beta/admin/windows/updates/updatableAssets/": {
+      "get": {
+        "summary": "List Azure AD devices",
+        "parameters": [
+          {
+            "name": "$filter",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "isof('microsoft.graph.windowsUpdates.azureADDevice')"
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "listAzureADDevices",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Updatable asset",
+          "Azure AD device"
+        ]
+      }
+    },
+    "/beta/admin/windows/updates/updatableAssets/{UpdatableAssetId}": {
+      "get": {
+        "summary": "Get Azure AD device",
+        "responses": {},
+        "x-fern-sdk-method-name": "getAzureADDevice",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Updatable asset",
+          "Azure AD device"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "UpdatableAssetId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{UpdatableAssetId}}"
+        }
+      ]
+    },
+    "/beta/admin/windows/updates/updatableAssets/enrollAssets": {
+      "post": {
+        "summary": "Enroll in feature update management",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "updateCategory": {
+                    "type": "string"
+                  },
+                  "assets": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "@odata.type": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "updateCategory": "feature",
+                "assets": [
+                  {
+                    "@odata.type": "#microsoft.graph.windowsUpdates.azureADDevice",
+                    "id": "{{AzureAdDeviceId}}"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "enrollInFeatureUpdateManagement",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Updatable asset",
+          "Azure AD device"
+        ]
+      }
+    },
+    "/beta/admin/windows/updates/updatableAssets/unenrollAssets": {
+      "post": {
+        "summary": "Unenroll from feature update management",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "updateCategory": {
+                    "type": "string"
+                  },
+                  "assets": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "@odata.type": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "updateCategory": "feature",
+                "assets": [
+                  {
+                    "@odata.type": "#microsoft.graph.windowsUpdates.azureADDevice",
+                    "id": "{{AzureAdDeviceId}}"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "unenrollFromFeatureUpdateManagement",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Windows Updates (beta)",
+          "Updatable asset",
+          "Azure AD device"
+        ]
+      }
+    },
+    "/beta/me/workingWith": {
+      "get": {
+        "summary": "Get people I'm working with",
+        "responses": {},
+        "x-fern-sdk-method-name": "getPeopleIMWorkingWith",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Insights"
+        ]
+      }
+    },
+    "/beta/me/findRooms": {
+      "get": {
+        "summary": "Get rooms",
+        "responses": {},
+        "x-fern-sdk-method-name": "getRooms",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Events"
+        ]
+      }
+    },
+    "/v1.0/me/calendarview": {
+      "get": {
+        "summary": "Get my events for next week",
+        "parameters": [
+          {
+            "name": "startdatetime",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{Today}}"
+          },
+          {
+            "name": "enddatetime",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{NextWeek}}"
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyEventsForNextWeek",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Events"
+        ]
+      }
+    },
+    "/v1.0/me/calendars": {
+      "get": {
+        "summary": "Get my calendars",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyCalendars",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Events"
+        ]
+      }
+    },
+    "/v1.0/me/events": {
+      "post": {
+        "summary": "Add Microsoft Graph community call event",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "object",
+                    "properties": {
+                      "contentType": {
+                        "type": "string"
+                      },
+                      "content": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "start": {
+                    "type": "object",
+                    "properties": {
+                      "dateTime": {
+                        "type": "string"
+                      },
+                      "timeZone": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "end": {
+                    "type": "object",
+                    "properties": {
+                      "dateTime": {
+                        "type": "string"
+                      },
+                      "timeZone": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "location": {
+                    "type": "object",
+                    "properties": {
+                      "displayName": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "recurrence": {
+                    "type": "object",
+                    "properties": {
+                      "pattern": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "interval": {
+                            "type": "integer"
+                          },
+                          "daysOfWeek": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "index": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "range": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "startDate": {
+                            "type": "string",
+                            "format": "date"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "subject": "Microsoft Graph community call",
+                "body": {
+                  "contentType": "HTML",
+                  "content": "Call link: https://aka.ms/mmkv1b Submit a question: https://aka.ms/ybuw2i"
+                },
+                "start": {
+                  "dateTime": "2018-09-04T08:00:00",
+                  "timeZone": "Pacific Standard Time"
+                },
+                "end": {
+                  "dateTime": "2018-09-04T09:00:00",
+                  "timeZone": "Pacific Standard Time"
+                },
+                "location": {
+                  "displayName": "Skype for Business"
+                },
+                "recurrence": {
+                  "pattern": {
+                    "type": "relativeMonthly",
+                    "interval": 1,
+                    "daysOfWeek": [
+                      "Tuesday"
+                    ],
+                    "index": "first"
+                  },
+                  "range": {
+                    "type": "noEnd",
+                    "startDate": "2017-08-29"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "addMicrosoftGraphCommunityCallEvent",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Events"
+        ]
+      },
+      "get": {
+        "summary": "Get my Microsoft Graph community call events",
+        "parameters": [
+          {
+            "name": "$filter",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "subject eq 'Microsoft Graph community call'"
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyMicrosoftGraphCommunityCallEvents",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Events"
+        ]
+      }
+    },
+    "/beta/me/messages": {
+      "get": {
+        "summary": "Get my messages I'm at mentioned in",
+        "parameters": [
+          {
+            "name": "$filter",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "mentionsPreview/isMentioned eq true"
+          },
+          {
+            "name": "$select",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "subject,sender,receivedDateTime"
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyMessagesIMAtMentionedIn",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Mail"
+        ]
+      }
+    },
+    "/v1.0/me/messages/{MessageId}": {
+      "get": {
+        "summary": "Get a message",
+        "responses": {},
+        "x-fern-sdk-method-name": "getAMessage",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Mail"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "MessageId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{MessageId}}"
+        }
+      ]
+    },
+    "/v1.0/me/mailFolders/inbox/messagerules": {
+      "get": {
+        "summary": "Get my mailbox rules",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyMailboxRules",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Mail"
+        ]
+      }
+    },
+    "/v1.0/me/outlook/masterCategories": {
+      "get": {
+        "summary": "Get my categories",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyCategories",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Mail"
+        ]
+      }
+    },
+    "/v1.0/me/sendMail": {
+      "post": {
+        "summary": "Send mail",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "object",
+                    "properties": {
+                      "subject": {
+                        "type": "string"
+                      },
+                      "body": {
+                        "type": "object",
+                        "properties": {
+                          "contentType": {
+                            "type": "string"
+                          },
+                          "content": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "toRecipients": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "emailAddress": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "ccRecipients": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "emailAddress": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "saveToSentItems": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "message": {
+                  "subject": "Meet for lunch?",
+                  "body": {
+                    "contentType": "Text",
+                    "content": "The new cafeteria is open."
+                  },
+                  "toRecipients": [
+                    {
+                      "emailAddress": {
+                        "address": "{{UserName}}"
+                      }
+                    }
+                  ],
+                  "ccRecipients": [
+                    {
+                      "emailAddress": {
+                        "address": "{{UserName}}"
+                      }
+                    }
+                  ]
+                },
+                "saveToSentItems": "false"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "sendMail",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Mail"
+        ]
+      }
+    },
+    "/v1.0/me/mailboxSettings": {
+      "get": {
+        "summary": "Get mailbox settings",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMailboxSettings",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Mail"
+        ]
+      },
+      "patch": {
+        "summary": "Set automatic replies",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "@odata.context": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "automaticRepliesSetting": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "externalAudience": {
+                        "type": "string"
+                      },
+                      "internalReplyMessage": {
+                        "type": "string"
+                      },
+                      "externalReplyMessage": {
+                        "type": "string"
+                      },
+                      "scheduledStartDateTime": {
+                        "type": "object",
+                        "properties": {
+                          "dateTime": {
+                            "type": "string"
+                          },
+                          "timeZone": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "scheduledEndDateTime": {
+                        "type": "object",
+                        "properties": {
+                          "dateTime": {
+                            "type": "string"
+                          },
+                          "timeZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#Me/mailboxSettings",
+                "automaticRepliesSetting": {
+                  "status": "scheduled",
+                  "externalAudience": "contactsOnly",
+                  "internalReplyMessage": "<html>\n<body>\n<div>I'm on vacation!</div>\n<div><br>\n</div>\n<div>Kindly regards</div>\n<div></div>\n</body>\n</html>\n",
+                  "externalReplyMessage": "<html>\n<body>\n<div></div>\n<div>I'm on vacation.</div>\n<div><br>\n</div>\n<div>Kindly regards</div>\n</body>\n</html>\n",
+                  "scheduledStartDateTime": {
+                    "dateTime": "2019-07-15T08:00:00.0000000",
+                    "timeZone": "Europe/Berlin"
+                  },
+                  "scheduledEndDateTime": {
+                    "dateTime": "2019-08-09T16:00:00.0000000",
+                    "timeZone": "Europe/Berlin"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "setAutomaticReplies",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Mail"
+        ]
+      }
+    },
+    "/beta/search/query": {
+      "post": {
+        "summary": "Search messages",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "requests": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "entityTypes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "query": {
+                          "type": "object",
+                          "properties": {
+                            "queryString": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "requests": [
+                  {
+                    "entityTypes": [
+                      "message"
+                    ],
+                    "query": {
+                      "queryString": "contoso"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "searchMessages",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Search"
+        ]
+      }
+    },
+    "/v1.0/me/planner/tasks": {
+      "get": {
+        "summary": "Get Planner tasks",
+        "responses": {},
+        "x-fern-sdk-method-name": "getPlannerTasks",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Planner"
+        ]
+      }
+    },
+    "/v1.0/users/{UserName}/planner/tasks": {
+      "get": {
+        "summary": "Get Planner tasks for a user",
+        "responses": {},
+        "x-fern-sdk-method-name": "getPlannerTasksForAUser",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Planner"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "UserName",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{UserName}}"
+        }
+      ]
+    },
+    "/v1.0/groups/{GroupId}/planner/plans": {
+      "get": {
+        "summary": "Get Planner plans associated with group",
+        "responses": {},
+        "x-fern-sdk-method-name": "getPlannerPlansAssociatedWithGroup",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Planner"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "GroupId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{GroupId}}"
+        }
+      ]
+    },
+    "/v1.0/planner/plans/{PlanId}": {
+      "get": {
+        "summary": "Get plan",
+        "responses": {},
+        "x-fern-sdk-method-name": "getPlan",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Planner"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "PlanId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{PlanId}}"
+        }
+      ],
+      "patch": {
+        "summary": "Update plan",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{PlanETag}}"
+          }
+        ],
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "title": "Updated plan title"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updatePlan",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Planner"
+        ]
+      }
+    },
+    "/v1.0/planner/plans/{PlanId}/buckets": {
+      "get": {
+        "summary": "Get plan buckets",
+        "responses": {},
+        "x-fern-sdk-method-name": "getPlanBuckets",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Planner"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "PlanId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{PlanId}}"
+        }
+      ]
+    },
+    "/v1.0/planner/buckets": {
+      "post": {
+        "summary": "Create a bucket in a plan",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{PlanETag}}"
+          }
+        ],
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "planId": {
+                    "type": "string"
+                  },
+                  "orderHint": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "name": "New bucket",
+                "planId": "{{PlanId}}",
+                "orderHint": " !"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createABucketInAPlan",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Planner"
+        ]
+      }
+    },
+    "/v1.0/planner/buckets/{BucketId}": {
+      "patch": {
+        "summary": "Update a bucket",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{PlanETag}}"
+          }
+        ],
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "name": "Updated bucket name"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateABucket",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Planner"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "BucketId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{BucketId}}"
+        }
+      ]
+    },
+    "/v1.0/planner/plans/{PlanId}/tasks": {
+      "get": {
+        "summary": "Get Planner tasks for a plan",
+        "responses": {},
+        "x-fern-sdk-method-name": "getPlannerTasksForAPlan",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Planner"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "PlanId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{PlanId}}"
+        }
+      ]
+    },
+    "/v1.0/planner/tasks/{TaskId}": {
+      "get": {
+        "summary": "Get Planner task by id",
+        "responses": {},
+        "x-fern-sdk-method-name": "getPlannerTaskById",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Planner"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TaskId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TaskId}}"
+        }
+      ],
+      "patch": {
+        "summary": "Update a Planner task",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{PlanETag}}"
+          }
+        ],
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "title": "Updated task title"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateAPlannerTask",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Planner"
+        ]
+      }
+    },
+    "/v1.0/planner/tasks": {
+      "post": {
+        "summary": "Create a Planner task",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "planId": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "assignments": {
+                    "type": "object"
+                  }
+                }
+              },
+              "example": {
+                "planId": "{{PlanId}}",
+                "title": "New Task",
+                "assignments": {}
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createAPlannerTask",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Planner"
+        ]
+      }
+    },
+    "/v1.0/planner/tasks/{TaskId}/details": {
+      "get": {
+        "summary": "Get Planner task details",
+        "responses": {},
+        "x-fern-sdk-method-name": "getPlannerTaskDetails",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Planner"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TaskId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TaskId}}"
+        }
+      ]
+    },
+    "/v1.0/me/aboutMe": {
+      "get": {
+        "summary": "Get my about me",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyAboutMe",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Users"
+        ]
+      }
+    },
+    "/v1.0/me/directReports": {
+      "get": {
+        "summary": "Get my direct reports",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyDirectReports",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Users"
+        ]
+      }
+    },
+    "/v1.0/me/memberOf": {
+      "get": {
+        "summary": "Get my groups",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyGroups",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Users"
+        ]
+      }
+    },
+    "/v1.0/users": {
+      "get": {
+        "summary": "Get users",
+        "responses": {},
+        "x-fern-sdk-method-name": "getUsers",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Users"
+        ]
+      }
+    },
+    "/v1.0/users/{UserName}": {
+      "get": {
+        "summary": "Get user's profile by email",
+        "responses": {},
+        "x-fern-sdk-method-name": "getUserSProfileByEmail",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Users"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "UserName",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{UserName}}"
+        }
+      ]
+    },
+    "/v1.0/users/{UserId}/photo/$value": {
+      "get": {
+        "summary": "Get a user's photo",
+        "responses": {},
+        "x-fern-sdk-method-name": "getAUserSPhoto",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Users"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "UserId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{UserId}}"
+        }
+      ]
+    },
+    "/v1.0/invitations": {
+      "post": {
+        "summary": "Invite a guest user",
+        "responses": {},
+        "description": "Invite Azure AD B2B Guest User using Delegated Permission",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "invitedUserDisplayName": {
+                    "type": "string"
+                  },
+                  "invitedUserEmailAddress": {
+                    "type": "string"
+                  },
+                  "invitedUserMessageInfo": {
+                    "type": "object",
+                    "properties": {
+                      "messageLanguage": {
+                        "type": "string"
+                      },
+                      "ccRecipients": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "emailAddress": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "address": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "customizedMessageBody": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "sendInvitationMessage": {
+                    "type": "boolean"
+                  },
+                  "inviteRedirectUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              },
+              "example": {
+                "invitedUserDisplayName": "<Display Name of Invited User>",
+                "invitedUserEmailAddress": "<Email Address of Invited User>",
+                "invitedUserMessageInfo": {
+                  "messageLanguage": "en-US",
+                  "ccRecipients": [
+                    {
+                      "emailAddress": {
+                        "name": "<Optional CC for Invitation>",
+                        "address": "<Optional CC Email Address for Invitation>"
+                      }
+                    }
+                  ],
+                  "customizedMessageBody": "Hi, you have just been invited to Azure AD with Postman using Microsoft Graph!"
+                },
+                "sendInvitationMessage": true,
+                "inviteRedirectUrl": "https://myapps.microsoft.com"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "inviteAGuestUser",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Users"
+        ]
+      }
+    },
+    "/v1.0/me/drive/root/children": {
+      "get": {
+        "summary": "Get my files",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyFiles",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Files"
+        ]
+      },
+      "post": {
+        "summary": "Create a folder",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "folder": {
+                    "type": "object"
+                  }
+                }
+              },
+              "example": {
+                "name": "New Folder",
+                "folder": {}
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createAFolder",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Files"
+        ]
+      }
+    },
+    "/v1.0/me/drive/recent": {
+      "get": {
+        "summary": "Get my recent files",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyRecentFiles",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Files"
+        ]
+      }
+    },
+    "/v1.0/me/drive/sharedWithMe": {
+      "get": {
+        "summary": "Get files shared with me",
+        "responses": {},
+        "x-fern-sdk-method-name": "getFilesSharedWithMe",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Files"
+        ]
+      }
+    },
+    "/v1.0/me/drive/root/search(q='finance')": {
+      "get": {
+        "summary": "Search my OneDrive",
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "name,id,webUrl"
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "searchMyOneDrive",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Files"
+        ]
+      }
+    },
+    "/v1.0/me/todo/lists/{TaskListId}": {
+      "get": {
+        "summary": "Get my To Do list",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyToDoList",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Todo"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TaskListId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TaskListId}}"
+        }
+      ],
+      "patch": {
+        "summary": "Update a To Do list",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "displayName": "Postman created items"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateAToDoList",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Todo"
+        ]
+      },
+      "delete": {
+        "summary": "Delete a To Do list",
+        "responses": {},
+        "x-fern-sdk-method-name": "deleteAToDoList",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Todo"
+        ]
+      }
+    },
+    "/v1.0/me/todo/lists/": {
+      "post": {
+        "summary": "Create a To Do list",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "displayName": "Postman created list"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createAToDoList",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Todo"
+        ]
+      }
+    },
+    "/v1.0/me/todo/lists/{TaskListId}/tasks": {
+      "get": {
+        "summary": "Get my To Do list tasks",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMyToDoListTasks",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Todo"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TaskListId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TaskListId}}"
+        }
+      ],
+      "post": {
+        "summary": "Create a To Do task in a list",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "linkedResources": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "webUrl": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "applicationName": {
+                          "type": "string"
+                        },
+                        "displayName": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "title": "Postman created Task",
+                "linkedResources": [
+                  {
+                    "webUrl": "http://microsoft.com",
+                    "applicationName": "Microsoft",
+                    "displayName": "Microsoft"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createAToDoTaskInAList",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Todo"
+        ]
+      }
+    },
+    "/v1.0/me/todo/lists/{TaskListId}/tasks/{TaskId}": {
+      "patch": {
+        "summary": "Update a To Do task in a list",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dueDateTime": {
+                    "type": "object",
+                    "properties": {
+                      "dateTime": {
+                        "type": "string"
+                      },
+                      "timeZone": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "dueDateTime": {
+                  "dateTime": "2021-04-19T00:00:00",
+                  "timeZone": "Eastern Standard Time"
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateAToDoTaskInAList",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Todo"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TaskListId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TaskListId}}"
+        },
+        {
+          "name": "TaskId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TaskId}}"
+        }
+      ],
+      "delete": {
+        "summary": "Delete a To Do task in a list",
+        "responses": {},
+        "x-fern-sdk-method-name": "deleteAToDoTaskInAList",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Tasks - Todo"
+        ]
+      }
+    },
+    "/v1.0/groups/{TeamId}/members": {
+      "get": {
+        "summary": "Get members of a team",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMembersOfATeam",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        }
+      ]
+    },
+    "/v1.0/teams/{TeamId}/channels/{ChannelId}": {
+      "get": {
+        "summary": "Get channel info",
+        "responses": {},
+        "x-fern-sdk-method-name": "getChannelInfo",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        },
+        {
+          "name": "ChannelId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ChannelId}}"
+        }
+      ]
+    },
+    "/v1.0/teams": {
+      "post": {
+        "summary": "Create team",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "template@odata.bind": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "template@odata.bind": "https://graph.microsoft.com/v1.0/teamsTemplates('standard')",
+                "displayName": "My Sample Team",
+                "description": "My Sample Team’s Description"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createTeam",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Teams"
+        ]
+      }
+    },
+    "/v1.0/teams/{TeamId}/installedApps": {
+      "get": {
+        "summary": "Get apps in a team",
+        "parameters": [
+          {
+            "name": "$expand",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "teamsAppDefinition"
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "getAppsInATeam",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        }
+      ]
+    },
+    "/v1.0/teams/{TeamId}/channels/{ChannelId}/tabs": {
+      "get": {
+        "summary": "Get tabs in a channel",
+        "parameters": [
+          {
+            "name": "$expand",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "teamsApp"
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "getTabsInAChannel",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        },
+        {
+          "name": "ChannelId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ChannelId}}"
+        }
+      ]
+    },
+    "/v1.0/groups/{TeamId}/drive/root/children": {
+      "get": {
+        "summary": "Get items in a team drive",
+        "responses": {},
+        "x-fern-sdk-method-name": "getItemsInATeamDrive",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        }
+      ]
+    },
+    "/beta/teams/{TeamId}/channels/{ChannelId}/messages": {
+      "get": {
+        "summary": "Get messages (without replies) in a channel (beta)",
+        "responses": {},
+        "x-fern-sdk-method-name": "getMessagesWithoutRepliesInAChannelBeta",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        },
+        {
+          "name": "ChannelId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ChannelId}}"
+        }
+      ],
+      "post": {
+        "summary": "Create a plain text chat thread (beta)",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "object",
+                    "properties": {
+                      "content": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "body": {
+                  "content": "Hello World!"
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createAPlainTextChatThreadBeta",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Teams"
+        ]
+      }
+    },
+    "/beta/teams/{TeamId}/channels/{ChannelId}/messages/{MessageId}": {
+      "get": {
+        "summary": "Get a message in a channel (beta)",
+        "responses": {},
+        "x-fern-sdk-method-name": "getAMessageInAChannelBeta",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        },
+        {
+          "name": "ChannelId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ChannelId}}"
+        },
+        {
+          "name": "MessageId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{MessageId}}"
+        }
+      ]
+    },
+    "/beta/teams/{TeamId}/channels/{ChannelId}/messages/{MessageId}/replies": {
+      "get": {
+        "summary": "Get replies to a message in a channel (beta)",
+        "responses": {},
+        "x-fern-sdk-method-name": "getRepliesToAMessageInAChannelBeta",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        },
+        {
+          "name": "ChannelId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ChannelId}}"
+        },
+        {
+          "name": "MessageId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{MessageId}}"
+        }
+      ]
+    },
+    "/beta/teams/{TeamId}/channels/{ChannelId}/messages/{MessageId}/replies/{ReplyId}": {
+      "get": {
+        "summary": "Get a reply of a message (beta)",
+        "responses": {},
+        "x-fern-sdk-method-name": "getAReplyOfAMessageBeta",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        },
+        {
+          "name": "ChannelId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ChannelId}}"
+        },
+        {
+          "name": "MessageId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{MessageId}}"
+        },
+        {
+          "name": "ReplyId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ReplyId}}"
+        }
+      ]
+    },
+    "/v1.0/me/people": {
+      "get": {
+        "summary": "Get people",
+        "responses": {},
+        "x-fern-sdk-method-name": "getPeople",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "People"
+        ]
+      }
+    },
+    "/v1.0/users('/username')/people/": {
+      "get": {
+        "summary": "Get a user's related people",
+        "responses": {},
+        "x-fern-sdk-method-name": "getAUserSRelatedPeople",
+        "x-fern-sdk-group-name": [
+          "Delegated",
+          "People"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "UserName",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{UserName}}"
+        }
+      ]
+    },
+    "/v1.0/users/{UserId}/messages": {
+      "get": {
+        "summary": "Get a user's messages",
+        "responses": {},
+        "x-fern-sdk-method-name": "getAUserSMessages",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Set up app-only authentication",
+          "Sample app-only requests"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "UserId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{UserId}}"
+        }
+      ]
+    },
+    "/v1.0/users/{UserId}/joinedTeams": {
+      "get": {
+        "summary": "Get user's joined teams",
+        "responses": {},
+        "x-fern-sdk-method-name": "getUserSJoinedTeams",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Set up app-only authentication",
+          "Sample app-only requests"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "UserId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{UserId}}"
+        }
+      ]
+    },
+    "/v1.0/teams/{GroupId}/members": {
+      "get": {
+        "summary": "Get team members",
+        "responses": {},
+        "x-fern-sdk-method-name": "getTeamMembers",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Set up app-only authentication",
+          "Sample app-only requests"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "GroupId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{GroupId}}"
+        }
+      ],
+      "post": {
+        "summary": "Add team member",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "@odata.type": {
+                    "type": "string"
+                  },
+                  "roles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "user@odata.bind": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              },
+              "example": {
+                "@odata.type": "#microsoft.graph.aadUserConversationMember",
+                "roles": [
+                  "owner"
+                ],
+                "user@odata.bind": "https://graph.microsoft.com/v1.0/users/a82083e7-cc7c-48a4-9ed1-ce70e42f7453"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "addTeamMember",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams",
+          "Memberships"
+        ]
+      }
+    },
+    "/v1.0/sites/{SiteID}/drives": {
+      "get": {
+        "summary": "Get drives",
+        "responses": {},
+        "x-fern-sdk-method-name": "getDrives",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Set up app-only authentication",
+          "Sample app-only requests"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "SiteID",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{SiteID}}"
+        }
+      ]
+    },
+    "/v1.0/teams/{TeamId}/channels/{ChannelId}/members": {
+      "post": {
+        "summary": "Add channel member",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "@odata.type": {
+                    "type": "string"
+                  },
+                  "roles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "user@odata.bind": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              },
+              "example": {
+                "@odata.type": "#microsoft.graph.aadUserConversationMember",
+                "roles": [
+                  "owner"
+                ],
+                "user@odata.bind": "https://graph.microsoft.com/v1.0/users/8b081ef6-4792-4def-b2c9-c363a1bf41d5"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "addChannelMember",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Set up app-only authentication",
+          "Sample app-only requests"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{GroupId}}"
+        },
+        {
+          "name": "ChannelId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ChannelId}}"
+        }
+      ],
+      "get": {
+        "summary": "Get channel members",
+        "responses": {},
+        "x-fern-sdk-method-name": "getChannelMembers",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams",
+          "Memberships"
+        ]
+      }
+    },
+    "/beta/external/connections/sampleConnectionId": {
+      "patch": {
+        "summary": "Add activity settings",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "activitySettings": {
+                    "type": "object",
+                    "properties": {
+                      "urlToItemResolvers": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "priority": {
+                              "type": "integer"
+                            },
+                            "urlMatchInfo": {
+                              "type": "object",
+                              "properties": {
+                                "baseUrls": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "urlPattern": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "itemId": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "activitySettings": {
+                  "urlToItemResolvers": [
+                    {
+                      "priority": 1,
+                      "urlMatchInfo": {
+                        "baseUrls": [
+                          "https: //www.contoso.com/files"
+                        ],
+                        "urlPattern": "/file/(?<fileid>[a-zA-Z0-9]+)"
+                      },
+                      "itemId": "{fileid}"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "addActivitySettings",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Connection setup",
+          "Manage experience settings (beta)"
+        ]
+      }
+    },
+    "/v1.0/external/connections/sampleConnectionId/schema": {
+      "get": {
+        "summary": "Get schema",
+        "responses": {},
+        "x-fern-sdk-method-name": "getSchema",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Connection setup",
+          "Manage schema"
+        ]
+      },
+      "post": {
+        "summary": "Register schema",
+        "parameters": [
+          {
+            "name": "prefer",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "respond-async"
+          }
+        ],
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "baseType": {
+                    "type": "string"
+                  },
+                  "properties": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "isSearchable": {
+                          "type": "boolean"
+                        },
+                        "isRetrievable": {
+                          "type": "boolean"
+                        },
+                        "isQueryable": {
+                          "type": "boolean"
+                        },
+                        "labels": {
+                          "type": "array"
+                        },
+                        "aliases": {
+                          "type": "array"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "baseType": "microsoft.graph.externalItem",
+                "properties": [
+                  {
+                    "name": "id",
+                    "type": "string",
+                    "isSearchable": false,
+                    "isRetrievable": true,
+                    "isQueryable": false,
+                    "labels": [],
+                    "aliases": []
+                  },
+                  {
+                    "name": "title",
+                    "type": "string",
+                    "isSearchable": true,
+                    "isRetrievable": true,
+                    "isQueryable": true,
+                    "labels": [
+                      "title"
+                    ],
+                    "aliases": []
+                  },
+                  {
+                    "name": "extension",
+                    "type": "string",
+                    "isSearchable": true,
+                    "isRetrievable": true,
+                    "isQueryable": true,
+                    "labels": [],
+                    "aliases": []
+                  },
+                  {
+                    "name": "createdBy",
+                    "type": "string",
+                    "isSearchable": true,
+                    "isRetrievable": true,
+                    "isQueryable": true,
+                    "labels": [
+                      "createdBy"
+                    ],
+                    "aliases": []
+                  },
+                  {
+                    "name": "createdDateTime",
+                    "type": "dateTime",
+                    "isSearchable": false,
+                    "isRetrievable": true,
+                    "isQueryable": true,
+                    "labels": [
+                      "createdDateTime"
+                    ],
+                    "aliases": []
+                  },
+                  {
+                    "name": "lastModifiedBy",
+                    "type": "string",
+                    "isSearchable": false,
+                    "isRetrievable": true,
+                    "isQueryable": true,
+                    "labels": [],
+                    "aliases": []
+                  },
+                  {
+                    "name": "lastModifiedDate",
+                    "type": "dateTime",
+                    "isSearchable": false,
+                    "isRetrievable": true,
+                    "isQueryable": true,
+                    "labels": [
+                      "lastModifiedDateTime"
+                    ],
+                    "aliases": []
+                  },
+                  {
+                    "name": "url",
+                    "type": "string",
+                    "isSearchable": false,
+                    "isRetrievable": true,
+                    "isQueryable": false,
+                    "labels": [
+                      "url"
+                    ],
+                    "aliases": []
+                  },
+                  {
+                    "name": "description",
+                    "type": "string",
+                    "isSearchable": false,
+                    "isRetrievable": true,
+                    "isQueryable": false,
+                    "labels": [],
+                    "aliases": []
+                  },
+                  {
+                    "name": "authors",
+                    "type": "stringCollection",
+                    "isSearchable": false,
+                    "isRetrievable": true,
+                    "isQueryable": false,
+                    "labels": [
+                      "authors"
+                    ],
+                    "aliases": []
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "registerSchema",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Connection setup",
+          "Manage schema"
+        ]
+      }
+    },
+    "/v1.0/external/connections": {
+      "get": {
+        "summary": "Get all connections",
+        "parameters": [
+          {
+            "name": "Prefer",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "include-unknown-enum-members"
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "getAllConnections",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Connection setup"
+        ]
+      },
+      "post": {
+        "summary": "Create connection",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "id": "sampleConnectionId",
+                "name": "Sample connection",
+                "description": "Sample connection description"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createConnection",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Connection setup"
+        ]
+      }
+    },
+    "/v1.0/external/connections/sampleConnectionId": {
+      "get": {
+        "summary": "Get connection",
+        "parameters": [
+          {
+            "name": "Prefer",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "include-unknown-enum-members"
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "getConnection",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Connection setup"
+        ]
+      },
+      "delete": {
+        "summary": "Delete connection",
+        "responses": {},
+        "x-fern-sdk-method-name": "deleteConnection",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Connection setup"
+        ]
+      }
+    },
+    "/v1.0/external/connections/sampleConnectionId/operations/7a49501d-f8a8-f06f-7435-07fffcb45fbc": {
+      "get": {
+        "summary": "Get operation status",
+        "responses": {},
+        "x-fern-sdk-method-name": "getOperationStatus",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Connection setup"
+        ]
+      }
+    },
+    "/beta/external/connections/sampleConnectionId/items/sampleItemId/addActivities": {
+      "post": {
+        "summary": "Add activity",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "activities": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "startDateTime": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "performedBy": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "type": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "activities": [
+                  {
+                    "type": "viewed",
+                    "startDateTime": "2021-04-13T06:37:12.6402005Z",
+                    "performedBy": {
+                      "id": "7a49501d-f8a8-f06f-7435-07fffcb45fbc",
+                      "type": "user"
+                    }
+                  },
+                  {
+                    "type": "modified",
+                    "startDateTime": "2021-04-13T06:37:12.6402005Z",
+                    "performedBy": {
+                      "id": "efd46234-a7ef-4c38-818e-79b692995ec1",
+                      "type": "user"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "addActivity",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Content sync",
+          "Manage item activities (beta)"
+        ]
+      }
+    },
+    "/v1.0/external/connections/sampleConnectionId/items/sampleItemId": {
+      "get": {
+        "summary": "Get item",
+        "parameters": [
+          {
+            "name": "Prefer",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "include-unknown-enum-members"
+          }
+        ],
+        "responses": {},
+        "x-fern-sdk-method-name": "getItem",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Content sync"
+        ]
+      },
+      "put": {
+        "summary": "Put item",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "acl": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "accessType": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "properties": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "extension": {
+                        "type": "string"
+                      },
+                      "createdBy": {
+                        "type": "string"
+                      },
+                      "createdDateTime": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "iconUrl": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "authors": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "authors@odata.type": {
+                        "type": "string"
+                      },
+                      "lastModifiedDate": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "containerName": {
+                        "type": "string"
+                      },
+                      "containerUrl": {
+                        "type": "string",
+                        "format": "uri"
+                      }
+                    }
+                  },
+                  "content": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "acl": [
+                  {
+                    "type": "everyone",
+                    "value": "c5f19b2d-0a77-454a-9b43-abf298c3b34e",
+                    "accessType": "grant"
+                  }
+                ],
+                "properties": {
+                  "title": "Sample item title",
+                  "extension": "docx",
+                  "createdBy": "John Doe",
+                  "createdDateTime": "2021-04-27T11:04:00Z",
+                  "iconUrl": "https://contentdepot.blob.core.windows.net/filedepot/sampleIconUrl.png",
+                  "authors": [
+                    "John Doe"
+                  ],
+                  "authors@odata.type": "Collection(String)",
+                  "lastModifiedDate": "2021-04-27T11:04:00Z",
+                  "url": "https://sampleItemUrl.com",
+                  "containerName": "Sample container name",
+                  "containerUrl": "https://sampleContainerUrl.com"
+                },
+                "content": {
+                  "type": "text",
+                  "value": "Empower customers and partners to be more productive by enabling them to bring content and activity information and allow external content to participate in Microsoft Search and OfficeHub experiences so that they find relevant and actionable information across all their applications."
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "putItem",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Content sync"
+        ]
+      },
+      "delete": {
+        "summary": "Delete item",
+        "responses": {},
+        "x-fern-sdk-method-name": "deleteItem",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Content sync"
+        ]
+      }
+    },
+    "/v1.0/external/connections/sampleConnectionId/groups/graphConnectorGroupId": {
+      "get": {
+        "summary": "Get group",
+        "parameters": [
+          {
+            "name": "Prefer",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "include-unknown-enum-members"
+          }
+        ],
+        "responses": {},
+        "description": "Get a previously created group under the connection.",
+        "x-fern-sdk-method-name": "getGroup",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Identity Sync"
+        ]
+      },
+      "delete": {
+        "summary": "Delete group",
+        "responses": {},
+        "x-fern-sdk-method-name": "deleteGroup",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Identity Sync"
+        ]
+      }
+    },
+    "/v1.0/external/connections/sampleConnectionId/groups": {
+      "post": {
+        "summary": "Create group",
+        "responses": {},
+        "description": "Create group under the connection",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "displayName": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "id": "graphConnectorGroupId",
+                "displayName": "Display name of group sampleExternalGroupId"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createGroup",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Identity Sync"
+        ]
+      }
+    },
+    "/v1.0/external/connections/sampleConnectionId/groups/graphConnectorGroupId/members/": {
+      "post": {
+        "summary": "Add AAD user as member",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "id": "e42f427c-f33f-4389-afd8-db432ff6a338",
+                "type": "user"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "addAADUserAsMember",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Identity Sync"
+        ]
+      }
+    },
+    "/v1.0/external/connections/sampleConnectionId/groups/graphConnectorGroupId/members/childGraphConnectorGroupId": {
+      "delete": {
+        "summary": "Remove member",
+        "responses": {},
+        "x-fern-sdk-method-name": "removeMember",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Graph Connectors",
+          "Identity Sync"
+        ]
+      }
+    },
+    "/v1.0/users/{UserId}/messages/{MessageId}": {
+      "get": {
+        "summary": "Get a user's message",
+        "responses": {},
+        "x-fern-sdk-method-name": "getAUserSMessage",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Mail"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "UserId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{UserId}}"
+        },
+        {
+          "name": "MessageId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{MessageId}}"
+        }
+      ]
+    },
+    "/v1.0/subscriptions/{SubscriptionId}": {
+      "patch": {
+        "summary": "Update subscription",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expirationDateTime": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              },
+              "example": {
+                "expirationDateTime": "2019-05-19T12:41:53.2962802Z"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateSubscription",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Subscriptions"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "SubscriptionId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{SubscriptionId}}"
+        }
+      ]
+    },
+    "/beta/subscriptions": {
+      "post": {
+        "summary": "Create subscription",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "changeType": {
+                    "type": "string"
+                  },
+                  "notificationUrl": {
+                    "type": "string"
+                  },
+                  "resource": {
+                    "type": "string"
+                  },
+                  "expirationDateTime": {
+                    "type": "string"
+                  },
+                  "clientState": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "changeType": "created,updated",
+                "notificationUrl": "{{notificationUrl}}",
+                "resource": "{{resourcePath}}",
+                "expirationDateTime": "{{expirationDateTime}}",
+                "clientState": "secretClientState"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createSubscription",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Subscriptions"
+        ]
+      }
+    },
+    "/v1.0/teams/{GroupId}/members/{UserId}": {
+      "get": {
+        "summary": "Get single team member",
+        "responses": {},
+        "x-fern-sdk-method-name": "getSingleTeamMember",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams",
+          "Memberships"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "GroupId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{GroupId}}"
+        },
+        {
+          "name": "UserId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{UserId}}"
+        }
+      ],
+      "delete": {
+        "summary": "Remove team member",
+        "responses": {},
+        "x-fern-sdk-method-name": "removeTeamMember",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams",
+          "Memberships"
+        ]
+      },
+      "patch": {
+        "summary": "Update team member",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "@odata.type": {
+                    "type": "string"
+                  },
+                  "roles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "@odata.type": "#microsoft.graph.aadUserConversationMember",
+                "roles": [
+                  "owner"
+                ]
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateTeamMember",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams",
+          "Memberships"
+        ]
+      }
+    },
+    "/v1.0/teams/{TeamId}/channels/{ChannelId}members/{UserId}": {
+      "delete": {
+        "summary": "Remove channel member",
+        "responses": {},
+        "x-fern-sdk-method-name": "removeChannelMember",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams",
+          "Memberships"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        },
+        {
+          "name": "ChannelId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ChannelId}}"
+        },
+        {
+          "name": "UserId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{UserId}}"
+        }
+      ]
+    },
+    "/v1.0/teams/{GroupId}/channels/{ChannelId}/members/{UserId}": {
+      "patch": {
+        "summary": "Update channel member",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "@odata.type": {
+                    "type": "string"
+                  },
+                  "roles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "@odata.type": "#microsoft.graph.aadUserConversationMember",
+                "roles": [
+                  "owner"
+                ]
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateChannelMember",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams",
+          "Memberships"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "GroupId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{GroupId}}"
+        },
+        {
+          "name": "ChannelId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{ChannelId}}"
+        },
+        {
+          "name": "UserId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{UserId}}"
+        }
+      ]
+    },
+    "/v1.0/teams/{GroupId}/primaryChannel": {
+      "get": {
+        "summary": "Get primary channel",
+        "responses": {},
+        "x-fern-sdk-method-name": "getPrimaryChannel",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "GroupId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{GroupId}}"
+        }
+      ]
+    },
+    "/v1.0/teams/{TeamId}": {
+      "get": {
+        "summary": "Get team",
+        "responses": {},
+        "x-fern-sdk-method-name": "getTeam",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        }
+      ],
+      "patch": {
+        "summary": "Update team",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "memberSettings": {
+                    "type": "object",
+                    "properties": {
+                      "allowCreateUpdateChannels": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "messagingSettings": {
+                    "type": "object",
+                    "properties": {
+                      "allowUserEditMessages": {
+                        "type": "boolean"
+                      },
+                      "allowUserDeleteMessages": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "funSettings": {
+                    "type": "object",
+                    "properties": {
+                      "allowGiphy": {
+                        "type": "boolean"
+                      },
+                      "giphyContentRating": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "memberSettings": {
+                  "allowCreateUpdateChannels": true
+                },
+                "messagingSettings": {
+                  "allowUserEditMessages": true,
+                  "allowUserDeleteMessages": true
+                },
+                "funSettings": {
+                  "allowGiphy": true,
+                  "giphyContentRating": "strict"
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateTeam",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams"
+        ]
+      }
+    },
+    "/v1.0/groups/{GroupId}/team": {
+      "put": {
+        "summary": "Create team from group",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "memberSettings": {
+                    "type": "object",
+                    "properties": {
+                      "allowCreatePrivateChannels": {
+                        "type": "boolean"
+                      },
+                      "allowCreateUpdateChannels": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "messagingSettings": {
+                    "type": "object",
+                    "properties": {
+                      "allowUserEditMessages": {
+                        "type": "boolean"
+                      },
+                      "allowUserDeleteMessages": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "funSettings": {
+                    "type": "object",
+                    "properties": {
+                      "allowGiphy": {
+                        "type": "boolean"
+                      },
+                      "giphyContentRating": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "memberSettings": {
+                  "allowCreatePrivateChannels": true,
+                  "allowCreateUpdateChannels": true
+                },
+                "messagingSettings": {
+                  "allowUserEditMessages": true,
+                  "allowUserDeleteMessages": true
+                },
+                "funSettings": {
+                  "allowGiphy": true,
+                  "giphyContentRating": "strict"
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createTeamFromGroup",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "GroupId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{GroupId}}"
+        }
+      ]
+    },
+    "/v1.0/teams/{TeamId}/archive": {
+      "post": {
+        "summary": "Archive team",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "shouldSetSpoSiteReadOnlyForMembers": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "shouldSetSpoSiteReadOnlyForMembers": true
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "archiveTeam",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        }
+      ]
+    },
+    "/v1.0/teams/{TeamId}/clone": {
+      "post": {
+        "summary": "Clone team",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "mailNickname": {
+                    "type": "string"
+                  },
+                  "partsToClone": {
+                    "type": "string"
+                  },
+                  "visibility": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "displayName": "Library Assist",
+                "description": "Self help community for library",
+                "mailNickname": "libassist",
+                "partsToClone": "apps,tabs,settings,channels,members",
+                "visibility": "public"
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "cloneTeam",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        }
+      ]
+    },
+    "/v1.0/teams/{TeamId}/unarchive": {
+      "post": {
+        "summary": "Unarchive team",
+        "responses": {},
+        "x-fern-sdk-method-name": "unarchiveTeam",
+        "x-fern-sdk-group-name": [
+          "Application",
+          "Teams"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "TeamId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{TeamId}}"
+        }
+      ]
+    },
+    "/api/notification": {
+      "post": {
+        "summary": "Subscription validation",
+        "parameters": [
+          {
+            "name": "validationToken",
+            "in": "query",
+            "description": "random validation token passed by the Microsoft Graph when validating the notificationURL",
+            "schema": {
+              "type": "string"
+            },
+            "example": "something"
+          }
+        ],
+        "responses": {},
+        "description": "Allows you to validate whether the notification endpoint you are building properly passed Microsoft Graph Subscription creation validation.\nThe response content type should be text/plain, code 200 OK and the body the information passed by the validationToken query parameter",
+        "x-fern-sdk-method-name": "subscriptionValidation",
+        "x-fern-sdk-group-name": [
+          "Misc"
+        ]
+      }
+    },
+    "/v1.0/$metadata": {
+      "get": {
+        "summary": "v1.0 $metadata",
+        "responses": {},
+        "x-fern-sdk-method-name": "v10Metadata"
+      }
+    },
+    "/beta/$metadata": {
+      "get": {
+        "summary": "beta $metadata",
+        "responses": {},
+        "x-fern-sdk-method-name": "betaMetadata"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

@@ -118,6 +118,15 @@ $Services = @(
         Note    = 'Cloudflare public dispatch: /code -> code-server, /local/<key> -> allowlist, else portal'
     }
     @{
+        Name    = 'e2e-gateway'
+        Port    = 4098
+        Url     = 'http://127.0.0.1:4098/status'
+        Exe     = $NodeExe
+        Args    = 'e2e_gateway.cjs'
+        Dir     = (Join-Path $Project 'chocolate_server')
+        Note    = 'e2e doors 4097/4098/4099: status+models+real chat via opencode run'
+    }
+    @{
         Name    = 'whatisthis'
         Port    = 8788
         Url     = 'http://127.0.0.1:8788/api/botphotal/health'
@@ -292,6 +301,14 @@ $Services = @(
         Name    = 'opencode-gateway'
         Port    = 4096
         Url     = 'http://127.0.0.1:4096/'
+        # 2026-12-28 owner order: e2e-gateway REPLACES this old gateway. It had
+        # been permanently DOWN (this table said so every -Status run), the
+        # portal no longer points here (restart_choco detects the managed
+        # opencode port instead -- 4096 the config suggests and not the 4097
+        # this launcher used to guess), and the consumers that probed 4097-4099
+        # now have a live owner (e2e_gateway.cjs). Disabled, not deleted: flip
+        # this flag to bring the old bridge gateway back.
+        Disabled = $true
         # The desktop parent used to be the only thing that started this service.
         # When it exited, the bridge config could be updated while the running
         # gateway kept the old stdio child: measured 2026-11-26, pid 41584 was

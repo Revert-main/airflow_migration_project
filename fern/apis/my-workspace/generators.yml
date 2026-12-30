@@ -1,0 +1,198 @@
+api:
+  specs:
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-52a7e6da-a21a-4063-93e5-395831bbf790.json
+      namespace: amadeus-for-developers
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-52a7e6da-a21a-4063-93e5-395831bbf790-part-2.json
+      namespace: amadeus-for-developers
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-6b5e86fb-b733-4db3-8c5c-6aaa78dc9245.json
+      namespace: recommendations-ai
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-d18fd837-d9f8-4a7e-8c56-032674613d66.json
+      namespace: recommendations-ai-2
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-fee67507-1623-40fe-bc9b-1395fe9ff59b.json
+      namespace: recommendations-ai-3
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-2.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-3.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-4.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-5.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-6.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-7.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-8.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-9.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-10.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-11.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-12.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-13.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-14.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-15.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-16.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-17.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-18.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-19.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-20.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-21.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-22.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-23.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-24.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-25.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-26.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-27.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-28.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-29.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-755f3ac8-ea88-4241-aa86-ebbe3c398e27-part-30.json
+      namespace: microsoft-graph
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-a265e269-60fa-4ef8-b201-13b2952fa6cc.json
+      namespace: marketstack
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-a265e269-60fa-4ef8-b201-13b2952fa6cc-part-2.json
+      namespace: marketstack
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-a265e269-60fa-4ef8-b201-13b2952fa6cc-part-3.json
+      namespace: marketstack
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-1ebbd4c4-8a5c-4529-898d-9f04296a8886.json
+      namespace: support-api
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-d84c3cdd-f86e-4bca-8471-9bdf630ba7dd.json
+      namespace: docusign-esignature-rest-api
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-d84c3cdd-f86e-4bca-8471-9bdf630ba7dd-part-2.json
+      namespace: docusign-esignature-rest-api
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-d84c3cdd-f86e-4bca-8471-9bdf630ba7dd-part-3.json
+      namespace: docusign-esignature-rest-api
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-d84c3cdd-f86e-4bca-8471-9bdf630ba7dd-part-4.json
+      namespace: docusign-esignature-rest-api
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-e28daf2a-9378-423e-b733-607f9ec56e19.json
+      namespace: data-visualization
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-e28daf2a-9378-423e-b733-607f9ec56e19-part-2.json
+      namespace: data-visualization
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-e28daf2a-9378-423e-b733-607f9ec56e19-part-3.json
+      namespace: data-visualization
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-e28daf2a-9378-423e-b733-607f9ec56e19-part-4.json
+      namespace: data-visualization
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-3b99ccbb-1af2-40dc-a892-b62604dcef5a.json
+      namespace: api-documentation-reference
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-184c16f7-a779-46dd-8616-55dc63e6a29a-37744939-ef177007-ca2f-4878-979d-f55cd0bc2464.json
+      namespace: restful-api-basics-blueprint
+      settings:
+        ignore-tags: true

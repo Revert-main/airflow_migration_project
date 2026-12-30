@@ -2757,7 +2757,7 @@ async function whoGroundedReply(message, pageCtx){
         var isNotify=/แจ้งเตือน|notification|notify|เตือน/.test(m);
         var isToken=/token required from internet|token required|โทเคน|เข้าไม่ได้.*token|ขอ token/.test(m);
         var portHits=(m.match(/\b(80|8081|8088|8091|8092|4096|5433|6379|8788|8022|5000|4196|8793|8794)\b/g)||[]).length;
-        var isAccess=/this-pc|localhost|127\.0\.0\.1|::1|พอร์ต 80|port 80\b|ทุกเครือข่าย|ไวไฟ|wifi|\blan\b/.test(m) && /เข้า|access|ใช้ได้|เปิด|reach|ได้ไหม|ยังไง|ต่อ/.test(m) && !(portHits>=2) && !(/ต่างกัน|เปรียบเทียบ|แต่ละ|ทำอะไร|หน้าที่|คืออะไร/.test(m) && portHits>=1 && /พอร์ต|port/.test(m));
+        var isAccess=/this-pc|192\.168\.196\.1|localhost|127\.0\.0\.1|::1|พอร์ต 80|port 80\b|ทุกเครือข่าย|ไวไฟ|wifi|\blan\b/.test(m) && /เข้า|access|ใช้ได้|เปิด|reach|ได้ไหม|ยังไง|ต่อ/.test(m) && !(portHits>=2) && !(/ต่างกัน|เปรียบเทียบ|แต่ละ|ทำอะไร|หน้าที่|คืออะไร/.test(m) && portHits>=1 && /พอร์ต|port/.test(m));
         var isAirflow=/airflow|dag\b|8091|scheduler|import error|paused|active/.test(m) && /สถานะ|status|เป็นไง|เป็นยังไง|กี่|error|ปกติ|healthy|มีอะไร|list|รายการ|import|pause/.test(m);
         var is8091=/8091.*แสดง|แสดง.*8091|8091.*showcase|showcase.*8091/.test(m);
         var isPorts=/พอร์ต|port\b|8088|8081|8092|4096|5433|6379|8788|8022|5000|4196|8793|8794|\b80\b/.test(m) && /คือ|ทำอะไร|ใช้อะไร|อะไร|ไหน|ทำงาน|listen|เปิด|หน้าที่|ต่าง|ต่างกัน|เปรียบเทียบ|แต่ละ|แยก|เทียบ|ยังไง/.test(m);
@@ -2781,7 +2781,7 @@ async function whoGroundedReply(message, pageCtx){
                 var cat=JSON.parse(fs.readFileSync(catPath,'utf8'));
                 var cats=(cat.categories||[]), sum=cat.summary||{};
                 lines.push('Airflow Showcase (React Flow-style, แสดงผลจริง)');
-                lines.push('- เปิดหน้า: /airflow-showcase (default Catalog) — ใช้ได้ที่ :80, :8081, :8088, http://this-pc/airflow-showcase, '+(lanIp.url(80) ? lanIp.url(80)+'/airflow-showcase' : '(LAN IP ไม่พร้อม)'));
+                lines.push('- เปิดหน้า: /airflow-showcase (default Catalog) — ใช้ได้ที่ :80 (รูปแบบหลัก http://192.168.196.1/airflow-showcase), '+(lanIp.url(80) ? lanIp.url(80)+'/airflow-showcase' : '(LAN IP ไม่พร้อม)')+'; :8081/:8088 ปิดแล้ว (วัด 2026-12-28 ทั้งคู่ refused).');
                 lines.push('- หมวด: '+sum.total+' (ok '+sum.ok+', missing '+sum.missing+') — '+cats.map(function(c){return c.title+'['+(c.verdict||'?')+']';}).join(', '));
                 lines.push('- catalog API: /pages/showcase/catalog.json (200, ข้อมูลจริง)');
                 var up=cats.find(function(c){return /upskill/i.test(c.key||'')||/Upskill/i.test(c.title||'');});
@@ -2822,7 +2822,7 @@ async function whoGroundedReply(message, pageCtx){
         if (isToken||isAccess){
             lines.push((lines.length?'\n':'')+'การเข้าถึง (localhost:80 / ทุกเครื่อง LAN เดียวกัน)');
             lines.push('- สาเหตุ "token required from internet": เดิมถือ request ที่มี forwarded header = internet เสมอ; แก้แล้วเชื่อ client IP จาก forwarded เฉพาะเมื่อ peer ตรง ๆ เป็น local proxy ที่เชื่อถือได้ (loopback/เครื่องเอง) → LAN/WiFi/localhost ไม่โดนบังคับ token; peer remote (ngrok/tunnel) ยังต้อง token (ปลอดภัย). ครอบคลุม LAN รวม 100.64/10.');
-            lines.push('- localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://this-pc/ หรือ '+(lanIp.url(80) || '(LAN IP ไม่พร้อม)')+' (แนะนำ IP, อ่านจาก default route ตอนนี้). :80 ฟัง 0.0.0.0 + ไฟร์วอลล์ "Portal HTTP 80 LAN (LocalSubnet, Domain/Private/Public)" Allow TCP 80.');
+            lines.push('- localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://192.168.196.1/ (รูปแบบหลัก — hosts map this-pc/whatisthis -> 196.1 แล้ว 2026-12-28) หรือ '+(lanIp.url(80) || '(LAN IP ไม่พร้อม)')+' (แนะนำ IP, อ่านจาก default route ตอนนี้). :80 ฟัง 0.0.0.0 + ไฟร์วอลล์ "Portal HTTP 80 LAN (LocalSubnet, Domain/Private/Public)" Allow TCP 80.');
             lines.push('- showcase: :80/:8081/:8088/airflow-showcase; catalog /pages/showcase/catalog.json; step model /pages/showcase/upskill/report.json');
             metaBits.push('access/token/LAN grounded');
         }

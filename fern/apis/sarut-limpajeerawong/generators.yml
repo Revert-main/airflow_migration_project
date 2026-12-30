@@ -1,0 +1,82 @@
+api:
+  specs:
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-88f6501c-b819-47e3-a9ef-c84179ea4ad7.json
+      namespace: data-visualization
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-88f6501c-b819-47e3-a9ef-c84179ea4ad7-part-2.json
+      namespace: data-visualization
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-88f6501c-b819-47e3-a9ef-c84179ea4ad7-part-3.json
+      namespace: data-visualization
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-88f6501c-b819-47e3-a9ef-c84179ea4ad7-part-4.json
+      namespace: data-visualization
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-fd4668ba-6a48-42cf-8274-4f570cf0322e.json
+      namespace: restful-api-basics-blueprint
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-f9219dbb-8981-4c40-a040-287d7cf59da5.json
+      namespace: api-documentation-reference
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-2546ddd9-9fce-4423-a991-0427390ce7b5.json
+      namespace: openai-api
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-2546ddd9-9fce-4423-a991-0427390ce7b5-part-2.json
+      namespace: openai-api
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-2546ddd9-9fce-4423-a991-0427390ce7b5-part-3.json
+      namespace: openai-api
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-2546ddd9-9fce-4423-a991-0427390ce7b5-part-4.json
+      namespace: openai-api
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-2546ddd9-9fce-4423-a991-0427390ce7b5-part-5.json
+      namespace: openai-api
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-2546ddd9-9fce-4423-a991-0427390ce7b5-part-6.json
+      namespace: openai-api
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-2546ddd9-9fce-4423-a991-0427390ce7b5-part-7.json
+      namespace: openai-api
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-8f33c005-5926-4e4c-9220-1762c4a1acfa.json
+      namespace: openai-api-2
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-8f33c005-5926-4e4c-9220-1762c4a1acfa-part-2.json
+      namespace: openai-api-2
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-8f33c005-5926-4e4c-9220-1762c4a1acfa-part-3.json
+      namespace: openai-api-2
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-8f33c005-5926-4e4c-9220-1762c4a1acfa-part-4.json
+      namespace: openai-api-2
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-8f33c005-5926-4e4c-9220-1762c4a1acfa-part-5.json
+      namespace: openai-api-2
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-8f33c005-5926-4e4c-9220-1762c4a1acfa-part-6.json
+      namespace: openai-api-2
+      settings:
+        ignore-tags: true
+    - openapi: ../../specs/6455310-e34a749d-f8ba-4e5c-a44d-382a3d1ca1db-37744939-8f33c005-5926-4e4c-9220-1762c4a1acfa-part-7.json
+      namespace: openai-api-2
+      settings:
+        ignore-tags: true

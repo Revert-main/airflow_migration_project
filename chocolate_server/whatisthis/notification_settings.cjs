@@ -1,13 +1,15 @@
 'use strict';
 /* /assistant/setting/nofication - real data, no placeholders.
-   Reads live gateway health from 4096/4097/4091 and the real notification
+   Reads live gateway health from 4097/4098/4091 and the real notification
    snapshot on disk. Registered from whatisthis/index.cjs before the generic
-   /assistant/:panel handler (Express matches in registration order). */
+   /assistant/:panel handler (Express matches in registration order).
+   2026-12-28: 4096 (old opencode gateway) dropped -- retired, permanently
+   down, and replaced by the e2e merge door 4098. */
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
 
-const PORTS = [4096, 4097, 4091];
+const PORTS = [4097, 4098, 4091];
 const DEFAULTS = { ports: PORTS.slice(), channels: ['shared', 'log', 'stdout'], threshold: 'warn' };
 
 function register(app, o) {

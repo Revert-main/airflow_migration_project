@@ -1,0 +1,4151 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Postman API",
+    "version": "1.0.0",
+    "description": "**Version: 1.26.2**\n\nThe Postman API enables you to programmatically access data stored in your Postman account.\n\n> Certain endpoints may be unavailable depending on your region and/or Postman plan. \n  \n\n## Getting started\n\nYou can get started with the Postman API by [forking the Postman API collection](https://learning.postman.com/docs/collaborating-in-postman/using-version-control/forking-elements/) to your workspace. You can also select the following button to fork the collection and get started:  \n[<img src=\"https://run.pstmn.io/button.svg\" />](https://god.gw.postman.com/run-collection/12959542-c8142d51-e97c-46b6-bd77-52bb66712c9a?action=collection%2Ffork&source=rip_markdown&collection-url=entityId%3D12959542-c8142d51-e97c-46b6-bd77-52bb66712c9a%26entityType%3Dcollection%26workspaceId%3D405e0480-49cf-463b-8052-6c0d05a8e8f3)Once you've forked the collection, you can use Postman to send requests.\n\n### EU users\n\nFor users in the EU with [<b>Enterprise</b> plans](https://www.postman.com/pricing/), the Postman API uses the `https://api.eu.postman.com` subdomain. Included in this collection is an **euUrl** variable that contains the EU-specific subdomain. To use it, update the **baseUrl** value with the `https://api.eu.postman.com` subdomain.\n\n## About the Postman API\n\n- You must use a valid API Key to send requests to the API endpoints.\n    \n- The API has [rate and usage limits](https://learning.postman.com/docs/developer/postman-api/postman-api-rate-limits/).\n    \n- The API only responds to HTTPS-secured communications. Any requests sent via HTTP return an HTTP `301` redirect to the corresponding HTTPS resources.\n    \n- The API returns requests responses in [JSON format](https://en.wikipedia.org/wiki/JSON).\n    \n- The request method (verb) determines the nature of action you intend to perform. A request made using the `GET` method implies that you want to fetch something from Postman. The `POST` method implies you want to save something new to Postman.\n    \n- For all requests, API calls respond with their corresponding [HTTP status codes](https://en.wikipedia.org/wiki/List_of_HTTP_status_codes). In the Postman client, the status code also provides help text that details the possible meaning of the response code.\n    \n- When calling the API Builder endpoints, you must send an `Accept` header with the `application/vnd.api.v10+json` value.\n    \n\n### IDs and UIDs\n\nAll items in Postman, such as collections, workspaces, and APIs, have IDs and UIDs:\n\n- An ID is the unique ID assigned to a Postman item. For example, `ec29121c-5203-409f-9e84-e83ffc10f226`.\n    \n- The UID is the **full** ID of a Postman item. This value is the item's unique ID concatenated with the user ID. For example, in the `12345678-ec29121c-5203-409f-9e84-e83ffc10f226` UID:\n    \n    - `12345678` is the user's ID.\n        \n    - `ec29121c-5203-409f-9e84-e83ffc10f226` is the item's ID.\n        \n\n### Enum values\n\nAny documented enum values should be considered partial lists and may change over time.\n\n### 503 response\n\nAn HTTP `503 Service Unavailable` response from our servers indicates there is an unexpected spike in API access traffic. The server is usually operational within the next five minutes. If the outage persists or you receive any other form of an HTTP `5XX` error, [contact support](https://support.postman.com/hc/en-us/requests/new/).\n\n### 403 response for unavailable features\n\nDepending on your region and/or Postman [plan](https://www.postman.com/pricing/), some endpoints will return an HTTP `403 Forbidden` response with the \"This feature isn't available in your region.\" detail.\n\n## Authentication\n\nPostman uses API keys for authentication. The API key tells the API server that the request came from you. Everything that you have access to in Postman is accessible with your API key. You can [generate](https://learning.postman.com/docs/developer/postman-api/authentication/#generate-a-postman-api-key) a Postman API key in the [<b>API keys</b>](https://postman.postman.co/settings/me/api-keys) section of your Postman account settings.\n\nYou must include an API key in each request to the Postman API with the `X-API-Key` request header. In Postman, you can store your API key as a [vault secret](https://learning.postman.com/docs/sending-requests/postman-vault/postman-vault-secrets/) or an [environment variable](https://www.getpostman.com/docs/environments). The Postman API [collection](https://www.getpostman.com/docs/collections) will use it to make API calls.\n\n### SCIM authentication\n\nWhile all other endpoints in this collection require a Postman API key, the SCIM endpoints require a [SCIM API key](https://learning.postman.com/docs/administration/scim-provisioning/scim-provisioning-overview/#generating-scim-api-key).\n\n### Authentication error response\n\nIf an API key is missing, malformed, or invalid, you will receive an HTTP `401 Unauthorized` response code.\n\n## Rate and usage limits\n\nAPI access [rate limits](https://learning.postman.com/docs/developer/postman-api/postman-api-rate-limits/) apply at a per-user basis in unit time. The limit is **300 requests per minute**. Postman Monitors, as well as the GET `/collections`, GET `/workspaces`, and GET `/workspaces/{id}` endpoints have a rate limit of **10 calls in 10 seconds**.\n\nDepending on your [plan](https://www.postman.com/pricing/), you may also have [usage limits](https://learning.postman.com/docs/billing/resource-usage/). Every API response includes headers to help you identify the status of your use limits. For more information, see [Track Postman API call limits](https://learning.postman.com/docs/developer/postman-api/postman-api-rate-limits/).\n\nWhen you reach your rate or usage limits, the API returns the following HTTP `429 Too Many Requests` status code with one of the following error responses:\n\n- `rateLimited` — Rate limits reached. The response returns the time after which you can resume calls to the Postman API. The response header also includes the `X-RateLimit-RetryAfter` and `Retry-After` responses when you go over your limit, which returns the seconds remaining until you can make another request.\n    \n- `serviceLimitExhausted` — Postman API service limits reached. You will need to contact your Postman Team Admin for assistance.\n    \n\n## Support\n\nFor help regarding accessing the Postman API, you can:\n\n- Visit [Postman Support](https://support.postman.com/hc/en-us) or our [Community and Support](https://www.postman.com/community/) sites.\n    \n- Reach out to the [Postman community](https://community.postman.com/).\n    \n- Submit a help request to [Postman support](https://support.postman.com/hc/en-us/requests/new/).\n    \n\n## Policies\n\n- [Postman Terms of Service](http://www.postman.com/legal/terms/)\n    \n- [Postman Privacy Policy](https://www.postman.com/legal/privacy-policy/)"
+  },
+  "servers": [
+    {
+      "url": "http://postman-echo.com"
+    },
+    {
+      "url": "https://postman-echo.com/post"
+    },
+    {
+      "url": "https://api.getpostman.com"
+    },
+    {
+      "url": "https://postman-echo.com"
+    },
+    {
+      "url": "https://template.postman-echo.com"
+    },
+    {
+      "url": "https://api.example.com"
+    },
+    {
+      "url": "https://farming-simulator.pstmn.io"
+    },
+    {
+      "url": "https://earthquake.usgs.gov"
+    },
+    {
+      "url": "https://www.sample-videos.com"
+    },
+    {
+      "url": "https://92f58f0f-3c41-42e1-be81-1a9349e09821.mock.pstmn.io"
+    },
+    {
+      "url": "https://jsonplaceholder.typicode.com"
+    }
+  ],
+  "paths": {
+    "/collections/{collectionId}": {
+      "put": {
+        "summary": "Replace collection's data asynchronously",
+        "parameters": [
+          {
+            "name": "Prefer",
+            "in": "header",
+            "description": "The `respond-async` header to perform the update asynchronously.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "respond-async"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Update In Progress",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "task": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "task": {
+                    "id": "be15d43c-0ca9-427b-b073-1c4228f32f8d",
+                    "status": "in-progress"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "Invalid Schema": {
+                    "value": {
+                      "type": "https://api.postman.com/problems/bad-request",
+                      "title": "Malformed request",
+                      "status": 400,
+                      "detail": "Unable to parse the collection. Please ensure it is according to https://schema.postman.com/collection/json/v2.1.0/draft-07/docs/index.html"
+                    },
+                    "summary": "Invalid Schema"
+                  },
+                  "Missing collection Property": {
+                    "value": {
+                      "type": "https://api.postman.com/problems/bad-request",
+                      "title": "Missing property 'collection'",
+                      "status": 400,
+                      "detail": "PUT request body for '/collections/12ece9e1-2abf-4edc-8e34-de66e74114d2' failed to validate schema. Location: /required"
+                    },
+                    "summary": "Missing collection Property"
+                  },
+                  "Missing info Property": {
+                    "value": {
+                      "type": "https://api.postman.com/problems/bad-request",
+                      "title": "Missing property 'info'",
+                      "status": 400,
+                      "detail": "PUT request body for '/collections/12ece9e1-2abf-4edc-8e34-de66e74114d2' failed to validate schema. Location: /properties/collection/required"
+                    },
+                    "summary": "Missing info Property"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://api.postman.com/problems/unauthorized",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://api.postman.com/problems/forbidden",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "You are not permitted to perform the action."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://api.postman.com/problems/not-found",
+                  "title": "Not found",
+                  "status": 404,
+                  "detail": "We could not find the collection you are looking for"
+                }
+              }
+            }
+          }
+        },
+        "description": "Replaces the contents of a collection asynchronously. Include the collection's ID values in the request body. If you do not, the endpoint removes the existing items and creates new items.\n\nUse the GET `/collection-updates-tasks/{taskId}` endpoint to get the collection's update status.\n\n> The maximum collection size this endpoint accepts cannot exceed 100 MB. \n  \n\nFor a complete list of properties and information, see the [Postman Collection Format documentation](https://schema.postman.com/collection/json/v2.1.0/draft-07/docs/index.html).\n\nFor protocol profile behavior, refer to Postman's [Protocol Profile Behavior](https://github.com/postmanlabs/postman-runtime/blob/develop/docs/protocol-profile-behavior.md) documentation.\n\n**Note:**\n\n- This request uses example values in the request body for context when replacing a collection's data. For additional ways to replace collection data, see the collection's examples.\n    \n- If you don't include the collection items' ID values from the request body, the endpoint **removes** the existing items and recreates the items with new ID values.\n    \n- To copy another collection's contents to the given collection, remove all ID values before you pass it in this endpoint. If you do not, this endpoint returns an error. These values include the `id`, `uid`, and `postman_id` values.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "collection": {
+                    "type": "object",
+                    "properties": {
+                      "info": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "schema": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        }
+                      },
+                      "auth": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "apikey": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "item": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "item": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "item": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string"
+                                        },
+                                        "id": {
+                                          "type": "string"
+                                        },
+                                        "protocolProfileBehavior": {
+                                          "type": "object",
+                                          "properties": {
+                                            "disableBodyPruning": {
+                                              "type": "boolean"
+                                            }
+                                          }
+                                        },
+                                        "request": {
+                                          "type": "object",
+                                          "properties": {
+                                            "method": {
+                                              "type": "string"
+                                            },
+                                            "header": {
+                                              "type": "array"
+                                            },
+                                            "body": {
+                                              "type": "object",
+                                              "properties": {
+                                                "mode": {
+                                                  "type": "string"
+                                                },
+                                                "raw": {
+                                                  "type": "string"
+                                                },
+                                                "options": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "raw": {
+                                                      "type": "object",
+                                                      "properties": {
+                                                        "language": {
+                                                          "type": "string"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "url": {
+                                              "type": "object",
+                                              "properties": {
+                                                "raw": {
+                                                  "type": "string",
+                                                  "format": "uri"
+                                                },
+                                                "protocol": {
+                                                  "type": "string"
+                                                },
+                                                "host": {
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                "path": {
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                "variable": {
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                      "key": {
+                                                        "type": "string"
+                                                      },
+                                                      "value": {
+                                                        "type": "string"
+                                                      },
+                                                      "description": {
+                                                        "type": "string"
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "description": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "response": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "id": {
+                                                "type": "string"
+                                              },
+                                              "name": {
+                                                "type": "string"
+                                              },
+                                              "originalRequest": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "method": {
+                                                    "type": "string"
+                                                  },
+                                                  "header": {
+                                                    "type": "array",
+                                                    "items": {
+                                                      "type": "object",
+                                                      "properties": {
+                                                        "key": {
+                                                          "type": "string"
+                                                        },
+                                                        "value": {
+                                                          "type": "string"
+                                                        },
+                                                        "type": {
+                                                          "type": "string"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "body": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                      "mode": {
+                                                        "type": "string"
+                                                      },
+                                                      "raw": {
+                                                        "type": "string"
+                                                      },
+                                                      "options": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                          "raw": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                              "language": {
+                                                                "type": "string"
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "url": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                      "raw": {
+                                                        "type": "string",
+                                                        "format": "uri"
+                                                      },
+                                                      "protocol": {
+                                                        "type": "string"
+                                                      },
+                                                      "host": {
+                                                        "type": "array",
+                                                        "items": {
+                                                          "type": "string"
+                                                        }
+                                                      },
+                                                      "path": {
+                                                        "type": "array",
+                                                        "items": {
+                                                          "type": "string"
+                                                        }
+                                                      },
+                                                      "variable": {
+                                                        "type": "array",
+                                                        "items": {
+                                                          "type": "object",
+                                                          "properties": {
+                                                            "key": {
+                                                              "type": "string"
+                                                            },
+                                                            "value": {
+                                                              "type": "string",
+                                                              "format": "utc-millisec"
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "status": {
+                                                "type": "string"
+                                              },
+                                              "code": {
+                                                "type": "integer"
+                                              },
+                                              "_postman_previewlanguage": {
+                                                "type": "string"
+                                              },
+                                              "header": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "key": {
+                                                      "type": "string"
+                                                    },
+                                                    "value": {
+                                                      "type": "string"
+                                                    },
+                                                    "description": {
+                                                      "type": "string"
+                                                    },
+                                                    "type": {
+                                                      "type": "string"
+                                                    },
+                                                    "enabled": {
+                                                      "type": "boolean"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "cookie": {
+                                                "type": "array"
+                                              },
+                                              "responseTime": {
+                                                "type": "null"
+                                              },
+                                              "body": {
+                                                "type": "string"
+                                              },
+                                              "uid": {
+                                                "type": "string"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "uid": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "event": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "listen": {
+                                          "type": "string"
+                                        },
+                                        "script": {
+                                          "type": "object",
+                                          "properties": {
+                                            "type": {
+                                              "type": "string"
+                                            },
+                                            "exec": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "string"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "uid": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "description": {
+                              "type": "string"
+                            },
+                            "event": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "listen": {
+                                    "type": "string"
+                                  },
+                                  "script": {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string"
+                                      },
+                                      "exec": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "uid": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "Invalid Schema": {
+                  "summary": "Invalid Schema",
+                  "value": {
+                    "collection": {
+                      "info": {
+                        "name": "Users API",
+                        "description": "This is a collection of user APIs.",
+                        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+                      },
+                      "auth": {
+                        "type": "apikey",
+                        "apikey": [
+                          {
+                            "key": "value",
+                            "value": "{{apiKey}}"
+                          },
+                          {
+                            "key": "key",
+                            "value": "api-key"
+                          },
+                          {
+                            "key": "in",
+                            "value": "header"
+                          }
+                        ]
+                      },
+                      "item": [
+                        {
+                          "name": "Users",
+                          "item": [
+                            {
+                              "name": "Update User",
+                              "item": [
+                                {
+                                  "name": "Update user",
+                                  "id": "47df4fbb-71dd-42c1-862f-30238c2e4dd8",
+                                  "protocolProfileBehavior": {
+                                    "disableBodyPruning": true
+                                  },
+                                  "request": {
+                                    "method": "PATCH",
+                                    "header": [],
+                                    "body": {
+                                      "mode": "raw",
+                                      "raw": "{\n    \"name\": \"{{name}}\",\n    \"email\": \"{{emailAddress}}\",\n    \"roles\": [\n        \"{{role}}\"\n    ]\n}",
+                                      "options": {
+                                        "raw": {
+                                          "language": "json"
+                                        }
+                                      }
+                                    },
+                                    "url": {
+                                      "raw": "https://postman-echo.com/users/:userId",
+                                      "protocol": "https",
+                                      "host": [
+                                        "postman-echo",
+                                        "com"
+                                      ],
+                                      "path": [
+                                        "users",
+                                        ":userId"
+                                      ],
+                                      "variable": [
+                                        {
+                                          "key": "userId",
+                                          "value": "{{userId}}",
+                                          "description": "The user's ID."
+                                        }
+                                      ]
+                                    },
+                                    "description": "This is an example GET request."
+                                  },
+                                  "response": [
+                                    {
+                                      "id": "54d73421-9a19-4158-a8dd-deb0b509b965",
+                                      "name": "Successful Response",
+                                      "originalRequest": {
+                                        "method": "GET",
+                                        "header": [
+                                          {
+                                            "key": "Content-Type",
+                                            "value": "application/json",
+                                            "type": "text"
+                                          }
+                                        ],
+                                        "body": {
+                                          "mode": "raw",
+                                          "raw": "{\n    \"name\": \"Taylor Lee\",\n    \"email\": \"taylor.lee@example.com\",\n    \"roles\": [\n        \"user\",\n        \"admin\"\n    ]\n}",
+                                          "options": {
+                                            "raw": {
+                                              "language": "json"
+                                            }
+                                          }
+                                        },
+                                        "url": {
+                                          "raw": "https://postman-echo.com/users/:userId",
+                                          "protocol": "https",
+                                          "host": [
+                                            "postman-echo",
+                                            "com"
+                                          ],
+                                          "path": [
+                                            "users",
+                                            ":userId"
+                                          ],
+                                          "variable": [
+                                            {
+                                              "key": "userId",
+                                              "value": "12345678"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "status": "OK",
+                                      "code": 200,
+                                      "_postman_previewlanguage": "json",
+                                      "header": [
+                                        {
+                                          "key": "Content-Type",
+                                          "value": "application/json",
+                                          "description": "",
+                                          "type": "text",
+                                          "enabled": true
+                                        }
+                                      ],
+                                      "cookie": [],
+                                      "responseTime": null,
+                                      "body": "{\n    \"id\": \"12345678\",\n    \"name\": \"Taylor Lee\",\n    \"username\": \"taylor-lee\",\n    \"email\": \"taylor.lee@example.com\",\n    \"roles\": [\n        \"user\",\n        \"admin\"\n    ]\n}",
+                                      "uid": "12345678-54d73421-9a19-4158-a8dd-deb0b509b965"
+                                    }
+                                  ],
+                                  "uid": "12345678-47df4fbb-71dd-42c1-862f-30238c2e4dd8"
+                                }
+                              ],
+                              "id": "77a74569-7a63-4a0b-acf0-29f5f608b423",
+                              "event": [
+                                {
+                                  "listen": "prerequest",
+                                  "script": {
+                                    "type": "text/javascript",
+                                    "exec": [
+                                      "pm.sendRequest(\"https://postman-echo.com/get\", function (err, response) {",
+                                      "    console.log(response.json());",
+                                      "});"
+                                    ]
+                                  }
+                                },
+                                {
+                                  "listen": "test",
+                                  "script": {
+                                    "type": "text/javascript",
+                                    "exec": [
+                                      "pm.test(\"Status code is 200\", function () {",
+                                      "    pm.response.to.have.status(200);",
+                                      "});"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "uid": "12345678-77a74569-7a63-4a0b-acf0-29f5f608b423"
+                            },
+                            {
+                              "name": "Get user",
+                              "event": [
+                                {
+                                  "listen": "prerequest",
+                                  "script": {
+                                    "id": "057c7e52-f7c2-4d45-8c55-7e6412d4f96c",
+                                    "exec": [
+                                      "pm.sendRequest(\"https://postman-echo.com/get\", function (err, response) {",
+                                      "    console.log(response.json());",
+                                      "});"
+                                    ],
+                                    "type": "text/javascript",
+                                    "packages": {}
+                                  }
+                                },
+                                {
+                                  "listen": "test",
+                                  "script": {
+                                    "id": "673dcace-e82b-495b-bfcd-ec158dac85c1",
+                                    "exec": [
+                                      "pm.test(\"Status code is 200\", function () {",
+                                      "    pm.response.to.have.status(200);",
+                                      "});"
+                                    ],
+                                    "type": "text/javascript",
+                                    "packages": {}
+                                  }
+                                }
+                              ],
+                              "id": "34656a5f-db32-49b3-ae74-5c93cad3054a",
+                              "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                              },
+                              "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                  "raw": "https://postman-echo.com/users?id={{userId}}",
+                                  "protocol": "https",
+                                  "host": [
+                                    "postman-echo",
+                                    "com"
+                                  ],
+                                  "path": [
+                                    "users"
+                                  ],
+                                  "query": [
+                                    {
+                                      "key": "id",
+                                      "value": "{{userId}}",
+                                      "description": "The user's ID."
+                                    }
+                                  ]
+                                },
+                                "description": "This is an example GET request."
+                              },
+                              "response": [
+                                {
+                                  "id": "be9620c6-48b3-4bb9-9ca3-283f39f0064c",
+                                  "name": "Successful Response",
+                                  "originalRequest": {
+                                    "method": "GET",
+                                    "header": [
+                                      {
+                                        "key": "Content-Type",
+                                        "value": "application/json",
+                                        "type": "text"
+                                      }
+                                    ],
+                                    "url": {
+                                      "raw": "https://postman-echo.com/get?id=12345678",
+                                      "protocol": "https",
+                                      "host": [
+                                        "postman-echo",
+                                        "com"
+                                      ],
+                                      "path": [
+                                        "get"
+                                      ],
+                                      "query": [
+                                        {
+                                          "key": "id",
+                                          "value": "12345678"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "status": "OK",
+                                  "code": 200,
+                                  "_postman_previewlanguage": "json",
+                                  "header": [
+                                    {
+                                      "key": "Content-Type",
+                                      "value": "application/json",
+                                      "description": "",
+                                      "type": "text",
+                                      "enabled": true
+                                    }
+                                  ],
+                                  "cookie": [],
+                                  "responseTime": null,
+                                  "body": "{\n    \"id\": \"12345678\",\n    \"name\": \"Taylor Lee\",\n    \"username\": \"taylor-lee\",\n    \"email\": \"taylor.lee@example.com\",\n    \"roles\": [\n        \"user\",\n        \"admin\"\n    ],\n    \"joinedAt\": \"2022-11-23T14:38:25.000Z\"\n}",
+                                  "uid": "12345678-be9620c6-48b3-4bb9-9ca3-283f39f0064c"
+                                }
+                              ],
+                              "uid": "12345678-34656a5f-db32-49b3-ae74-5c93cad3054a"
+                            },
+                            {
+                              "name": "Get all users",
+                              "event": [
+                                {
+                                  "listen": "test",
+                                  "script": {
+                                    "id": "70c9a072-f394-4a64-986c-ead9e3c81e16",
+                                    "exec": [
+                                      "pm.test(\"Status code is 200\", function () {",
+                                      "    pm.response.to.have.status(200);",
+                                      "});"
+                                    ],
+                                    "type": "text/javascript",
+                                    "packages": {}
+                                  }
+                                },
+                                {
+                                  "listen": "prerequest",
+                                  "script": {
+                                    "id": "ad2cfb3f-3b00-4728-b83b-dc9c8bd73510",
+                                    "exec": [
+                                      "pm.sendRequest(\"https://postman-echo.com/get\", function (err, response) {",
+                                      "    console.log(response.json());",
+                                      "});"
+                                    ],
+                                    "type": "text/javascript",
+                                    "packages": {}
+                                  }
+                                }
+                              ],
+                              "id": "323efcea-d144-4e32-98f0-75120bddffa8",
+                              "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                              },
+                              "request": {
+                                "method": "GET",
+                                "header": [],
+                                "body": {
+                                  "mode": "raw",
+                                  "raw": "",
+                                  "options": {
+                                    "raw": {
+                                      "language": "json"
+                                    }
+                                  }
+                                },
+                                "url": {
+                                  "raw": "https://postman-echo.com/users",
+                                  "protocol": "https",
+                                  "host": [
+                                    "postman-echo",
+                                    "com"
+                                  ],
+                                  "path": [
+                                    "users"
+                                  ],
+                                  "query": [
+                                    {
+                                      "key": "groupId",
+                                      "value": "{{groupId}}",
+                                      "description": "The user group's ID.",
+                                      "disabled": true
+                                    }
+                                  ]
+                                },
+                                "description": "This is a test API."
+                              },
+                              "response": [
+                                {
+                                  "id": "6ff56c59-1b88-48fe-a758-35166bec87eb",
+                                  "name": "Successful Response",
+                                  "originalRequest": {
+                                    "method": "POST",
+                                    "header": [
+                                      {
+                                        "key": "Host",
+                                        "value": "postman-echo.com"
+                                      },
+                                      {
+                                        "key": "user-agent",
+                                        "value": "curl/7.88.1"
+                                      },
+                                      {
+                                        "key": "accept",
+                                        "value": "*/*"
+                                      },
+                                      {
+                                        "key": "content-type",
+                                        "value": "application/json"
+                                      },
+                                      {
+                                        "key": "content-length",
+                                        "value": "22"
+                                      }
+                                    ],
+                                    "body": {
+                                      "mode": "raw",
+                                      "raw": "{\n  \"field\": \"Value\"\n}",
+                                      "options": {
+                                        "raw": {
+                                          "language": "json"
+                                        }
+                                      }
+                                    },
+                                    "url": {
+                                      "raw": "https://postman-echo.com/post",
+                                      "protocol": "https",
+                                      "host": [
+                                        "postman-echo",
+                                        "com"
+                                      ],
+                                      "path": [
+                                        "post"
+                                      ]
+                                    }
+                                  },
+                                  "status": "OK",
+                                  "code": 200,
+                                  "_postman_previewlanguage": "json",
+                                  "header": [
+                                    {
+                                      "key": "date",
+                                      "value": "Thu, 07 Sep 2023 12:41:59 GMT",
+                                      "enabled": true
+                                    },
+                                    {
+                                      "key": "content-type",
+                                      "value": "application/json; charset=utf-8",
+                                      "enabled": true
+                                    },
+                                    {
+                                      "key": "content-length",
+                                      "value": "468",
+                                      "enabled": true
+                                    },
+                                    {
+                                      "key": "etag",
+                                      "value": "W/\"1d4-JuAIw8ssoFCtGzk/UwITxaiSbrc\"",
+                                      "enabled": true
+                                    },
+                                    {
+                                      "key": "set-cookie",
+                                      "value": "sails.sid=s%3A6p_NXpI3OZeGE35bI6i5Uq3XgHHxcsdJ.dQVpBE%2BJ9wHWainkqe6F6dkdv7UKoshSZY7sdZ5sbzo; Path=/ HttpOnly",
+                                      "enabled": true
+                                    }
+                                  ],
+                                  "cookie": [],
+                                  "responseTime": null,
+                                  "body": "{\n    \"data\": [\n        {\n            \"id\": \"12345678\",\n            \"name\": \"Taylor Lee\",\n            \"username\": \"taylor-lee\",\n            \"email\": \"taylor.lee@example.com\",\n            \"roles\": [\n                \"admin\",\n                \"user\"\n            ],\n            \"joinedAt\": \"2022-11-23T14:38:25.000Z\"\n        },\n        {\n            \"id\": \"87654321\",\n            \"name\": \"Alex Cruz\",\n            \"username\": \"alex-cruz\",\n            \"email\": \"alex.cruz@example.com\",\n            \"roles\": [\n                \"user\"\n            ],\n            \"joinedAt\": \"2022-11-24T10:18:11.000Z\"\n        }\n    ]\n}",
+                                  "uid": "12345678-6ff56c59-1b88-48fe-a758-35166bec87eb"
+                                },
+                                {
+                                  "id": "d445ff49-bec9-479c-b6fa-25e52e64aa13",
+                                  "name": "No Group Found",
+                                  "originalRequest": {
+                                    "method": "GET",
+                                    "header": [
+                                      {
+                                        "key": "Accept",
+                                        "value": "application/vnd.example.v1+json",
+                                        "type": "text"
+                                      }
+                                    ],
+                                    "body": {
+                                      "mode": "raw",
+                                      "raw": "",
+                                      "options": {
+                                        "raw": {
+                                          "language": "json"
+                                        }
+                                      }
+                                    },
+                                    "url": {
+                                      "raw": "http://api.getpostman.com/v1/request?groupId=123",
+                                      "protocol": "http",
+                                      "host": [
+                                        "api",
+                                        "getpostman",
+                                        "com"
+                                      ],
+                                      "path": [
+                                        "v1",
+                                        "request"
+                                      ],
+                                      "query": [
+                                        {
+                                          "key": "groupId",
+                                          "value": "123"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "status": "OK",
+                                  "code": 200,
+                                  "_postman_previewlanguage": "json",
+                                  "header": [
+                                    {
+                                      "key": "Content-Type",
+                                      "value": "application/json",
+                                      "description": "",
+                                      "type": "text",
+                                      "enabled": true
+                                    }
+                                  ],
+                                  "cookie": [],
+                                  "responseTime": null,
+                                  "body": "{\n    \"data\": []\n}",
+                                  "uid": "12345678-d445ff49-bec9-479c-b6fa-25e52e64aa13"
+                                }
+                              ],
+                              "uid": "12345678-323efcea-d144-4e32-98f0-75120bddffa8"
+                            }
+                          ],
+                          "id": "0dd70699-7c3e-4c49-acd3-e8352fbec784",
+                          "description": "This is a test folder.",
+                          "event": [
+                            {
+                              "listen": "prerequest",
+                              "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                  "pm.variables.get(\"variable_key\");"
+                                ]
+                              }
+                            },
+                            {
+                              "listen": "test",
+                              "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                  "pm.test(\"Status code is 200\", function () {",
+                                  "    pm.response.to.have.status(200);",
+                                  "});"
+                                ]
+                              }
+                            }
+                          ],
+                          "uid": "12345678-0dd70699-7c3e-4c49-acd3-e8352fbec784"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "Missing collection Property": {
+                  "summary": "Missing collection Property",
+                  "value": {
+                    "collection": {
+                      "info": {
+                        "name": "Users API",
+                        "description": "This is a collection of user APIs.",
+                        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+                      },
+                      "auth": {
+                        "type": "apikey",
+                        "apikey": [
+                          {
+                            "key": "value",
+                            "value": "{{apiKey}}"
+                          },
+                          {
+                            "key": "key",
+                            "value": "api-key"
+                          },
+                          {
+                            "key": "in",
+                            "value": "header"
+                          }
+                        ]
+                      },
+                      "item": [
+                        {
+                          "name": "Users",
+                          "item": [
+                            {
+                              "name": "Update User",
+                              "item": [
+                                {
+                                  "name": "Update user",
+                                  "id": "47df4fbb-71dd-42c1-862f-30238c2e4dd8",
+                                  "protocolProfileBehavior": {
+                                    "disableBodyPruning": true
+                                  },
+                                  "request": {
+                                    "method": "PATCH",
+                                    "header": [],
+                                    "body": {
+                                      "mode": "raw",
+                                      "raw": "{\n    \"name\": \"{{name}}\",\n    \"email\": \"{{emailAddress}}\",\n    \"roles\": [\n        \"{{role}}\"\n    ]\n}",
+                                      "options": {
+                                        "raw": {
+                                          "language": "json"
+                                        }
+                                      }
+                                    },
+                                    "url": {
+                                      "raw": "https://postman-echo.com/users/:userId",
+                                      "protocol": "https",
+                                      "host": [
+                                        "postman-echo",
+                                        "com"
+                                      ],
+                                      "path": [
+                                        "users",
+                                        ":userId"
+                                      ],
+                                      "variable": [
+                                        {
+                                          "key": "userId",
+                                          "value": "{{userId}}",
+                                          "description": "The user's ID."
+                                        }
+                                      ]
+                                    },
+                                    "description": "This is an example GET request."
+                                  },
+                                  "response": [
+                                    {
+                                      "id": "54d73421-9a19-4158-a8dd-deb0b509b965",
+                                      "name": "Successful Response",
+                                      "originalRequest": {
+                                        "method": "GET",
+                                        "header": [
+                                          {
+                                            "key": "Content-Type",
+                                            "value": "application/json",
+                                            "type": "text"
+                                          }
+                                        ],
+                                        "body": {
+                                          "mode": "raw",
+                                          "raw": "{\n    \"name\": \"Taylor Lee\",\n    \"email\": \"taylor.lee@example.com\",\n    \"roles\": [\n        \"user\",\n        \"admin\"\n    ]\n}",
+                                          "options": {
+                                            "raw": {
+                                              "language": "json"
+                                            }
+                                          }
+                                        },
+                                        "url": {
+                                          "raw": "https://postman-echo.com/users/:userId",
+                                          "protocol": "https",
+                                          "host": [
+                                            "postman-echo",
+                                            "com"
+                                          ],
+                                          "path": [
+                                            "users",
+                                            ":userId"
+                                          ],
+                                          "variable": [
+                                            {
+                                              "key": "userId",
+                                              "value": "12345678"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "status": "OK",
+                                      "code": 200,
+                                      "_postman_previewlanguage": "json",
+                                      "header": [
+                                        {
+                                          "key": "Content-Type",
+                                          "value": "application/json",
+                                          "description": "",
+                                          "type": "text",
+                                          "enabled": true
+                                        }
+                                      ],
+                                      "cookie": [],
+                                      "responseTime": null,
+                                      "body": "{\n    \"id\": \"12345678\",\n    \"name\": \"Taylor Lee\",\n    \"username\": \"taylor-lee\",\n    \"email\": \"taylor.lee@example.com\",\n    \"roles\": [\n        \"user\",\n        \"admin\"\n    ]\n}",
+                                      "uid": "12345678-54d73421-9a19-4158-a8dd-deb0b509b965"
+                                    }
+                                  ],
+                                  "uid": "12345678-47df4fbb-71dd-42c1-862f-30238c2e4dd8"
+                                }
+                              ],
+                              "id": "77a74569-7a63-4a0b-acf0-29f5f608b423",
+                              "event": [
+                                {
+                                  "listen": "prerequest",
+                                  "script": {
+                                    "type": "text/javascript",
+                                    "exec": [
+                                      "pm.sendRequest(\"https://postman-echo.com/get\", function (err, response) {",
+                                      "    console.log(response.json());",
+                                      "});"
+                                    ]
+                                  }
+                                },
+                                {
+                                  "listen": "test",
+                                  "script": {
+                                    "type": "text/javascript",
+                                    "exec": [
+                                      "pm.test(\"Status code is 200\", function () {",
+                                      "    pm.response.to.have.status(200);",
+                                      "});"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "uid": "12345678-77a74569-7a63-4a0b-acf0-29f5f608b423"
+                            },
+                            {
+                              "name": "Get user",
+                              "event": [
+                                {
+                                  "listen": "prerequest",
+                                  "script": {
+                                    "id": "057c7e52-f7c2-4d45-8c55-7e6412d4f96c",
+                                    "exec": [
+                                      "pm.sendRequest(\"https://postman-echo.com/get\", function (err, response) {",
+                                      "    console.log(response.json());",
+                                      "});"
+                                    ],
+                                    "type": "text/javascript",
+                                    "packages": {}
+                                  }
+                                },
+                                {
+                                  "listen": "test",
+                                  "script": {
+                                    "id": "673dcace-e82b-495b-bfcd-ec158dac85c1",
+                                    "exec": [
+                                      "pm.test(\"Status code is 200\", function () {",
+                                      "    pm.response.to.have.status(200);",
+                                      "});"
+                                    ],
+                                    "type": "text/javascript",
+                                    "packages": {}
+                                  }
+                                }
+                              ],
+                              "id": "34656a5f-db32-49b3-ae74-5c93cad3054a",
+                              "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                              },
+                              "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                  "raw": "https://postman-echo.com/users?id={{userId}}",
+                                  "protocol": "https",
+                                  "host": [
+                                    "postman-echo",
+                                    "com"
+                                  ],
+                                  "path": [
+                                    "users"
+                                  ],
+                                  "query": [
+                                    {
+                                      "key": "id",
+                                      "value": "{{userId}}",
+                                      "description": "The user's ID."
+                                    }
+                                  ]
+                                },
+                                "description": "This is an example GET request."
+                              },
+                              "response": [
+                                {
+                                  "id": "be9620c6-48b3-4bb9-9ca3-283f39f0064c",
+                                  "name": "Successful Response",
+                                  "originalRequest": {
+                                    "method": "GET",
+                                    "header": [
+                                      {
+                                        "key": "Content-Type",
+                                        "value": "application/json",
+                                        "type": "text"
+                                      }
+                                    ],
+                                    "url": {
+                                      "raw": "https://postman-echo.com/get?id=12345678",
+                                      "protocol": "https",
+                                      "host": [
+                                        "postman-echo",
+                                        "com"
+                                      ],
+                                      "path": [
+                                        "get"
+                                      ],
+                                      "query": [
+                                        {
+                                          "key": "id",
+                                          "value": "12345678"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "status": "OK",
+                                  "code": 200,
+                                  "_postman_previewlanguage": "json",
+                                  "header": [
+                                    {
+                                      "key": "Content-Type",
+                                      "value": "application/json",
+                                      "description": "",
+                                      "type": "text",
+                                      "enabled": true
+                                    }
+                                  ],
+                                  "cookie": [],
+                                  "responseTime": null,
+                                  "body": "{\n    \"id\": \"12345678\",\n    \"name\": \"Taylor Lee\",\n    \"username\": \"taylor-lee\",\n    \"email\": \"taylor.lee@example.com\",\n    \"roles\": [\n        \"user\",\n        \"admin\"\n    ],\n    \"joinedAt\": \"2022-11-23T14:38:25.000Z\"\n}",
+                                  "uid": "12345678-be9620c6-48b3-4bb9-9ca3-283f39f0064c"
+                                }
+                              ],
+                              "uid": "12345678-34656a5f-db32-49b3-ae74-5c93cad3054a"
+                            },
+                            {
+                              "name": "Get all users",
+                              "event": [
+                                {
+                                  "listen": "test",
+                                  "script": {
+                                    "id": "70c9a072-f394-4a64-986c-ead9e3c81e16",
+                                    "exec": [
+                                      "pm.test(\"Status code is 200\", function () {",
+                                      "    pm.response.to.have.status(200);",
+                                      "});"
+                                    ],
+                                    "type": "text/javascript",
+                                    "packages": {}
+                                  }
+                                },
+                                {
+                                  "listen": "prerequest",
+                                  "script": {
+                                    "id": "ad2cfb3f-3b00-4728-b83b-dc9c8bd73510",
+                                    "exec": [
+                                      "pm.sendRequest(\"https://postman-echo.com/get\", function (err, response) {",
+                                      "    console.log(response.json());",
+                                      "});"
+                                    ],
+                                    "type": "text/javascript",
+                                    "packages": {}
+                                  }
+                                }
+                              ],
+                              "id": "323efcea-d144-4e32-98f0-75120bddffa8",
+                              "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                              },
+                              "request": {
+                                "method": "GET",
+                                "header": [],
+                                "body": {
+                                  "mode": "raw",
+                                  "raw": "",
+                                  "options": {
+                                    "raw": {
+                                      "language": "json"
+                                    }
+                                  }
+                                },
+                                "url": {
+                                  "raw": "https://postman-echo.com/users",
+                                  "protocol": "https",
+                                  "host": [
+                                    "postman-echo",
+                                    "com"
+                                  ],
+                                  "path": [
+                                    "users"
+                                  ],
+                                  "query": [
+                                    {
+                                      "key": "groupId",
+                                      "value": "{{groupId}}",
+                                      "description": "The user group's ID.",
+                                      "disabled": true
+                                    }
+                                  ]
+                                },
+                                "description": "This is a test API."
+                              },
+                              "response": [
+                                {
+                                  "id": "6ff56c59-1b88-48fe-a758-35166bec87eb",
+                                  "name": "Successful Response",
+                                  "originalRequest": {
+                                    "method": "POST",
+                                    "header": [
+                                      {
+                                        "key": "Host",
+                                        "value": "postman-echo.com"
+                                      },
+                                      {
+                                        "key": "user-agent",
+                                        "value": "curl/7.88.1"
+                                      },
+                                      {
+                                        "key": "accept",
+                                        "value": "*/*"
+                                      },
+                                      {
+                                        "key": "content-type",
+                                        "value": "application/json"
+                                      },
+                                      {
+                                        "key": "content-length",
+                                        "value": "22"
+                                      }
+                                    ],
+                                    "body": {
+                                      "mode": "raw",
+                                      "raw": "{\n  \"field\": \"Value\"\n}",
+                                      "options": {
+                                        "raw": {
+                                          "language": "json"
+                                        }
+                                      }
+                                    },
+                                    "url": {
+                                      "raw": "https://postman-echo.com/post",
+                                      "protocol": "https",
+                                      "host": [
+                                        "postman-echo",
+                                        "com"
+                                      ],
+                                      "path": [
+                                        "post"
+                                      ]
+                                    }
+                                  },
+                                  "status": "OK",
+                                  "code": 200,
+                                  "_postman_previewlanguage": "json",
+                                  "header": [
+                                    {
+                                      "key": "date",
+                                      "value": "Thu, 07 Sep 2023 12:41:59 GMT",
+                                      "enabled": true
+                                    },
+                                    {
+                                      "key": "content-type",
+                                      "value": "application/json; charset=utf-8",
+                                      "enabled": true
+                                    },
+                                    {
+                                      "key": "content-length",
+                                      "value": "468",
+                                      "enabled": true
+                                    },
+                                    {
+                                      "key": "etag",
+                                      "value": "W/\"1d4-JuAIw8ssoFCtGzk/UwITxaiSbrc\"",
+                                      "enabled": true
+                                    },
+                                    {
+                                      "key": "set-cookie",
+                                      "value": "sails.sid=s%3A6p_NXpI3OZeGE35bI6i5Uq3XgHHxcsdJ.dQVpBE%2BJ9wHWainkqe6F6dkdv7UKoshSZY7sdZ5sbzo; Path=/ HttpOnly",
+                                      "enabled": true
+                                    }
+                                  ],
+                                  "cookie": [],
+                                  "responseTime": null,
+                                  "body": "{\n    \"data\": [\n        {\n            \"id\": \"12345678\",\n            \"name\": \"Taylor Lee\",\n            \"username\": \"taylor-lee\",\n            \"email\": \"taylor.lee@example.com\",\n            \"roles\": [\n                \"admin\",\n                \"user\"\n            ],\n            \"joinedAt\": \"2022-11-23T14:38:25.000Z\"\n        },\n        {\n            \"id\": \"87654321\",\n            \"name\": \"Alex Cruz\",\n            \"username\": \"alex-cruz\",\n            \"email\": \"alex.cruz@example.com\",\n            \"roles\": [\n                \"user\"\n            ],\n            \"joinedAt\": \"2022-11-24T10:18:11.000Z\"\n        }\n    ]\n}",
+                                  "uid": "12345678-6ff56c59-1b88-48fe-a758-35166bec87eb"
+                                },
+                                {
+                                  "id": "d445ff49-bec9-479c-b6fa-25e52e64aa13",
+                                  "name": "No Group Found",
+                                  "originalRequest": {
+                                    "method": "GET",
+                                    "header": [
+                                      {
+                                        "key": "Accept",
+                                        "value": "application/vnd.example.v1+json",
+                                        "type": "text"
+                                      }
+                                    ],
+                                    "body": {
+                                      "mode": "raw",
+                                      "raw": "",
+                                      "options": {
+                                        "raw": {
+                                          "language": "json"
+                                        }
+                                      }
+                                    },
+                                    "url": {
+                                      "raw": "http://api.getpostman.com/v1/request?groupId=123",
+                                      "protocol": "http",
+                                      "host": [
+                                        "api",
+                                        "getpostman",
+                                        "com"
+                                      ],
+                                      "path": [
+                                        "v1",
+                                        "request"
+                                      ],
+                                      "query": [
+                                        {
+                                          "key": "groupId",
+                                          "value": "123"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "status": "OK",
+                                  "code": 200,
+                                  "_postman_previewlanguage": "json",
+                                  "header": [
+                                    {
+                                      "key": "Content-Type",
+                                      "value": "application/json",
+                                      "description": "",
+                                      "type": "text",
+                                      "enabled": true
+                                    }
+                                  ],
+                                  "cookie": [],
+                                  "responseTime": null,
+                                  "body": "{\n    \"data\": []\n}",
+                                  "uid": "12345678-d445ff49-bec9-479c-b6fa-25e52e64aa13"
+                                }
+                              ],
+                              "uid": "12345678-323efcea-d144-4e32-98f0-75120bddffa8"
+                            }
+                          ],
+                          "id": "0dd70699-7c3e-4c49-acd3-e8352fbec784",
+                          "description": "This is a test folder.",
+                          "event": [
+                            {
+                              "listen": "prerequest",
+                              "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                  "pm.variables.get(\"variable_key\");"
+                                ]
+                              }
+                            },
+                            {
+                              "listen": "test",
+                              "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                  "pm.test(\"Status code is 200\", function () {",
+                                  "    pm.response.to.have.status(200);",
+                                  "});"
+                                ]
+                              }
+                            }
+                          ],
+                          "uid": "12345678-0dd70699-7c3e-4c49-acd3-e8352fbec784"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "Missing info Property": {
+                  "summary": "Missing info Property",
+                  "value": {
+                    "collection": {
+                      "info": {
+                        "name": "Users API",
+                        "description": "This is a collection of user APIs.",
+                        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+                      },
+                      "auth": {
+                        "type": "apikey",
+                        "apikey": [
+                          {
+                            "key": "value",
+                            "value": "{{apiKey}}"
+                          },
+                          {
+                            "key": "key",
+                            "value": "api-key"
+                          },
+                          {
+                            "key": "in",
+                            "value": "header"
+                          }
+                        ]
+                      },
+                      "item": [
+                        {
+                          "name": "Users",
+                          "item": [
+                            {
+                              "name": "Update User",
+                              "item": [
+                                {
+                                  "name": "Update user",
+                                  "id": "47df4fbb-71dd-42c1-862f-30238c2e4dd8",
+                                  "protocolProfileBehavior": {
+                                    "disableBodyPruning": true
+                                  },
+                                  "request": {
+                                    "method": "PATCH",
+                                    "header": [],
+                                    "body": {
+                                      "mode": "raw",
+                                      "raw": "{\n    \"name\": \"{{name}}\",\n    \"email\": \"{{emailAddress}}\",\n    \"roles\": [\n        \"{{role}}\"\n    ]\n}",
+                                      "options": {
+                                        "raw": {
+                                          "language": "json"
+                                        }
+                                      }
+                                    },
+                                    "url": {
+                                      "raw": "https://postman-echo.com/users/:userId",
+                                      "protocol": "https",
+                                      "host": [
+                                        "postman-echo",
+                                        "com"
+                                      ],
+                                      "path": [
+                                        "users",
+                                        ":userId"
+                                      ],
+                                      "variable": [
+                                        {
+                                          "key": "userId",
+                                          "value": "{{userId}}",
+                                          "description": "The user's ID."
+                                        }
+                                      ]
+                                    },
+                                    "description": "This is an example GET request."
+                                  },
+                                  "response": [
+                                    {
+                                      "id": "54d73421-9a19-4158-a8dd-deb0b509b965",
+                                      "name": "Successful Response",
+                                      "originalRequest": {
+                                        "method": "GET",
+                                        "header": [
+                                          {
+                                            "key": "Content-Type",
+                                            "value": "application/json",
+                                            "type": "text"
+                                          }
+                                        ],
+                                        "body": {
+                                          "mode": "raw",
+                                          "raw": "{\n    \"name\": \"Taylor Lee\",\n    \"email\": \"taylor.lee@example.com\",\n    \"roles\": [\n        \"user\",\n        \"admin\"\n    ]\n}",
+                                          "options": {
+                                            "raw": {
+                                              "language": "json"
+                                            }
+                                          }
+                                        },
+                                        "url": {
+                                          "raw": "https://postman-echo.com/users/:userId",
+                                          "protocol": "https",
+                                          "host": [
+                                            "postman-echo",
+                                            "com"
+                                          ],
+                                          "path": [
+                                            "users",
+                                            ":userId"
+                                          ],
+                                          "variable": [
+                                            {
+                                              "key": "userId",
+                                              "value": "12345678"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "status": "OK",
+                                      "code": 200,
+                                      "_postman_previewlanguage": "json",
+                                      "header": [
+                                        {
+                                          "key": "Content-Type",
+                                          "value": "application/json",
+                                          "description": "",
+                                          "type": "text",
+                                          "enabled": true
+                                        }
+                                      ],
+                                      "cookie": [],
+                                      "responseTime": null,
+                                      "body": "{\n    \"id\": \"12345678\",\n    \"name\": \"Taylor Lee\",\n    \"username\": \"taylor-lee\",\n    \"email\": \"taylor.lee@example.com\",\n    \"roles\": [\n        \"user\",\n        \"admin\"\n    ]\n}",
+                                      "uid": "12345678-54d73421-9a19-4158-a8dd-deb0b509b965"
+                                    }
+                                  ],
+                                  "uid": "12345678-47df4fbb-71dd-42c1-862f-30238c2e4dd8"
+                                }
+                              ],
+                              "id": "77a74569-7a63-4a0b-acf0-29f5f608b423",
+                              "event": [
+                                {
+                                  "listen": "prerequest",
+                                  "script": {
+                                    "type": "text/javascript",
+                                    "exec": [
+                                      "pm.sendRequest(\"https://postman-echo.com/get\", function (err, response) {",
+                                      "    console.log(response.json());",
+                                      "});"
+                                    ]
+                                  }
+                                },
+                                {
+                                  "listen": "test",
+                                  "script": {
+                                    "type": "text/javascript",
+                                    "exec": [
+                                      "pm.test(\"Status code is 200\", function () {",
+                                      "    pm.response.to.have.status(200);",
+                                      "});"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "uid": "12345678-77a74569-7a63-4a0b-acf0-29f5f608b423"
+                            },
+                            {
+                              "name": "Get user",
+                              "event": [
+                                {
+                                  "listen": "prerequest",
+                                  "script": {
+                                    "id": "057c7e52-f7c2-4d45-8c55-7e6412d4f96c",
+                                    "exec": [
+                                      "pm.sendRequest(\"https://postman-echo.com/get\", function (err, response) {",
+                                      "    console.log(response.json());",
+                                      "});"
+                                    ],
+                                    "type": "text/javascript",
+                                    "packages": {}
+                                  }
+                                },
+                                {
+                                  "listen": "test",
+                                  "script": {
+                                    "id": "673dcace-e82b-495b-bfcd-ec158dac85c1",
+                                    "exec": [
+                                      "pm.test(\"Status code is 200\", function () {",
+                                      "    pm.response.to.have.status(200);",
+                                      "});"
+                                    ],
+                                    "type": "text/javascript",
+                                    "packages": {}
+                                  }
+                                }
+                              ],
+                              "id": "34656a5f-db32-49b3-ae74-5c93cad3054a",
+                              "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                              },
+                              "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                  "raw": "https://postman-echo.com/users?id={{userId}}",
+                                  "protocol": "https",
+                                  "host": [
+                                    "postman-echo",
+                                    "com"
+                                  ],
+                                  "path": [
+                                    "users"
+                                  ],
+                                  "query": [
+                                    {
+                                      "key": "id",
+                                      "value": "{{userId}}",
+                                      "description": "The user's ID."
+                                    }
+                                  ]
+                                },
+                                "description": "This is an example GET request."
+                              },
+                              "response": [
+                                {
+                                  "id": "be9620c6-48b3-4bb9-9ca3-283f39f0064c",
+                                  "name": "Successful Response",
+                                  "originalRequest": {
+                                    "method": "GET",
+                                    "header": [
+                                      {
+                                        "key": "Content-Type",
+                                        "value": "application/json",
+                                        "type": "text"
+                                      }
+                                    ],
+                                    "url": {
+                                      "raw": "https://postman-echo.com/get?id=12345678",
+                                      "protocol": "https",
+                                      "host": [
+                                        "postman-echo",
+                                        "com"
+                                      ],
+                                      "path": [
+                                        "get"
+                                      ],
+                                      "query": [
+                                        {
+                                          "key": "id",
+                                          "value": "12345678"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "status": "OK",
+                                  "code": 200,
+                                  "_postman_previewlanguage": "json",
+                                  "header": [
+                                    {
+                                      "key": "Content-Type",
+                                      "value": "application/json",
+                                      "description": "",
+                                      "type": "text",
+                                      "enabled": true
+                                    }
+                                  ],
+                                  "cookie": [],
+                                  "responseTime": null,
+                                  "body": "{\n    \"id\": \"12345678\",\n    \"name\": \"Taylor Lee\",\n    \"username\": \"taylor-lee\",\n    \"email\": \"taylor.lee@example.com\",\n    \"roles\": [\n        \"user\",\n        \"admin\"\n    ],\n    \"joinedAt\": \"2022-11-23T14:38:25.000Z\"\n}",
+                                  "uid": "12345678-be9620c6-48b3-4bb9-9ca3-283f39f0064c"
+                                }
+                              ],
+                              "uid": "12345678-34656a5f-db32-49b3-ae74-5c93cad3054a"
+                            },
+                            {
+                              "name": "Get all users",
+                              "event": [
+                                {
+                                  "listen": "test",
+                                  "script": {
+                                    "id": "70c9a072-f394-4a64-986c-ead9e3c81e16",
+                                    "exec": [
+                                      "pm.test(\"Status code is 200\", function () {",
+                                      "    pm.response.to.have.status(200);",
+                                      "});"
+                                    ],
+                                    "type": "text/javascript",
+                                    "packages": {}
+                                  }
+                                },
+                                {
+                                  "listen": "prerequest",
+                                  "script": {
+                                    "id": "ad2cfb3f-3b00-4728-b83b-dc9c8bd73510",
+                                    "exec": [
+                                      "pm.sendRequest(\"https://postman-echo.com/get\", function (err, response) {",
+                                      "    console.log(response.json());",
+                                      "});"
+                                    ],
+                                    "type": "text/javascript",
+                                    "packages": {}
+                                  }
+                                }
+                              ],
+                              "id": "323efcea-d144-4e32-98f0-75120bddffa8",
+                              "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                              },
+                              "request": {
+                                "method": "GET",
+                                "header": [],
+                                "body": {
+                                  "mode": "raw",
+                                  "raw": "",
+                                  "options": {
+                                    "raw": {
+                                      "language": "json"
+                                    }
+                                  }
+                                },
+                                "url": {
+                                  "raw": "https://postman-echo.com/users",
+                                  "protocol": "https",
+                                  "host": [
+                                    "postman-echo",
+                                    "com"
+                                  ],
+                                  "path": [
+                                    "users"
+                                  ],
+                                  "query": [
+                                    {
+                                      "key": "groupId",
+                                      "value": "{{groupId}}",
+                                      "description": "The user group's ID.",
+                                      "disabled": true
+                                    }
+                                  ]
+                                },
+                                "description": "This is a test API."
+                              },
+                              "response": [
+                                {
+                                  "id": "6ff56c59-1b88-48fe-a758-35166bec87eb",
+                                  "name": "Successful Response",
+                                  "originalRequest": {
+                                    "method": "POST",
+                                    "header": [
+                                      {
+                                        "key": "Host",
+                                        "value": "postman-echo.com"
+                                      },
+                                      {
+                                        "key": "user-agent",
+                                        "value": "curl/7.88.1"
+                                      },
+                                      {
+                                        "key": "accept",
+                                        "value": "*/*"
+                                      },
+                                      {
+                                        "key": "content-type",
+                                        "value": "application/json"
+                                      },
+                                      {
+                                        "key": "content-length",
+                                        "value": "22"
+                                      }
+                                    ],
+                                    "body": {
+                                      "mode": "raw",
+                                      "raw": "{\n  \"field\": \"Value\"\n}",
+                                      "options": {
+                                        "raw": {
+                                          "language": "json"
+                                        }
+                                      }
+                                    },
+                                    "url": {
+                                      "raw": "https://postman-echo.com/post",
+                                      "protocol": "https",
+                                      "host": [
+                                        "postman-echo",
+                                        "com"
+                                      ],
+                                      "path": [
+                                        "post"
+                                      ]
+                                    }
+                                  },
+                                  "status": "OK",
+                                  "code": 200,
+                                  "_postman_previewlanguage": "json",
+                                  "header": [
+                                    {
+                                      "key": "date",
+                                      "value": "Thu, 07 Sep 2023 12:41:59 GMT",
+                                      "enabled": true
+                                    },
+                                    {
+                                      "key": "content-type",
+                                      "value": "application/json; charset=utf-8",
+                                      "enabled": true
+                                    },
+                                    {
+                                      "key": "content-length",
+                                      "value": "468",
+                                      "enabled": true
+                                    },
+                                    {
+                                      "key": "etag",
+                                      "value": "W/\"1d4-JuAIw8ssoFCtGzk/UwITxaiSbrc\"",
+                                      "enabled": true
+                                    },
+                                    {
+                                      "key": "set-cookie",
+                                      "value": "sails.sid=s%3A6p_NXpI3OZeGE35bI6i5Uq3XgHHxcsdJ.dQVpBE%2BJ9wHWainkqe6F6dkdv7UKoshSZY7sdZ5sbzo; Path=/ HttpOnly",
+                                      "enabled": true
+                                    }
+                                  ],
+                                  "cookie": [],
+                                  "responseTime": null,
+                                  "body": "{\n    \"data\": [\n        {\n            \"id\": \"12345678\",\n            \"name\": \"Taylor Lee\",\n            \"username\": \"taylor-lee\",\n            \"email\": \"taylor.lee@example.com\",\n            \"roles\": [\n                \"admin\",\n                \"user\"\n            ],\n            \"joinedAt\": \"2022-11-23T14:38:25.000Z\"\n        },\n        {\n            \"id\": \"87654321\",\n            \"name\": \"Alex Cruz\",\n            \"username\": \"alex-cruz\",\n            \"email\": \"alex.cruz@example.com\",\n            \"roles\": [\n                \"user\"\n            ],\n            \"joinedAt\": \"2022-11-24T10:18:11.000Z\"\n        }\n    ]\n}",
+                                  "uid": "12345678-6ff56c59-1b88-48fe-a758-35166bec87eb"
+                                },
+                                {
+                                  "id": "d445ff49-bec9-479c-b6fa-25e52e64aa13",
+                                  "name": "No Group Found",
+                                  "originalRequest": {
+                                    "method": "GET",
+                                    "header": [
+                                      {
+                                        "key": "Accept",
+                                        "value": "application/vnd.example.v1+json",
+                                        "type": "text"
+                                      }
+                                    ],
+                                    "body": {
+                                      "mode": "raw",
+                                      "raw": "",
+                                      "options": {
+                                        "raw": {
+                                          "language": "json"
+                                        }
+                                      }
+                                    },
+                                    "url": {
+                                      "raw": "http://api.getpostman.com/v1/request?groupId=123",
+                                      "protocol": "http",
+                                      "host": [
+                                        "api",
+                                        "getpostman",
+                                        "com"
+                                      ],
+                                      "path": [
+                                        "v1",
+                                        "request"
+                                      ],
+                                      "query": [
+                                        {
+                                          "key": "groupId",
+                                          "value": "123"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "status": "OK",
+                                  "code": 200,
+                                  "_postman_previewlanguage": "json",
+                                  "header": [
+                                    {
+                                      "key": "Content-Type",
+                                      "value": "application/json",
+                                      "description": "",
+                                      "type": "text",
+                                      "enabled": true
+                                    }
+                                  ],
+                                  "cookie": [],
+                                  "responseTime": null,
+                                  "body": "{\n    \"data\": []\n}",
+                                  "uid": "12345678-d445ff49-bec9-479c-b6fa-25e52e64aa13"
+                                }
+                              ],
+                              "uid": "12345678-323efcea-d144-4e32-98f0-75120bddffa8"
+                            }
+                          ],
+                          "id": "0dd70699-7c3e-4c49-acd3-e8352fbec784",
+                          "description": "This is a test folder.",
+                          "event": [
+                            {
+                              "listen": "prerequest",
+                              "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                  "pm.variables.get(\"variable_key\");"
+                                ]
+                              }
+                            },
+                            {
+                              "listen": "test",
+                              "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                  "pm.test(\"Status code is 200\", function () {",
+                                  "    pm.response.to.have.status(200);",
+                                  "});"
+                                ]
+                              }
+                            }
+                          ],
+                          "uid": "12345678-0dd70699-7c3e-4c49-acd3-e8352fbec784"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "replaceCollectionSDataAsynchronously",
+        "x-fern-sdk-group-name": [
+          "Collections"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "collectionId",
+          "in": "path",
+          "required": true,
+          "description": "The collection's ID.",
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{collectionId}}"
+        }
+      ]
+    },
+    "/apis/{apiId}/versions": {
+      "get": {
+        "summary": "Get all API versions",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "versions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "null"
+                          },
+                          "createdBy": {
+                            "type": "string",
+                            "format": "utc-millisec"
+                          },
+                          "updatedBy": {
+                            "type": "string",
+                            "format": "utc-millisec"
+                          },
+                          "stage": {
+                            "type": "string"
+                          },
+                          "visibility": {
+                            "type": "string"
+                          },
+                          "api": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "repositoryIntegration": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "versions": [
+                    {
+                      "id": "a9879d02-74bf-425a-bbec-6d27aa135507",
+                      "name": "Draft",
+                      "summary": null,
+                      "createdBy": "20891195",
+                      "updatedBy": "20891195",
+                      "stage": "Planning",
+                      "visibility": "public",
+                      "api": "387c2863-6ee3-4a56-8210-225f774edade",
+                      "createdAt": "2023-02-14T14:26:05.000Z",
+                      "updatedAt": "2023-02-14T14:26:05.000Z",
+                      "repositoryIntegration": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "error": {
+                    "name": "instanceNotFoundError",
+                    "message": "We could not find the API you are looking for"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate Limit Exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rateLimited",
+                  "message": "Rate limit exceeded. Please retry after 1669048687"
+                }
+              }
+            }
+          }
+        },
+        "description": "Gets information about an API's versions.\n\n**In Postman v9 and earlier:**\n\nWhen you create an API, the system creates a single, default API version. You can use this version’s ID with any endpoints that require an API version ID.",
+        "x-fern-sdk-method-name": "getAllAPIVersions",
+        "x-fern-sdk-group-name": [
+          "DEPRECATED",
+          "API",
+          "v9",
+          "API Version"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "apiId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{apiId}}"
+        }
+      ],
+      "post": {
+        "summary": "Create an API version",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "api": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "version": {
+                    "id": "8421a1f3-3262-4d47-a597-7005bf4c1564",
+                    "name": "v1",
+                    "api": "387c2863-6ee3-4a56-8210-225f774edade"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "error": {
+                    "name": "instanceNotFoundError",
+                    "message": "We could not find the API you are looking for"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate Limit Exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rateLimited",
+                  "message": "Rate limit exceeded. Please retry after 1669048687"
+                }
+              }
+            }
+          }
+        },
+        "description": "**This endpoint is deprecated in Postman v10 and higher.**\n\nCreates a new API version. Include the following request body properties in the `version` object:\n\n- `name` — Required. A **string** that contains the API version's name.\n- `source` — An **object** that contains the following properties:\n    - `id` — A **string** that contains an API version's ID to copy to the created API version.\n    - `schema` — A **boolean** value. If true, copy the API definition to the new API version.\n    - `relations` — An **object** that contains the relation types to copy to the new API version. Each property is a **boolean** value that, if true, copies to the new API version. If you do **not** include any the following properties, the system does **not** copy them over (defaults to the `false` value):\n        - `monitor`\n        - `mock`\n        - `documentation`\n        - `test`\n        - `environment`",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "schema": {
+                            "type": "string"
+                          },
+                          "relations": {
+                            "type": "object",
+                            "properties": {
+                              "monitor": {
+                                "type": "string"
+                              },
+                              "mock": {
+                                "type": "string"
+                              },
+                              "documentation": {
+                                "type": "string"
+                              },
+                              "test": {
+                                "type": "string"
+                              },
+                              "environment": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "version": {
+                  "name": "{{apiVersionName}}",
+                  "source": {
+                    "id": "{{apiVersionId}}",
+                    "schema": "{{boolean}}",
+                    "relations": {
+                      "monitor": "{{boolean}}",
+                      "mock": "{{boolean}}",
+                      "documentation": "{{boolean}}",
+                      "test": "{{boolean}}",
+                      "environment": "{{boolean}}"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createAnAPIVersion",
+        "x-fern-sdk-group-name": [
+          "DEPRECATED",
+          "API",
+          "v9",
+          "API Version"
+        ]
+      }
+    },
+    "/apis/{apiId}/versions/{apiVersionId}": {
+      "get": {
+        "summary": "Get an API version",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "summary": {
+                          "type": "null"
+                        },
+                        "createdBy": {
+                          "type": "string",
+                          "format": "utc-millisec"
+                        },
+                        "updatedBy": {
+                          "type": "string",
+                          "format": "utc-millisec"
+                        },
+                        "stage": {
+                          "type": "string"
+                        },
+                        "visibility": {
+                          "type": "string"
+                        },
+                        "api": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "repositoryIntegration": {
+                          "type": "null"
+                        },
+                        "schema": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "version": {
+                    "id": "a9879d02-74bf-425a-bbec-6d27aa135507",
+                    "name": "Draft",
+                    "summary": null,
+                    "createdBy": "12345678",
+                    "updatedBy": "12345678",
+                    "stage": "Planning",
+                    "visibility": "public",
+                    "api": "387c2863-6ee3-4a56-8210-225f774edade",
+                    "createdAt": "2023-02-14T14:26:05.000Z",
+                    "updatedAt": "2023-02-14T14:26:05.000Z",
+                    "repositoryIntegration": null,
+                    "schema": [
+                      "16bb367e-fafb-4ef3-933b-ee3d971866fb"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "error": {
+                    "name": "instanceNotFoundError",
+                    "message": "We could not find the API you are looking for"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate Limit Exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rateLimited",
+                  "message": "Rate limit exceeded. Please retry after 1669048687"
+                }
+              }
+            }
+          }
+        },
+        "description": "Gets information about an API version.\n\n**In Postman v9 and earlier:**\n\nWhen you create an API, the system creates a single, default API version. You can use this version’s ID with any endpoints that require an API version ID.",
+        "x-fern-sdk-method-name": "getAnAPIVersion",
+        "x-fern-sdk-group-name": [
+          "DEPRECATED",
+          "API",
+          "v9",
+          "API Version"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "apiId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{apiId}}"
+        },
+        {
+          "name": "apiVersionId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{apiVersionId}}"
+        }
+      ],
+      "put": {
+        "summary": "Update an API version",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "object",
+                      "properties": {
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "summary": {
+                          "type": "null"
+                        },
+                        "stage": {
+                          "type": "string"
+                        },
+                        "visibility": {
+                          "type": "string"
+                        },
+                        "createdBy": {
+                          "type": "string",
+                          "format": "utc-millisec"
+                        },
+                        "updatedBy": {
+                          "type": "string",
+                          "format": "utc-millisec"
+                        },
+                        "api": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "version": {
+                    "createdAt": "2022-08-02T13:28:05.000Z",
+                    "updatedAt": "2022-08-02T13:35:32.000Z",
+                    "id": "a9879d02-74bf-425a-bbec-6d27aa135507",
+                    "name": "v1.0",
+                    "summary": null,
+                    "stage": "Planning",
+                    "visibility": "public",
+                    "createdBy": "12345678",
+                    "updatedBy": "12345678",
+                    "api": "387c2863-6ee3-4a56-8210-225f774edade"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "error": {
+                    "name": "instanceNotFoundError",
+                    "message": "We could not find the API you are looking for"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate Limit Exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rateLimited",
+                  "message": "Rate limit exceeded. Please retry after 1669048687"
+                }
+              }
+            }
+          }
+        },
+        "description": "**This endpoint is deprecated in Postman v10 and higher.**\n\nUpdates an API version. Include the following request body properties in the `version` object:\n\n- `name` — A **string** that contains the API version's name.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "version": {
+                  "name": "{{apiVersionName}}"
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateAnAPIVersion",
+        "x-fern-sdk-group-name": [
+          "DEPRECATED",
+          "API",
+          "v9",
+          "API Version"
+        ]
+      },
+      "delete": {
+        "summary": "Delete an API version",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "version": {
+                    "id": "a9879d02-74bf-425a-bbec-6d27aa135507"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "error": {
+                    "name": "instanceNotFoundError",
+                    "message": "We could not find the API version you are looking for"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate Limit Exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rateLimited",
+                  "message": "Rate limit exceeded. Please retry after 1669048687"
+                }
+              }
+            }
+          }
+        },
+        "description": "**This endpoint is deprecated in Postman v10 and higher.**\n\nDeletes an API version.",
+        "x-fern-sdk-method-name": "deleteAnAPIVersion",
+        "x-fern-sdk-group-name": [
+          "DEPRECATED",
+          "API",
+          "v9",
+          "API Version"
+        ]
+      }
+    },
+    "/apis": {
+      "get": {
+        "summary": "Get all APIs",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "query",
+            "description": "Optional. Return only APIs that are inside the given workspace.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{workspaceId}}"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "description": "Optional. Return only APIs updated at and after this time, in ISO 8601 UTC format.",
+            "schema": {
+              "type": "string"
+            },
+            "examples": {
+              "Successful Response": {
+                "value": "{{since}}"
+              },
+              "Get Public APIs": {
+                "value": "{{since}}"
+              },
+              "Get APIs in a Date Range": {
+                "value": "2022-06-01T00:00:00.000Z"
+              },
+              "Filter APIs by Name": {
+                "value": "{{since}}"
+              },
+              "Sort by updatedAt": {
+                "value": "{{since}}"
+              }
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "description": "Optional. Return only APIs updated at and before this time, in ISO 8601 UTC format.",
+            "schema": {
+              "type": "string"
+            },
+            "examples": {
+              "Successful Response": {
+                "value": "{{until}}"
+              },
+              "Get Public APIs": {
+                "value": "{{until}}"
+              },
+              "Get APIs in a Date Range": {
+                "value": "2022-06-15T00:00:00.000Z"
+              },
+              "Filter APIs by Name": {
+                "value": "{{until}}"
+              },
+              "Sort by updatedAt": {
+                "value": "{{until}}"
+              }
+            }
+          },
+          {
+            "name": "createdBy",
+            "in": "query",
+            "description": "Optional. Return only APIs created by the given user ID.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{createdBy}}"
+          },
+          {
+            "name": "updatedBy",
+            "in": "query",
+            "description": "Optional. Return only APIs updated by the given user ID.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{updatedBy}}"
+          },
+          {
+            "name": "isPublic",
+            "in": "query",
+            "description": "Optional. If true, return only public APIs; if false, return only private APIs.",
+            "schema": {
+              "type": "string"
+            },
+            "examples": {
+              "Successful Response": {
+                "value": "{{isPublic}}"
+              },
+              "Get Public APIs": {
+                "value": "true"
+              },
+              "Get APIs in a Date Range": {
+                "value": "{{isPublic}}"
+              },
+              "Filter APIs by Name": {
+                "value": "{{isPublic}}"
+              },
+              "Sort by updatedAt": {
+                "value": "{{isPublic}}"
+              }
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "Optional. Return only APIs whose name includes the given value. Matching is not case-sensitive.",
+            "schema": {
+              "type": "string"
+            },
+            "examples": {
+              "Successful Response": {
+                "value": "{{name}}"
+              },
+              "Get Public APIs": {
+                "value": "{{name}}"
+              },
+              "Get APIs in a Date Range": {
+                "value": "{{name}}"
+              },
+              "Filter APIs by Name": {
+                "value": "Public"
+              },
+              "Sort by updatedAt": {
+                "value": "{{name}}"
+              }
+            }
+          },
+          {
+            "name": "summary",
+            "in": "query",
+            "description": "Optional. Return only APIs whose summary includes the given value. Matching is not case-sensitive.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{summary}}"
+          },
+          {
+            "name": "description",
+            "in": "query",
+            "description": "Optional. Return only APIs whose description includes the given value. Matching is not case-sensitive.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{description}}"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Optional. Sort the results by the given value.\n\nIf you use this query parameter, you must also use the `direction` parameter.",
+            "schema": {
+              "type": "string"
+            },
+            "examples": {
+              "Successful Response": {
+                "value": "{{sort}}"
+              },
+              "Get Public APIs": {
+                "value": "{{sort}}"
+              },
+              "Get APIs in a Date Range": {
+                "value": "{{sort}}"
+              },
+              "Filter APIs by Name": {
+                "value": "{{sort}}"
+              },
+              "Sort by updatedAt": {
+                "value": "updatedAt"
+              }
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "Optional. Sort in ascending (`asc`) or descending (`desc`) order. Matching is not case-sensitive.\n\nIf you use this query parameter, you must also use the \"sort\" parameter.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{direction}}"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "headers": {
+              "Date": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Tue, 12 Jul 2022 16:39:09 GMT"
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 120
+              },
+              "Connection": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "keep-alive"
+              },
+              "Server": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "nginx"
+              },
+              "x-frame-options": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "SAMEORIGIN"
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "x-srv-trace": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "v=1;t=915b2bd230311a7e"
+              },
+              "x-srv-span": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "v=1;s=108d09101d76e02a"
+              },
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 400
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 399
+              },
+              "X-RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 1657644009
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "W/\"78-WpLmxRlFkKKPPDh/y4B5Gn3NuSs\""
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Accept-Encoding"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "apis": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "createdBy": {
+                            "type": "string",
+                            "format": "utc-millisec"
+                          },
+                          "updatedBy": {
+                            "type": "string",
+                            "format": "utc-millisec"
+                          },
+                          "isPublic": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "Successful Response": {
+                    "value": {
+                      "apis": [
+                        {
+                          "createdAt": "2022-06-09T14:48:45.000Z",
+                          "updatedAt": "2022-06-09T19:50:49.000Z",
+                          "id": "5360b75f-447e-467c-9299-12fd6c92450d",
+                          "name": "Test API",
+                          "summary": "Test API.",
+                          "description": "This is a test API.",
+                          "createdBy": "12345678",
+                          "updatedBy": "12345678",
+                          "isPublic": true
+                        },
+                        {
+                          "createdAt": "2022-06-22T16:51:28.000Z",
+                          "updatedAt": "2022-06-22T16:51:28.000Z",
+                          "id": "69ce25ea-2914-426e-ae34-af558b6777e6",
+                          "name": "Public API A",
+                          "summary": "Public Test A.",
+                          "description": "This is a public test API.",
+                          "createdBy": "12345678",
+                          "updatedBy": "12345678",
+                          "isPublic": true
+                        },
+                        {
+                          "createdAt": "2022-06-30T16:51:28.000Z",
+                          "updatedAt": "2022-06-30T16:51:28.000Z",
+                          "id": "69ce25ea-2914-426e-ae34-af558b6777e6",
+                          "name": "Public Test API B",
+                          "summary": "Public Test B",
+                          "description": "This is another public test API.",
+                          "createdBy": "87654321",
+                          "updatedBy": "87654321",
+                          "isPublic": false
+                        }
+                      ]
+                    }
+                  },
+                  "Get Public APIs": {
+                    "value": {
+                      "apis": [
+                        {
+                          "createdAt": "2022-06-09T14:48:45.000Z",
+                          "updatedAt": "2022-06-09T19:50:49.000Z",
+                          "id": "5360b75f-447e-467c-9299-12fd6c92450d",
+                          "name": "Test API",
+                          "summary": "Test API.",
+                          "description": "This is a test API.",
+                          "createdBy": "12345678",
+                          "updatedBy": "12345678",
+                          "isPublic": true
+                        },
+                        {
+                          "createdAt": "2022-06-22T16:51:28.000Z",
+                          "updatedAt": "2022-06-22T16:51:28.000Z",
+                          "id": "69ce25ea-2914-426e-ae34-af558b6777e6",
+                          "name": "Public API A",
+                          "summary": "Public Test A.",
+                          "description": "This is a public test API.",
+                          "createdBy": "12345678",
+                          "updatedBy": "12345678",
+                          "isPublic": true
+                        }
+                      ]
+                    }
+                  },
+                  "Get APIs in a Date Range": {
+                    "value": {
+                      "apis": [
+                        {
+                          "createdAt": "2022-06-09T14:48:45.000Z",
+                          "updatedAt": "2022-06-09T19:50:49.000Z",
+                          "id": "5360b75f-447e-467c-9299-12fd6c92450d",
+                          "name": "Test API",
+                          "summary": "Test API.",
+                          "description": "This is a test API.",
+                          "createdBy": "12345678",
+                          "updatedBy": "12345678",
+                          "isPublic": true
+                        }
+                      ]
+                    }
+                  },
+                  "Filter APIs by Name": {
+                    "value": {
+                      "apis": [
+                        {
+                          "createdAt": "2022-06-22T16:51:28.000Z",
+                          "updatedAt": "2022-06-22T16:51:28.000Z",
+                          "id": "69ce25ea-2914-426e-ae34-af558b6777e6",
+                          "name": "Public API A",
+                          "summary": "Public Test A.",
+                          "description": "This is a public test API.",
+                          "createdBy": "12345678",
+                          "updatedBy": "12345678",
+                          "isPublic": true
+                        },
+                        {
+                          "createdAt": "2022-06-30T16:51:28.000Z",
+                          "updatedAt": "2022-06-30T16:51:28.000Z",
+                          "id": "69ce25ea-2914-426e-ae34-af558b6777e6",
+                          "name": "Public Test API B",
+                          "summary": "Public Test B",
+                          "description": "This is another public test API.",
+                          "createdBy": "87654321",
+                          "updatedBy": "87654321",
+                          "isPublic": false
+                        }
+                      ]
+                    }
+                  },
+                  "Sort by updatedAt": {
+                    "value": {
+                      "apis": [
+                        {
+                          "createdAt": "2022-06-09T14:48:45.000Z",
+                          "updatedAt": "2022-06-09T19:50:49.000Z",
+                          "id": "5360b75f-447e-467c-9299-12fd6c92450d",
+                          "name": "Test API",
+                          "summary": "Test API.",
+                          "description": "This is a test API.",
+                          "createdBy": "12345678",
+                          "updatedBy": "12345678",
+                          "isPublic": true
+                        },
+                        {
+                          "createdAt": "2022-06-22T16:51:28.000Z",
+                          "updatedAt": "2022-06-22T16:51:28.000Z",
+                          "id": "69ce25ea-2914-426e-ae34-af558b6777e6",
+                          "name": "Public API A",
+                          "summary": "Public Test A.",
+                          "description": "This is a public test API.",
+                          "createdBy": "12345678",
+                          "updatedBy": "12345678",
+                          "isPublic": true
+                        },
+                        {
+                          "createdAt": "2022-06-30T16:51:28.000Z",
+                          "updatedAt": "2022-06-30T16:51:28.000Z",
+                          "id": "69ce25ea-2914-426e-ae34-af558b6777e6",
+                          "name": "Public Test API B",
+                          "summary": "Public Test B",
+                          "description": "This is another public test API.",
+                          "createdBy": "87654321",
+                          "updatedBy": "87654321",
+                          "isPublic": false
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate Limit Exceeded",
+            "headers": {
+              "Date": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Tue, 12 Jul 2022 16:39:09 GMT"
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 120
+              },
+              "Connection": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "keep-alive"
+              },
+              "Server": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "nginx"
+              },
+              "x-frame-options": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "SAMEORIGIN"
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "x-srv-trace": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "v=1;t=915b2bd230311a7e"
+              },
+              "x-srv-span": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "v=1;s=108d09101d76e02a"
+              },
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 400
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 399
+              },
+              "X-RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 1657644009
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "W/\"78-WpLmxRlFkKKPPDh/y4B5Gn3NuSs\""
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Accept-Encoding"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rateLimited",
+                  "message": "Rate limit exceeded. Please retry after 1669048687"
+                }
+              }
+            }
+          }
+        },
+        "description": "Gets information about all APIs.",
+        "x-fern-sdk-method-name": "getAllAPIs",
+        "x-fern-sdk-group-name": [
+          "DEPRECATED",
+          "API",
+          "v9"
+        ]
+      },
+      "post": {
+        "summary": "Create an API",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "query",
+            "description": "Optional. The workspace ID in which to create the API.\n\nIf you do not use this parameter, the system creates the API in the \"My Workspace\" workspace.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{workspaceId}}"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "api": {
+                      "type": "object",
+                      "properties": {
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "createdBy": {
+                          "type": "string",
+                          "format": "utc-millisec"
+                        },
+                        "updatedBy": {
+                          "type": "string",
+                          "format": "utc-millisec"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "Successful Response": {
+                    "value": {
+                      "api": {
+                        "createdAt": "2022-06-29T20:46:58.000Z",
+                        "updatedAt": "2022-06-29T20:46:58.000Z",
+                        "id": "5360b75f-447e-467c-9299-12fd6c92450d",
+                        "name": "Test API",
+                        "summary": "Test API Schema",
+                        "description": "This is a test API.",
+                        "createdBy": "12345678",
+                        "updatedBy": "12345678"
+                      }
+                    },
+                    "summary": "Successful Response"
+                  },
+                  "Create API in a Workspace": {
+                    "value": {
+                      "api": {
+                        "createdAt": "2022-06-29T20:46:58.000Z",
+                        "updatedAt": "2022-06-29T20:46:58.000Z",
+                        "id": "5360b75f-447e-467c-9299-12fd6c92450d",
+                        "name": "Test API",
+                        "summary": "Test API Schema",
+                        "description": "This is a test API.",
+                        "createdBy": "12345678",
+                        "updatedBy": "12345678"
+                      }
+                    },
+                    "summary": "Create API in a Workspace"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "error": {
+                    "name": "paramMissingError",
+                    "message": "Parameter is missing in the request."
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate Limit Exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rateLimited",
+                  "message": "Rate limit exceeded. Please retry after 1669048687"
+                }
+              }
+            }
+          }
+        },
+        "description": "Creates an API. Include the following properties in the `api` object:\n\n*   `name` — A **string** value that contains the API's name.\n    \n\nYou can include the following optional properties:\n\n*   `summary` — A **string** value that contains a summary of the API.\n*   `description` — A **string** value that contains the description of the API.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "api": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "summary": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "Successful Response": {
+                  "summary": "Successful Response",
+                  "value": {
+                    "api": {
+                      "name": "{{apiName}}",
+                      "summary": "{{apiSummary}}",
+                      "description": "{{apiDescription}}"
+                    }
+                  }
+                },
+                "Create API in a Workspace": {
+                  "summary": "Create API in a Workspace",
+                  "value": {
+                    "api": {
+                      "name": "{{apiName}}",
+                      "summary": "{{apiSummary}}",
+                      "description": "{{apiDescription}}"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "createAnAPI",
+        "x-fern-sdk-group-name": [
+          "DEPRECATED",
+          "API",
+          "v9"
+        ]
+      }
+    },
+    "/apis/{apiId}": {
+      "get": {
+        "summary": "Get an API",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "api": {
+                      "type": "object",
+                      "properties": {
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "createdBy": {
+                          "type": "string",
+                          "format": "utc-millisec"
+                        },
+                        "updatedBy": {
+                          "type": "string",
+                          "format": "utc-millisec"
+                        },
+                        "team": {
+                          "type": "string",
+                          "format": "utc-millisec"
+                        },
+                        "isPublic": {
+                          "type": "boolean"
+                        },
+                        "versions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "summary": {
+                                "type": "null"
+                              },
+                              "schemas": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "type": "string"
+                                    },
+                                    "language": {
+                                      "type": "string"
+                                    },
+                                    "content": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              },
+                              "relations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "model": {
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "type": "string"
+                                    },
+                                    "modelId": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "api": {
+                    "createdAt": "2022-06-09T14:48:45.000Z",
+                    "updatedAt": "2022-06-09T19:50:49.000Z",
+                    "id": "5360b75f-447e-467c-9299-12fd6c92450d",
+                    "name": "Test API",
+                    "summary": "Test API.",
+                    "description": "This is a test API.",
+                    "createdBy": "12345678",
+                    "updatedBy": "12345678",
+                    "team": "1234",
+                    "isPublic": true,
+                    "versions": [
+                      {
+                        "id": "a9879d02-74bf-425a-bbec-6d27aa135507",
+                        "name": "Draft",
+                        "summary": null,
+                        "schemas": [
+                          {
+                            "id": "16bb367e-fafb-4ef3-933b-ee3d971866fb",
+                            "type": "openapi3",
+                            "language": "json",
+                            "content": "{\n  \"openapi\": \"3.0.0\",\n  \"info\": {\n    \"version\": \"1.0.0\",\n    \"title\": \"Test API\"\n  },\n  \"servers\": [\n    {\n      \"url\": \"http://locahost:3000\"\n    }\n  ],\n  \"paths\": {\n    \"/user\": {\n      \"get\": {\n        \"summary\": \"List all users\",\n        \"operationId\": \"listUser\",\n        \"parameters\": [\n          {\n            \"name\": \"id\",\n            \"in\": \"query\",\n            \"required\": true,\n            \"description\": \"The user's ID.\",\n            \"example\": 1234,\n            \"schema\": {\n              \"type\": \"integer\",\n              \"format\": \"int32\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Information about the user.\",\n            \"headers\": {\n              \"x-next\": {\n                \"description\": \"A link to the next page of responses.\",\n                \"schema\": {\n                  \"type\": \"string\"\n                }\n              }\n            },\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/User\"\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"schemas\": {\n      \"User\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"id\",\n          \"name\"\n        ],\n        \"properties\": {\n          \"id\": {\n            \"type\": \"integer\",\n            \"format\": \"int64\"\n          },\n          \"name\": {\n            \"type\": \"string\"\n          },\n          \"tag\": {\n            \"type\": \"string\"\n          }\n        }\n      },\n      \"Error\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"code\",\n          \"message\"\n        ],\n        \"properties\": {\n          \"code\": {\n            \"type\": \"integer\",\n            \"format\": \"int32\"\n          },\n          \"message\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    }\n  }\n}"
+                          }
+                        ],
+                        "relations": [
+                          {
+                            "id": "66b88a55-9e52-41b0-8577-7b6798ff5bee",
+                            "model": "apiDefinition",
+                            "type": "apiDefinition",
+                            "modelId": "66b88a55-9e52-41b0-8577-7b6798ff5bee"
+                          },
+                          {
+                            "id": "66b88a55-9e52-41b0-8577-7b6798ff5bee",
+                            "model": "schema",
+                            "type": "schema",
+                            "modelId": "66b88a55-9e52-41b0-8577-7b6798ff5bee"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "error": {
+                    "name": "instanceNotFoundError",
+                    "message": "We could not find the API you are looking for"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate Limit Exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rateLimited",
+                  "message": "Rate limit exceeded. Please retry after 1669048687"
+                }
+              }
+            }
+          }
+        },
+        "description": "Gets information about an API.",
+        "x-fern-sdk-method-name": "getAnAPI",
+        "x-fern-sdk-group-name": [
+          "DEPRECATED",
+          "API",
+          "v9"
+        ]
+      },
+      "parameters": [
+        {
+          "name": "apiId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{apiId}}"
+        }
+      ],
+      "put": {
+        "summary": "Update an API",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "api": {
+                      "type": "object",
+                      "properties": {
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "createdBy": {
+                          "type": "string",
+                          "format": "utc-millisec"
+                        },
+                        "updatedBy": {
+                          "type": "string",
+                          "format": "utc-millisec"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "api": {
+                    "createdAt": "2022-06-29T20:46:58.000Z",
+                    "updatedAt": "2022-06-29T20:46:58.000Z",
+                    "id": "5360b75f-447e-467c-9299-12fd6c92450d",
+                    "name": "Test API A",
+                    "summary": "Test API A Schema",
+                    "description": "This is Test API A.",
+                    "createdBy": "12345678",
+                    "updatedBy": "12345678"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "error": {
+                    "name": "instanceNotFoundError",
+                    "message": "We could not find the API you are looking for"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate Limit Exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rateLimited",
+                  "message": "Rate limit exceeded. Please retry after 1669048687"
+                }
+              }
+            }
+          }
+        },
+        "description": "Updates an API. Include at least one of the following properties in the `api` object:\n\n*   `name` — A **string** value that contains the API's name.\n*   `summary` — A **string** value that contains a summary of the API.\n*   `description` — A **string** value that contains the description of the API.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "api": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "summary": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "api": {
+                  "name": "{{apiName}}",
+                  "summary": "{{apiSummary}}",
+                  "description": "{{apiDescription}}"
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-method-name": "updateAnAPI",
+        "x-fern-sdk-group-name": [
+          "DEPRECATED",
+          "API",
+          "v9"
+        ]
+      },
+      "delete": {
+        "summary": "Delete an API",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "api": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "api": {
+                    "id": "5360b75f-447e-467c-9299-12fd6c92450d"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "error": {
+                    "name": "instanceNotFoundError",
+                    "message": "We could not find the API you are looking for"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate Limit Exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rateLimited",
+                  "message": "Rate limit exceeded. Please retry after 1669048687"
+                }
+              }
+            }
+          }
+        },
+        "description": "Deletes an API.",
+        "x-fern-sdk-method-name": "deleteAnAPI",
+        "x-fern-sdk-group-name": [
+          "DEPRECATED",
+          "API",
+          "v9"
+        ]
+      }
+    }
+  }
+}

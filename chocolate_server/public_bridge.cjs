@@ -16,9 +16,11 @@
  * internet it needs an active web token (x-web-token / ?token= / cookie).
  * HTTP and WebSocket upgrade are both forwarded.
  *
- * /local/4096/... is the Thiscode gateway on Mint (192.168.108.236:4096),
- * reachable from this Windows host over the LAN (measured open 2026-11-21,
- * re-measured 2026-12-21 after DHCP move off dead .128).
+ * /local/4096/... is the Thiscode gateway on Mint (192.168.196.128:4096),
+ * reachable from this Windows host over the LAN (measured open 2026-11-21;
+ * owner order 2026-12-28: the 192.168.108.x subnet is retired, 196.x replaces
+ * it -- re-measured 2026-12-28: 196.128 answers 80/8080/4096/445, 108.236
+ * answers nothing).
  *
  * Created 2026-11-21. Managed by start_all.ps1 (service public-bridge).
  */
@@ -31,7 +33,10 @@ const PORTAL = { host: '127.0.0.1', port: 80 };
 const CODE = { host: '127.0.0.1', port: 8095 };
 const PREFIX = '/code';
 const LOCAL_PREFIX = '/local';
-const MINT = '192.168.108.236';
+/* Owner order 2026-12-28: 108 retired, 196 replaces it. Measured same day:
+   192.168.196.128 (Mint's current VMnet position) answers 80/8080/4096/445;
+   192.168.108.236 answers nothing. */
+const MINT = '192.168.196.128';
 /* Allowlist: caller picks a KEY, this table picks the address. */
 const LOCAL = {
     '4096':  { host: MINT, port: 4096,  name: 'thiscode gateway (Mint)' },
@@ -166,7 +171,7 @@ function rewriteLocation(where, headers) {
         try {
             const u = new URL(s);
             const localHosts = ['127.0.0.1', 'localhost', '::1',
-                                '192.168.108.236', '192.168.196.1'];
+                                '192.168.196.128', '192.168.196.1'];
             if (localHosts.indexOf(u.hostname) >= 0 || u.hostname === where.target.host) {
                 headers.location = where.rewrite + u.pathname + u.search;
             }
