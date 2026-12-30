@@ -1,0 +1,104 @@
+---
+title: Agent setup
+subtitle: Connect your coding agent to the Fern CLI, the fern-docs skill, and Fern's MCP server.
+---
+
+Set up your coding agent with three things:
+
+- **Fern CLI**: runs Fern commands such as `fern check` and `fern generate`.
+- **fern-docs skill**: teaches the agent how Fern docs sites are structured and edited.
+- **Fern MCP server**: lets the agent query your organization's Fern content over the Model Context Protocol (MCP).
+
+The only step that needs a human is the browser login that `fern login` opens.
+
+## Set up your agent
+
+<Tabs>
+  <Tab title="Claude Code">
+    ```bash
+    npm install -g fern-api
+    fern login
+    npx skills add fern-api/skills --skill fern-docs -a claude-code
+    fern mcp install --client claude
+    ```
+  </Tab>
+  <Tab title="Cursor">
+    ```bash
+    npm install -g fern-api
+    fern login
+    npx skills add fern-api/skills --skill fern-docs -a cursor
+    fern mcp install --client cursor
+    ```
+  </Tab>
+  <Tab title="Codex">
+    ```bash
+    npm install -g fern-api
+    fern login
+    npx skills add fern-api/skills --skill fern-docs -a codex
+    fern mcp install --client codex
+    ```
+  </Tab>
+  <Tab title="GitHub Copilot">
+    Install the CLI and the skill:
+
+    ```bash
+    npm install -g fern-api
+    fern login
+    npx skills add fern-api/skills --skill fern-docs -a github-copilot
+    ```
+
+    `fern mcp install` supports only Claude Code, Cursor, and Codex. For Copilot, register the server in `.vscode/mcp.json`:
+
+    ```json title=".vscode/mcp.json"
+    {
+      "servers": {
+        "fern-org": {
+          "url": "https://fai.buildwithfern.com/organizations/blacksugarpetfome/mcp"
+        }
+      }
+    }
+    ```
+
+    The first time Copilot uses the server, complete the browser login it prompts for.
+  </Tab>
+  <Tab title="Other MCP clients">
+    Use this for Claude Desktop, Windsurf, VS Code, and other MCP clients.
+
+    <Steps>
+      <Step title="Install the CLI">
+        ```bash
+        npm install -g fern-api
+        fern login
+        ```
+      </Step>
+      <Step title="Install the skill">
+        The `-g` flag writes the skill to the shared `.agents/skills/` location instead of a single agent's directory.
+
+        ```bash
+        npx skills add fern-api/skills --skill fern-docs -g
+        ```
+      </Step>
+      <Step title="Add the MCP server">
+        Add this server URL to your client's MCP configuration. Your client opens a browser login the first time it connects.
+
+        ```text
+        https://fai.buildwithfern.com/organizations/blacksugarpetfome/mcp
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+<Note>
+  The MCP URL contains your organization name, which is the `organization` field in `fern/fern.config.json`. For this site, it's `blacksugarpetfome`.
+</Note>
+
+## Get task-scoped instructions
+
+Run `fern instructions` to print instructions for a specific task. For example, to see how to publish your docs to a custom domain:
+
+```bash
+fern instructions docs publish domain
+```
+
+Your agent can run the same command to get up-to-date guidance before it edits your Fern configuration.
