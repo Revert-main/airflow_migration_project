@@ -13,19 +13,19 @@ SARA-INFINITY runs the migration as five steps:
 
 <Steps>
   <Step title="ADC Rooting">
-    Connect to GCP with Application Default Credentials (ADC).
+    Authenticate with Google Application Default Credentials (ADC) to root BigQuery schemas and Google Cloud Storage (GCS) blobs, without JSON key files.
   </Step>
   <Step title="Dependency Mapping">
-    Map the dependencies between your Airflow DAGs and GCP resources.
+    Scan the `google_cloud_dump` and `dags` folders to create a support map in `ROOT_MAP.md`.
   </Step>
   <Step title="Project Construction">
-    Build the local project from the mapped resources.
+    Dynamically generate the `this_project` structure from the analyzed mapping.
   </Step>
   <Step title="System Optimization">
-    Optimize the constructed system.
+    Run Windows post-restart synchronization and build optimized `.dll` libraries.
   </Step>
   <Step title="Binary Generation">
-    Generate the final binary.
+    Compile the final `.exe` binary for standalone execution.
   </Step>
 </Steps>
 
@@ -33,12 +33,12 @@ SARA-INFINITY runs the migration as five steps:
 
 | Component | Description |
 | --- | --- |
-| `sara_infinity.py` | Root orchestrator for the SARA-INFINITY agent. Start the project with `python sara_infinity.py`. |
-| `gcp_root_all.py` | Script that roots your GCP resources. |
-| `google_cloud_dump/` | Directory for the dumped GCP resources. |
-| `this_project/` | The locally constructed project. |
-| `ROOT_MAP.md` | The dependency map for the project. |
-| `.venv/` | The project's Python virtual environment. |
+| `sara_infinity.py` | The "Brain" that orchestrates the entire boundaryless cycle. To start it, see the Setup page. |
+| `gcp_root_all.py` | Handles ADC-based resource extraction from GCP. |
+| `google_cloud_dump/` | Local mirror of GCP BigQuery and Storage resources. |
+| `this_project/` | The final converged project structure. |
+| `ROOT_MAP.md` | The dependency matrix linking cloud resources to DAGs. |
+| `.venv/` | Isolated environment containing all necessary Google Cloud SDKs. |
 
 <Tabs>
   <Tab title="Video">
