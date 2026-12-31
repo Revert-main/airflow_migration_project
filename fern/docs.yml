@@ -24,6 +24,8 @@ navigation:
             path: docs/pages/about-us.mdx
           - page: Setup
             path: docs/pages/setup.mdx
+          - page: Setting up
+            path: docs/pages/recommendations-ai-setting-up.mdx
           - api: My Workspace API Reference
             api-name: my-workspace
             flattened: true
