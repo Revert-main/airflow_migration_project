@@ -18,10 +18,14 @@ navigation:
       - title: My Workspace
         default: true
         layout:
+          - page: Introduction
+            path: docs/pages/introduction.mdx
           - page: About us
             path: docs/pages/about-us.mdx
           - page: Setup
             path: docs/pages/setup.mdx
+          - page: Setting up
+            path: docs/pages/recommendations-ai-setting-up.mdx
           - api: My Workspace API Reference
             api-name: my-workspace
             flattened: true
