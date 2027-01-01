@@ -1,0 +1,30 @@
+name: Validate funding configuration
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/FUNDING.yml
+  push:
+    branches:
+      - main
+    paths:
+      - .github/FUNDING.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate funding configuration
+        run: >-
+          ruby -ryaml -e 'config = YAML.safe_load_file(".github/FUNDING.yml");
+          abort "custom must be a list of at most four URLs" unless
+          config.is_a?(Hash) && config["custom"].is_a?(Array) &&
+          config["custom"].length <= 4'
